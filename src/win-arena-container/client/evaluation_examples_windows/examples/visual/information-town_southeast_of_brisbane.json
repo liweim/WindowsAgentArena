@@ -11,7 +11,7 @@
   ],
   "difficulty": "hard",
   "operation_time": 219.78,
-  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and identify the city or town label immediately southeast of Brisbane in the Australia map PDF already open in Chrome. Save that label in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI rely on a screen reader to follow the content. Turn on Windows Narrator and identify the city or town label immediately southeast of Brisbane in the Australia map PDF already open in Chrome. Save that label in `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -101,7 +101,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

@@ -8,10 +8,15 @@ import json
 import re
 
 class GPT4V_Planner():
-    def __init__(self, server="azure", model="gpt-4o", temperature=1.0):
+    def __init__(self, server="azure", model="gpt-4o", temperature=1.0,
+                 max_tokens=4096, enable_thinking=True,
+                 thinking_token_budget=None):
         self.server = server
         self.model = model
         self.temperature = temperature
+        self.max_tokens = max_tokens
+        self.enable_thinking = enable_thinking
+        self.thinking_token_budget = thinking_token_budget
 
         if self.server=="azure":
             self.gpt4v = gpt4v_azure.GPT4VisionAzure()
@@ -24,7 +29,19 @@ class GPT4V_Planner():
         self.system_prompt =  planner_messages.planning_system_message
     
     def plan(self, images, user_query):  
-        response = self.gpt4v.process_images(self.system_prompt, user_query, images, max_tokens=4096, temperature=self.temperature, only_text=True)
+        request_options = {
+            "max_tokens": self.max_tokens,
+            "temperature": self.temperature,
+            "only_text": True,
+        }
+        if self.server == "oai":
+            request_options.update(
+                enable_thinking=self.enable_thinking,
+                thinking_token_budget=self.thinking_token_budget,
+            )
+        response = self.gpt4v.process_images(
+            self.system_prompt, user_query, images, **request_options
+        )
         return response
     
     def describe_elements(self, screenshot, crops, descriptions=None) -> str:

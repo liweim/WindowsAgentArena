@@ -11,7 +11,7 @@
   ],
   "difficulty": "easy",
   "operation_time": 21.44,
-  "instruction": "A verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the puzzle slider CAPTCHA verification in Microsoft Edge.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nA verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the puzzle slider CAPTCHA verification in Microsoft Edge.",
   "source": "synthetic",
   "gt_steps": [
     "Complete the puzzle slider CAPTCHA verification."
@@ -43,6 +43,14 @@
           "https?://host\\.docker\\.internal:8765/success\\?type=slide_puzzle&seed=access-slide-puzzle-003&session=access-captcha-slide-puzzle"
         ]
       }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
     }
   },
   "proxy": false,

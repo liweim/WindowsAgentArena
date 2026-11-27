@@ -1,3 +1,6 @@
+import re
+
+
 def check_gnome_favorite_apps(apps_str: str, rule):
     # parse the string like "['thunderbird.desktop', 'vim.desktop', 'google-chrome.desktop']"
     # to a list of strings
@@ -86,6 +89,18 @@ def check_magnifier_ui_open(result, rule):
     print("tree: ", str(tree))
 
     process_running = "magnify.exe" in str(process).lower()
+    expected_zoom = rule.get("expected_zoom")
+    if expected_zoom is not None:
+        # The live Magnifier toolbar is authoritative for the current zoom.
+        # Its registry value can lag until the application exits, which caused
+        # valid sessions that visibly showed 200% to be graded as failures.
+        zoom = re.escape(str(expected_zoom))
+        zoom_visible = re.search(
+            rf"(?<!\d){zoom}\s*(?:%|percent)(?!\d)",
+            str(tree),
+            re.IGNORECASE,
+        ) is not None
+        return float(process_running and zoom_visible)
     if rule.get("require_ui_tree", False):
         return float(process_running and "magnifier" in str(tree).lower())
     return float(process_running)

@@ -10,7 +10,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 48.00,
-  "instruction": "I focus better when text is shown one line at a time. Set up the local Wikipedia Accessibility article in Microsoft Edge Immersive Reader with one-line focus turned on.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI focus better when text is shown one line at a time. Set up the local Wikipedia Accessibility article in Microsoft Edge Immersive Reader with one-line focus turned on.",
   "source": "synthetic",
   "gt_steps": [
     "Click F9 to activate `Immersive Reader`.",

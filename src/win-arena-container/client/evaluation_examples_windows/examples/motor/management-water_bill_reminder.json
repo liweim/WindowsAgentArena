@@ -10,7 +10,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 150.94,
-  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Using the due date in the provided water bill, create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, with description `Bill due date: MM/DD/YY` using the bill's date.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Using the due date in the provided water bill, create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, with description `Bill due date: MM/DD/YY` using the bill's date.",
   "source": "https://www.faypwc.com/managing-your-bill/",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard and keep it open.",
@@ -150,7 +150,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

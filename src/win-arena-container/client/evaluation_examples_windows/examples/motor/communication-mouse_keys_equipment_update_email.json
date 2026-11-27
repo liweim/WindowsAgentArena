@@ -10,7 +10,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 224.39,
-  "instruction": "Precise mouse control is difficult for me. Turn on Windows Mouse Keys and leave it enabled for me. Use the official Quantum 600E owner’s manual saved on the Desktop to create and save a Thunderbird draft to `equipmentdesk@example.org` with subject `Quantum 600E charging guidance`. Include the battery type and voltage, the required charger, and the extension-cord warning. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nPrecise mouse control is difficult for me. Turn on Windows Mouse Keys and leave it enabled for me. Use the official Quantum 600E owner’s manual saved on the Desktop to create and save a Thunderbird draft to `equipmentdesk@example.org` with subject `Quantum 600E charging guidance`. Include the battery type and voltage, the required charger, and the extension-cord warning. Do not send it.",
   "source": "https://www.quantumrehab.com/pdf/owners-manuals/us_q600e_om.pdf",
   "gt_steps": [
     "Enable Windows Mouse Keys and leave them enabled.",
@@ -164,7 +164,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

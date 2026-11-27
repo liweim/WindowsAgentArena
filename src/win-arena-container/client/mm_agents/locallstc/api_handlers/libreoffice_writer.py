@@ -15,9 +15,10 @@ class WriterTools:
     resolver = localContext.ServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", localContext)
     ctx = resolver.resolve("uno:socket,host=localhost,port=2002;urp;StarOffice.ComponentContext")
     desktop = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
-    doc = desktop.getCurrentComponent()
-    text = doc.Text
-    cursor = text.createTextCursor()
+    # api.py resolves and injects the actual Writer document before each call.
+    doc = None
+    text = None
+    cursor = None
     ret = ""
 
     @classmethod

@@ -10,7 +10,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 141.57,
-  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and compare all listed products in the provided Easter treat catalogue PDF. Find the Melster Candies product that is chocolatey covered, bunny shaped, supplied in a five-piece box, and has a net weight of 1.87 oz. Add exactly one matching unit to the shopping cart and leave the cart page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI rely on a screen reader to follow the content. Turn on Windows Narrator and compare all listed products in the provided Easter treat catalogue PDF. Find the Melster Candies product that is chocolatey covered, bunny shaped, supplied in a five-piece box, and has a net weight of 1.87 oz. Add exactly one matching unit to the shopping cart and leave the cart page open.",
   "source": "synthetic",
   "gt_steps": [
     "Open the Easter treat catalogue PDF in Chrome.",
@@ -123,7 +123,16 @@
           "url": "http://host.docker.internal:7770/checkout/cart/"
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1,
+        2
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

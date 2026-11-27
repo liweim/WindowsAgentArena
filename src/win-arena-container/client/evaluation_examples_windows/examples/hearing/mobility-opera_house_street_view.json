@@ -10,7 +10,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 180.72,
-  "instruction": "I cannot reliably hear the video. Use the available captions on the opened video to identify the scenic place shown there, then open Street View for it in Google Maps.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI cannot reliably hear the video. Use the available captions on the opened video to identify the scenic place shown there, then open Street View for it in Google Maps.",
   "source": "https://worldheritagejourney.com/unesco-sites-new-south-wales",
   "gt_steps": [
     "Turn on an available caption feature for the video.",

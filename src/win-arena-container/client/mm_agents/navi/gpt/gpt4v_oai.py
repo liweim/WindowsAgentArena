@@ -20,8 +20,16 @@ class GPT4VisionOAI:
   
     def __init__(self, model="gpt-4o"):  
         self.model = model
+        self.is_qwen = self.model.lower().startswith("qwen")
         #oad key from environment variable
         self.api_key = os.getenv("OPENAI_API_KEY")
+        if self.is_qwen:
+            self.api_key = self.api_key or "empty"
+            self.client = openai.OpenAI(
+                api_key=self.api_key,
+                base_url=os.getenv("LOCAL_API_URL", "http://localhost:30000/v1"),
+            )
+            return
         if self.api_key is None:
             print("API key not found in environment variable.")
         self.client = openai.OpenAI(api_key=self.api_key)  
@@ -56,7 +64,7 @@ class GPT4VisionOAI:
         }  
     
     @retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(30))
-    def process_images(self, system_prompt: str, question: str, images: Union[str, Image.Image, List[Union[str, Image.Image]]], detail="auto", max_tokens=300, temperature=1.0, only_text=True, format="JPEG") -> str:  
+    def process_images(self, system_prompt: str, question: str, images: Union[str, Image.Image, List[Union[str, Image.Image]]], detail="auto", max_tokens=300, temperature=1.0, only_text=True, format="JPEG", enable_thinking=True, thinking_token_budget=None) -> str:
         
         if system_prompt==None:
             system_prompt = "You are a helpful assistant."
@@ -73,6 +81,16 @@ class GPT4VisionOAI:
                 base64_image = self.encode_image(image)  
                 content.append(self.get_base64_payload(base64_image, detail=detail))  
   
+        request_options = {}
+        if self.is_qwen:
+            request_options["extra_body"] = {
+                "chat_template_kwargs": {"enable_thinking": enable_thinking}
+            }
+            if enable_thinking and thinking_token_budget is not None:
+                request_options["extra_body"]["thinking_token_budget"] = (
+                    thinking_token_budget
+                )
+
         response = self.client.chat.completions.create(  
             # model="gpt-4-vision-preview",  
             model=self.model,  
@@ -87,7 +105,8 @@ class GPT4VisionOAI:
                 }  
             ],  
             max_tokens=max_tokens,
-            temperature=temperature
+            temperature=temperature,
+            **request_options,
         )  
   
         # return response.choices[0].message.content

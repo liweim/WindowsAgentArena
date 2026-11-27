@@ -11,7 +11,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 107.77,
-  "instruction": "I cannot reliably read the visual details in this material. Use the original FDA Nutrition Facts label image opened on Microsoft Edge and save `answer.txt` on the Desktop. Write four labeled lines in this order: serving size, calories, sodium, and added sugars.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI cannot reliably read the visual details in this material. Use the original FDA Nutrition Facts label image opened on Microsoft Edge and save `answer.txt` on the Desktop. Write four labeled lines in this order: serving size, calories, sodium, and added sugars.",
   "source": "https://www.fda.gov/files/nutrition-facts-label-download-image2.jpg",
   "gt_steps": [
     "Open Notepad.",
@@ -112,6 +112,14 @@
           }
         ]
       }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
     }
   },
   "proxy": false,

@@ -16,12 +16,38 @@ with open("./settings.json", "r") as file:
 time_limit = data["time_limit"]
 
 def run_single_example(agent, env, example, max_steps, instruction, args, example_result_dir, scores):
+    recording = False
+    if args.record:
+        env.controller.start_recording()
+        recording = True
+
+    try:
+        return _run_single_example(
+            agent,
+            env,
+            example,
+            max_steps,
+            instruction,
+            args,
+            example_result_dir,
+            scores,
+        )
+    finally:
+        if recording:
+            try:
+                env.controller.end_recording(
+                    os.path.join(example_result_dir, "recording.mp4")
+                )
+            except Exception:
+                logger.exception("Failed to stop task recording")
+
+
+def _run_single_example(agent, env, example, max_steps, instruction, args, example_result_dir, scores):
     agent.reset()
     obs = env.reset(task_config=example)
     done = False
     step_idx = 0
 
-    #env.controller.start_recording()
     start_time = datetime.datetime.now()
     
     # Initialize recorder, which will save the trajectory as a JSON & HTML in {example_result_dir}/traj.(jsonl,html)
@@ -108,4 +134,3 @@ def run_single_example(agent, env, example, max_steps, instruction, args, exampl
     
     # Record final results
     recorder.record_end(result, start_time)
-    # env.controller.end_recording(os.path.join(example_result_dir, "recording.mp4"))

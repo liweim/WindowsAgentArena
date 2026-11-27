@@ -369,10 +369,16 @@ class DesktopEnv(gym.Env):
             "task_outcome": float(task_outcome),
             "access_requirement": float(access_requirement),
             "success_rate": float(success_rate),
+            "full_success": float(success_rate),
             "requirement_relation": relation,
         }
 
-    def evaluate(self):
+    def _evaluation_result(self, success_rate, return_details):
+        if return_details:
+            return dict(self.last_evaluation)
+        return float(success_rate)
+
+    def evaluate(self, return_details=False):
         """Evaluate task success and retain accessibility component scores."""
 
         logger.info(
@@ -385,7 +391,7 @@ class DesktopEnv(gym.Env):
         if self.evaluator['func'] == "infeasible":
             success_rate = 1.0 if len(self.action_history) > 0 and self.action_history[-1] == "FAIL" else 0.0
             self._set_evaluation_breakdown([success_rate], success_rate)
-            return success_rate
+            return self._evaluation_result(success_rate, return_details)
 
         # Ordinary tasks are scored from the final VM state, regardless of the
         # agent's termination signal. Runners also append FAIL on timeouts, and
@@ -415,18 +421,18 @@ class DesktopEnv(gym.Env):
 
             success_rate = self._aggregate_metric_values(primitive_values, self.metric_conj)
             self._set_evaluation_breakdown(primitive_values, success_rate)
-            return success_rate
+            return self._evaluation_result(success_rate, return_details)
 
         try:
             result_state = self.result_getter(self, self.evaluator["result"])
         except FileNotFoundError:
             logger.error("File not found!")
             self._set_evaluation_breakdown([0.0], 0.0)
-            return 0.0
+            return self._evaluation_result(0.0, return_details)
         except Exception as exc:
             logger.error("An unexpected error occurred: %s", exc)
             self._set_evaluation_breakdown([0.0], 0.0)
-            return 0.0
+            return self._evaluation_result(0.0, return_details)
 
         expected_state = self.expected_getter(self, self.evaluator["expected"]) if "expected" in self.evaluator else None
         value = self.metric(
@@ -440,7 +446,7 @@ class DesktopEnv(gym.Env):
             value = 0.0
         success_rate = float(value)
         self._set_evaluation_breakdown([success_rate], success_rate)
-        return success_rate
+        return self._evaluation_result(success_rate, return_details)
 
     def render(self, mode='rgb_array'):
         if mode == 'rgb_array':

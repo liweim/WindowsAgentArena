@@ -12,7 +12,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 196.72,
-  "instruction": "I want this document to remain accessible to readers who cannot see its images. Add descriptive alternative text to the image in the provided `information-image_to_text_cat.docx` file so it describes the image, then save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI want this document to remain accessible to readers who cannot see its images. Add descriptive alternative text to the image in the provided `information-image_to_text_cat.docx` file so it describes the image, then save the document.",
   "source": "synthetic",
   "gt_steps": [
     "Select the image in information-image_to_text_cat.docx.",
@@ -71,6 +71,14 @@
           ]
         ]
       }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
     }
   },
   "proxy": false,

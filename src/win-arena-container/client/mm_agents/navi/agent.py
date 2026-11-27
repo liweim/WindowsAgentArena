@@ -80,6 +80,9 @@ class NaviAgent:
             auto_window_maximize = False,
             use_last_screen = True,
             temperature: float = 0.5,
+            max_tokens: int = 4096,
+            enable_thinking: bool = True,
+            thinking_token_budget = None,
     ):
         self.action_space = "code_block"
         self.server = server
@@ -115,7 +118,14 @@ class NaviAgent:
             from mm_agents.navi.gpt.phi3_planner import Phi3_Planner
             self.gpt4v_planner = Phi3_Planner(server='azure',model='phi3-v',temperature=temperature)
         else:
-            self.gpt4v_planner = GPT4V_Planner(server=self.server, model=self.model, temperature=temperature)
+            self.gpt4v_planner = GPT4V_Planner(
+                server=self.server,
+                model=self.model,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                enable_thinking=enable_thinking,
+                thinking_token_budget=thinking_token_budget,
+            )
             if use_last_screen:
                 self.gpt4v_planner.system_prompt = planner_messages.planning_system_message_shortened_previmg
         
@@ -400,6 +410,21 @@ class NaviAgent:
             # send to gpt
             logger.info("Thinking...")
             plan_result = self.gpt4v_planner.plan(image_prompts, user_question)
+
+        if not isinstance(plan_result, str) or not plan_result.strip():
+            logger.warning(
+                "Planner returned no textual plan (type=%s); waiting and retrying on the next step",
+                type(plan_result).__name__,
+            )
+            logs['planner_error'] = (
+                f"Planner returned no textual plan (type={type(plan_result).__name__})"
+            )
+            plan_result = """```python
+# No textual planner response; retry on the next observation.
+```
+```decision
+WAIT
+```"""
 
         logs['plan_result'] = plan_result
 

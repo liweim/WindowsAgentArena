@@ -13,6 +13,9 @@ from typing import Dict, Optional
 logger = logging.getLogger("desktopenv.experiment")
 
 AGENT_ALIASES = {
+    "osworld": "prompt",
+    "osworld-prompt": "prompt",
+    "prompt_agent": "prompt",
     "agent-s3": "agents3",
     "agent_s3": "agents3",
     "s3": "agents3",
@@ -23,17 +26,22 @@ AGENT_ALIASES = {
     "local_lstc2": "locallstc2",
     "tars_agent": "tars",
     "os-symphony": "os_symphony",
+    "os-symphony-issue-1-fix-2": "os_symphony_issue_1_fix_2",
+    "os-symphony-issue-1-fix-1": "os_symphony_issue_1_fix_1",
+    "os-symphony-issue-1-fix": "os_symphony_issue_1_fix",
     "os-symphony-fix": "os_symphony_fix",
+    "os-symphony-qwen": "os_symphony_qwen",
 }
-STEP_AGENT_NAMES = frozenset({"gta1", "agents3"})
+STEP_AGENT_NAMES = frozenset({"prompt", "gta1", "agents3"})
 FRAMEWORK_AGENT_NAMES = frozenset(
-    {"locallstc", "locallstc2", "hisa", "coact", "tars", "os_symphony", "os_symphony_fix"}
+    {"locallstc", "locallstc2", "hisa", "coact", "tars", "os_symphony", "os_symphony_fix", "os_symphony_issue_1_fix", "os_symphony_issue_1_fix_1", "os_symphony_issue_1_fix_2", "os_symphony_qwen"}
 )
 SUPPORTED_AGENT_NAMES = frozenset(
     {"navi", "claude"} | STEP_AGENT_NAMES | FRAMEWORK_AGENT_NAMES
 )
 LEGACY_NAVI_DEFAULT_MODEL = "gpt-4-vision-preview"
 FRAMEWORK_DEFAULT_MODELS = {
+    "prompt": "qwen3.8-27b",
     "gta1": "qwen3.8-27b",
     "agents3": "qwen3.8-27b",
     "hisa": "qwen3.8-27b",
@@ -41,7 +49,11 @@ FRAMEWORK_DEFAULT_MODELS = {
     "locallstc2": "qwen3.8-27b",
     "tars": "qwen3.8-27b",
     "os_symphony": "qwen3.8-27b",
+    "os_symphony_issue_1_fix": "qwen3.8-27b",
+    "os_symphony_issue_1_fix_1": "qwen3.8-27b",
+    "os_symphony_issue_1_fix_2": "qwen3.8-27b",
     "os_symphony_fix": "qwen3.8-27b",
+    "os_symphony_qwen": "qwen3.8-27b",
 }
 
 
@@ -78,14 +90,15 @@ def prepare_framework_args(args) -> None:
                 args.agent_name,
                 args.action_space,
             )
-        if args.observation_type != "screenshot":
+        if args.agent_name != "prompt" and args.observation_type != "screenshot":
             logger.warning(
                 "%s requires screenshot observations; overriding --observation_type=%s",
                 args.agent_name,
                 args.observation_type,
             )
         args.action_space = "pyautogui"
-        args.observation_type = "screenshot"
+        if args.agent_name != "prompt":
+            args.observation_type = "screenshot"
 
     # run_single_example uses these attributes for all step-based agents.
     args.method = args.agent_name
@@ -107,6 +120,28 @@ def _infer_provider(model_name: str, explicit_provider: Optional[str], default: 
 
 def build_step_agent(args, env):
     """Build an agent that follows the standard ``reset/predict`` protocol."""
+    if args.agent_name == "prompt":
+        from mm_agents.agent import PromptAgent
+
+        return PromptAgent(
+            platform="windows",
+            model=args.model,
+            max_tokens=args.max_tokens,
+            top_p=args.top_p,
+            top_k=args.top_k,
+            temperature=args.temperature,
+            seed=args.seed,
+            action_space=args.action_space,
+            observation_type=args.observation_type,
+            max_trajectory_length=args.max_trajectory_length,
+            a11y_tree_max_tokens=args.a11y_tree_max_tokens,
+            client_password=args.client_password,
+            enable_thinking=args.enable_thinking,
+            preserve_thinking=args.preserve_thinking,
+            thinking_token_budget=args.thinking_token_budget,
+            reasoning_effort=args.reasoning_effort,
+        )
+
     if args.agent_name == "gta1":
         from mm_agents.gta1.main import GTA1Agent
 
@@ -178,22 +213,6 @@ def build_step_agent(args, env):
     raise ValueError("{} is not a step-based agent".format(args.agent_name))
 
 
-def build_additional_context(args, example: Dict) -> str:
-    if not args.rag:
-        return ""
-
-    from mm_agents.utils import build_additional_contexts
-
-    config_path = example.get("__task_config_path", "")
-    return build_additional_contexts(
-        example_dir=os.path.dirname(config_path),
-        summarize_rag=args.summarize_rag,
-        use_rag=True,
-        rag_topk=args.rag_topk,
-        rag_filename=args.rag_filename,
-    )
-
-
 def run_step_agent_example(
     agent,
     env,
@@ -202,10 +221,9 @@ def run_step_agent_example(
     example_result_dir,
     scores,
 ):
-    """Run GTA1 or Agent-S3 through their shared execution loop."""
+    """Run a step-based agent through the shared execution loop."""
     from mm_agents.run_single import run_single_example
 
-    additional_context = build_additional_context(args, example)
     score_count = len(scores)
     run_single_example(
         agent,
@@ -213,7 +231,7 @@ def run_step_agent_example(
         example,
         args.max_steps,
         example["instruction"],
-        additional_context,
+        "",
         args,
         example_result_dir,
         scores,
@@ -221,7 +239,7 @@ def run_step_agent_example(
     return scores[-1] if len(scores) > score_count else 0.0
 
 
-def _run_locallstc(env, example, args, example_result_dir) -> float:
+def _run_locallstc(env, example, args, example_result_dir) -> Optional[float]:
     if args.agent_name == "locallstc2":
         from mm_agents.locallstc2.main import LocalLSTC
     elif args.agent_name == "locallstc":
@@ -251,6 +269,11 @@ def _run_locallstc(env, example, args, example_result_dir) -> float:
             "wo_ps": args.wo_ps,
             "wo_sa": args.wo_sa,
             "wo_sr": args.wo_sr,
+            "gui_only": args.gui_only,
+            "react": getattr(args, "react", False),
+            "react_max_trajectory_length": getattr(
+                args, "react_max_trajectory_length", 3
+            ),
             "wo_think": args.wo_think,
         }
 
@@ -280,13 +303,11 @@ def _run_locallstc(env, example, args, example_result_dir) -> float:
         top_k=args.top_k,
         **agent_options,
     )
-    return framework.execute_task(
-        example, additional_context=build_additional_context(args, example)
-    )
+    return framework.execute_task(example)
 
 
-def _run_hisa(env, example, args, example_result_dir) -> float:
-    from mm_agents.hisa.main import HiSA
+def _run_hisa(env, example, args, example_result_dir) -> Optional[float]:
+    from mm_agents.hisa.main import HiSA, default_pattern_namespace
 
     model = args.global_planner_model or args.model
     framework = HiSA(
@@ -303,6 +324,10 @@ def _run_hisa(env, example, args, example_result_dir) -> float:
         record=args.record,
         wo_pattern=args.wo_pattern,
         pattern_dir=args.pattern_dir,
+        pattern_namespace=(
+            getattr(args, "pattern_namespace", None)
+            or default_pattern_namespace(args.result_dir)
+        ),
         use_qdrant_server=args.use_qdrant_server,
         qdrant_server_url=args.qdrant_server_url,
         wo_roi=args.wo_roi,
@@ -314,9 +339,7 @@ def _run_hisa(env, example, args, example_result_dir) -> float:
         sliding_window_size=args.sliding_window_size,
         thinking_token_budget=args.thinking_token_budget,
     )
-    return framework.execute_task(
-        example, additional_context=build_additional_context(args, example)
-    )
+    return framework.execute_task(example)
 
 
 def _run_coact(env, example, args, example_result_dir) -> float:
@@ -347,10 +370,6 @@ def _run_coact(env, example, args, example_result_dir) -> float:
         sleep_after_execution=args.sleep_after_execution,
         config_path=args.oai_config_path,
         client_password=args.client_password,
-        summarize_rag=args.summarize_rag,
-        rag=args.rag,
-        rag_topk=args.rag_topk,
-        rag_filename=args.rag_filename,
         headless=args.headless,
         logger=logger,
         reset_delay=args.coact_reset_delay,
@@ -386,7 +405,7 @@ def run_framework_example(
     args,
     example_result_dir,
     scores,
-) -> float:
+) -> Optional[float]:
     """Run a framework that owns its complete task execution loop."""
     if args.agent_name in {"locallstc", "locallstc2"}:
         score = _run_locallstc(env, example, args, example_result_dir)
@@ -396,6 +415,22 @@ def run_framework_example(
         score = _run_coact(env, example, args, example_result_dir)
     elif args.agent_name == "tars":
         score = _run_tars(env, example, args, example_result_dir)
+    elif args.agent_name == "os_symphony_qwen":
+        from mm_agents.os_symphony_qwen.main import run_task
+
+        score = run_task(env, example, args, example_result_dir)
+    elif args.agent_name == "os_symphony_issue_1_fix_2":
+        from mm_agents.os_symphony_issue_1_fix_2.main import run_task
+
+        score = run_task(env, example, args, example_result_dir)
+    elif args.agent_name == "os_symphony_issue_1_fix_1":
+        from mm_agents.os_symphony_issue_1_fix_1.main import run_task
+
+        score = run_task(env, example, args, example_result_dir)
+    elif args.agent_name == "os_symphony_issue_1_fix":
+        from mm_agents.os_symphony_issue_1_fix.main import run_task
+
+        score = run_task(env, example, args, example_result_dir)
     elif args.agent_name == "os_symphony_fix":
         from mm_agents.os_symphony_fix.main import run_task
 
@@ -406,6 +441,13 @@ def run_framework_example(
         score = run_task(env, example, args, example_result_dir)
     else:
         raise ValueError("{} is not a framework agent".format(args.agent_name))
+
+    if score is None:
+        logger.error(
+            "Framework task %s ended with an unscored runtime error",
+            example.get("id") or example.get("task_id") or "",
+        )
+        return None
 
     write_evaluation_to_execution_log(
         env,

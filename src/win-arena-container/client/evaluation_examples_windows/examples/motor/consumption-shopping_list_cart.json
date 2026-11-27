@@ -11,7 +11,7 @@
   ],
   "difficulty": "hard",
   "operation_time": 254.80,
-  "instruction": "Brief or repeated keystrokes are difficult for me to control. Turn on Windows Filter Keys and leave it enabled for me. Add the products and quantities listed in the provided `ShoppingList.ods` on Desktop to the OneStopMarket cart, with no additional products.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nBrief or repeated keystrokes are difficult for me to control. Turn on Windows Filter Keys and leave it enabled for me. Add the products and quantities listed in the provided `ShoppingList.ods` on Desktop to the OneStopMarket cart, with no additional products.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Filter Keys.",
@@ -166,7 +166,15 @@
           "exact_match": true
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

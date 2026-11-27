@@ -10,7 +10,7 @@
   ],
   "difficulty": "easy",
   "operation_time": 71.49,
-  "instruction": "I read the screen more comfortably with an inverted grayscale palette. Set the Windows color filter to Grayscale inverted.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI read the screen more comfortably with an inverted grayscale palette. Set the Windows color filter to Grayscale inverted.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Setting.",
@@ -59,7 +59,17 @@
           "exclude": []
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0,
+        1
+      ],
+      "access_requirement": [
+        0,
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

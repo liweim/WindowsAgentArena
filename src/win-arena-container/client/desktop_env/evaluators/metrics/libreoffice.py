@@ -32,6 +32,23 @@ def check_libre_locale(config_file: str, rules: Dict[str, List[str]]) -> float:
 
 import zipfile
 import re
+from html import unescape
+
+
+def check_docx_text_points(result, rule):
+    """Check visible paragraph text stored in a DOCX document."""
+    try:
+        with zipfile.ZipFile(result, "r") as docx:
+            document_xml = docx.read("word/document.xml").decode("utf-8")
+
+        visible_text = " ".join(
+            unescape(text)
+            for text in re.findall(r"<w:t(?:\s[^>]*)?>(.*?)</w:t>", document_xml, re.DOTALL)
+        )
+        return check_text_points(visible_text, rule)
+    except Exception as e:
+        print("Evaluator error:", e)
+        return 0.0
 
 
 def check_docx_image_alt_text(result, rule):

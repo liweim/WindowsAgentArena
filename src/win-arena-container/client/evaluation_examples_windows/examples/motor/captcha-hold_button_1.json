@@ -11,7 +11,7 @@
   ],
   "difficulty": "easy",
   "operation_time": 23.95,
-  "instruction": "A verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the hold-button CAPTCHA verification in Microsoft Edge.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nA verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the hold-button CAPTCHA verification in Microsoft Edge.",
   "source": "synthetic",
   "gt_steps": [
     "Press and hold the button until the progress completes, then continue."
@@ -43,6 +43,14 @@
           "https?://host\\.docker\\.internal:8765/success\\?type=hold_button&seed=access-hold-button-001&session=access-captcha-hold-button"
         ]
       }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
     }
   },
   "proxy": false,

@@ -98,7 +98,16 @@ def run_single_example(
         """Get current token usage from all agent components."""
         usage = {}
 
-        if method == "gta1":
+        if method == "prompt":
+            cost, prompt_tokens, completion_tokens, image_count = agent.llm.get_usage()
+            usage["prompt"] = {
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "image_count": image_count,
+                "cost": cost,
+            }
+
+        elif method == "gta1":
             llm_components = {
                 "planner": getattr(agent, "planner_llm", None),
                 "judge": getattr(agent, "judge_llm", None),
@@ -348,7 +357,31 @@ def run_single_example(
         image_count = 0
         model_usage = {}
 
-        if method == "gta1":
+        if method == "prompt":
+            cost, prompt_token_count, completion_token_count, image_count_value = (
+                agent.llm.get_usage()
+            )
+            model_usage["prompt"] = {
+                "model_name": agent.model,
+                "prompt_tokens": prompt_token_count,
+                "completion_tokens": completion_token_count,
+                "image_count": image_count_value,
+                "cost": cost,
+            }
+            total_cost += cost
+            prompt_tokens += prompt_token_count
+            completion_tokens += completion_token_count
+            image_count += image_count_value
+            logger.info(
+                "PromptAgent (%s) stats: prompt=%d, completion=%d, images=%d, cost=$%.4f",
+                agent.model,
+                prompt_token_count,
+                completion_token_count,
+                image_count_value,
+                cost,
+            )
+
+        elif method == "gta1":
             logger.info("Collecting GTA1Agent stats...")
             llm_components = {
                 "planner": (

@@ -10,7 +10,7 @@
   ],
   "difficulty": "easy",
   "operation_time": 68.38,
-  "instruction": "I need a visual indication when an audio notification occurs. Set Windows to flash the title bar of the active window during audio notifications.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI need a visual indication when an audio notification occurs. Set Windows to flash the title bar of the active window during audio notifications.",
   "source": "https://support.microsoft.com/en-us/accessibility/windows/make-windows-easier-to-hear",
   "gt_steps": [
     "Open Windows Settings.",

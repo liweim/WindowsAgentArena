@@ -7,7 +7,7 @@ when_to_use: Load when the planner should interact through the visible GUI
 
 # Skill: GUI Interaction
 
-- Use this skill when the visible interface is the main source of truth or when shell-side edits are brittle.
+- Use this skill when the visible interface is the main source of truth.
 - Prefer short, purposeful `gui_action` sequences over one-click micro-steps when the sequence is stable.
 - You may put multiple `pyautogui` statements in one `actions` item only when they form one stable, atomic GUI interaction. The executor will parse them one by one, ground each mouse-position action before executing it, and use a fresh screenshot before the next sub-action.
 - For mouse-position actions, put the target description in Python `# comments` inside the action string.

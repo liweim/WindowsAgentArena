@@ -12,8 +12,10 @@ class CalcTools:
     resolver = localContext.ServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", localContext)
     ctx = resolver.resolve("uno:socket,host=localhost,port=2002;urp;StarOffice.ComponentContext")
     desktop = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
-    doc = desktop.getCurrentComponent()
-    sheet = doc.CurrentController.ActiveSheet
+    # The active component can temporarily be a dialog or an embedded chart.
+    # api.py resolves and injects the actual Calc document before each call.
+    doc = None
+    sheet = None
     ret = ""
 
     @classmethod
@@ -323,8 +325,11 @@ class CalcTools:
             return False
         for i, value in enumerate(data):
             cell = cls.sheet.getCellByPosition(column_index, i + start_index - 1)
-            if type(value) == float and value.is_integer():
-                cell.setNumber(int(value))
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                # UNO spreadsheet cells expose setValue(double), not
+                # setNumber(). Keep numeric inputs numeric so dates and other
+                # formatted values retain the cell's number format.
+                cell.setValue(float(value))
             else:
                 cell.setString(str(value))
         cls.ret = "Success"

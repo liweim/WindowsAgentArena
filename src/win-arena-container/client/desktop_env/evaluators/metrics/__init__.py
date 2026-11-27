@@ -116,6 +116,7 @@ from .gimp import (
 )
 from .libreoffice import (
     check_libre_locale,
+    check_docx_text_points,
     check_docx_image_alt_text
 )
 from .others import compare_epub, check_mp3_meta

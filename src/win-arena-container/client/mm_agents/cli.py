@@ -127,17 +127,6 @@ def _add_common_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--diff_lvl", "--diff-lvl", default="normal")
 
 
-def _add_context_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--rag", action="store_true")
-    parser.add_argument("--summarize_rag", "--summarize-rag", action="store_true")
-    parser.add_argument("--rag_topk", "--rag-topk", type=int, default=4)
-    parser.add_argument(
-        "--rag_filename",
-        "--rag-filename",
-        default="retrieved_chunk_size_512_chunk_overlap_20_topk_4_embed_bge-large-en-v1.5.txt",
-    )
-
-
 def _add_standalone_environment_options(
     parser: argparse.ArgumentParser,
     *,
@@ -163,7 +152,6 @@ def _add_standalone_environment_options(
 
 def _add_gta1_options(parser: argparse.ArgumentParser) -> None:
     _add_standalone_environment_options(parser)
-    _add_context_options(parser)
     parser.add_argument("--client_password", "--client-password", default="password")
     parser.add_argument(
         "--thinking_token_budget", "--thinking-token-budget", type=int, default=None
@@ -182,9 +170,52 @@ def _add_gta1_options(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_prompt_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--client_password", "--client-password", default="password")
+    parser.add_argument(
+        "--a11y_tree_max_tokens", "--a11y-tree-max-tokens", type=int, default=10000
+    )
+    parser.add_argument(
+        "--thinking_token_budget", "--thinking-token-budget", type=int, default=None
+    )
+    parser.add_argument(
+        "--enable_thinking", "--enable-thinking", nargs="?", const=True,
+        type=_parse_bool, default=True,
+    )
+    parser.add_argument(
+        "--preserve_thinking", "--preserve-thinking", nargs="?", const=True,
+        type=_parse_bool, default=False,
+    )
+    parser.add_argument(
+        "--reasoning_effort", "--reasoning-effort",
+        choices=("xhigh", "medium", "low"), default=None,
+    )
+    parser.set_defaults(
+        action_space="pyautogui",
+        observation_type="screenshot",
+        screen_width=1280,
+        screen_height=800,
+        sleep_after_execution=0.5,
+        model="qwen3.8-27b",
+        max_tokens=4096,
+        result_dir="./results/prompt_qwen3.8-27b",
+    )
+
+
+def _add_navi_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--enable_thinking", "--enable-thinking", nargs="?", const=True,
+        type=_parse_bool, default=True,
+    )
+    parser.add_argument(
+        "--thinking_token_budget", "--thinking-token-budget", type=int,
+        default=4096,
+    )
+    parser.set_defaults(max_tokens=8192)
+
+
 def _add_agents3_options(parser: argparse.ArgumentParser) -> None:
     _add_standalone_environment_options(parser, provider=True)
-    _add_context_options(parser)
     parser.add_argument("--ground_model", "--ground-model", required=True)
     parser.add_argument(
         "--thinking_token_budget", "--thinking-token-budget", type=int, default=None
@@ -249,7 +280,6 @@ def _add_locallstc_options(
     include_wo_roi: bool = True,
 ) -> None:
     _add_standalone_environment_options(parser, provider=True)
-    _add_context_options(parser)
     _add_planner_options(parser, include_wo_roi=include_wo_roi)
     parser.add_argument(
         "--guest_platform",
@@ -274,6 +304,7 @@ def _add_locallstc_options(
             "wo_ps",
             "wo_sa",
             "wo_sr",
+            "gui_only",
             "wo_think",
         ]
         if include_wo_fv:
@@ -284,6 +315,18 @@ def _add_locallstc_options(
                 "--{}".format(option.replace("_", "-")),
                 action="store_true",
             )
+        parser.add_argument(
+            "--react",
+            action="store_true",
+            help="Use the OSWorld PromptAgent-style single-action ReAct ablation",
+        )
+        parser.add_argument(
+            "--react_max_trajectory_length",
+            "--react-max-trajectory-length",
+            type=int,
+            default=3,
+            help="Number of prior ReAct observation/action turns to retain (default: 3)",
+        )
     parser.add_argument(
         "--thinking_token_budget", "--thinking-token-budget", type=int, default=None
     )
@@ -346,11 +389,16 @@ def _add_locallstc2_options(parser: argparse.ArgumentParser) -> None:
 
 def _add_hisa_options(parser: argparse.ArgumentParser) -> None:
     _add_standalone_environment_options(parser, provider=True)
-    _add_context_options(parser)
     _add_planner_options(parser)
     parser.add_argument("--vm_ram", "--vm-ram", default="4G")
     parser.add_argument("--wo_pattern", "--wo-pattern", action="store_true")
     parser.add_argument("--pattern_dir", "--pattern-dir", default="./qdrant_storage")
+    parser.add_argument(
+        "--pattern_namespace",
+        "--pattern-namespace",
+        default=None,
+        help="Pattern collection namespace (defaults to a stable ID derived from result_dir)",
+    )
     parser.add_argument(
         "--use_qdrant_server", "--use-qdrant-server", action="store_true"
     )
@@ -381,7 +429,6 @@ def _add_hisa_options(parser: argparse.ArgumentParser) -> None:
 
 def _add_coact_options(parser: argparse.ArgumentParser) -> None:
     _add_standalone_environment_options(parser)
-    _add_context_options(parser)
     parser.add_argument("--client_password", "--client-password", default="password")
     parser.add_argument(
         "--thinking_token_budget", "--thinking-token-budget", type=int, default=None
@@ -477,8 +524,28 @@ def _add_os_symphony_options(parser: argparse.ArgumentParser) -> None:
                         result_dir="./results/os_symphony")
 
 
+def _add_os_symphony_issue_1_fix_1_options(parser: argparse.ArgumentParser) -> None:
+    _add_os_symphony_options(parser)
+    parser.set_defaults(result_dir="./results/os_symphony_issue_1_fix_1")
+
+
+def _add_os_symphony_issue_1_fix_2_options(parser: argparse.ArgumentParser) -> None:
+    _add_os_symphony_options(parser)
+    parser.set_defaults(result_dir="./results/os_symphony_issue_1_fix_2")
+
+
+def _add_os_symphony_qwen_options(parser: argparse.ArgumentParser) -> None:
+    _add_os_symphony_options(parser)
+    for action in parser._actions:
+        if action.dest == "symphony_grounder_model":
+            action.choices = ["qwen3.8-27b"]
+    parser.set_defaults(symphony_grounder_model="qwen3.8-27b",
+                        result_dir="./results/os_symphony_qwen")
+
+
 METHOD_CONFIGURERS: Dict[str, Optional[ParserConfigurer]] = {
-    "navi": None,
+    "prompt": _add_prompt_options,
+    "navi": _add_navi_options,
     "claude": None,
     "gta1": _add_gta1_options,
     "agents3": _add_agents3_options,
@@ -488,12 +555,29 @@ METHOD_CONFIGURERS: Dict[str, Optional[ParserConfigurer]] = {
     "coact": _add_coact_options,
     "tars": _add_tars_options,
     "os_symphony": _add_os_symphony_options,
+    "os_symphony_issue_1_fix": _add_os_symphony_options,
+    "os_symphony_issue_1_fix_1": _add_os_symphony_issue_1_fix_1_options,
+    "os_symphony_issue_1_fix_2": _add_os_symphony_issue_1_fix_2_options,
     "os_symphony_fix": _add_os_symphony_options,
+    "os_symphony_qwen": _add_os_symphony_qwen_options,
 }
 
 
 def _validate_method_options(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
-    if args.agent_name in {"os_symphony", "os_symphony_fix"}:
+    if args.agent_name == "navi":
+        if args.max_tokens <= 0:
+            parser.error("Navi's --max-tokens must be positive")
+        if args.enable_thinking and not (
+            0 < args.thinking_token_budget < args.max_tokens
+        ):
+            parser.error(
+                "Navi's --thinking-token-budget must be positive and smaller "
+                "than --max-tokens"
+            )
+
+    if args.agent_name in {"os_symphony", "os_symphony_fix", "os_symphony_issue_1_fix", "os_symphony_issue_1_fix_1", "os_symphony_issue_1_fix_2", "os_symphony_qwen"}:
+        if args.agent_name == "os_symphony_qwen" and args.symphony_grounding_space != "normalized":
+            parser.error("Qwen grounding requires --symphony-grounding-space normalized")
         if args.symphony_search_mode == "linux" and not (
                 args.symphony_search_url and args.symphony_search_token_file):
             parser.error("Linux search mode requires --symphony-search-url and --symphony-search-token-file")
@@ -530,6 +614,8 @@ def _validate_method_options(args: argparse.Namespace, parser: argparse.Argument
                 "wo_ps",
                 "wo_sa",
                 "wo_sr",
+                "react",
+                "gui_only",
             )
             if getattr(args, name, False)
         ]
@@ -538,6 +624,8 @@ def _validate_method_options(args: argparse.Namespace, parser: argparse.Argument
                 "LocalLSTC ablation flags are mutually exclusive except "
                 "--wo_l2s and --wo_s2l."
             )
+        if args.react_max_trajectory_length < 0:
+            parser.error("--react-max-trajectory-length must be nonnegative")
 
     if args.agent_name == "tars":
         if args.max_steps <= 0:

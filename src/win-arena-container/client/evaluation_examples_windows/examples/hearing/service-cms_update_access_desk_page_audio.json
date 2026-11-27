@@ -10,7 +10,7 @@
   ],
   "difficulty": "hard",
   "operation_time": 248.14,
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Read the website service recording on the Desktop, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Read the website service recording on the Desktop, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
   "source": "synthetic",
   "transcript": "Website service update. The page titled Customer Support Schedule Draft needs to be published as Access Desk Hours. The desk is open Monday through Friday from 8 AM to 6 PM, Saturday from 9 AM to 1 PM, and is closed Sunday.",
   "gt_steps": [

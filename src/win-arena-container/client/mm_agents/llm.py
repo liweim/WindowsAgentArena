@@ -17,13 +17,15 @@ from io import BytesIO
 from mm_agents.utils import smart_resize, postprocess_action
 from typing import Callable
 
+DEFAULT_THINKING_TOKEN_BUDGET = 2048
+
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", None)
 # LOCAL_API_URL = "http://129.94.173.199:30001/v1"
 LOCAL_API_URL = os.getenv("LOCAL_API_URL", "http://localhost:30000/v1")
 # GTA1_API_URL = "http://129.94.173.199:1230/v1"
 GTA1_API_URL = os.getenv("GTA1_API_URL", "http://localhost:1234/v1")
-# UITARS_API_URL = "http://129.94.173.199:1235/v1"
-UITARS_API_URL = os.getenv("UITARS_API_URL", "http://localhost:1235/v1")
+UITARS_API_URL = "http://129.94.173.199:1235/v1"
+# UITARS_API_URL = os.getenv("UITARS_API_URL", "http://localhost:1235/v1")
 
 # Fix numpy import issue in CUDA environment
 os.environ["NUMPY_EXPERIMENTAL_ARRAY_FUNCTION"] = "0"
@@ -2055,7 +2057,7 @@ if __name__ == "__main__":
     # response = client(messages)
     # print(response)
 
-    client = AbstractLLM('gta1-7b')
+    client = AbstractLLM('uitars-1.5-7b')
     image = Image.open("/home/weimingli/projects/WindowsAgentArena/img/banner.png")
     messages = [
         {

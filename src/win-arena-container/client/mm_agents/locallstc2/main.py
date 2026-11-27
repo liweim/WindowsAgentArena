@@ -79,6 +79,8 @@ DEFAULT_JEV_API_INCLUDE_THRESHOLD = 0.1
 ALWAYS_AVAILABLE_API_DOMAINS = ("pdf",)
 GLOBAL_FACT_KEY_MAX_CHARS = 128
 GLOBAL_FACT_VALUE_MAX_CHARS = 1024
+GLOBAL_FACT_MAX_ITEMS = 8
+WO_JEV_MEMORY_HISTORY_LENGTH = 5
 VOLATILE_GLOBAL_FACT_KEY_TOKENS = (
     "caret",
     "clipboard",
@@ -95,10 +97,12 @@ VOLATILE_GLOBAL_FACT_KEY_TOKENS = (
 GLOBAL_FACT_PROMPT_EXTENSION = """
 
 Additional persistent-fact rules:
-- If this step discovered or changed information that may remain useful in later subgoals, append a GLOBAL section after the existing concise summary.
+- If this step directly observed or changed information that you are confident is correct and that may remain useful in later subgoals, append a GLOBAL section after the existing concise summary.
 - In GLOBAL, write one simple `key = value` fact per line. If there is nothing worth keeping globally, write `GLOBAL:\nNONE`.
-- GLOBAL is for persistent cross-subgoal information such as paths, sheet/range names, URLs, IDs, exact user constraints, unavailable capabilities, enabled features, and created objects.
+- GLOBAL is only for source-grounded, persistent cross-subgoal information such as exact paths, sheet/range names, URLs, IDs, exact user constraints, unavailable capabilities, enabled features, and created objects.
 - If the task requires exact wording, exact values, or an ordered list, persist the required content immediately when it is discovered. Use one stable semantic key per logical item and preserve the source text exactly without paraphrasing or normalization.
+- Record facts only when they are directly supported by the user instruction, successful tool output, or clear application state. Do not record guesses, tentative candidates, partially checked lists, derived conclusions that still require verification, or claims that a goal is complete.
+- Keep only the few facts that will matter after the current subgoal. Use at most 8 stable semantic keys, reuse an existing key when its value changes, and do not store the same value under multiple aliases.
 - Name facts for what the information means (for example, `target_line_1`), not for a temporary place where it happens to be stored (for example, `clipboard_content`).
 - Never persist volatile UI or runtime state such as clipboard contents, keyboard focus, selections, cursor position, scroll position, temporary dialogs, or momentary visibility. If such state contains task-required content, persist that content under a stable semantic key instead.
 - Do not put temporary observations or ordinary step details in GLOBAL.
@@ -299,6 +303,7 @@ class LocalLSTC:
         self.current_foreground_window_id = ""
         self.current_foreground_window_title = ""
         self.current_foreground_app = ""
+        self.instruction_api_domains: List[str] = []
         self.pending_api_image: Optional[bytes] = None
         self.pending_api_image_mime_type = "image/png"
 
@@ -367,8 +372,7 @@ class LocalLSTC:
         os.makedirs(base_dir, exist_ok=True)
         header = [
             "# Model Log",
-            f"task_id: {getattr(self, 'current_task_id', '')}",
-            f"related_apps: {', '.join(getattr(self, 'task_related_domains', []) or [])}",
+            f"observable_api_domains: {', '.join(self._get_effective_app_domains())}",
             f"created_at: {time.strftime('%Y-%m-%d %H:%M:%S')}",
             "",
         ]
@@ -506,52 +510,97 @@ class LocalLSTC:
         self._jev_memory_start_step = None
         self.pending_api_image_mime_type = "image/png"
 
-    def _extract_foreground_window_context(self) -> Tuple[str, str, str]:
-        if self.guest_platform in {"windows", "android"}:
-            return "", "", ""
+    @staticmethod
+    def _map_windows_foreground_app_to_api_domain(process_name: str, window_title: str) -> str:
+        """Map observable Windows foreground-window data to a registered API domain."""
+        process = os.path.basename(str(process_name or "")).strip().lower()
+        if process.endswith(".exe"):
+            process = process[:-4]
+        title = str(window_title or "").strip().lower()
 
+        direct_process_domains = {
+            "chrome": "google_chrome",
+            "code": "code",
+            "vlc": "vlc",
+        }
+        if process in direct_process_domains:
+            return direct_process_domains[process]
+
+        if process in {"soffice", "soffice.bin"}:
+            calc_hints = ("libreoffice calc", ".xlsx", ".xls", ".ods", ".csv")
+            impress_hints = ("libreoffice impress", ".pptx", ".ppt", ".odp")
+            writer_hints = ("libreoffice writer", ".docx", ".doc", ".odt", ".rtf")
+            if any(hint in title for hint in calc_hints):
+                return "libreoffice_calc"
+            if any(hint in title for hint in impress_hints):
+                return "libreoffice_impress"
+            if any(hint in title for hint in writer_hints):
+                return "libreoffice_writer"
+        return ""
+
+    def _extract_foreground_window_context(self) -> Tuple[str, str, str]:
+        """Read the active window directly from the Windows guest via Win32."""
         controller = getattr(self.env, "controller", None)
         execute_python = getattr(controller, "execute_python_command", None)
         if not callable(execute_python):
             return "", "", ""
 
-        apps_code = r"""import subprocess
-output = subprocess.run("wmctrl -lx", shell=True, capture_output=True, text=True).stdout.strip().splitlines()
-print(repr(output))
-"""
-        window_code = r"""import subprocess
-output = subprocess.run("wmctrl -a :ACTIVE: -v 2>&1 | grep 'Using window' | awk '{print $3}'", shell=True, capture_output=True, text=True).stdout.strip()
-print(output)
+        window_code = r"""import ctypes
+import json
+import os
+from ctypes import wintypes
+
+user32 = ctypes.windll.user32
+kernel32 = ctypes.windll.kernel32
+user32.GetForegroundWindow.restype = wintypes.HWND
+user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+kernel32.OpenProcess.restype = wintypes.HANDLE
+kernel32.QueryFullProcessImageNameW.argtypes = [
+    wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)
+]
+kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+hwnd = user32.GetForegroundWindow()
+result = {"window_id": str(int(hwnd or 0)), "title": "", "process_name": ""}
+if hwnd:
+    title_length = user32.GetWindowTextLengthW(hwnd)
+    title_buffer = ctypes.create_unicode_buffer(title_length + 1)
+    user32.GetWindowTextW(hwnd, title_buffer, len(title_buffer))
+    result["title"] = title_buffer.value
+
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    process_handle = kernel32.OpenProcess(0x1000, False, pid.value)
+    if process_handle:
+        try:
+            path_buffer = ctypes.create_unicode_buffer(32768)
+            path_length = wintypes.DWORD(len(path_buffer))
+            if kernel32.QueryFullProcessImageNameW(
+                process_handle, 0, path_buffer, ctypes.byref(path_length)
+            ):
+                result["process_name"] = os.path.basename(path_buffer.value)
+        finally:
+            kernel32.CloseHandle(process_handle)
+print(json.dumps(result, ensure_ascii=False))
 """
         try:
-            apps_result = execute_python(apps_code) or {}
-            raw_apps = str(apps_result.get("output", "") or "").strip()
-            window_lines = ast.literal_eval(raw_apps) if raw_apps else []
-            cur_result = execute_python(window_code) or {}
-            cur_window_id = str(cur_result.get("output", "") or "").strip()
+            result = execute_python(window_code) or {}
+            raw_output = str(result.get("output", "") or "").strip()
+            payload = json.loads(raw_output.splitlines()[-1]) if raw_output else {}
         except Exception as exc:
             self.logger.debug("Failed to query foreground window context: %s", exc)
             return "", "", ""
 
-        if not cur_window_id or not isinstance(window_lines, list):
-            return "", "", ""
-
-        for app in window_lines:
-            parts = str(app).split(maxsplit=4)
-            if len(parts) < 5 or parts[0] != cur_window_id or parts[1] != "0":
-                continue
-            raw_class = parts[2]
-            title = parts[4].strip()
-            app_name = ".".join(raw_class.split(".")[-(math.ceil(raw_class.count(".") / 2)):])
-            return cur_window_id, title, app_name
-        return cur_window_id, "", ""
+        window_id = str(payload.get("window_id", "") or "").strip()
+        title = str(payload.get("title", "") or "").strip()
+        process_name = str(payload.get("process_name", "") or "").strip()
+        app_domain = self._map_windows_foreground_app_to_api_domain(process_name, title)
+        return window_id, title, app_domain
 
     def _refresh_foreground_app_context(self) -> None:
-        if len(getattr(self, "task_related_domains", []) or []) <= 1:
-            self.current_foreground_window_id = ""
-            self.current_foreground_window_title = ""
-            self.current_foreground_app = ""
-            return
         window_id, window_title, app_name = self._extract_foreground_window_context()
         normalized_app = self._normalize_skill_domain(app_name)
         self.current_foreground_window_id = window_id
@@ -566,16 +615,17 @@ print(output)
             )
 
     def _get_dynamic_focus_domains(self) -> List[str]:
-        related_domains = self._extract_related_domains({"related_apps": getattr(self, "task_related_domains", [])})
-        if len(related_domains) <= 1:
-            return related_domains
+        instruction_domains = list(
+            getattr(self, "instruction_api_domains", []) or []
+        )
         foreground_app = self._normalize_skill_domain(getattr(self, "current_foreground_app", ""))
-        if foreground_app and foreground_app in related_domains:
+        if foreground_app:
             focused = [foreground_app]
-            if "os" in related_domains and foreground_app != "os":
-                focused.append("os")
+            for supplemental_domain in instruction_domains:
+                if supplemental_domain != foreground_app:
+                    focused.append(supplemental_domain)
             return focused
-        return related_domains
+        return instruction_domains
 
     def _set_active_recovery_feedback(self, feedback: str) -> str:
         text = str(feedback or "").strip()
@@ -703,22 +753,11 @@ print(output)
             self.logger.warning(f"Failed to load skill file {path}: {e}")
             return ""
 
-        metadata = {}
         body = raw
         if raw.startswith("---\n"):
             parts = raw.split("\n---\n", 1)
             if len(parts) == 2:
-                header, body = parts
-                for line in header.splitlines()[1:]:
-                    if ":" not in line:
-                        continue
-                    key, value = line.split(":", 1)
-                    metadata[key.strip().lower()] = value.strip()
-
-        skill_domain = metadata.get("domain", "").lower()
-        allowed_domains = self._get_allowed_skill_domains()
-        if skill_domain and skill_domain != "all" and skill_domain not in allowed_domains:
-            return ""
+                _, body = parts
         return body.strip()
 
     def _normalize_skill_domain(self, value: Any) -> str:
@@ -729,16 +768,9 @@ print(output)
     def _normalize_related_app(self, value: Any) -> str:
         return self._normalize_skill_domain(str(value or "").replace("-", "_"))
 
-    def _extract_related_domains(self, task_config: Dict) -> List[str]:
-        raw_related_apps = task_config.get("related_apps")
-        task_text = " ".join(
-            str(value or "")
-            for value in [
-                task_config.get("instruction"),
-                task_config.get("task"),
-                task_config.get("goal"),
-            ]
-        ).lower()
+    def _infer_instruction_api_domains(self, public_instruction: str) -> List[str]:
+        """Infer API domains only from text explicitly exposed to the agent."""
+        task_text = str(public_instruction or "").lower()
         should_add_google_drive = any(
             token in task_text
             for token in [
@@ -753,52 +785,17 @@ print(output)
                 "google slides",
             ]
         )
-        instruction = str(task_config.get("instruction") or "")
         should_add_audio = re.search(
             r"\b(?:recordings?|recorded|videos?|speech|spoken|voice|voicemails?)\b"
             r"|\baudio[\s-]+captcha\b|\blive[\s-]+captions?\b"
             r"|录音|视频|语音|音频验证码|实时字幕",
-            instruction,
+            str(public_instruction or ""),
             flags=re.IGNORECASE,
         ) is not None
-        if not raw_related_apps:
-            inferred_domains = []
-            if should_add_google_drive:
-                inferred_domains.append("google_drive")
-            if should_add_audio:
-                inferred_domains.append("audio")
-            return inferred_domains
-
-        if isinstance(raw_related_apps, (str, dict)):
-            candidates = [raw_related_apps]
-        elif isinstance(raw_related_apps, list):
-            candidates = raw_related_apps
-        else:
-            return []
-
         domains: List[str] = []
-        seen = set()
-        for item in candidates:
-            values: List[Any]
-            if isinstance(item, dict):
-                values = [
-                    item.get("domain"),
-                    item.get("app"),
-                    item.get("application"),
-                    item.get("name"),
-                    item.get("id"),
-                ]
-            else:
-                values = [item]
-
-            for value in values:
-                normalized = self._normalize_related_app(value)
-                if normalized and normalized not in seen:
-                    seen.add(normalized)
-                    domains.append(normalized)
-        if should_add_google_drive and "google_drive" not in seen:
+        if should_add_google_drive:
             domains.append("google_drive")
-        if should_add_audio and "audio" not in seen:
+        if should_add_audio:
             domains.append("audio")
         return domains
 
@@ -817,17 +814,10 @@ print(output)
                 domains.append(normalized)
         return domains
 
-    def _get_allowed_skill_domains(self) -> set:
-        return set(self._get_effective_app_domains())
-
     def _skill_file_exists(self, name: str) -> bool:
         if not name:
             return False
         return os.path.exists(os.path.join(self.skills_dir, name))
-
-    def _get_domain_skill_name(self) -> str:
-        app_domains = self._get_effective_app_domains()
-        return f"{app_domains[0]}.md" if app_domains else ""
 
     def _count_recent_nonprogress_steps(self, tool_type: Optional[str] = None, window: int = 3) -> int:
         count = 0
@@ -1182,23 +1172,6 @@ print(output)
                 sections.append(api_prompt)
         return sections
 
-    def _get_domain_skill_names_for_prompt(self) -> List[str]:
-        domain_skill_names: List[str] = []
-        for domain in self._get_effective_app_domains():
-            skill_name = f"{domain}.md"
-            if skill_name not in domain_skill_names:
-                domain_skill_names.append(skill_name)
-        return domain_skill_names
-
-    def _build_domain_planner_sections(self) -> List[str]:
-        if self.guest_platform == "android":
-            return []
-        sections: List[str] = []
-        for domain_skill_name in self._get_domain_skill_names_for_prompt():
-            if self._skill_file_exists(domain_skill_name):
-                sections.append(self._load_skill_text(domain_skill_name))
-        return sections
-
     def _build_recovery_planner_sections(self) -> List[str]:
         if self.guest_platform == "android":
             return []
@@ -1213,7 +1186,6 @@ print(output)
         sections = []
         sections.extend(self._build_base_planner_sections())
         sections.extend(self._build_action_channel_planner_sections(selected_api_methods))
-        sections.extend(self._build_domain_planner_sections())
         sections.extend(self._build_recovery_planner_sections())
         if self.direct_coordinate_grounding:
             sections.append(
@@ -1287,6 +1259,8 @@ print(output)
                             continue
                         key = key[:GLOBAL_FACT_KEY_MAX_CHARS]
                         normalized_key = re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_")
+                        if not normalized_key:
+                            continue
                         key_tokens = set(normalized_key.split("_"))
                         if key_tokens.intersection(VOLATILE_GLOBAL_FACT_KEY_TOKENS):
                             self.logger.info(
@@ -1295,12 +1269,82 @@ print(output)
                             )
                             continue
                         value = value[:GLOBAL_FACT_VALUE_MAX_CHARS]
-                        self.global_facts[key] = value
-                        self.logger.info("[global_fact] set %s=%s", key, value)
+                        self._store_global_fact(normalized_key, value)
             except Exception as exc:
                 self.logger.warning("Failed to parse optional GLOBAL facts: %s", exc)
         summary = re.sub(r"\s+", " ", text)
         return summary or "Step abstraction failed due to error."
+
+    def _store_global_fact(self, key: str, value: str) -> bool:
+        """Store one bounded, deduplicated persistent fact."""
+        normalized_key = re.sub(r"[^a-z0-9]+", "_", str(key).lower()).strip("_")
+        normalized_value = re.sub(r"\s+", " ", str(value).strip())
+        if not normalized_key or not normalized_value:
+            return False
+
+        if normalized_key in self.global_facts:
+            self.global_facts[normalized_key] = normalized_value
+            self.logger.info(
+                "[global_fact] updated %s=%s", normalized_key, normalized_value
+            )
+            return True
+
+        value_is_location = (
+            "://" in normalized_value
+            or re.match(r"^[a-zA-Z]:[\\/]", normalized_value) is not None
+            or normalized_value.startswith("/")
+        )
+        duplicate_key = (
+            next(
+                (
+                    existing_key
+                    for existing_key, existing_value in self.global_facts.items()
+                    if re.sub(r"\s+", " ", str(existing_value).strip())
+                    == normalized_value
+                ),
+                None,
+            )
+            if value_is_location
+            else None
+        )
+        if duplicate_key is not None:
+            self.logger.info(
+                "[global_fact] ignored duplicate key=%s existing_key=%s",
+                normalized_key,
+                duplicate_key,
+            )
+            return False
+
+        if len(self.global_facts) >= GLOBAL_FACT_MAX_ITEMS:
+            self.logger.info(
+                "[global_fact] ignored capacity key=%s max_items=%d",
+                normalized_key,
+                GLOBAL_FACT_MAX_ITEMS,
+            )
+            return False
+
+        self.global_facts[normalized_key] = normalized_value
+        self.logger.info("[global_fact] set %s=%s", normalized_key, normalized_value)
+        return True
+
+    def _build_global_fact_update_prompt(self) -> str:
+        """Expose the bounded store so step abstraction can reuse semantic keys."""
+        if self.global_facts:
+            facts_text = "\n".join(
+                f"- {key} = {value}" for key, value in self.global_facts.items()
+            )
+        else:
+            facts_text = "NONE"
+        return (
+            "\n\nCurrent persistent facts already stored:\n"
+            f"{facts_text}\n\n"
+            "Fact update rules:\n"
+            "- Compare the latest observation with every stored fact above.\n"
+            "- If the same logical fact changed, emit the exact existing key with its new value.\n"
+            "- Add a new key only when no existing key expresses the same meaning.\n"
+            "- Do not repeat unchanged facts; they remain stored automatically.\n"
+            "- If nothing should be updated or added, emit `GLOBAL:\nNONE`."
+        )
 
     def _s2l_enabled(self) -> bool:
         return not self.wo_s2l
@@ -1448,66 +1492,6 @@ print(output)
             **self._current_step_event_fields(),
         })
 
-    def _get_last_meaningful_tool(self) -> str:
-        for log in reversed(self.action_logs):
-            tool_type = str(log.get("type", "") or "")
-            if tool_type in {"bash_execution", "gui_action", API_TOOL}:
-                return tool_type
-        return ""
-
-    def _extract_task_open_path(self, task_config: dict) -> str:
-        for item in task_config.get("config", []) or []:
-            if str(item.get("type", "")).strip().lower() != "open":
-                continue
-            path = str((item.get("parameters") or {}).get("path", "") or "").strip()
-            if path:
-                return path
-        return ""
-
-    def _extract_task_window_name(self, task_config: dict) -> str:
-        evaluator = task_config.get("evaluator") or {}
-        for item in evaluator.get("postconfig", []) or []:
-            if str(item.get("type", "")).strip().lower() != "activate_window":
-                continue
-            window_name = str((item.get("parameters") or {}).get("window_name", "") or "").strip()
-            if window_name:
-                return window_name
-        return ""
-
-    def _maybe_reopen_office_file_before_final_verification(self, task_config: dict) -> None:
-        app_domains = {
-            self._normalize_skill_domain(domain)
-            for domain in (
-                self._extract_related_domains(task_config)
-                or getattr(self, "task_related_domains", [])
-                or []
-            )
-        }
-        if not (app_domains & {"libreoffice_calc", "libreoffice_writer", "libreoffice_impress"}):
-            return
-        if self._get_last_meaningful_tool() != "bash_execution":
-            return
-        file_path = self._extract_task_open_path(task_config)
-        window_name = self._extract_task_window_name(task_config)
-        if not file_path or not window_name:
-            self.logger.info(
-                "Skipping pre-final-verification office reopen: missing file_path=%s or window_name=%s",
-                bool(file_path),
-                bool(window_name),
-            )
-            return
-        self.logger.info(
-            "Pre-final-verification office reload: reopening %s after bash_execution-based file edits.",
-            file_path,
-        )
-        try:
-            self._setup_controller_setup([
-                {"type": "open", "parameters": {"path": file_path}},
-                {"type": "sleep", "parameters": {"seconds": 1.0}},
-            ])
-        except Exception as e:
-            self.logger.warning("Pre-final-verification office reload failed: %s", e)
-
     def _run_final_verification(self, verification_targets: List[str]) -> Tuple[bool, str]:
         latest_screenshot = self._wait_until_screenshot_available(timeout_seconds=1.5)
         latest_screenshot_b64 = (
@@ -1593,6 +1577,7 @@ print(output)
         *,
         include_summary: bool = True,
         start_step: Optional[int] = None,
+        max_turns: Optional[int] = None,
     ) -> List[str]:
         history_items: List[str] = []
 
@@ -1613,6 +1598,25 @@ print(output)
             logs_to_use = self.action_logs[summary_offset:]
         else:
             logs_to_use = active_logs
+
+        if max_turns is not None:
+            turn_limit = max(0, int(max_turns))
+            if not turn_limit:
+                logs_to_use = []
+            else:
+                # A planner turn may execute multiple actions, all recorded with
+                # the same step id. Keep every action from the latest N turns
+                # instead of treating each action log as a separate turn.
+                selected_turns = set()
+                first_selected_log = len(logs_to_use)
+                for index in range(len(logs_to_use) - 1, -1, -1):
+                    turn_id = int(logs_to_use[index].get("step", 0) or 0)
+                    if turn_id not in selected_turns:
+                        if len(selected_turns) >= turn_limit:
+                            break
+                        selected_turns.add(turn_id)
+                    first_selected_log = index
+                logs_to_use = logs_to_use[first_selected_log:]
 
         for log in logs_to_use:
             if log.get("compact") or log.get("detail"):
@@ -1683,7 +1687,7 @@ print(output)
                 foreground_lines.append(f"Foreground window title: {self.current_foreground_window_title}")
             if foreground_lines:
                 sections.append("\n".join(foreground_lines))
-            if self.last_full_summary:
+            if self.last_full_summary and not self.wo_jev_memory:
                 self._append_context_section(sections, "Summary of previous steps", self.last_full_summary)
 
         subgoal_lines = self._build_subgoal_context_lines()
@@ -1754,55 +1758,11 @@ print(output)
         return " | ".join(parts)
 
     def _maybe_refine_context(self, reason: str = "") -> None:
-        if not self.wo_jev_memory:
-            return
-        active_logs = self.action_logs[self.subtask_action_log_start_index:]
-        if not active_logs:
-            return
-
-        current_end_step = int(active_logs[-1]["step"])
-        last_refinement_step = int(getattr(self, "last_refinement_step", 0) or 0)
-        steps_since_refinement = current_end_step - last_refinement_step
-        if steps_since_refinement < max(1, int(self.refine_period)):
-            return
-
-        if not self._planner_subgoal_enabled() or not self._state_routing_enabled():
-            reason = reason or "periodic"
-
-        force_refinement = steps_since_refinement >= self.force_refine_period
-        if not self._state_routing_enabled():
-            reason = reason or "periodic"
-        elif self._planner_subgoal_enabled() and reason != "advance" and not force_refinement:
-            return
-        if force_refinement and reason != "advance":
-            reason = "forced"
-
-        if self.last_full_summary:
-            summary_offset = max(
-                self.last_summary_log_index,
-                self.subtask_action_log_start_index,
-            )
-            logs_to_summarize = self.action_logs[summary_offset:]
-            start_step = active_logs[0]["step"]
-            end_step = active_logs[-1]["step"]
-            summary = self._context_refinement(
-                logs_to_summarize,
-                start_step,
-                end_step,
-                previous_summary=self.last_full_summary,
-            )
-        else:
-            logs_to_summarize = active_logs
-            start_step = logs_to_summarize[0]["step"]
-            end_step = logs_to_summarize[-1]["step"]
-            summary = self._context_refinement(logs_to_summarize, start_step, end_step)
-
-        self.last_full_summary = summary
-        self.last_summary_log_index = len(self.action_logs)
-        self.last_refinement_log_count = len(self.action_logs)
-        self.last_refinement_step = end_step
-        self._mark_current_step_event("context_refinement")
-        self.logger.info(f"[refinement:{reason or 'periodic'}] {summary}")
+        # The --wo_jev_memory baseline follows PromptAgent's trajectory policy:
+        # it supplies only the latest three prior turns, without a recursive
+        # context-refinement summary. JEV mode performs its own anchor-based
+        # memory selection and does not use recursive refinement either.
+        return
 
     def _derive_initial_execution_status(self, decision: Dict) -> str:
         if not self._planner_subgoal_enabled():
@@ -2089,11 +2049,8 @@ print(output)
                 return None
             time.sleep(min(self.wait_poll_interval, max(0.0, timeout - elapsed)))
 
-    def _evaluate_with_polling(self) -> float:
-        timeout = self.evaluation_wait_timeout
-        start_time = time.time()
-        attempt = 0
-        last_error = None
+    def _evaluate_once(self) -> float:
+        """Run the benchmark evaluator exactly once after UI stabilization."""
         self.logger.info("Waiting for UI to stabilize before evaluation...")
         evaluation_screenshot = self._wait_for_stable_screenshot(timeout_seconds=30.0)
         if evaluation_screenshot is None:
@@ -2111,21 +2068,9 @@ print(output)
                 "Continuing with the persisted file.",
                 save_error,
             )
-        while True:
-            attempt += 1
-            try:
-                return self.env.evaluate()
-            except Exception as eval_error:
-                last_error = eval_error
-                elapsed = time.time() - start_time
-                if elapsed >= timeout:
-                    raise last_error
-                remaining = timeout - elapsed
-                wait_time = min(self.wait_poll_interval * max(1, min(attempt, 4)), remaining)
-                self.logger.warning(
-                    f"Evaluation attempt {attempt} failed: {eval_error}. Retrying in {wait_time:.1f} seconds..."
-                )
-                time.sleep(wait_time)
+        # Evaluators are not consistent about returning numeric scores: some
+        # binary metrics return bool. Normalize to 0.0/1.0-compatible floats.
+        return float(self.env.evaluate())
 
     def _force_save_office_document(self) -> None:
         """Synchronously persist an open LibreOffice document before evaluation."""
@@ -2384,8 +2329,7 @@ print(output)
     def execute_task(
         self,
         task_config: dict,
-        additional_context: Optional[str] = None,
-    ) -> float:
+    ) -> Optional[float]:
         """Execute task using tool-calling loop."""
 
         # Reset state
@@ -2432,23 +2376,20 @@ print(output)
             self._get_jev_api_include_threshold(),
         )
         if self.wo_jev_memory:
-            self.logger.info("[ablation] wo_jev_memory=true -> using original Context Refinement")
+            self.logger.info(
+                "[ablation] wo_jev_memory=true -> retaining latest %s execution turns",
+                WO_JEV_MEMORY_HISTORY_LENGTH,
+            )
         
         # Initial message
-        task_instruction = task_config["instruction"]
-        if additional_context:
-            task_instruction += f"\n\n{additional_context}"
+        task_instruction = str(task_config["instruction"])
 
         # Save task instruction as instance variable for later use
         self.task_instruction = task_instruction
-        self.task_related_domains = self._extract_related_domains(task_config)
-        self._refresh_foreground_app_context()
-        self.current_task_id = str(
-            task_config.get("id")
-            or task_config.get("task_id")
-            or os.path.basename(self.save_dir)
-            or "unknown"
+        self.instruction_api_domains = self._infer_instruction_api_domains(
+            self.task_instruction
         )
+        self._refresh_foreground_app_context()
         self._init_prompt_dump_file()
         # Main execution loop
         is_infeasible = False
@@ -2586,7 +2527,6 @@ print(output)
                         if self.wo_subtask
                         else [completed_goal]
                     )
-                    self._maybe_reopen_office_file_before_final_verification(task_config)
                     screenshot_file = f"step_{step}.png"
                     try:
                         screenshot = self.env.controller.get_screenshot()
@@ -2788,7 +2728,7 @@ print(output)
                     self.logger.warning(f"Failed to send FAIL action: {e}")
 
             # Evaluation
-            score = self._evaluate_and_save(task_config, additional_context or "", is_infeasible, infeasible_reason)
+            score = self._evaluate_and_save(task_config, is_infeasible, infeasible_reason)
 
         except Exception as e:
             self.logger.error(f"Execution error: {e}")
@@ -2797,7 +2737,7 @@ print(output)
                 self.env.step("FAIL", 0)
             except Exception as fail_error:
                 self.logger.warning(f"Failed to send FAIL action: {fail_error}")
-            score = self._save_error_log(task_config, additional_context or "", e)
+            score = self._save_error_log(task_config, e)
         
         if self.record:
             self.env.controller.end_recording(os.path.join(self.save_dir, "recording.mp4"))
@@ -2840,13 +2780,17 @@ print(output)
                 )
                 active_recovery_feedback = self._get_active_recovery_feedback()
 
-                # The planner context already renders last_full_summary under
-                # "Summary of previous steps". Only pass the steps recorded
-                # after that refinement into "Execution history" so the same
-                # summary is not injected twice.
+                # In JEV mode, render history from the selected memory anchor.
+                # The ablation baseline instead mirrors PromptAgent by keeping
+                # exactly the latest three prior execution turns.
                 condensed_history = self._build_condensed_history_items(
                     include_summary=False,
                     start_step=memory_start_step,
+                    max_turns=(
+                        WO_JEV_MEMORY_HISTORY_LENGTH
+                        if self.wo_jev_memory
+                        else None
+                    ),
                 )
                 prompt_text = "Based on the execution history and current screenshot, decide the next action. Prefer the shortest reliable path and avoid repeating failed actions."
                 if active_recovery_feedback:
@@ -4672,6 +4616,7 @@ print(output)
             prompt += self._build_completed_condition_monitor_prompt()
             if not self.wo_global_facts and self.guest_platform != "android":
                 prompt += GLOBAL_FACT_PROMPT_EXTENSION
+                prompt += self._build_global_fact_update_prompt()
             if bash_context is not None:
                 bash_logs = bash_context.get("logs", "")
                 key_identifiers = self._extract_bash_step_identifiers(bash_logs)
@@ -4906,25 +4851,18 @@ except subprocess.TimeoutExpired as e:
             recovery_hint = ""
             if exitcode != 0 or status != "success":
                 recovery_hint = logs or f"exitcode={exitcode}"
-            normalized_logs = str(logs or "").strip()
-            if (
-                len(normalized_logs) > 300
-                or bool(getattr(self, "completed_completion_criteria", []))
-            ):
-                step_abstraction_summary = self._step_abstraction(
-                    before_screenshot=None,
-                    after_screenshot=None,
-                    action_description=f"Bash command: {code}",
-                    recovery_hint=recovery_hint,
-                    bash_context={
-                        "code": code,
-                        "logs": logs,
-                        "status": status,
-                        "exitcode": exitcode,
-                    },
-                )
-            else:
-                step_abstraction_summary = normalized_logs or f"status={status}, exitcode={exitcode}"
+            step_abstraction_summary = self._step_abstraction(
+                before_screenshot=None,
+                after_screenshot=None,
+                action_description=f"Bash command: {code}",
+                recovery_hint=recovery_hint,
+                bash_context={
+                    "code": code,
+                    "logs": logs,
+                    "status": status,
+                    "exitcode": exitcode,
+                },
+            )
             step_abstraction_summary = "Result: " + step_abstraction_summary
             self.logger.info(f"[step_abstraction] Step {step}: {step_abstraction_summary}")
 
@@ -5184,7 +5122,7 @@ except subprocess.TimeoutExpired as e:
             return f"Wait: event-driven\nStatus: Failed\nError: {str(e)}"
 
 
-    def _evaluate_and_save(self, task_config: dict, additional_context: str,
+    def _evaluate_and_save(self, task_config: dict,
                           is_infeasible: bool = False, termination_reason: str = "") -> float:
         """Evaluate task and save results."""
         self.logger.info(f"\n{'='*80}")
@@ -5195,14 +5133,11 @@ except subprocess.TimeoutExpired as e:
             # self.logger.info("Closing temporary windows...")
             # self.env.step("pyautogui.press('esc')", 0.5)
 
-            # Poll evaluation until it succeeds or the timeout expires.
-            self.logger.info("Polling evaluation until the VM is ready...")
-            score = self._evaluate_with_polling()
+            self.logger.info("Running benchmark evaluation once...")
+            score = self._evaluate_once()
         except Exception as e:
-            self.logger.error(
-                f"Evaluation failed within {self.evaluation_wait_timeout:.1f} seconds: {e}"
-            )
-            score = 0.0
+            self.logger.error(f"Evaluation failed: {e}")
+            raise RuntimeError("OSWorld-Verified evaluator did not return a score") from e
 
         unique_logged_steps = {
             int(log.get("step"))
@@ -5363,7 +5298,6 @@ except subprocess.TimeoutExpired as e:
             "completion_criteria": list(self.completion_criteria),
             "completed_completion_criteria": list(self.completed_completion_criteria),
             "task_config": task_config,
-            "additional_context": additional_context,
             "action_logs": self.action_logs,
             "success": score == 1.0,
             "failure_reason": failure_reason
@@ -5379,19 +5313,27 @@ except subprocess.TimeoutExpired as e:
 
         return score
 
-    def _save_error_log(self, task_config: dict, additional_context: str, error: Exception) -> float:
-        """Save error log and return 0 score."""
-        # Save result.txt with 0 score
-        with open(os.path.join(self.save_dir, "result.txt"), "w") as f:
-            f.write("0.0")
-        
-        # Save err_reason.txt with error details
+    def _save_error_log(self, task_config: dict, error: Exception) -> Optional[float]:
+        """Save an unscored runtime error without fabricating a benchmark result."""
+        for stale_name in ("result.txt", "execution_log.json"):
+            try:
+                os.remove(os.path.join(self.save_dir, stale_name))
+            except FileNotFoundError:
+                pass
+        error_traceback = traceback.format_exc()
         with open(os.path.join(self.save_dir, "err_reason.txt"), "w") as f:
-            f.write(f"Fatal error: {str(error)}\n\n{traceback.format_exc()}")
-        
-        # Skip saving execution_log when error occurs (err_reason.txt already saved)
-        
-        return 0.0
+            f.write(f"Fatal error: {str(error)}\n\n{error_traceback}")
+        with open(os.path.join(self.save_dir, "error.json"), "w") as f:
+            json.dump(
+                {
+                    "task_id": str(task_config.get("id") or task_config.get("task_id") or ""),
+                    "error": str(error),
+                    "traceback": error_traceback,
+                },
+                f,
+                indent=2,
+            )
+        return None
     
     def cleanup(self):
         """Clean up resources."""
@@ -5663,7 +5605,6 @@ def create_android_world_agent(
                     {
                         "id": task_instance_name,
                         "instruction": goal,
-                        "related_apps": ["android"],
                     },
                 )
             finally:

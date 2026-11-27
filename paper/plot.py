@@ -38,6 +38,7 @@ DEFAULT_EXAMPLES_DIR = (
 )
 DEFAULT_OUTPUT_DIR = Path(__file__).parent / "acl2027" / "figs"
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results"
+DEFAULT_HUMAN_EVALUATION_CSV = Path(__file__).parent / "human_evaluation.csv"
 
 USER_GROUPS = ("visual", "hearing", "motor", "cognitive")
 CATEGORIES = (
@@ -183,7 +184,9 @@ def configure_style() -> None:
     )
 
 
-def load_metadata(examples_dir: Path) -> pd.DataFrame:
+def load_metadata(
+    examples_dir: Path, human_evaluation_csv: Path = DEFAULT_HUMAN_EVALUATION_CSV
+) -> pd.DataFrame:
     """Load and validate every metadata field used by the figures."""
     required = {
         "id",
@@ -192,7 +195,6 @@ def load_metadata(examples_dir: Path) -> pd.DataFrame:
         "category",
         "need_ids",
         "difficulty",
-        "operation_time",
         "related_apps",
         "gt_steps",
     }
@@ -215,14 +217,84 @@ def load_metadata(examples_dir: Path) -> pd.DataFrame:
             raise ValueError(f"Unknown category in {task_path}")
         if task["difficulty"] not in DIFFICULTIES:
             raise ValueError(f"Unknown difficulty in {task_path}")
-        if not isinstance(task["operation_time"], (int, float)):
-            raise ValueError(f"Invalid operation_time in {task_path}")
         for field in ("subgroup_ids", "need_ids", "related_apps", "gt_steps"):
             if not isinstance(task[field], list) or not task[field]:
                 raise ValueError(f"Invalid {field} in {task_path}")
         records.append(task)
 
-    return pd.DataFrame.from_records(records)
+    metadata = pd.DataFrame.from_records(records)
+
+    human_evaluation = pd.read_csv(human_evaluation_csv, encoding="utf-8-sig")
+    required_csv_columns = {
+        "Task ID",
+        "Group",
+        "Category",
+        "Difficulty",
+        "operation_time",
+    }
+    missing_csv_columns = required_csv_columns - set(human_evaluation.columns)
+    if missing_csv_columns:
+        raise ValueError(
+            f"Missing {sorted(missing_csv_columns)}: {human_evaluation_csv}"
+        )
+    duplicate_ids = human_evaluation.loc[
+        human_evaluation["Task ID"].duplicated(keep=False), "Task ID"
+    ].unique()
+    if len(duplicate_ids):
+        raise ValueError(
+            f"Duplicate Task ID values in {human_evaluation_csv}: "
+            f"{sorted(duplicate_ids)}"
+        )
+
+    human_evaluation["operation_time"] = pd.to_numeric(
+        human_evaluation["operation_time"], errors="coerce"
+    )
+    invalid_times = human_evaluation.loc[
+        ~np.isfinite(human_evaluation["operation_time"])
+        | (human_evaluation["operation_time"] < 0),
+        "Task ID",
+    ].tolist()
+    if invalid_times:
+        raise ValueError(
+            f"Invalid operation_time values in {human_evaluation_csv}: "
+            f"{invalid_times}"
+        )
+
+    csv_metadata = human_evaluation[
+        ["Task ID", "Group", "Category", "Difficulty", "operation_time"]
+    ].rename(
+        columns={
+            "Task ID": "id",
+            "Group": "csv_user_group",
+            "Category": "csv_category",
+            "Difficulty": "csv_difficulty",
+        }
+    )
+    metadata = metadata.merge(csv_metadata, on="id", how="left", validate="one_to_one")
+    missing_times = metadata.loc[metadata["operation_time"].isna(), "id"].tolist()
+    if missing_times:
+        raise ValueError(
+            f"Tasks missing from {human_evaluation_csv}: {missing_times}"
+        )
+
+    consistency_columns = (
+        ("user_group", "csv_user_group"),
+        ("category", "csv_category"),
+        ("difficulty", "csv_difficulty"),
+    )
+    for metadata_column, csv_column in consistency_columns:
+        mismatched_ids = metadata.loc[
+            metadata[metadata_column] != metadata[csv_column], "id"
+        ].tolist()
+        if mismatched_ids:
+            raise ValueError(
+                f"{metadata_column} mismatch in {human_evaluation_csv}: "
+                f"{mismatched_ids}"
+            )
+
+    return metadata.drop(
+        columns=["csv_user_group", "csv_category", "csv_difficulty"]
+    )
 
 
 def save(fig: plt.Figure, output_dir: Path, filename: str) -> Path:
@@ -483,7 +555,7 @@ def plot_subgroups(metadata: pd.DataFrame, output_dir: Path) -> Path:
     bars = ax.barh(
         y,
         [counts[subgroup] for subgroup in ordered],
-        color=CATEGORY_COLORS[1],
+        color=CATEGORY_COLORS[0],
         edgecolor="white",
     )
     ax.set_yticks(y, ordered)
@@ -524,7 +596,6 @@ def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
     for difficulty, color in zip(DIFFICULTIES, DIFFICULTY_COLORS):
         values = np.sort(
             metadata.loc[metadata["difficulty"] == difficulty, "operation_time"].to_numpy()
-            / 60.0
         )
         cumulative = np.arange(1, len(values) + 1) / len(values)
         ax.step(
@@ -536,7 +607,7 @@ def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
             linestyle="-",
             linewidth=2.1,
         )
-    ax.set_xlabel("Human operating time (min)")
+    ax.set_xlabel("Human operating time (s)")
     ax.set_ylabel("Cumulative proportion")
     ax.set_xlim(left=0)
     ax.set_ylim(0, 1.02)
@@ -551,7 +622,6 @@ def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
 def plot_difficulty_time(metadata: pd.DataFrame, output_dir: Path) -> Path:
     time_data = [
         metadata.loc[metadata["difficulty"] == difficulty, "operation_time"].to_numpy()
-        / 60.0
         for difficulty in DIFFICULTIES
     ]
     fig, ax = plt.subplots(figsize=(3.4, 2.75))
@@ -584,7 +654,7 @@ def plot_difficulty_time(metadata: pd.DataFrame, output_dir: Path) -> Path:
             alpha=0.75,
             zorder=2,
         )
-    ax.set_ylabel("Human operating time (min)")
+    ax.set_ylabel("Human operating time (s)")
     ax.set_title("Operating time by difficulty")
     ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
@@ -1012,13 +1082,19 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_RESULTS_DIR,
         help=f"Top-level result directory (default: {DEFAULT_RESULTS_DIR})",
     )
+    parser.add_argument(
+        "--human-evaluation-csv",
+        type=Path,
+        default=DEFAULT_HUMAN_EVALUATION_CSV,
+        help=f"Human evaluation CSV (default: {DEFAULT_HUMAN_EVALUATION_CSV})",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     configure_style()
-    metadata = load_metadata(args.examples_dir)
+    metadata = load_metadata(args.examples_dir, args.human_evaluation_csv)
     plotters = (
         plot_user_groups,
         plot_categories,

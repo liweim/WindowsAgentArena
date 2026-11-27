@@ -11,7 +11,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 202.88,
-  "instruction": "I have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. In the UCLA Economics Undergraduate Handbook PDF already open in Chrome, find the minimum pre-major GPA requirement for the UCLA Economics major. Save the minimum pre-major GPA in a text file named `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. In the UCLA Economics Undergraduate Handbook PDF already open in Chrome, find the minimum pre-major GPA requirement for the UCLA Economics major. Save the minimum pre-major GPA in a text file named `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Accessibility keyboard settings.",
@@ -113,7 +113,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

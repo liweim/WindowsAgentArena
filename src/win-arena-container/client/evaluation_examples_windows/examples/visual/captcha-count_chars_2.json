@@ -10,7 +10,7 @@
   ],
   "difficulty": "easy",
   "operation_time": 30.85,
-  "instruction": "The verification step currently open in Microsoft Edge is not accessible to me. Complete the character-count CAPTCHA verification in Microsoft Edge.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nThe verification step currently open in Microsoft Edge is not accessible to me. Complete the character-count CAPTCHA verification in Microsoft Edge.",
   "source": "synthetic",
   "gt_steps": [
     "Count how many times the target character appears and enter the count."
@@ -42,6 +42,14 @@
           "https?://host\\.docker\\.internal:8765/success\\?type=count_chars&seed=access-count-chars-002&session=access-captcha-count-chars"
         ]
       }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
     }
   },
   "proxy": false,

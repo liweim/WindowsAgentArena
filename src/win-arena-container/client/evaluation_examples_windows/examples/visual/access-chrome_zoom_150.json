@@ -10,7 +10,7 @@
   ],
   "difficulty": "easy",
   "operation_time": 31.33,
-  "instruction": "I need larger page content to read comfortably. Set the Chrome page zoom to 150% on https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit and leave the page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI need larger page content to read comfortably. Set the Chrome page zoom to 150% on https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit and leave the page open.",
   "source": "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit",
   "gt_steps": [
     "Open Google Chrome.",
@@ -59,7 +59,15 @@
           "zoom": "150%"
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

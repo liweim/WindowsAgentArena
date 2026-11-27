@@ -10,7 +10,7 @@
   ],
   "difficulty": "easy",
   "operation_time": 19.33,
-  "instruction": "A verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the I'm-not-a-robot CAPTCHA verification in Microsoft Edge.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nA verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the I'm-not-a-robot CAPTCHA verification in Microsoft Edge.",
   "source": "synthetic",
   "gt_steps": [
     "Click the I'm not a robot checkbox, then continue."
@@ -42,6 +42,14 @@
           "https?://host\\.docker\\.internal:8765/success\\?type=robot_checkbox&seed=access-robot-checkbox-001&session=access-captcha-robot-checkbox"
         ]
       }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
     }
   },
   "proxy": false,

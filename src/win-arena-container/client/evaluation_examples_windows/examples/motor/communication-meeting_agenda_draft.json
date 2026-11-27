@@ -10,7 +10,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 250.98,
-  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Create and save, but do not send, a Thunderbird draft to `alice@example.com` with subject `Meeting Agenda`, using `MeetingAgenda.odt` saved on Desktop to include the meeting date, time, location, all four agenda items, and the preparation requirement.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Create and save, but do not send, a Thunderbird draft to `alice@example.com` with subject `Meeting Agenda`, using `MeetingAgenda.odt` saved on Desktop to include the meeting date, time, location, all four agenda items, and the preparation requirement.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard.",
@@ -147,7 +147,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

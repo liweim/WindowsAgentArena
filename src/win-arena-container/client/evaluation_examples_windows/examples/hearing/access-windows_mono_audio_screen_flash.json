@@ -11,7 +11,7 @@
   ],
   "difficulty": "easy",
   "operation_time": 56.13,
-  "instruction": "I can miss information split between stereo channels and audio-only alerts. Enable Mono audio and set visual audio alerts to Flash the entire screen in Windows.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI can miss information split between stereo channels and audio-only alerts. Enable Mono audio and set visual audio alerts to Flash the entire screen in Windows.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Settings.",

@@ -11,7 +11,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 155.49,
-  "instruction": "I want this document to remain accessible to readers who cannot see its images. Add alternative text to the invitation image in the provided `information-image_to_text_invitation.docx` file. Include the restaurant name, grand-opening purpose, date, time, full address, and RSVP phone number, then save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI want this document to remain accessible to readers who cannot see its images. Add alternative text to the invitation image in the provided `information-image_to_text_invitation.docx` file. Include the restaurant name, grand-opening purpose, date, time, full address, and RSVP phone number, then save the document.",
   "source": "synthetic",
   "gt_steps": [
     "Select the invitation image in information-image_to_text_invitation.docx.",
@@ -90,6 +90,14 @@
           ]
         ]
       }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
     }
   },
   "proxy": false,

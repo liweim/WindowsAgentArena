@@ -11,7 +11,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 312.62,
-  "instruction": "I have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. From the provided bank statement PDF, find the maximum investigation period for a complaint or question involving a new account, point-of-sale transaction, or similar issue, and save only that period in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. From the provided bank statement PDF, find the maximum investigation period for a complaint or question involving a new account, point-of-sale transaction, or similar issue, and save only that period in `answer.txt` on the Desktop.",
   "source": "https://www.carsonbank.com/",
   "gt_steps": [
     "Enable Windows Sticky Keys.",
@@ -112,7 +112,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

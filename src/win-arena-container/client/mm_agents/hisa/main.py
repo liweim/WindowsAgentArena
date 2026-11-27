@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import ast
 import base64
+import hashlib
 import json
 import os
 import logging
@@ -16,12 +17,11 @@ from mm_agents.utils import serialize_json, get_change_roi
 from json_repair import repair_json
 from mm_agents.utils import postprocess_action
 import re
-from mm_agents.hisa.qdrant import QdrantManager, add_lessons_to_existing
+from mm_agents.hisa.qdrant import QdrantManager
 from mm_agents.hisa.embedding import EmbeddingClient
 from PIL import Image
 import io
 import time
-import glob
 
 
 def _powershell_python_wrapper(code: str, timeout: int) -> str:
@@ -391,6 +391,13 @@ Return empty string if no relevant lessons exist."""
 
 # ==================== PATTERN MANAGER ====================
 
+def default_pattern_namespace(result_dir: str) -> str:
+    """Build a stable experiment namespace from an absolute result directory."""
+    absolute_path = os.path.abspath(result_dir or "results")
+    label = re.sub(r"[^a-zA-Z0-9_-]+", "_", os.path.basename(absolute_path)).strip("_")
+    digest = hashlib.sha256(absolute_path.encode("utf-8")).hexdigest()[:10]
+    return f"{label or 'run'}_{digest}"
+
 class PatternManager:
     """Manage task execution pattern by domain."""
 
@@ -406,15 +413,6 @@ class PatternManager:
         self.llm = llm
         self.similarity_threshold = similarity_threshold
         self.logger = logging.getLogger("desktopenv.pattern")
-        if not os.path.exists(qdrant_path):
-            for json_file in glob.glob(os.path.join(os.path.dirname(__file__), "patterns/*.json")):
-                collection_name = os.path.basename(json_file).split(".")[0]
-                add_lessons_to_existing(
-                    json_file=json_file,
-                    collection_name=collection_name,
-                    use_server=False,
-                    path=qdrant_path
-                )
         self.qdrant = QdrantManager(
             path=qdrant_path,
             use_server=use_qdrant_server,
@@ -745,6 +743,7 @@ class HiSA:
         max_parse_retries: int = 3,
         wo_pattern: bool = False,  # If True, disable pattern induction (default: False means pattern induction is enabled)
         pattern_dir: str = "./qdrant_storage",
+        pattern_namespace: str = "default",
         use_qdrant_server: bool = False,  # Use server mode by default for multi-process
         qdrant_server_url: str = "http://localhost:6333",
         wo_roi: bool = False,  # If True, disable ROI cropping (default: False means ROI cropping is enabled)
@@ -769,6 +768,9 @@ class HiSA:
         self.record = record
         self.max_parse_retries = max_parse_retries
         self.wo_pattern = wo_pattern  # If True, disable pattern induction (default: False means pattern induction is enabled)
+        self.pattern_namespace = re.sub(
+            r"[^a-zA-Z0-9_-]+", "_", str(pattern_namespace or "default")
+        ).strip("_") or "default"
         self.wo_roi = wo_roi  # If True, disable ROI cropping (default: False means ROI cropping is enabled)
         self.roi_margin = roi_margin
         self.refine_period = refine_period
@@ -811,6 +813,12 @@ class HiSA:
         self.step_token_usage = {}  # Store token usage for current step
         self.current_thought = ""  # Store current step's thought for step_abstract
         self.last_tool_output = None  # Store last tool execution result for wo_step mode
+
+    def _pattern_collection(self, domain: str) -> str:
+        normalized_domain = re.sub(
+            r"[^a-zA-Z0-9_-]+", "_", str(domain or "general")
+        ).strip("_") or "general"
+        return f"{self.pattern_namespace}__{normalized_domain}"
 
     def _planner_system_prompt(self) -> str:
         prompt = GLOBAL_PLANNER_PROMPT.replace('{CLIENT_PASSWORD}', self.client_password)
@@ -963,8 +971,7 @@ class HiSA:
     def execute_task(
         self,
         task_config: dict,
-        additional_context: Optional[str] = None,
-    ) -> float:
+    ) -> Optional[float]:
         """Execute task using tool-calling loop."""
 
         # Reset state
@@ -1008,19 +1015,18 @@ class HiSA:
         self.logger.info(f"wo_step: {self.wo_step}")
         
         # Initial message
-        task_instruction = task_config["instruction"]
-        if additional_context:
-            task_instruction += f"\n\n{additional_context}"
+        task_instruction = str(task_config["instruction"])
 
         # Save task instruction as instance variable for later use
         self.task_instruction = task_instruction
 
-        # Load relevant pattern
+        # Load relevant pattern learned autonomously from prior executions.
         domain = task_config.get("domain", "general")
+        pattern_collection = self._pattern_collection(domain)
         past_pattern_text = ""
         if not self.wo_pattern:
             past_pattern_text = self.pattern_manager.get_relevant_pattern(
-                domain, task_instruction
+                pattern_collection, task_instruction
             )
             if past_pattern_text:
                 self.logger.info(f"Found relevant past pattern for domain: {domain}\n{past_pattern_text}")
@@ -1044,13 +1050,7 @@ class HiSA:
                 decision = self._get_global_planner_decision()
 
                 if decision is None:
-                    self.logger.error("Failed to get valid decision")
-                    # Send "FAIL" action to environment for task failure
-                    try:
-                        self.env.step("FAIL", 0)
-                    except Exception as e:
-                        self.logger.warning(f"Failed to send FAIL action: {e}")
-                    break
+                    raise RuntimeError("Global planner failed to produce a valid decision")
 
                 # Capture token usage after global planner decision
                 usage_after_global_planner = self._get_usage_snapshot()
@@ -1138,17 +1138,12 @@ class HiSA:
                     self.logger.warning(f"Failed to send FAIL action: {e}")
 
             # Evaluation
-            score = self._evaluate_and_save(task_config, additional_context or "", is_infeasible, infeasible_reason)
+            score = self._evaluate_and_save(task_config, is_infeasible, infeasible_reason)
 
         except Exception as e:
             self.logger.error(f"Execution error: {e}")
             self.logger.error(traceback.format_exc())
-            # Send "FAIL" action to environment for unexpected task failure
-            try:
-                self.env.step("FAIL", 0)
-            except Exception as fail_error:
-                self.logger.warning(f"Failed to send FAIL action: {fail_error}")
-            score = self._save_error_log(task_config, additional_context or "", e)
+            score = self._save_error_log(task_config, e)
         
         if self.record:
             self.env.controller.end_recording(os.path.join(self.save_dir, "recording.mp4"))
@@ -2020,19 +2015,18 @@ Based on the execution_history and current screenshot, decide the next action. A
             return f"Wait: {wait_seconds}s\nStatus: Failed\nError: {str(e)}"
 
 
-    def _evaluate_and_save(self, task_config: dict, additional_context: str,
+    def _evaluate_and_save(self, task_config: dict,
                           is_infeasible: bool = False, termination_reason: str = "") -> float:
         """Evaluate task and save results."""
         self.logger.info(f"\n{'='*80}")
         self.logger.info("Task Evaluation")
         self.logger.info("="*80)
 
-        # Extract and save pattern BEFORE evaluating score
-        # This prevents data leakage - lessons should be based on execution process only
+        # Extract and save pattern before evaluating. Lessons come only from
+        # the agent's execution process, without evaluator feedback.
         domain = task_config.get("domain", "general")
-        task_instruction = task_config["instruction"]
-        if additional_context:
-            task_instruction += f"\n{additional_context}"
+        pattern_collection = self._pattern_collection(domain)
+        task_instruction = str(task_config["instruction"])
 
         if not self.wo_pattern:
             self.logger.info("Inducing pattern...")
@@ -2042,38 +2036,17 @@ Based on the execution_history and current screenshot, decide the next action. A
             )
 
             if key_lessons:
-                self.pattern_manager.save_pattern(domain, key_lessons)
+                self.pattern_manager.save_pattern(pattern_collection, key_lessons)
                 # Format lessons as numbered list for logging
                 formatted_lessons = "\n".join(f"  {i+1}. [{lesson['type']}] {lesson['lesson']}" for i, lesson in enumerate(key_lessons))
                 self.logger.info(f"Saved {len(key_lessons)} lesson(s):\n{formatted_lessons}")
             else:
                 self.logger.info("No significant lessons to save")
 
-        # Now evaluate score
-        try:
-            # self.logger.info("Closing temporary windows...")
-            # self.env.step("pyautogui.press('esc')", 0.5)
-
-            self.logger.info("Waiting a fixed 10.0s before evaluation...")
-            if self._wait_for_stable_screenshot(timeout_seconds=10.0) is None:
-                raise RuntimeError("Failed to capture a screenshot before evaluation.")
-            
-            # Retry evaluation with exponential backoff to handle transient VM service issues
-            max_retries = 3
-            for attempt in range(max_retries):
-                try:
-                    score = self.env.evaluate()
-                    break
-                except Exception as eval_error:
-                    if attempt < max_retries - 1:
-                        wait_time = (attempt + 1) * 5  # 5s, 10s, 15s
-                        self.logger.warning(f"Evaluation attempt {attempt + 1} failed: {eval_error}. Retrying in {wait_time} seconds...")
-                        time.sleep(wait_time)
-                    else:
-                        raise
-        except Exception as e:
-            self.logger.error(f"Evaluation failed after {max_retries} attempts: {e}")
-            score = 0.0
+        self.logger.info("Waiting a fixed 10.0s before evaluation...")
+        if self._wait_for_stable_screenshot(timeout_seconds=10.0) is None:
+            raise RuntimeError("Failed to capture a screenshot before evaluation.")
+        score = self.env.evaluate()
 
         gui_steps = len([log for log in self.action_logs if log["type"] == "gui_action"])
         bash_steps = len([log for log in self.action_logs if log["type"] == "bash_execution"])
@@ -2134,7 +2107,12 @@ Based on the execution_history and current screenshot, decide the next action. A
                 }
             },
             "task_config": task_config,
-            "additional_context": additional_context,
+            "agent_context_policy": {
+                "task_text_source": "public_instruction",
+                "autonomous_pattern_memory": not self.wo_pattern,
+                "task_local_rag_exposed": False,
+                "pattern_namespace": self.pattern_namespace,
+            },
             "action_logs": self.action_logs,
             "success": score == 1.0,
             "failure_reason": failure_reason
@@ -2150,19 +2128,27 @@ Based on the execution_history and current screenshot, decide the next action. A
 
         return score
 
-    def _save_error_log(self, task_config: dict, additional_context: str, error: Exception) -> float:
-        """Save error log and return 0 score."""
-        # Save result.txt with 0 score
-        with open(os.path.join(self.save_dir, "result.txt"), "w") as f:
-            f.write("0.0")
-        
-        # Save err_reason.txt with error details
+    def _save_error_log(self, task_config: dict, error: Exception) -> Optional[float]:
+        """Save an unscored runtime error without fabricating a benchmark result."""
+        for stale_name in ("result.txt", "execution_log.json"):
+            try:
+                os.remove(os.path.join(self.save_dir, stale_name))
+            except FileNotFoundError:
+                pass
+        error_traceback = traceback.format_exc()
         with open(os.path.join(self.save_dir, "err_reason.txt"), "w") as f:
-            f.write(f"Fatal error: {str(error)}\n\n{traceback.format_exc()}")
-        
-        # Skip saving execution_log when error occurs (err_reason.txt already saved)
-        
-        return 0.0
+            f.write(f"Fatal error: {str(error)}\n\n{error_traceback}")
+        with open(os.path.join(self.save_dir, "error.json"), "w") as f:
+            json.dump(
+                {
+                    "task_id": str(task_config.get("id") or task_config.get("task_id") or ""),
+                    "error": str(error),
+                    "traceback": error_traceback,
+                },
+                f,
+                indent=2,
+            )
+        return None
     
     def cleanup(self):
         """Clean up resources."""

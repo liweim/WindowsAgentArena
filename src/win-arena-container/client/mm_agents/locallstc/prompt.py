@@ -28,6 +28,75 @@ Declare that the task is objectively impossible to complete. Represent it as the
 - Do not infer missing required parameters; verify them if possible, otherwise use `INFEASIBLE`.
 """
 
+GUI_ONLY_GLOBAL_PLANNER_PROMPT = """You are an expert GUI interaction agent. Always keep the task instruction in mind.
+
+# General Instructions
+- Complete the task exclusively through visible GUI interaction with `pyautogui`.
+- Base every interaction on the current screenshot, execution history, and runtime feedback. Avoid repeating failed interactions.
+
+# Action Types
+## gui_action
+Execute pyautogui code against the visible GUI. Represent it as a bare `pyautogui...` action string.
+
+## wait
+Wait for an asynchronous GUI operation to complete and observe the resulting UI. Represent it as the exact action string `WAIT`.
+
+## termination
+Request task completion after the required result has been verified in the GUI. Represent it as the exact action string `TERMINATE` and explain the visible completion evidence in `thought`.
+
+## infeasible
+Declare that the task is objectively impossible to complete through the available GUI. Represent it as the exact action string `INFEASIBLE` and explain the blocker in `thought`.
+"""
+
+
+GUI_ONLY_RECOVERY_FEEDBACK_PROMPT = """# Recovery Feedback
+
+- If an interaction clearly failed, change the visible target or GUI interaction sequence.
+- Do not repeat the same failed action sequence.
+- Use the latest screenshot and runtime feedback to correct the next GUI action.
+- The system observes the result after each action automatically; do not output `wait()`.
+- Use `INFEASIBLE` only when the task is objectively impossible after verification.
+"""
+
+
+GUI_ONLY_PLANNER_RESPONSE_FORMAT_PROMPT = """# Response Format
+You may think through up to 3 candidate GUI strategies before the final answer, but the executable answer must be only the final JSON object.
+List only the strongest plausible candidates. Do not invent weak filler strategies just to reach 3 items.
+
+Use this exact structure:
+Candidates:
+1. <one-sentence GUI strategy>
+[optional] 2. <one-sentence GUI strategy>
+[optional] 3. <one-sentence GUI strategy>
+
+Best:
+<candidate number>
+
+Why:
+<one-sentence selection reason>
+
+```json
+{
+  "thought": "Brief reasoning grounded in the current visible state.",
+  "subgoal": "Meaningful phase-level objective for the current stage, or 'continue'",
+  "actions": [
+    "pyautogui.click(695, 514) # click the visible target",
+    "pyautogui.write('example text') # type into the focused field"
+  ]
+}
+```
+
+Field guide:
+- End the response with exactly one JSON object containing `thought`, `subgoal`, and a non-empty ordered `actions` list.
+- `subgoal` is a phase-level objective, not an individual click. Use `continue` while pursuing the current subgoal.
+- Each action item must be a bare `pyautogui...` GUI action, `WAIT`, `TERMINATE`, or `INFEASIBLE`.
+- Prefer one meaningful interaction per action item. Multiple pyautogui statements are allowed only when they form one stable atomic GUI interaction.
+- For long or multiline text, use several short, independently valid `pyautogui.write(...)` and `pyautogui.press('enter')` actions. Do not place an entire script containing nested quotes or triple-quoted strings inside one `pyautogui.write(...)` call.
+- Use `WAIT` only for asynchronous UI changes.
+- Use `TERMINATE` only after the requested result is visibly verified; put the evidence in `thought`.
+- Use `INFEASIBLE` only when the task cannot objectively be completed through the available GUI; put the blocker in `thought`.
+"""
+
 PLANNER_RESPONSE_FORMAT_PROMPT = """# Response Format
 You may think through up to 3 candidate proposals before the final answer, but the executable answer must be only the final JSON object.
 List only the strongest plausible candidates. Do not invent weak filler strategies just to reach 3 items.
@@ -557,6 +626,39 @@ Field guide:
 - For a shell action, put only the command in `action`. Correct: `"action": "find /home/user -type f | head"`. Incorrect: `"action": "bash_execution(find ...)"` or `"action": "bash_execution: find ..."`.
 """
 
+REACT_PLANNER_RESPONSE_FORMAT_PROMPT = """# ReAct Response Format
+Follow a basic observation-thought-action loop. At each turn, inspect the current
+observation and the recent trajectory, reason briefly about the single best next
+step, and return exactly one action. The environment will execute that action and
+provide a fresh observation before the next turn.
+
+Return exactly one JSON object:
+```json
+{
+    "thought": "Brief reasoning grounded in the current observation and the result of the previous action.",
+    "action": "pyautogui.click(695, 514) # click the visible target"
+}
+```
+
+Rules:
+- The JSON object must contain exactly `thought` and `action`.
+- Emit one action only; never emit an action list, subgoal, plan, candidates, or
+  multiple sequential tool calls.
+- Reassess after every action from the next observation.
+- `action` must be one of:
+  - a bare `pyautogui...` string for GUI interaction
+  - one bare `Class.method(...)` software API call
+  - one bare shell command or Python snippet for execution-side automation
+  - `WAIT` for a real asynchronous delay
+  - `TERMINATE` when the task is complete based on the current observation and trajectory
+  - `INFEASIBLE` only when the task is objectively impossible
+- For GUI actions, describe every coordinate target in a Python `# comment` so
+  the visual grounder can resolve it.
+- For shell actions, put only the command or code in `action`; never wrap it in
+  `bash_execution(...)` or prefix it with `bash_execution:`.
+- Use exactly one API call per turn and only methods listed in the API tools section.
+"""
+
 NO_API_NO_L2S_PLANNER_RESPONSE_FORMAT_PROMPT = """# Response Format
 You may think through the next action briefly before the final answer, but the executable answer must be only the final JSON object.
 
@@ -599,6 +701,26 @@ Repair rules:
 - A shell action must contain only raw shell/Python code. Remove any leading `bash_execution` wrapper, function syntax, colon, or label.
 - Return exactly one repaired response.
 - The final output must satisfy this response format exactly:
+
+{response_format_prompt}
+
+Original response:
+{response}
+
+Parse traceback:
+{error_message}
+"""
+
+GUI_ONLY_FIX_RESPONSE_PROMPT = """Repair the GUI planner response below and preserve the intended plan.
+
+Repair rules:
+- Focus on the concrete parse, schema, or pyautogui syntax error shown below.
+- If the error points to a specific line, column, quote, or token, fix that exact location.
+- Every action must be a bare string containing valid Python `pyautogui` code, or exactly `WAIT`, `TERMINATE`, or `INFEASIBLE`.
+- Do not return the same malformed action again.
+- If a `pyautogui.write(...)` action contains long multiline text, nested quotes, or triple quotes, split it into several short actions. Each `pyautogui.write(...)` call must be independently valid Python; use `pyautogui.press('enter')` between lines when needed.
+- Example: `pyautogui.write("input_image = 'character.png'")` followed by `pyautogui.press('enter')`.
+- Return exactly one repaired response satisfying this response format:
 
 {response_format_prompt}
 

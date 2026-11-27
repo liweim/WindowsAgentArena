@@ -13,7 +13,7 @@ bash run_win.sh
 conda activate winarena
 cd /home/weimingli/projects/WindowsAgentArena/scripts
 python run_human.py \
-    --example /home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/examples/visual/consumption-guest_bathroom_towel_holders.json \
+    --example /home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/examples/cognitive/captcha-click_sequence_3.json \
     --container-name winarena-human \
     --browser-port 9016 \
     --rdp-port 3400
@@ -31,6 +31,14 @@ nohup python -m vllm.entrypoints.openai.api_server \
     --host 0.0.0.0 \
     --port 30000 \
     > qwen.log 2>&1 &
+nohup python -m vllm.entrypoints.openai.api_server \
+  --served-model-name qwen3.5-9b \
+  --model /home/weimingli/models/Qwen3.5-9B \
+  --gpu-memory-utilization 0.6 \
+  --reasoning-parser qwen3 \
+  --host 0.0.0.0 \
+  --port 30000 \
+  > qwen.log 2>&1 &
 
 测试llm: cd ~/projects/WindowsAgentArena/src/win-arena-container/client && python -m mm_agents.llm
 

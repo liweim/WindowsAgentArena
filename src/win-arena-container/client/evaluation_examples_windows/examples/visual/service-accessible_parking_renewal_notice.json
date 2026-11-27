@@ -12,7 +12,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 167.05,
-  "instruction": "Turn on Windows Magnifier and leave it enabled. Read the small-print accessible-parking renewal notice image on the Desktop and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nTurn on Windows Magnifier and leave it enabled. Read the small-print accessible-parking renewal notice image on the Desktop and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Magnifier and leave it open.",
@@ -99,7 +99,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

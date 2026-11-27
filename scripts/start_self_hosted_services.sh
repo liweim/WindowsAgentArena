@@ -9,6 +9,7 @@ PROJECTS_DIR="$(cd -- "${PROJECT_DIR}/.." && pwd)"
 DOCKER_ASSETS_DIR="${DOCKER_ASSETS_DIR:-${HOME}/docker-images}"
 STARTUP_TIMEOUT="${STARTUP_TIMEOUT:-180}"
 CAPTCHA_PORT="${CAPTCHA_PORT:-8765}"
+MAGENTO_BASE_HOST="${MAGENTO_BASE_HOST:-host.docker.internal}"
 
 SHOPPING_IMAGE="shopping_final_0712"
 SHOPPING_ADMIN_IMAGE="shopping_admin_final_0719"
@@ -98,19 +99,9 @@ configure_magento() {
   local container_name="$1"
   local port="$2"
 
-  wait_for_command "MySQL in ${container_name}" \
-    docker exec "${container_name}" mysql \
-      -umagentouser -pMyPassword magentodb -e 'SELECT 1;'
-
-  log "Configuring Magento base URL in ${container_name}..."
-  docker exec "${container_name}" \
-    /var/www/magento2/bin/magento setup:store-config:set \
-    --base-url="http://localhost:${port}"
-  docker exec "${container_name}" mysql \
-    -umagentouser -pMyPassword magentodb -e \
-    "UPDATE core_config_data SET value='http://localhost:${port}/' WHERE path='web/secure/base_url';"
-  docker exec "${container_name}" \
-    /var/www/magento2/bin/magento cache:flush
+  MAGENTO_BASE_HOST="${MAGENTO_BASE_HOST}" \
+    MAGENTO_CONFIG_TIMEOUT="${STARTUP_TIMEOUT}" \
+    "${SCRIPT_DIR}/configure_magento_base_url.sh" "${container_name}" "${port}"
 }
 
 start_shopping() {
@@ -225,8 +216,8 @@ main() {
   start_captcha
 
   log "All self-hosted services are running:"
-  printf '  Shopping:       http://localhost:7770/\n'
-  printf '  Shopping admin: http://localhost:7780/admin (admin / admin1234)\n'
+  printf '  Shopping (VM):       http://%s:7770/\n' "${MAGENTO_BASE_HOST}"
+  printf '  Shopping admin (VM): http://%s:7780/admin (admin / admin1234)\n' "${MAGENTO_BASE_HOST}"
   printf '  Wikipedia:      http://localhost:8888/%s/A/User:The_other_Kiwix_guy/Landing\n' "${WIKIPEDIA_ZIM%.zim}"
   printf '  Reddit:         http://localhost:9999/\n'
   printf '  CAPTCHA:        http://localhost:%s/\n' "${CAPTCHA_PORT}"

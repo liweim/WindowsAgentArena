@@ -188,7 +188,10 @@ def test(
             model=args.model,
             som_config=som_config,
             som_origin=args.som_origin,
-            temperature=args.temperature
+            temperature=args.temperature,
+            max_tokens=args.max_tokens,
+            enable_thinking=args.enable_thinking,
+            thinking_token_budget=args.thinking_token_budget,
         )
     elif cfg_args["agent_name"] == "claude":
         from mm_agents.claude.agent import ClaudeAgent
@@ -288,8 +291,17 @@ def test(
                 logger.error(error_traceback)
                 # Keep fatal task failures visible to both the batch scheduler
                 # and summary(), matching the LocalLSTC error artifact format.
-                if args.agent_name == "os_symphony_fix":
-                    from mm_agents.os_symphony_fix.execution import record_task_failure
+                if args.agent_name in {"os_symphony_fix", "os_symphony_issue_1_fix", "os_symphony_issue_1_fix_1", "os_symphony_issue_1_fix_2", "os_symphony_qwen"}:
+                    if args.agent_name == "os_symphony_qwen":
+                        from mm_agents.os_symphony_qwen.execution import record_task_failure
+                    elif args.agent_name == "os_symphony_issue_1_fix_2":
+                        from mm_agents.os_symphony_issue_1_fix_2.execution import record_task_failure
+                    elif args.agent_name == "os_symphony_issue_1_fix_1":
+                        from mm_agents.os_symphony_issue_1_fix_1.execution import record_task_failure
+                    elif args.agent_name == "os_symphony_issue_1_fix":
+                        from mm_agents.os_symphony_issue_1_fix.execution import record_task_failure
+                    else:
+                        from mm_agents.os_symphony_fix.execution import record_task_failure
                     record_task_failure(example_result_dir, example, e, error_traceback)
                 else:
                     with open(os.path.join(example_result_dir, "result.txt"), "w", encoding="utf-8") as f:
@@ -344,7 +356,7 @@ def test(
         logger.info("No examples finished.")
     else:
         logger.info(f"Average score: {sum(scores) / len(scores)}")
-    if args.agent_name in {"os_symphony", "os_symphony_fix"} and task_errors:
+    if args.agent_name in {"os_symphony", "os_symphony_fix", "os_symphony_issue_1_fix", "os_symphony_issue_1_fix_1", "os_symphony_issue_1_fix_2", "os_symphony_qwen"} and task_errors:
         raise SystemExit(1)
 
 

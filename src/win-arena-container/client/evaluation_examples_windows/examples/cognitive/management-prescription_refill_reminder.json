@@ -10,7 +10,7 @@
   ],
   "difficulty": "medium",
   "operation_time": 113.74,
-  "instruction": "I rely on reminders and time cues to keep track of future actions. Create an all-day Thunderbird Calendar reminder titled `Refill medication` for the refill deadline in the pharmacy message on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI rely on reminders and time cues to keep track of future actions. Create an all-day Thunderbird Calendar reminder titled `Refill medication` for the refill deadline in the pharmacy message on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Open `pharmacy_message.txt` on the Desktop.",

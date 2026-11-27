@@ -11,9 +11,10 @@ import hashlib
 import textwrap
 import tokenize
 from typing import Optional, Dict, List, Tuple, Any
-from mm_agents.llm import AbstractLLM
 from mm_agents.llm import (
     DIRECT_COORDINATE_GROUNDING_PROMPT,
+    AbstractLLM,
+    DEFAULT_THINKING_TOKEN_BUDGET,
     DirectCoordinateActionAdapter,
     uses_direct_coordinate_grounding,
 )
@@ -31,15 +32,17 @@ from mm_agents.locallstc.prompt import (
     FINAL_VERIFICATION_PROMPT,
     FIX_RESPONSE_PROMPT,
     GLOBAL_PLANNER_PROMPT,
+    GUI_ONLY_FIX_RESPONSE_PROMPT,
+    GUI_ONLY_GLOBAL_PLANNER_PROMPT,
+    GUI_ONLY_PLANNER_RESPONSE_FORMAT_PROMPT,
+    GUI_ONLY_RECOVERY_FEEDBACK_PROMPT,
     NO_AL_PLANNER_RESPONSE_FORMAT_PROMPT,
-    NO_API_GLOBAL_PLANNER_PROMPT,
-    NO_API_NO_L2S_PLANNER_RESPONSE_FORMAT_PROMPT,
-    NO_API_PLANNER_RESPONSE_FORMAT_PROMPT,
     NO_CP_PLANNER_RESPONSE_FORMAT_PROMPT,
     NO_L2S_FINAL_VERIFICATION_PROMPT,
     NO_L2S_PLANNER_RESPONSE_FORMAT_PROMPT,
     NO_L2S_STEP_ABSTRACTION_PROMPT,
     PLANNER_RESPONSE_FORMAT_PROMPT,
+    REACT_PLANNER_RESPONSE_FORMAT_PROMPT,
     STEP_ABSTRACTION_PROMPT,
     WO_PS_PLANNER_RESPONSE_FORMAT_PROMPT,
 )
@@ -70,6 +73,7 @@ VALID_TOOLS = GUI_ACTION_TOOLS | NON_GUI_TOOLS
 KNOWN_API_PREFIXES = tuple(f"{name}." for name in sorted(set(APIRegistry.HANDLER_CLASS.values())))
 BASH_STEP_ABSTRACTION_LOG_CHAR_LIMIT = 20000
 BASH_STEP_ABSTRACTION_LOG_OMISSION = "Output truncated because it exceeded the length limit."
+RECENT_RAW_HISTORY_LENGTH = 5
 def _validate_scroll_amount(value) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError("scroll amount must be an integer")
@@ -93,7 +97,7 @@ class LocalLSTC:
         screen_width: int = 1920,
         screen_height: int = 1080,
         sleep_after_execution: float = 0.5,
-        max_steps: int = 15,
+        max_steps: int = 100,
         result_dir: str = "",
         save_dir: str = "",
         record: bool = False,
@@ -105,8 +109,8 @@ class LocalLSTC:
         bash_timeout: int = 60,  # Timeout for bash script execution in seconds
         bash_working_dir: str = "~",  # Working directory for bash execution
         guest_platform: str = "linux",
-        wo_l2s: bool = False,  # If True, disable Long-to-Short Planning
-        wo_s2l: bool = False,  # If True, disable Short-to-Long Control
+        wo_l2s: bool = False,  # Single-action planning with full S2L control
+        wo_s2l: bool = False,  # L2S planning with recent raw execution history
         wo_cp: bool = False,  # If True, disable candidate proposals in planner responses
         wo_al: bool = False,  # If True, disable action lists and require one action per step
         wo_sls: bool = False,  # If True, disable stall / loop suppression
@@ -114,8 +118,11 @@ class LocalLSTC:
         wo_ps: bool = False,  # If True, require the full explicit subgoal every planner turn
         wo_sa: bool = False,  # If True, expose deterministic raw execution evidence
         wo_sr: bool = False,  # If True, assign states for logging but do not route on them
+        react: bool = False,  # If True, use the basic OSWorld-style single-action ReAct loop
+        react_max_trajectory_length: int = 3,
+        gui_only: bool = False,  # If True, expose only GUI planning guidance
         wo_think: bool = False,  # If True, disable thinking mode for all LocalLSTC agent calls
-        thinking_token_budget: Optional[int] = None,
+        thinking_token_budget: Optional[int] = DEFAULT_THINKING_TOKEN_BUDGET,
         temperature: float = 1,
         seed: Optional[int] = 42,
         top_p: float = 0.95,
@@ -124,14 +131,16 @@ class LocalLSTC:
         self.env = env
         self.global_planner_model = global_planner_model
         self.visual_grounder_model = visual_grounder_model
+        self.direct_coordinate_grounding = uses_direct_coordinate_grounding(
+            global_planner_model,
+            visual_grounder_model,
+        )
+        self.direct_coordinate_adapter = DirectCoordinateActionAdapter()
         self.visual_grounder_scale = visual_grounder_scale
         self.state_manager_model = state_manager_model
         self.client_password = client_password
         self.screen_width = screen_width
         self.screen_height = screen_height
-        # The VM capture size can differ from the configured control size
-        # (for example, configured 1280x720 but PNG frames are 1280x800).
-        # Grounding must follow the current image's native pixel space.
         self.current_screen_width = screen_width
         self.current_screen_height = screen_height
         self.sleep_after_execution = sleep_after_execution
@@ -167,18 +176,37 @@ class LocalLSTC:
         self.wo_ps = bool(wo_ps)
         self.wo_sa = bool(wo_sa)
         self.wo_sr = bool(wo_sr)
-        self.api_enabled = not self.wo_l2s
+        self.react = bool(react)
+        self.react_max_trajectory_length = max(0, int(react_max_trajectory_length))
+        self.gui_only = bool(gui_only)
+        if self.gui_only:
+            incompatible_ablations = [
+                name
+                for name, enabled in (
+                    ("wo_l2s", self.wo_l2s),
+                    ("wo_s2l", self.wo_s2l),
+                    ("wo_cp", self.wo_cp),
+                    ("wo_al", self.wo_al),
+                    ("wo_sls", self.wo_sls),
+                    ("wo_fv", self.wo_fv),
+                    ("wo_ps", self.wo_ps),
+                    ("wo_sa", self.wo_sa),
+                    ("wo_sr", self.wo_sr),
+                    ("react", self.react),
+                )
+                if enabled
+            ]
+            if incompatible_ablations:
+                raise ValueError(
+                    "gui_only is a standalone ablation and cannot be combined with: "
+                    + ", ".join(incompatible_ablations)
+                )
         self.enable_thinking = not wo_think
         self.thinking_token_budget = thinking_token_budget
         self.temperature = temperature
         self.seed = seed
         self.top_p = top_p
         self.top_k = top_k
-        self.direct_coordinate_grounding = uses_direct_coordinate_grounding(
-            global_planner_model,
-            visual_grounder_model,
-        )
-        self.direct_coordinate_adapter = DirectCoordinateActionAdapter()
 
         self.logger = logging.getLogger("desktopenv")
         self.skills_dir = os.path.join(os.path.dirname(__file__), "skills")
@@ -245,6 +273,10 @@ class LocalLSTC:
         self.current_foreground_window_id = ""
         self.current_foreground_window_title = ""
         self.current_foreground_app = ""
+        self.instruction_api_domains: List[str] = []
+        self.current_action_index = 1
+        self.current_action_count = 1
+        self.react_trajectory: List[Dict[str, str]] = []
 
     def _setup_controller_setup(self, config: List[Dict[str, Any]]) -> Any:
         """Call setup_controller.setup across OSWorld and WAA signatures."""
@@ -312,7 +344,7 @@ class LocalLSTC:
         header = [
             "# Model Log",
             f"task_id: {getattr(self, 'current_task_id', '')}",
-            f"related_apps: {', '.join(getattr(self, 'task_related_domains', []) or [])}",
+            f"observable_api_domains: {', '.join(self._get_effective_app_domains())}",
             f"created_at: {time.strftime('%Y-%m-%d %H:%M:%S')}",
             "",
         ]
@@ -342,6 +374,14 @@ class LocalLSTC:
         self.current_foreground_window_id = ""
         self.current_foreground_window_title = ""
         self.current_foreground_app = ""
+        self.current_action_index = 1
+        self.current_action_count = 1
+        self.react_trajectory = []
+
+    def _step_screenshot_file(self, step: int) -> str:
+        if self.current_action_count > 1:
+            return f"step_{step}_action_{self.current_action_index}.png"
+        return f"step_{step}.png"
 
     def _extract_foreground_window_context(self) -> Tuple[str, str, str]:
         if self.guest_platform in {"windows", "android"}:
@@ -384,13 +424,8 @@ print(output)
         return cur_window_id, "", ""
 
     def _refresh_foreground_app_context(self) -> None:
-        if len(getattr(self, "task_related_domains", []) or []) <= 1:
-            self.current_foreground_window_id = ""
-            self.current_foreground_window_title = ""
-            self.current_foreground_app = ""
-            return
         window_id, window_title, app_name = self._extract_foreground_window_context()
-        normalized_app = self._normalize_skill_domain(app_name)
+        normalized_app = self._normalize_foreground_app(app_name, window_title)
         self.current_foreground_window_id = window_id
         self.current_foreground_window_title = window_title
         self.current_foreground_app = normalized_app
@@ -403,16 +438,19 @@ print(output)
             )
 
     def _get_dynamic_focus_domains(self) -> List[str]:
-        related_domains = self._extract_related_domains({"related_apps": getattr(self, "task_related_domains", [])})
-        if len(related_domains) <= 1:
-            return related_domains
-        foreground_app = self._normalize_skill_domain(getattr(self, "current_foreground_app", ""))
-        if foreground_app and foreground_app in related_domains:
+        instruction_domains = list(
+            getattr(self, "instruction_api_domains", []) or []
+        )
+        foreground_app = self._normalize_related_app(
+            getattr(self, "current_foreground_app", "")
+        )
+        if foreground_app:
             focused = [foreground_app]
-            if "os" in related_domains and foreground_app != "os":
-                focused.append("os")
+            for supplemental_domain in instruction_domains:
+                if supplemental_domain != foreground_app:
+                    focused.append(supplemental_domain)
             return focused
-        return related_domains
+        return instruction_domains
 
     def _set_active_recovery_feedback(self, feedback: str) -> str:
         text = str(feedback or "").strip()
@@ -576,22 +614,11 @@ print(output)
             self.logger.warning(f"Failed to load skill file {path}: {e}")
             return ""
 
-        metadata = {}
         body = raw
         if raw.startswith("---\n"):
             parts = raw.split("\n---\n", 1)
             if len(parts) == 2:
-                header, body = parts
-                for line in header.splitlines()[1:]:
-                    if ":" not in line:
-                        continue
-                    key, value = line.split(":", 1)
-                    metadata[key.strip().lower()] = value.strip()
-
-        skill_domain = metadata.get("domain", "").lower()
-        allowed_domains = self._get_allowed_skill_domains()
-        if skill_domain and skill_domain != "all" and skill_domain not in allowed_domains:
-            return ""
+                _, body = parts
         return body.strip()
 
     def _normalize_skill_domain(self, value: Any) -> str:
@@ -600,18 +627,34 @@ print(output)
         return domain
 
     def _normalize_related_app(self, value: Any) -> str:
-        return self._normalize_skill_domain(str(value or "").replace("-", "_"))
+        normalized = self._normalize_skill_domain(str(value or "").replace("-", "_"))
+        aliases = {
+            "google_chrome": "chrome",
+            "chromium": "chrome",
+            "code": "vs_code",
+            "libreoffice": "libreoffice_writer",
+        }
+        return aliases.get(normalized, normalized)
 
-    def _extract_related_domains(self, task_config: Dict) -> List[str]:
-        raw_related_apps = task_config.get("related_apps")
-        task_text = " ".join(
-            str(value or "")
-            for value in [
-                task_config.get("instruction"),
-                task_config.get("task"),
-                task_config.get("goal"),
-            ]
-        ).lower()
+    def _normalize_foreground_app(self, app_name: Any, window_title: Any) -> str:
+        normalized_app = self._normalize_related_app(app_name)
+        normalized_title = self._normalize_skill_domain(window_title)
+        if "libreoffice_calc" in normalized_title:
+            return "libreoffice_calc"
+        if "libreoffice_impress" in normalized_title:
+            return "libreoffice_impress"
+        if "libreoffice_writer" in normalized_title:
+            return "libreoffice_writer"
+        libreoffice_aliases = {
+            "calc": "libreoffice_calc",
+            "impress": "libreoffice_impress",
+            "writer": "libreoffice_writer",
+        }
+        return libreoffice_aliases.get(normalized_app, normalized_app)
+
+    def _infer_instruction_api_domains(self, public_instruction: str) -> List[str]:
+        """Infer API domains only from text explicitly exposed to the agent."""
+        task_text = str(public_instruction or "").lower()
         should_add_google_drive = any(
             token in task_text
             for token in [
@@ -626,37 +669,8 @@ print(output)
                 "google slides",
             ]
         )
-        if not raw_related_apps:
-            return ["google_drive"] if should_add_google_drive else []
-
-        if isinstance(raw_related_apps, (str, dict)):
-            candidates = [raw_related_apps]
-        elif isinstance(raw_related_apps, list):
-            candidates = raw_related_apps
-        else:
-            return []
-
         domains: List[str] = []
-        seen = set()
-        for item in candidates:
-            values: List[Any]
-            if isinstance(item, dict):
-                values = [
-                    item.get("domain"),
-                    item.get("app"),
-                    item.get("application"),
-                    item.get("name"),
-                    item.get("id"),
-                ]
-            else:
-                values = [item]
-
-            for value in values:
-                normalized = self._normalize_related_app(value)
-                if normalized and normalized not in seen:
-                    seen.add(normalized)
-                    domains.append(normalized)
-        if should_add_google_drive and "google_drive" not in seen:
+        if should_add_google_drive:
             domains.append("google_drive")
         return domains
 
@@ -670,17 +684,10 @@ print(output)
                 domains.append(normalized)
         return domains
 
-    def _get_allowed_skill_domains(self) -> set:
-        return set(self._get_effective_app_domains())
-
     def _skill_file_exists(self, name: str) -> bool:
         if not name:
             return False
         return os.path.exists(os.path.join(self.skills_dir, name))
-
-    def _get_domain_skill_name(self) -> str:
-        app_domains = self._get_effective_app_domains()
-        return f"{app_domains[0]}.md" if app_domains else ""
 
     def _count_recent_nonprogress_steps(self, tool_type: Optional[str] = None, window: int = 3) -> int:
         count = 0
@@ -712,22 +719,28 @@ print(output)
         ]
 
     def _get_global_planner_prompt(self) -> str:
+        if self.gui_only:
+            return GUI_ONLY_GLOBAL_PLANNER_PROMPT
         if self.guest_platform == "android":
             return ANDROID_GLOBAL_PLANNER_PROMPT
-        return GLOBAL_PLANNER_PROMPT if self.api_enabled else NO_API_GLOBAL_PLANNER_PROMPT
+        return GLOBAL_PLANNER_PROMPT
 
     def _get_response_format_prompt(self) -> str:
+        if self.gui_only:
+            return GUI_ONLY_PLANNER_RESPONSE_FORMAT_PROMPT
+        if self.react:
+            return REACT_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.guest_platform == "android":
             return ANDROID_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.wo_l2s:
-            return NO_L2S_PLANNER_RESPONSE_FORMAT_PROMPT if self.api_enabled else NO_API_NO_L2S_PLANNER_RESPONSE_FORMAT_PROMPT
+            return NO_L2S_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.wo_ps:
             return WO_PS_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.wo_cp:
             return NO_CP_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.wo_al:
             return NO_AL_PLANNER_RESPONSE_FORMAT_PROMPT
-        return PLANNER_RESPONSE_FORMAT_PROMPT if self.api_enabled else NO_API_PLANNER_RESPONSE_FORMAT_PROMPT
+        return PLANNER_RESPONSE_FORMAT_PROMPT
 
     def _build_action_channel_planner_sections(self) -> List[str]:
         if self.guest_platform == "android":
@@ -737,11 +750,18 @@ print(output)
         single_action_suffix = "no_l2s" if not self._planner_subgoal_enabled() else "no_al"
 
         shared_skill_names: List[str] = []
-        if self.api_enabled:
-            api_skill_name = (
-                f"api_{single_action_suffix}.md" if single_action_schema else "api.md"
+        if self.gui_only:
+            gui_skill_name = (
+                f"gui_{single_action_suffix}.md" if single_action_schema else "gui.md"
             )
-            shared_skill_names.append(api_skill_name)
+            if self._skill_file_exists(gui_skill_name):
+                sections.append(self._load_skill_text(gui_skill_name))
+            return sections
+
+        api_skill_name = (
+            f"api_{single_action_suffix}.md" if single_action_schema else "api.md"
+        )
+        shared_skill_names.append(api_skill_name)
         shared_skill_names.append(
             f"gui_{single_action_suffix}.md" if single_action_schema else "gui.md"
         )
@@ -761,47 +781,39 @@ print(output)
             if self._skill_file_exists(shared_skill_name):
                 sections.append(self._load_skill_text(shared_skill_name))
 
-        if self.api_enabled:
-            api_prompt = self.api_registry.render_prompt(
-                self._get_effective_app_domains(),
-                single_action_schema=single_action_schema,
-            )
-            if api_prompt:
-                sections.append(api_prompt)
-        return sections
-
-    def _get_domain_skill_names_for_prompt(self) -> List[str]:
-        domain_skill_names: List[str] = []
-        for domain in self._get_effective_app_domains():
-            skill_name = f"{domain}.md"
-            if skill_name not in domain_skill_names:
-                domain_skill_names.append(skill_name)
-        return domain_skill_names
-
-    def _build_domain_planner_sections(self) -> List[str]:
-        if self.guest_platform == "android":
-            return []
-        sections: List[str] = []
-        for domain_skill_name in self._get_domain_skill_names_for_prompt():
-            if self._skill_file_exists(domain_skill_name):
-                sections.append(self._load_skill_text(domain_skill_name))
+        api_prompt = self.api_registry.render_prompt(
+            self._get_effective_app_domains(),
+            single_action_schema=single_action_schema,
+        )
+        if api_prompt:
+            sections.append(api_prompt)
         return sections
 
     def _build_recovery_planner_sections(self) -> List[str]:
         if self.guest_platform == "android":
             return []
-        if self._should_use_recovery_feedback_skill() and self._skill_file_exists("recovery_feedback.md"):
-            return [self._load_skill_text("recovery_feedback.md")]
+        if self._should_use_recovery_feedback_skill():
+            if self.gui_only:
+                return [GUI_ONLY_RECOVERY_FEEDBACK_PROMPT]
+            if self._skill_file_exists("recovery_feedback.md"):
+                return [self._load_skill_text("recovery_feedback.md")]
         return []
 
     def _build_planner_system_prompt(self) -> str:
         sections = []
         sections.extend(self._build_base_planner_sections())
         sections.extend(self._build_action_channel_planner_sections())
-        sections.extend(self._build_domain_planner_sections())
         sections.extend(self._build_recovery_planner_sections())
         if self.direct_coordinate_grounding:
-            sections.append(DIRECT_COORDINATE_GROUNDING_PROMPT)
+            sections.append(
+                DIRECT_COORDINATE_GROUNDING_PROMPT
+                + "\n\n"
+                + (
+                    "The width and height of the image are "
+                    f"{self.current_screen_width} and {self.current_screen_height}. "
+                    "The origin coordinate of the image is top-left corner."
+                )
+            )
         return "\n\n".join(section.strip() for section in sections if section)
 
     def _normalize_subgoal(self, value: str) -> str:
@@ -838,19 +850,26 @@ print(output)
         return summary or "Step abstraction failed due to error."
 
     def _s2l_enabled(self) -> bool:
-        return not self.wo_s2l
+        return not self.react and not self.wo_s2l
 
     def _planner_subgoal_enabled(self) -> bool:
-        return not self.wo_l2s
+        return not self.react and not self.wo_l2s
 
     def _candidate_proposals_enabled(self) -> bool:
-        return (not self.wo_l2s) and (not self.wo_cp)
+        return (not self.react) and (not self.wo_l2s) and (not self.wo_cp)
 
     def _actions_list_enabled(self) -> bool:
-        return (not self.wo_l2s) and (not self.wo_al)
+        return (not self.react) and (not self.wo_l2s) and (not self.wo_al)
 
     def _state_routing_enabled(self) -> bool:
         return self._s2l_enabled() and not self.wo_sr
+
+    def _semantic_step_abstraction_enabled(self) -> bool:
+        """Semantic execution feedback is part of S2L, not the baseline history."""
+        return self._s2l_enabled() and not self.wo_sa
+
+    def _raw_execution_history_enabled(self) -> bool:
+        return not self._semantic_step_abstraction_enabled()
 
     def _step_abstraction_subgoal(self) -> str:
         # Step Abstraction runs while the current planner decision is being
@@ -884,20 +903,6 @@ print(output)
             evidence += f"; execution_note={self._truncate_raw_evidence(recovery_hint, 500)}"
         return evidence
 
-    def _build_baseline_step_abstraction_prompt(self, action_description: str) -> str:
-        return (
-            "Compare the latest observations and summarize what happened in 1-2 concise sentences.\n\n"
-            f"Task instruction: {getattr(self, 'task_instruction', '') or 'None'}\n"
-            f"Action: {action_description}\n\n"
-            "Rules:\n"
-            "- Describe what changed, or say no visible change.\n"
-            "- Mention clear errors if shown.\n"
-            "- Do not judge subgoal status or long-horizon task completion.\n"
-            "- Keep the summary concise and concrete.\n"
-            "- For bash/API output, preserve exact task-relevant identifiers from the output, especially paths, filenames, URLs, IDs, sheet/table/column names, window titles, counts, and selected values.\n"
-            "- Use the task instruction to decide which output details are key; do not replace needed paths or IDs with generic wording."
-        )
-
     def _mark_current_step_event(self, field: str) -> None:
         if field == "context_refinement":
             self.current_step_context_refinement = True
@@ -921,8 +926,50 @@ print(output)
         for log in self.action_logs:
             log.setdefault("context_refinement", False)
             log.setdefault("final_verification", False)
-            log.setdefault("evidence_mode", "raw" if self.wo_sa else "semantic")
+            log.setdefault(
+                "evidence_mode",
+                "raw" if self._raw_execution_history_enabled() else "semantic",
+            )
             log.setdefault("state_routing_applied", self._state_routing_enabled())
+
+    def _save_baseline_trajectory(self, final_score: Optional[float] = None) -> None:
+        """Write baseline-compatible JSONL records without changing turn semantics."""
+        path = os.path.join(self.save_dir, "traj.jsonl")
+        start_time = float(getattr(self, "start_time", time.time()))
+        elapsed = 0.0
+        with open(path, "w", encoding="utf-8") as trajectory_file:
+            for index, log in enumerate(self.action_logs):
+                event_time = start_time + elapsed + index * 0.000001
+                fractional = int((event_time - int(event_time)) * 1_000_000)
+                action_timestamp = (
+                    time.strftime("%Y%m%d@%H%M%S", time.localtime(event_time))
+                    + f"{fractional:06d}"
+                )
+                screenshot = str(log.get("screenshot") or "")
+                screenshot_file = (
+                    os.path.join("operations", screenshot) if screenshot else ""
+                )
+                info = {
+                    key: value
+                    for key, value in log.items()
+                    if key not in {"step", "detail", "compact", "screenshot"}
+                }
+                if final_score is not None and index == len(self.action_logs) - 1:
+                    info["final_score"] = final_score
+                record = {
+                    "step_num": int(log.get("step") or 0),
+                    "action_timestamp": action_timestamp,
+                    "action": log.get("detail", ""),
+                    "response": log.get("compact", ""),
+                    "reward": None,
+                    "done": log.get("type") in {"termination", "infeasible"},
+                    "info": info,
+                    "screenshot_file": screenshot_file,
+                }
+                trajectory_file.write(
+                    json.dumps(serialize_json(record), ensure_ascii=False) + "\n"
+                )
+                elapsed += max(0.0, float(log.get("step_time") or 0.0))
 
     def _build_subgoal_context_lines(self) -> List[str]:
         if not self._planner_subgoal_enabled():
@@ -957,6 +1004,21 @@ print(output)
             logs_to_use = self.action_logs[self.last_summary_log_index:]
         else:
             logs_to_use = self.action_logs
+
+        if not self._s2l_enabled():
+            # A planner turn may execute multiple actions, all recorded with
+            # the same step id. Keep every action from the latest N turns
+            # instead of treating each action log as a separate turn.
+            selected_turns = set()
+            first_selected_log = len(logs_to_use)
+            for index in range(len(logs_to_use) - 1, -1, -1):
+                turn_id = int(logs_to_use[index].get("step", 0) or 0)
+                if turn_id not in selected_turns:
+                    if len(selected_turns) >= RECENT_RAW_HISTORY_LENGTH:
+                        break
+                    selected_turns.add(turn_id)
+                first_selected_log = index
+            logs_to_use = logs_to_use[first_selected_log:]
 
         for log in logs_to_use:
             if log.get("compact") or log.get("detail"):
@@ -1008,6 +1070,71 @@ print(output)
             return None
         return {"role": "user", "content": "\n\n".join(sections)}
 
+    def _build_react_planner_messages(
+        self,
+        planner_system_prompt: str,
+        current_screenshot_b64: str,
+    ) -> List[Dict[str, Any]]:
+        """Build the finite observation/action trajectory used by PromptAgent-style ReAct."""
+        system_message = (
+            f"{planner_system_prompt}\n\n"
+            f"Task instruction:\n{self.task_instruction}"
+        )
+        messages: List[Dict[str, Any]] = [
+            {"role": "system", "content": system_message}
+        ]
+
+        trajectory = self.react_trajectory
+        window = self.react_max_trajectory_length
+        selected = trajectory[-window:] if window else []
+        selected_start = len(trajectory) - len(selected)
+        for offset, turn in enumerate(selected):
+            turn_index = selected_start + offset
+            observation_lines = ["Current screenshot. Decide the next single action."]
+            if turn_index > 0:
+                previous_result = str(
+                    trajectory[turn_index - 1].get("result", "")
+                ).strip()
+                if previous_result:
+                    observation_lines.insert(
+                        0,
+                        "Result of the previous action:\n" + previous_result,
+                    )
+            messages.append({
+                "role": "user",
+                "content": [
+                    {"type": "input_text", "text": "\n\n".join(observation_lines)},
+                    {
+                        "type": "input_image",
+                        "image_url": f"data:image/png;base64,{turn['screenshot']}",
+                    },
+                ],
+            })
+            messages.append({
+                "role": "assistant",
+                "content": str(turn.get("response", "")),
+            })
+
+        current_lines = ["Current screenshot. Decide the next single action."]
+        if trajectory:
+            previous_result = str(trajectory[-1].get("result", "")).strip()
+            if previous_result:
+                current_lines.insert(
+                    0,
+                    "Result of the previous action:\n" + previous_result,
+                )
+        messages.append({
+            "role": "user",
+            "content": [
+                {"type": "input_text", "text": "\n\n".join(current_lines)},
+                {
+                    "type": "input_image",
+                    "image_url": f"data:image/png;base64,{current_screenshot_b64}",
+                },
+            ],
+        })
+        return messages
+
     def _is_gui_tool(self, tool: str) -> bool:
         return str(tool or "").strip().lower() in GUI_ACTION_TOOLS
 
@@ -1027,7 +1154,9 @@ print(output)
             "intent": self.current_thought if self.current_thought else "",
             "verified": verification,
             "next_hint": next_hint,
-            "evidence_mode": "raw" if self.wo_sa else "semantic",
+            "evidence_mode": (
+                "raw" if self._raw_execution_history_enabled() else "semantic"
+            ),
         }
 
     def _render_compact_log(self, log: Dict) -> str:
@@ -1053,6 +1182,8 @@ print(output)
         return " | ".join(parts)
 
     def _maybe_refine_context(self, reason: str = "") -> None:
+        if not self._s2l_enabled():
+            return
         total_logs = len(self.action_logs)
         if total_logs <= 0:
             return
@@ -1268,86 +1399,6 @@ print(output)
             )
         return detail or "Recovery feedback: reassess the current subgoal and choose a different strategy."
 
-    def _get_last_meaningful_tool(self) -> str:
-        for log in reversed(self.action_logs):
-            tool_type = str(log.get("type", "") or "")
-            if tool_type in {"bash_execution", "gui_action", API_TOOL}:
-                return tool_type
-        return ""
-
-    def _extract_task_open_path(self, task_config: dict) -> str:
-        for item in task_config.get("config", []) or []:
-            if str(item.get("type", "")).strip().lower() != "open":
-                continue
-            parameters = item.get("parameters") or {}
-            path = str(parameters.get("path", "") or "").strip()
-            if path:
-                return path
-        return ""
-
-    def _extract_task_window_name(self, task_config: dict) -> str:
-        evaluator = task_config.get("evaluator") or {}
-        for item in evaluator.get("postconfig", []) or []:
-            if str(item.get("type", "")).strip().lower() != "activate_window":
-                continue
-            parameters = item.get("parameters") or {}
-            window_name = str(parameters.get("window_name", "") or "").strip()
-            if window_name:
-                return window_name
-        return ""
-
-    def _maybe_reopen_office_file_before_final_verification(self, task_config: dict) -> None:
-        app_domains = {
-            self._normalize_skill_domain(domain)
-            for domain in (self._extract_related_domains(task_config) or getattr(self, "task_related_domains", []) or [])
-        }
-        if not (app_domains & {"libreoffice_calc", "libreoffice_writer", "libreoffice_impress"}):
-            return
-        if self._get_last_meaningful_tool() != "bash_execution":
-            return
-
-        file_path = self._extract_task_open_path(task_config)
-        window_name = self._extract_task_window_name(task_config)
-        if not file_path or not window_name:
-            self.logger.info(
-                "Skipping pre-final-verification office reopen: missing file_path=%s or window_name=%s",
-                bool(file_path),
-                bool(window_name),
-            )
-            return
-
-        self.logger.info(
-            "Pre-final-verification office reload: reopening %s after bash_execution-based file edits.",
-            file_path,
-        )
-        try:
-            self._setup_controller_setup(
-                [
-                    {
-                        "type": "open",
-                        "parameters": {
-                            "path": file_path,
-                        },
-                    },
-                    {
-                        "type": "sleep",
-                        "parameters": {
-                            "seconds": 1.0,
-                        },
-                    },
-                ]
-            )
-            # screenshot = self.env.controller.get_screenshot()
-            # if screenshot is not None:
-            #     screenshot_path = os.path.join(self.operations_dir, "pre_verification.png")
-            #     with open(screenshot_path, "wb") as f:
-            #         f.write(screenshot)
-            #     self.logger.info("Saved pre-final-verification office reload screenshot to %s", screenshot_path)
-            # else:
-            #     self.logger.warning("Pre-final-verification office reload completed, but screenshot capture returned None.")
-        except Exception as e:
-            self.logger.warning(f"Pre-final-verification office reload failed: {e}")
-
     def _run_final_verification(self) -> bool:
         initial_screenshot = None
         initial_screenshot_path = os.path.join(self.operations_dir, "step_0.png")
@@ -1547,72 +1598,15 @@ print(output)
                 return None
             time.sleep(min(self.wait_poll_interval, max(0.0, timeout - elapsed)))
 
-    def _evaluate_with_polling(self) -> float:
-        timeout = self.evaluation_wait_timeout
-        start_time = time.time()
-        attempt = 0
-        last_error = None
+    def _evaluate_once(self) -> float:
+        """Run the benchmark evaluator exactly once after UI stabilization."""
         self.logger.info("Waiting for UI to stabilize before evaluation...")
         evaluation_screenshot = self._wait_for_stable_screenshot(timeout_seconds=30.0)
         if evaluation_screenshot is None:
             self.logger.warning("Failed to capture any screenshot before evaluation; continuing anyway.")
-        try:
-            self._force_save_office_document()
-        except Exception as save_error:
-            # Saving here is a best-effort safeguard.  The agent may already
-            # have saved the document and then closed LibreOffice, in which
-            # case the UNO document has no CurrentController.  Do not turn a
-            # valid file-based evaluation into a zero merely because this
-            # redundant save could not be issued.
-            self.logger.warning(
-                "Best-effort LibreOffice save before evaluation failed: %s. "
-                "Continuing with the persisted file.",
-                save_error,
-            )
-        while True:
-            attempt += 1
-            try:
-                return self.env.evaluate()
-            except Exception as eval_error:
-                last_error = eval_error
-                elapsed = time.time() - start_time
-                if elapsed >= timeout:
-                    raise last_error
-                remaining = timeout - elapsed
-                wait_time = min(self.wait_poll_interval * max(1, min(attempt, 4)), remaining)
-                self.logger.warning(
-                    f"Evaluation attempt {attempt} failed: {eval_error}. Retrying in {wait_time:.1f} seconds..."
-                )
-                time.sleep(wait_time)
-
-    def _force_save_office_document(self) -> None:
-        """Synchronously persist an open LibreOffice document before evaluation."""
-        office_domains = {
-            "libreoffice_calc": "CalcTools.save",
-            "libreoffice_writer": "WriterTools.save",
-            "libreoffice_impress": "ImpressTools.save",
-        }
-        active_domains = set(self._get_effective_app_domains())
-        selected = [
-            (domain, call_name)
-            for domain, call_name in office_domains.items()
-            if domain in active_domains
-        ]
-        if not selected:
-            return
-
-        domain, call_name = selected[0]
-        self.logger.info("Force-saving LibreOffice document via %s before evaluation...", call_name)
-        execution = self.api_registry.invoke(domain, call_name, [], {}, self.env)
-        raw_result = execution.get("raw_result")
-        payload = execution.get("payload") or {}
-        status = str(payload.get("status", "") or "success")
-        if status != "success" or raw_result is not True:
-            raise RuntimeError(
-                f"Forced LibreOffice save failed: call={call_name}, "
-                f"status={status}, result={raw_result}, payload={payload}"
-            )
-        self.logger.info("Forced LibreOffice save completed via %s.", call_name)
+        # Evaluators are not consistent about returning numeric scores: some
+        # binary metrics return bool. Normalize to 0.0/1.0-compatible floats.
+        return float(self.env.evaluate())
 
     def _get_usage_snapshot(self) -> Dict:
         """Get current token usage snapshot from all LLMs."""
@@ -1841,8 +1835,7 @@ print(output)
     def execute_task(
         self,
         task_config: dict,
-        additional_context: Optional[str] = None,
-    ) -> float:
+    ) -> Optional[float]:
         """Execute task using tool-calling loop."""
 
         # Reset state
@@ -1851,8 +1844,7 @@ print(output)
         self.state_manager_llm.reset_stats()
         self.env.reset(task_config=task_config)
         
-        # Record start time after environment reset so provisioning work
-        # such as docker guest dependency installation is excluded.
+        # Record start time after environment reset so benchmark setup time is excluded.
         self.start_time = time.time()
         self._reset_execution_state()
         if self.record:
@@ -1886,15 +1878,22 @@ print(output)
         self.logger.info(f"wo_ps: {self.wo_ps}")
         self.logger.info(f"wo_sa: {self.wo_sa}")
         self.logger.info(f"wo_sr: {self.wo_sr}")
+        self.logger.info(f"react: {self.react}")
+        self.logger.info(f"gui_only: {self.gui_only}")
+        if self.react:
+            self.logger.info(
+                "react_max_trajectory_length: %s",
+                self.react_max_trajectory_length,
+            )
         
         # Initial message
-        task_instruction = task_config["instruction"]
-        if additional_context:
-            task_instruction += f"\n\n{additional_context}"
+        task_instruction = str(task_config["instruction"])
 
         # Save task instruction as instance variable for later use
         self.task_instruction = task_instruction
-        self.task_related_domains = self._extract_related_domains(task_config)
+        self.instruction_api_domains = self._infer_instruction_api_domains(
+            self.task_instruction
+        )
         self._refresh_foreground_app_context()
         self.current_task_id = str(
             task_config.get("id")
@@ -1909,6 +1908,8 @@ print(output)
         try:
             while self.operation_count < self.max_steps:
                 self.current_step_id = 0
+                self.current_action_index = 1
+                self.current_action_count = 1
                 self.logger.info(f"Step {self.operation_count + 1}/{self.max_steps}")
 
                 # Capture token usage before this step
@@ -2006,6 +2007,12 @@ print(output)
                 self.current_step_context_refinement = False
                 self.current_step_final_verification = False
                 execution_result_text, terminal_status, terminal_message = self._execute_tool(decision, global_planner_usage)
+                if self.react and self.react_trajectory:
+                    self.react_trajectory[-1]["result"] = (
+                        execution_result_text
+                        or terminal_message
+                        or "Action executed; inspect the new screenshot."
+                    )
                 self.operation_count += 1
                 
                 if (
@@ -2028,7 +2035,7 @@ print(output)
                     if not self._state_routing_enabled() or self.wo_fv:
                         step = self.current_step_id or (self.operation_count + 1)
                         termination_execution_status = self._assign_unrouted_termination_status(decision)
-                        screenshot_file = f"step_{step}.png"
+                        screenshot_file = self._step_screenshot_file(step)
                         try:
                             screenshot = self.env.controller.get_screenshot()
                             with open(os.path.join(self.operations_dir, screenshot_file), "wb") as f:
@@ -2070,9 +2077,8 @@ print(output)
                         )
                         is_infeasible = False
                         break
-                    self._maybe_reopen_office_file_before_final_verification(task_config)
                     step = self.current_step_id or (self.operation_count + 1)
-                    screenshot_file = f"step_{step}.png"
+                    screenshot_file = self._step_screenshot_file(step)
                     try:
                         screenshot = self.env.controller.get_screenshot()
                         with open(os.path.join(self.operations_dir, screenshot_file), "wb") as f:
@@ -2158,7 +2164,7 @@ print(output)
                     infeasible_reason = terminal_message or "Task is objectively impossible to complete"
                     self.logger.info(f"Task INFEASIBLE: {infeasible_reason}")
                     step = self.current_step_id or (self.operation_count + 1)
-                    screenshot_file = f"step_{step}.png"
+                    screenshot_file = self._step_screenshot_file(step)
                     try:
                         screenshot = self.env.controller.get_screenshot()
                         with open(os.path.join(self.operations_dir, screenshot_file), "wb") as f:
@@ -2207,7 +2213,7 @@ print(output)
                     self.logger.warning(f"Failed to send FAIL action: {e}")
 
             # Evaluation
-            score = self._evaluate_and_save(task_config, additional_context or "", is_infeasible, infeasible_reason)
+            score = self._evaluate_and_save(task_config, is_infeasible, infeasible_reason)
 
         except Exception as e:
             self.logger.error(f"Execution error: {e}")
@@ -2216,7 +2222,7 @@ print(output)
                 self.env.step("FAIL", 0)
             except Exception as fail_error:
                 self.logger.warning(f"Failed to send FAIL action: {fail_error}")
-            score = self._save_error_log(task_config, additional_context or "", e)
+            score = self._save_error_log(task_config, e)
         
         if self.record:
             self.env.controller.end_recording(os.path.join(self.save_dir, "recording.mp4"))
@@ -2234,37 +2240,45 @@ print(output)
                 screenshot = self._wait_until_screenshot_available()
                 if screenshot is None:
                     raise RuntimeError("Failed to capture screenshot for planning after retries.")
+                with Image.open(io.BytesIO(screenshot)) as screenshot_image:
+                    self.current_screen_width, self.current_screen_height = screenshot_image.size
                 screenshot_b64 = base64.b64encode(screenshot).decode("utf-8")
                 self._refresh_foreground_app_context()
 
                 planner_system_prompt = self._build_planner_system_prompt()
                 active_recovery_feedback = self._get_active_recovery_feedback()
 
-                # The planner context already renders last_full_summary under
-                # "Summary of previous steps". Only pass the steps recorded
-                # after that refinement into "Execution history" so the same
-                # summary is not injected twice.
-                condensed_history = self._build_condensed_history_items(include_summary=False)
-                messages = [{"role": "system", "content": planner_system_prompt}]
-                prompt_text = "Based on the execution history and current screenshot, decide the next action. Prefer the shortest reliable path and avoid repeating failed actions."
-                if active_recovery_feedback:
-                    prompt_text += "\nPlease use the recovery feedback above to correct the next step."
-                context_message = self._build_planner_context_message(
-                    include_task_header=True,
-                    history_items=condensed_history,
-                    prompt_text=prompt_text,
-                    recovery_feedback_text=active_recovery_feedback,
-                )
-                if context_message:
-                    messages.append(context_message)
+                if self.react:
+                    messages = self._build_react_planner_messages(
+                        planner_system_prompt,
+                        screenshot_b64,
+                    )
+                else:
+                    # The planner context already renders last_full_summary under
+                    # "Summary of previous steps". Only pass the steps recorded
+                    # after that refinement into "Execution history" so the same
+                    # summary is not injected twice.
+                    condensed_history = self._build_condensed_history_items(include_summary=False)
+                    messages = [{"role": "system", "content": planner_system_prompt}]
+                    prompt_text = "Based on the execution history and current screenshot, decide the next action. Prefer the shortest reliable path and avoid repeating failed actions."
+                    if active_recovery_feedback:
+                        prompt_text += "\nPlease use the recovery feedback above to correct the next step."
+                    context_message = self._build_planner_context_message(
+                        include_task_header=True,
+                        history_items=condensed_history,
+                        prompt_text=prompt_text,
+                        recovery_feedback_text=active_recovery_feedback,
+                    )
+                    if context_message:
+                        messages.append(context_message)
 
-                messages.append({
-                    "role": "user",
-                    "content": [
-                        {"type": "input_text", "text": "Current screenshot:"},
-                        {"type": "input_image", "image_url": f"data:image/png;base64,{screenshot_b64}"}
-                    ]
-                })
+                    messages.append({
+                        "role": "user",
+                        "content": [
+                            {"type": "input_text", "text": "Current screenshot:"},
+                            {"type": "input_image", "image_url": f"data:image/png;base64,{screenshot_b64}"}
+                        ]
+                    })
 
                 if attempt > 0:
                     self.logger.warning(f"Retry attempt {attempt}/{self.max_parse_retries}")
@@ -2364,8 +2378,6 @@ print(output)
                             )
                             action_text = repaired_action
                     elif tool == API_TOOL:
-                        if not self.api_enabled:
-                            raise ValueError("api channel is disabled in the current configuration")
                         self._parse_api_input(action_text)
                     elif tool == "bash_execution":
                         try:
@@ -2405,6 +2417,20 @@ print(output)
                 decision.pop("execution_status", None)
                 self.logger.info("[decision]: %s", response)
 
+                if self.react:
+                    self.react_trajectory.append({
+                        "screenshot": screenshot_b64,
+                        "response": response.strip(),
+                        "action": normalized_actions[0],
+                        "result": "",
+                    })
+                    retained_turns = max(
+                        1,
+                        self.react_max_trajectory_length + 1,
+                    )
+                    if len(self.react_trajectory) > retained_turns:
+                        del self.react_trajectory[:-retained_turns]
+
                 # Clear stale recovery feedback after a successful re-plan.
                 self._clear_active_recovery_feedback()
                 
@@ -2430,7 +2456,12 @@ print(output)
                 # If not last attempt, set error feedback for retry
                 if attempt < self.max_parse_retries - 1:
                     response_format_prompt = self._get_response_format_prompt()
-                    error_feedback = FIX_RESPONSE_PROMPT.format(
+                    fix_response_prompt = (
+                        GUI_ONLY_FIX_RESPONSE_PROMPT
+                        if self.gui_only
+                        else FIX_RESPONSE_PROMPT
+                    )
+                    error_feedback = fix_response_prompt.format(
                         error_message=str(e),
                         response=response,
                         response_format_prompt=response_format_prompt,
@@ -2581,12 +2612,13 @@ print(output)
         execution_outputs: List[str] = []
         terminal_status: Optional[str] = None
         terminal_message = ""
-        for action in decision.get("actions", []):
+        actions = decision.get("actions", [])
+        self.current_action_count = max(1, len(actions))
+        for action_index, action in enumerate(actions, start=1):
+            self.current_action_index = action_index
             tool_input = str(action or "").strip()
             tool = self._infer_tool_from_action(tool_input)
             if tool == API_TOOL:
-                if not self.api_enabled:
-                    raise ValueError("api channel is disabled in the current configuration")
                 action_output = self._api_call(tool_input)
             elif tool == "gui_action":
                 action_output = self._gui_action(tool_input)
@@ -3064,13 +3096,6 @@ print(output)
             return code
 
         grounded_code = code
-        has_placeholders = any(
-            token in grounded_code
-            for token in [
-                "X_COORD", "Y_COORD",
-                "START_X_COORD", "START_Y_COORD", "END_X_COORD", "END_Y_COORD",
-            ]
-        )
         if self.direct_coordinate_grounding:
             with Image.open(io.BytesIO(screenshot)) as screenshot_image:
                 self.current_screen_width, self.current_screen_height = screenshot_image.size
@@ -3079,6 +3104,14 @@ print(output)
                 self.current_screen_width,
                 self.current_screen_height,
             ).executed_action
+
+        has_placeholders = any(
+            token in grounded_code
+            for token in [
+                "X_COORD", "Y_COORD",
+                "START_X_COORD", "START_Y_COORD", "END_X_COORD", "END_Y_COORD",
+            ]
+        )
         if has_placeholders:
             if not description:
                 raise ValueError("Grounding requires action intent, but thought was empty.")
@@ -3154,9 +3187,6 @@ print(output)
         """
         # Convert screenshot bytes to PIL Image
         img = Image.open(io.BytesIO(screenshot))
-        screenshot_width, screenshot_height = img.size
-        self.current_screen_width = screenshot_width
-        self.current_screen_height = screenshot_height
 
         def call_grounder(target_desc: str):
             scale = self.visual_grounder_scale if self.visual_grounder_llm.model_name.startswith("gta1") else 1.0
@@ -3166,8 +3196,8 @@ print(output)
                     "target_description": target_desc,
                     "code_template": code,
                     "environment": self.guest_platform,
-                    "screen_width": screenshot_width,
-                    "screen_height": screenshot_height,
+                    "screen_width": self.screen_width,
+                    "screen_height": self.screen_height,
                     "scale": scale,
                     "screenshot": "<omitted image bytes>",
                 },
@@ -3176,8 +3206,8 @@ print(output)
                 target_desc,
                 img,
                 environment=self.guest_platform,
-                screen_width=screenshot_width,
-                screen_height=screenshot_height,
+                screen_width=self.screen_width,
+                screen_height=self.screen_height,
                 scale=scale
             )
             self._dump_prompt_entry(
@@ -3320,11 +3350,36 @@ print(output)
         flush_token()
         return "".join(result)
 
+    def _repair_windows_path_literals(self, text: str) -> str:
+        """Escape bare backslashes in quoted Windows drive-absolute paths.
+
+        Planner API actions are parsed as Python expressions, so paths such as
+        ``C:\\Users\\Docker\\Desktop\\report.pdf`` can otherwise fail on escape
+        sequences such as ``\\U``. Keep this recovery deliberately narrow: it
+        only touches quoted drive-absolute paths and leaves raw strings alone.
+        """
+        pattern = re.compile(
+            r"(?P<prefix>[rRuUbBfF]{0,2})(?P<quote>['\"])(?P<body>[A-Za-z]:\\.*?)(?P=quote)"
+        )
+
+        def repair(match: re.Match) -> str:
+            prefix = match.group("prefix")
+            quote = match.group("quote")
+            body = match.group("body")
+            if "r" not in prefix.lower():
+                body = re.sub(r"(?<!\\)\\(?!\\)", r"\\\\", body)
+            return f"{prefix}{quote}{body}{quote}"
+
+        return pattern.sub(repair, str(text or ""))
+
     def _parse_api_input(self, code: str) -> Dict[str, Any]:
         text = self._extract_api_call_expression(code)
         if not text:
             raise ValueError("Decision 'input' must be a non-empty string for tool=api")
         text = self._normalize_api_literal_syntax(text)
+        # Repair before parsing, not only after SyntaxError: Python accepts
+        # escapes such as \t, \n, and \v and would silently corrupt the path.
+        text = self._repair_windows_path_literals(text)
         try:
             tree = ast.parse(text, mode="eval")
         except SyntaxError as e:
@@ -3398,7 +3453,7 @@ print(output)
         """Execute an API call via setup controller, direct GUI shortcut, or VM-side handler."""
         step_start_time = time.time()
         step = self.current_step_id or (self.operation_count + 1)
-        screenshot_file = f"step_{step}.png"
+        screenshot_file = self._step_screenshot_file(step)
         parsed_call = self._parse_api_input(code)
         call_desc = str(code or "").strip()
         requested_action_fingerprint = self._hash_text(call_desc)
@@ -3622,7 +3677,7 @@ print(output)
         requested_action_fingerprint = self._hash_text(code)
         step_start_time = time.time()
         step = self.current_step_id or (self.operation_count + 1)
-        screenshot_file = f"step_{step}.png"
+        screenshot_file = self._step_screenshot_file(step)
 
         try:
             before_screenshot = self.env.controller.get_screenshot()
@@ -3706,24 +3761,17 @@ print(output)
 
             step_time = time.time() - step_start_time
             result_fingerprint = self._hash_text("success=True")
-            # Direct-coordinate mode already uses native screenshot pixels, so
-            # the recorded and executed actions have the same coordinates.
             self.action_logs.append({
                 "step": step,
                 "type": "gui_action",
                 "execution_success": True,
                 "screenshot": screenshot_file,
                 "detail": str(history_code),
-                **(
-                    {"executed_detail": str(final_code)}
-                    if self.direct_coordinate_grounding
-                    else {}
-                ),
                 "compact": self._build_compact_log_entry(
                     step=step,
                     tool_type="gui_action",
                     success=True,
-                    detail=history_code,
+                    detail=final_code,
                     verification=(
                         (step_abstraction_summary.replace("Result: ", "") + f" Wait: {'changed' if env_changed else 'timeout/no visible change'} after {total_wait_elapsed:.1f}s.")
                         if step_abstraction_summary else f"wait={'changed' if env_changed else 'timeout'} after {total_wait_elapsed:.1f}s"
@@ -3741,11 +3789,16 @@ print(output)
                 ),
                 "observed_change": env_changed,
                 "state_routing_applied": self._state_routing_enabled(),
+                **(
+                    {"executed_detail": str(final_code)}
+                    if self.direct_coordinate_grounding
+                    else {}
+                ),
             })
             if not env_changed:
                 self.last_recovery_feedback_event = {
                     "type": "no_visible_change",
-                    "detail": str(history_code),
+                    "detail": str(final_code),
                 }
 
             return f"GUI Action Code: {final_code}\nStatus: Success\nWait: {'changed' if env_changed else 'timeout/no visible change'} after {total_wait_elapsed:.1f}s\n{step_abstraction_summary}"
@@ -3812,7 +3865,7 @@ print(output)
         Returns:
             Concise summary string.
         """
-        if self.wo_sa:
+        if not self._semantic_step_abstraction_enabled():
             raw_evidence = self._build_raw_step_evidence(
                 action_description=action_description,
                 recovery_hint=recovery_hint,
@@ -3822,9 +3875,7 @@ print(output)
             return raw_evidence
 
         try:
-            if not self._s2l_enabled():
-                prompt = self._build_baseline_step_abstraction_prompt(action_description)
-            elif self.guest_platform == "android":
+            if self.guest_platform == "android":
                 prompt = ANDROID_STEP_ABSTRACTION_PROMPT.format(
                     task_instruction=getattr(self, "task_instruction", "") or "None",
                     current_subgoal=self._step_abstraction_subgoal(),
@@ -4062,7 +4113,7 @@ except subprocess.TimeoutExpired as e:
                 before_screenshot,
                 timeout_seconds=self.post_action_wait_timeout,
             )
-            screenshot_file = f"step_{step}.png"
+            screenshot_file = self._step_screenshot_file(step)
 
             if after_screenshot is not None:
                 with open(os.path.join(self.operations_dir, screenshot_file), "wb") as f:
@@ -4163,7 +4214,7 @@ except subprocess.TimeoutExpired as e:
             self.logger.error(f"Bash execution error: {e}")
 
             screenshot = self.env.controller.get_screenshot()
-            screenshot_file = f"step_{step}.png"
+            screenshot_file = self._step_screenshot_file(step)
 
             if screenshot is not None:
                 with open(os.path.join(self.operations_dir, screenshot_file), "wb") as f:
@@ -4235,7 +4286,7 @@ except subprocess.TimeoutExpired as e:
         try:
             # Get before screenshot
             before_screenshot = self.env.controller.get_screenshot()
-            screenshot_file = f"step_{step}.png"
+            screenshot_file = self._step_screenshot_file(step)
 
             after_screenshot, env_changed, wait_elapsed = self._wait_for_environment_change(
                 before_screenshot,
@@ -4348,7 +4399,7 @@ except subprocess.TimeoutExpired as e:
             return f"Wait: event-driven\nStatus: Failed\nError: {str(e)}"
 
 
-    def _evaluate_and_save(self, task_config: dict, additional_context: str,
+    def _evaluate_and_save(self, task_config: dict,
                           is_infeasible: bool = False, termination_reason: str = "") -> float:
         """Evaluate task and save results."""
         self.logger.info(f"\n{'='*80}")
@@ -4359,14 +4410,11 @@ except subprocess.TimeoutExpired as e:
             # self.logger.info("Closing temporary windows...")
             # self.env.step("pyautogui.press('esc')", 0.5)
 
-            # Poll evaluation until it succeeds or the timeout expires.
-            self.logger.info("Polling evaluation until the VM is ready...")
-            score = self._evaluate_with_polling()
+            self.logger.info("Running benchmark evaluation once...")
+            score = self._evaluate_once()
         except Exception as e:
-            self.logger.error(
-                f"Evaluation failed within {self.evaluation_wait_timeout:.1f} seconds: {e}"
-            )
-            score = 0.0
+            self.logger.error(f"Evaluation failed: {e}")
+            raise RuntimeError("OSWorld-Verified evaluator did not return a score") from e
 
         unique_logged_steps = {
             int(log.get("step"))
@@ -4423,11 +4471,15 @@ except subprocess.TimeoutExpired as e:
             failure_reason = termination_reason
 
         self._ensure_action_log_event_defaults()
+        self._save_baseline_trajectory(final_score=score)
 
         execution_log = {
             "statistics": {
                 "score": score,
                 "total_steps": len(unique_logged_steps),
+                "planner_turns": self.operation_count,
+                "sr_15_success": bool(score == 1.0 and self.operation_count <= 15),
+                "sr_100_success": bool(score == 1.0),
                 "cua_steps": gui_steps,
                 "api_steps": api_steps,
                 "coding_steps": bash_steps,
@@ -4464,6 +4516,10 @@ except subprocess.TimeoutExpired as e:
                 }
             },
             "ablation": {
+                "direct_coordinate_grounding": self.direct_coordinate_grounding,
+                "react": self.react,
+                "react_max_trajectory_length": self.react_max_trajectory_length,
+                "gui_only": self.gui_only,
                 "wo_l2s": self.wo_l2s,
                 "wo_s2l": self.wo_s2l,
                 "wo_cp": self.wo_cp,
@@ -4476,18 +4532,25 @@ except subprocess.TimeoutExpired as e:
                 "l2s_enabled": self._planner_subgoal_enabled(),
                 "s2l_enabled": self._s2l_enabled(),
                 "persistent_subgoal_enabled": self._planner_subgoal_enabled() and (not self.wo_ps),
-                "step_abstraction_enabled": not self.wo_sa,
+                "step_abstraction_enabled": self._semantic_step_abstraction_enabled(),
+                "raw_execution_history_enabled": self._raw_execution_history_enabled(),
+                "recent_raw_history_length": (
+                    self.react_max_trajectory_length
+                    if self.react
+                    else (
+                        RECENT_RAW_HISTORY_LENGTH
+                        if not self._s2l_enabled()
+                        else None
+                    )
+                ),
                 "state_assignment_enabled": self._s2l_enabled(),
                 "state_routing_enabled": self._state_routing_enabled(),
                 "candidate_proposals_enabled": self._candidate_proposals_enabled(),
                 "actions_list_enabled": self._actions_list_enabled(),
-                "software_api_enabled": self.api_enabled,
-                "direct_coordinate_grounding": self.direct_coordinate_grounding,
                 "stall_loop_suppression_enabled": self._state_routing_enabled() and (not self.wo_sls),
                 "final_verification_enabled": self._state_routing_enabled() and (not self.wo_fv),
             },
             "task_config": task_config,
-            "additional_context": additional_context,
             "action_logs": self.action_logs,
             "success": score == 1.0,
             "failure_reason": failure_reason
@@ -4503,19 +4566,29 @@ except subprocess.TimeoutExpired as e:
 
         return score
 
-    def _save_error_log(self, task_config: dict, additional_context: str, error: Exception) -> float:
-        """Save error log and return 0 score."""
-        # Save result.txt with 0 score
-        with open(os.path.join(self.save_dir, "result.txt"), "w") as f:
-            f.write("0.0")
-        
-        # Save err_reason.txt with error details
+    def _save_error_log(self, task_config: dict, error: Exception) -> Optional[float]:
+        """Save an unscored runtime error without fabricating a benchmark result."""
+        for stale_name in ("result.txt", "execution_log.json"):
+            try:
+                os.remove(os.path.join(self.save_dir, stale_name))
+            except FileNotFoundError:
+                pass
+        self._ensure_action_log_event_defaults()
+        self._save_baseline_trajectory()
+        error_traceback = traceback.format_exc()
+        error_record = {
+            "task_id": str(task_config.get("id") or task_config.get("task_id") or ""),
+            "gui_only": self.gui_only,
+            "error": str(error),
+            "traceback": error_traceback,
+        }
+        with open(os.path.join(self.save_dir, "error.json"), "w", encoding="utf-8") as f:
+            json.dump(error_record, f, indent=2)
+
         with open(os.path.join(self.save_dir, "err_reason.txt"), "w") as f:
-            f.write(f"Fatal error: {str(error)}\n\n{traceback.format_exc()}")
-        
-        # Skip saving execution_log when error occurs (err_reason.txt already saved)
-        
-        return 0.0
+            f.write(f"Fatal error: {str(error)}\n\n{error_traceback}")
+
+        return None
     
     def cleanup(self):
         """Clean up resources."""
@@ -4789,7 +4862,6 @@ def create_android_world_agent(
                     {
                         "id": task_instance_name,
                         "instruction": goal,
-                        "related_apps": ["android"],
                     },
                 )
             finally:

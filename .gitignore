@@ -2,11 +2,12 @@
 *.pid
 tmp
 *.bak
-results
+results*
 paper/plot
 docker
 experiments
-paper/acl2027/figures
+paper/acl2027/figs
+OSWorld
 
 # LaTeX compilation intermediates (keep generated PDFs trackable)
 *.aux

@@ -164,74 +164,11 @@ def ensure_vm_storage_readable(repo_root: Path, cwd: Path) -> None:
     )
 
 
-def configure_shopping_base_url(cwd: Path) -> None:
-    base_url = "http://host.docker.internal:7770/"
-    commands = [
-        [
-            "docker",
-            "exec",
-            "shopping",
-            "/var/www/magento2/bin/magento",
-            "setup:store-config:set",
-            f"--base-url={base_url}",
-        ],
-        [
-            "docker",
-            "exec",
-            "shopping",
-            "mysql",
-            "-u",
-            "magentouser",
-            "-pMyPassword",
-            "magentodb",
-            "-e",
-            f"UPDATE core_config_data SET value='{base_url}' WHERE path='web/secure/base_url';",
-        ],
-        [
-            "docker",
-            "exec",
-            "shopping",
-            "/var/www/magento2/bin/magento",
-            "cache:flush",
-        ],
-    ]
-    for cmd in commands:
-        subprocess.run(cmd, cwd=str(cwd), check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
-def configure_shopping_admin_base_url(cwd: Path) -> None:
-    base_url = "http://host.docker.internal:7780/"
-    commands = [
-        [
-            "docker",
-            "exec",
-            "shopping_admin",
-            "/var/www/magento2/bin/magento",
-            "setup:store-config:set",
-            f"--base-url={base_url}",
-        ],
-        [
-            "docker",
-            "exec",
-            "shopping_admin",
-            "mysql",
-            "-u",
-            "magentouser",
-            "-pMyPassword",
-            "magentodb",
-            "-e",
-            f"UPDATE core_config_data SET value='{base_url}' WHERE path='web/secure/base_url';",
-        ],
-        [
-            "docker",
-            "exec",
-            "shopping_admin",
-            "/var/www/magento2/bin/magento",
-            "cache:flush",
-        ],
-    ]
-    for cmd in commands:
-        subprocess.run(cmd, cwd=str(cwd), check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def configure_magento_base_url(cwd: Path, container_name: str, port: int) -> None:
+    run_command(
+        [str(cwd / "configure_magento_base_url.sh"), container_name, str(port)],
+        cwd=cwd,
+    )
 
 
 def configure_self_hosted_services(container_name: str, cwd: Path) -> None:
@@ -362,8 +299,8 @@ def main() -> int:
         start_vm(args.container_name, script_dir)
         print("Waiting for Windows VM to become ready...", flush=True)
         ensure_vm_ready(args.container_name, script_dir)
-        configure_shopping_base_url(script_dir)
-        configure_shopping_admin_base_url(script_dir)
+        configure_magento_base_url(script_dir, "shopping", 7770)
+        configure_magento_base_url(script_dir, "shopping_admin", 7780)
         configure_self_hosted_services(args.container_name, script_dir)
         configure_captcha_service_host(args.container_name, script_dir, args.captcha_port)
         print(f"Windows VM is ready. Connect via RDP at localhost:{args.rdp_port}.", flush=True)
