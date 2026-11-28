@@ -9,8 +9,7 @@
     "H2"
   ],
   "difficulty": "easy",
-  "operation_time": 59.86,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI rely on captions for spoken browser content. Enable Live Caption in Chrome, add Spanish as a supported caption language, and leave it enabled.",
+  "instruction": "I rely on captions for spoken browser content. Enable Live Caption in Chrome, add Spanish as a supported caption language, and leave it enabled.",
   "source": "synthetic",
   "gt_steps": [
     "Open `chrome://settings/accessibility`.",

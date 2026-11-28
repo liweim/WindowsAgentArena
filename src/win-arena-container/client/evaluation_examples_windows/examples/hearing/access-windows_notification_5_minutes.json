@@ -9,8 +9,7 @@
     "H3"
   ],
   "difficulty": "easy",
-  "operation_time": 34.17,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI need enough time to notice and read visual notifications. Set Windows notifications to stay visible for 5 minutes.",
+  "instruction": "I need enough time to notice and read visual notifications. Set Windows notifications to stay visible for 5 minutes.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Settings.",

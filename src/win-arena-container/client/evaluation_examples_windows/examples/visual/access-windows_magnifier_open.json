@@ -9,8 +9,7 @@
     "V2"
   ],
   "difficulty": "easy",
-  "operation_time": 21.36,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI need screen magnification to continue working comfortably. Open Windows Magnifier and leave it open for me.",
+  "instruction": "I need screen magnification to continue working comfortably. Open Windows Magnifier and leave it open for me.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Magnifier.",
@@ -28,14 +27,6 @@
     "expected": {
       "type": "rule",
       "rules": {}
-    },
-    "metric_roles": {
-      "task_outcome": [
-        0
-      ],
-      "access_requirement": [
-        0
-      ]
     }
   },
   "proxy": false,

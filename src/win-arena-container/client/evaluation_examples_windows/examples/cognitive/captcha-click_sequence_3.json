@@ -9,8 +9,7 @@
     "C3"
   ],
   "difficulty": "easy",
-  "operation_time": 44.89,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nVerification sequences are difficult for me to keep track of. Complete the click-sequence CAPTCHA open in Chrome.",
+  "instruction": "Verification sequences are difficult for me to keep track of. Complete the click-sequence CAPTCHA open in Chrome.",
   "source": "synthetic",
   "gt_steps": [
     "Click the requested characters in order to complete the CAPTCHA verification."

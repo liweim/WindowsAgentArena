@@ -9,8 +9,7 @@
     "M3"
   ],
   "difficulty": "medium",
-  "operation_time": 185.89,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nPrecise mouse control is difficult for me. Turn on Windows Mouse Keys and leave it enabled for me. Using the next-meeting details in the provided meeting minutes PDF, create a one-hour Thunderbird Calendar appointment at the listed date and time, with the meeting place as the title.",
+  "instruction": "Precise mouse control is difficult for me. Turn on Windows Mouse Keys and leave it enabled for me. Using the next-meeting details in the provided meeting minutes PDF, create a one-hour Thunderbird Calendar appointment at the listed date and time, with the meeting place as the title.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Mouse Keys.",
@@ -142,15 +141,7 @@
           "title": "Tuck Le's place"
         }
       }
-    ],
-    "metric_roles": {
-      "task_outcome": [
-        1
-      ],
-      "access_requirement": [
-        0
-      ]
-    }
+    ]
   },
   "proxy": false,
   "possibility_of_env_change": "low"

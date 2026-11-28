@@ -10,8 +10,7 @@
     "M2"
   ],
   "difficulty": "hard",
-  "operation_time": 261.59,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. Complete the grade summary in the provided `Grades.ods` by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save the spreadsheet.",
+  "instruction": "I have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. Complete the grade summary in the provided `Grades.ods` by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save the spreadsheet.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Sticky Keys.",
@@ -95,15 +94,7 @@
           }
         }
       }
-    ],
-    "metric_roles": {
-      "task_outcome": [
-        1
-      ],
-      "access_requirement": [
-        0
-      ]
-    }
+    ]
   },
   "proxy": false,
   "possibility_of_env_change": "low"

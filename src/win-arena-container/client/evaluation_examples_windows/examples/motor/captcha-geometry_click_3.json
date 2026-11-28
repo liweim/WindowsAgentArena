@@ -10,8 +10,7 @@
     "M4"
   ],
   "difficulty": "easy",
-  "operation_time": 55.09,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nA verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the geometry-click CAPTCHA verification in Microsoft Edge.",
+  "instruction": "A verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the geometry-click CAPTCHA verification in Microsoft Edge.",
   "source": "synthetic",
   "gt_steps": [
     "Read the prompt and click the requested shape or object in the image."
@@ -43,14 +42,6 @@
           "https?://host\\.docker\\.internal:8765/success\\?type=geometry_click&seed=access-geometry-click-003&session=access-captcha-geometry-click"
         ]
       }
-    },
-    "metric_roles": {
-      "task_outcome": [
-        0
-      ],
-      "access_requirement": [
-        0
-      ]
     }
   },
   "proxy": false,

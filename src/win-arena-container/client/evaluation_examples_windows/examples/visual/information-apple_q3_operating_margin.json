@@ -11,8 +11,7 @@
     "V3"
   ],
   "difficulty": "medium",
-  "operation_time": 137.18,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI rely on a screen reader to follow the content. Turn on Windows Narrator and find the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the opened Apple financial report PDF. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
+  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and find the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the opened Apple financial report PDF. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -99,15 +98,7 @@
           "expected": "true"
         }
       }
-    ],
-    "metric_roles": {
-      "task_outcome": [
-        1
-      ],
-      "access_requirement": [
-        0
-      ]
-    }
+    ]
   },
   "proxy": false,
   "possibility_of_env_change": "low"

@@ -9,8 +9,7 @@
     "H2"
   ],
   "difficulty": "easy",
-  "operation_time": 47.79,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI need captions that are easier to read. Set the Windows live-caption style to Large text.",
+  "instruction": "I need captions that are easier to read. Set the Windows live-caption style to Large text.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Settings.",

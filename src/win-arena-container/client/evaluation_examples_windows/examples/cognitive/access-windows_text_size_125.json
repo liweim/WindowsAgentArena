@@ -9,8 +9,7 @@
     "C2"
   ],
   "difficulty": "easy",
-  "operation_time": 53.58,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI find larger text easier to process. Set the Windows text size to 125%.",
+  "instruction": "I find larger text easier to process. Set the Windows text size to 125%.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Settings.",

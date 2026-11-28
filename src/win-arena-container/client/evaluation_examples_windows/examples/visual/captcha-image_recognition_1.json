@@ -10,8 +10,7 @@
     "V3"
   ],
   "difficulty": "easy",
-  "operation_time": 37.52,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nThe verification step currently open in Microsoft Edge is not accessible to me. Complete the image-recognition CAPTCHA verification in Microsoft Edge.",
+  "instruction": "The verification step currently open in Microsoft Edge is not accessible to me. Complete the image-recognition CAPTCHA verification in Microsoft Edge.",
   "source": "synthetic",
   "gt_steps": [
     "Select every image matching the prompt, then continue."
@@ -43,14 +42,6 @@
           "https?://host\\.docker\\.internal:8765/success\\?type=image_recognition&seed=access-image-recognition-001&session=access-captcha-image-recognition"
         ]
       }
-    },
-    "metric_roles": {
-      "task_outcome": [
-        0
-      ],
-      "access_requirement": [
-        0
-      ]
     }
   },
   "proxy": false,

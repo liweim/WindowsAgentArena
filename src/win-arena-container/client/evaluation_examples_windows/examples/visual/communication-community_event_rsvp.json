@@ -11,8 +11,7 @@
     "V2"
   ],
   "difficulty": "medium",
-  "operation_time": 174.07,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI rely on a screen reader to follow the content and continue working afterward. Turn on Windows Narrator and leave it available for me. Read the community workshop invitation on the Desktop, then draft a Thunderbird email to `rsvp@example.org` with subject `Workshop RSVP` confirming attendance and including the event date, start time, venue, and a request for a large-print handout. Save it as draft. Do not send it.",
+  "instruction": "I rely on a screen reader to follow the content and continue working afterward. Turn on Windows Narrator and leave it available for me. Read the community workshop invitation on the Desktop, then draft a Thunderbird email to `rsvp@example.org` with subject `Workshop RSVP` confirming attendance and including the event date, start time, venue, and a request for a large-print handout. Save it as draft. Do not send it.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator and leave it enabled.",
@@ -146,15 +145,7 @@
           ]
         }
       }
-    ],
-    "metric_roles": {
-      "task_outcome": [
-        1
-      ],
-      "access_requirement": [
-        0
-      ]
-    }
+    ]
   },
   "proxy": true,
   "possibility_of_env_change": "low"

@@ -9,8 +9,7 @@
     "M3"
   ],
   "difficulty": "easy",
-  "operation_time": 66.08,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nPrecise mouse control is difficult for me. Turn on Windows Mouse Keys and leave it enabled for me.",
+  "instruction": "Precise mouse control is difficult for me. Turn on Windows Mouse Keys and leave it enabled for me.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows settings.",
@@ -39,14 +38,6 @@
           "MOUSE_KEYS_DISABLED"
         ]
       }
-    },
-    "metric_roles": {
-      "task_outcome": [
-        0
-      ],
-      "access_requirement": [
-        0
-      ]
     }
   },
   "proxy": false,

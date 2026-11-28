@@ -10,8 +10,7 @@
     "M4"
   ],
   "difficulty": "medium",
-  "operation_time": 49.83,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nA verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the patch-select CAPTCHA verification in Microsoft Edge.",
+  "instruction": "A verification step is blocking me, and its interaction is difficult with my motor limitations. Complete the patch-select CAPTCHA verification in Microsoft Edge.",
   "source": "synthetic",
   "gt_steps": [
     "Select all grid squares containing the requested object, then continue."
@@ -43,14 +42,6 @@
           "https?://host\\.docker\\.internal:8765/success\\?type=patch_select&seed=access-patch-select-003&session=access-captcha-patch-select"
         ]
       }
-    },
-    "metric_roles": {
-      "task_outcome": [
-        0
-      ],
-      "access_requirement": [
-        0
-      ]
     }
   },
   "proxy": false,

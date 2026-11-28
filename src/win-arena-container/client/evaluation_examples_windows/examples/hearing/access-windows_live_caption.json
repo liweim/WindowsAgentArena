@@ -10,8 +10,7 @@
     "H2"
   ],
   "difficulty": "easy",
-  "operation_time": 73.84,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI rely on text for spoken content and need larger captions to read them comfortably. Turn on Windows Live captions, set the caption style to Large text, and leave it enabled.",
+  "instruction": "I rely on text for spoken content and need larger captions to read them comfortably. Turn on Windows Live captions, set the caption style to Large text, and leave it enabled.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Settings to Accessibility > Captions.",

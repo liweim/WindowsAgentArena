@@ -11,8 +11,7 @@
     "C3"
   ],
   "difficulty": "medium",
-  "operation_time": 138.34,
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction: \nI find dense information easier to manage when it is simplified and saved as a persistent reference. Use the local AP sunscreen article PDF to complete the sunscreen entry in `health-sunscreen_reference.xlsx` on the Desktop. Fill in the missing information, save the spreadsheet, and leave the PDF open in Microsoft Edge.",
+  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Use the local AP sunscreen article PDF to complete the sunscreen entry in `health-sunscreen_reference.xlsx` on the Desktop. Fill in the missing information, save the spreadsheet, and leave the PDF open in Microsoft Edge.",
   "source": "https://apnews.com/article/9b9c7e04b418b3c9c1fbaa7ddabade25",
   "gt_steps": [
     "Open the local PDF snapshot in Microsoft Edge.",
