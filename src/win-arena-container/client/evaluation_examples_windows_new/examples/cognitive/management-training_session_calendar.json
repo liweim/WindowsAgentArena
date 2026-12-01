@@ -1,0 +1,132 @@
+{
+  "id": "management-training_session_calendar_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 48.0,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `training-session-brief.txt` and create the Thunderbird Calendar event with the title, date, start time, duration and details in the brief. I lose my place when details run together, so put the room and what I need to bring on separate lines in the event description.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `training-session-brief.txt` and create the Thunderbird Calendar event with the title, date, start time, duration and details in the brief. I lose my place when details run together, so put the room and what I need to bring on separate lines in the event description.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `training-session-brief.txt` and create the Thunderbird Calendar event with the title, date, start time, duration and details in the brief. I lose my place when details run together, so put the room and what I need to bring on separate lines in the event description.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `training-session-brief.txt` in Notepad.",
+    "Create the `Vendor onboarding` event on 2026-11-12 at 14:00 for 60 minutes.",
+    "Enter `Room 4B` and `Bring the onboarding checklist` as separate readable entries in the event description and save the event."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\training-session-brief.txt') -Value 'Training session booking','Title: Vendor onboarding','Date: November 12, 2026','Start: 2:00 PM','Duration: 60 minutes','Details: Room 4B; Bring the onboarding checklist'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\training-session-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "any_date": true,
+          "any_time": true,
+          "title": "Vendor onboarding",
+          "separate_body_entries": [
+            [
+              "Room 4B"
+            ],
+            [
+              "Bring the onboarding checklist"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-12",
+          "hour": 14,
+          "minute": 0,
+          "duration_minutes": 60,
+          "title": "Vendor onboarding",
+          "body_points": [
+            [
+              "Room 4B"
+            ],
+            [
+              "Bring the onboarding checklist"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

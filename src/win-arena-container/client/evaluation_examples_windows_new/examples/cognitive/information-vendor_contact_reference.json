@@ -1,0 +1,107 @@
+{
+  "id": "information-vendor_contact_reference_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "information",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 70.3,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find small text hard to follow when reading records in Windows. I normally use 125% text size.\n\nSet Windows text size to 125%.\n\nRead `vendor-record.txt` and create `VendorContact.txt` on the Desktop containing the active vendor name, account number, representative and phone number, one labeled field per line.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text in Windows records is hard for me to follow. I need larger, easier-to-read text across my applications.\n\nRead `vendor-record.txt` and create `VendorContact.txt` on the Desktop containing the active vendor name, account number, representative and phone number, one labeled field per line.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `vendor-record.txt` and create `VendorContact.txt` on the Desktop containing the active vendor name, account number, representative and phone number, one labeled field per line.",
+  "source": "https://chromewebstore.google.com/detail/immersive-reader/cccnhdbjafjobcppogeaaabofifbpdho",
+  "gt_steps": [
+    "Read `vendor-record.txt` in Notepad.",
+    "Create `VendorContact.txt` on the Desktop with the active vendor name, account number, representative, and phone number, one labeled field per line.",
+    "Save `VendorContact.txt`.",
+    "Open Windows Settings > Accessibility > Text size, set it to 125%, and select Apply."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "reg add \"HKCU\\Software\\Microsoft\\Accessibility\" /v TextScaleFactor /t REG_DWORD /d 100 /f",
+        "shell": true
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\vendor-record.txt') -Value 'Active vendor record','Vendor: Northstar Office Supply','Account: NOS-4821','Representative: Priya Shah','Phone: 555-0148','Obsolete account: NOS-1044'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\vendor-record.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "windows_text_enlarged"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\VendorContact.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Northstar Office Supply"
+            ],
+            [
+              "NOS-4821"
+            ],
+            [
+              "Priya Shah"
+            ],
+            [
+              "555-0148"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": true,
+  "possibility_of_env_change": "medium"
+}

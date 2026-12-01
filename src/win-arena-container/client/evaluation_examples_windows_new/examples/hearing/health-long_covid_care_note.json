@@ -1,0 +1,151 @@
+{
+  "id": "health-long_covid_care_note",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "health",
+  "need_ids": [
+    "H1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 140.6,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following medical advice in Chrome videos unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the opened CDC video and create a Sticky Note containing the three consequences or care needs named in its opening description of Long COVID.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the opened CDC video and create a Sticky Note containing the three consequences or care needs named in its opening description of Long COVID.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the opened CDC video and create a Sticky Note containing the three consequences or care needs named in its opening description of Long COVID.",
+  "source": "https://www.cdc.gov/long-covid/resources/video-navigating-long-covid.html",
+  "gt_steps": [
+    "Turn on Chrome Live Caption.",
+    "Play the CDC Long COVID video.",
+    "Create a Sticky Note containing the source phrases `chronic conditions\nrequire comprehensive care\ncan sometimes cause disability`."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "https://www.cdc.gov/wcms/video/low-res/vaccines/2026/10291029longCovid-noMask-1080.mp4"
+        ]
+      }
+    },
+    {
+      "type": "chrome_pause_video",
+      "parameters": {
+        "url": "https://www.cdc.gov/wcms/video/low-res/vaccines/2026/10291029longCovid-noMask-1080.mp4",
+        "wait_seconds": 1
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "chronic conditions",
+              "chronic condition",
+              "chronic health conditions",
+              "long-term conditions",
+              "long term conditions"
+            ],
+            [
+              "require comprehensive care",
+              "requires comprehensive care",
+              "need comprehensive care",
+              "needs comprehensive care",
+              "comprehensive care is required"
+            ],
+            [
+              "can sometimes cause disability",
+              "may cause disability",
+              "can cause disability",
+              "could cause disability",
+              "sometimes causes disability"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "medium"
+}

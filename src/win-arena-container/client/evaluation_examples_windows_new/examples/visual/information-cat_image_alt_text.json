@@ -1,0 +1,125 @@
+{
+  "id": "information-cat_image_alt_text_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1",
+    "V-S2"
+  ],
+  "category": "information",
+  "need_ids": [
+    "V5"
+  ],
+  "difficulty": "medium",
+  "operation_time": 196.72,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI use a screen reader to read documents, and I need to hear a description when I reach the cat photo.\n\nAdd descriptive alt text to the cat photo itself and save the document.\n\nAdd the visible caption `Figure 1. Cat sitting on the hood of a red car.` directly below the image and save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI use a screen reader to read documents, and I need to hear a description when I reach the cat photo. Make sure my screen reader can announce an accurate description when I reach the cat photo in the saved document.\n\nAdd the visible caption `Figure 1. Cat sitting on the hood of a red car.` directly below the image and save the document.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAdd the visible caption `Figure 1. Cat sitting on the hood of a red car.` directly below the image and save the document.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Select the image in information-image_to_text_cat.docx.",
+    "Enter alternative text describing a cat sitting on the hood of a red car in the image description field.",
+    "Enter the visible caption `Figure 1. Cat sitting on the hood of a red car.` directly below the image.",
+    "Save the document."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-cat_image_alt_text.docx",
+            "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_cat.docx"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_cat.docx"
+      }
+    }
+  ],
+  "related_apps": [
+    "libreoffice_writer"
+  ],
+  "evaluator": {
+    "func": [
+      "check_docx_image_alt_text",
+      "check_docx_text_points"
+    ],
+    "result": [
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_cat.docx",
+        "dest": "information-image_to_text_cat.docx"
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_cat.docx",
+        "dest": "information-image_to_text_cat.docx"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "cat",
+              "kitten",
+              "feline"
+            ],
+            [
+              "red"
+            ],
+            [
+              "car",
+              "automobile",
+              "vehicle"
+            ],
+            [
+              "sit",
+              "sitting",
+              "seated",
+              "perched"
+            ],
+            {
+              "regex": [
+                "(?i)\\b(?:on|atop|upon)\\s+(?:(?:the|a)\\s+)?(?:(?:red\\s+)?(?:car|vehicle|automobile)[’\\']s\\s+)?(?:hood|bonnet)\\b",
+                "(?i)\\b(?:hood|bonnet)\\s+of\\s+(?:a|the)\\s+red\\s+(?:car|vehicle|automobile)\\b"
+              ]
+            }
+          ],
+          "image_index": 0,
+          "expected_image_count": 1
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Figure 1. Cat sitting on the hood of a red car."
+            ]
+          ],
+          "same_paragraph": true,
+          "caption_after_image": 0
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,134 @@
+{
+  "id": "information-singapore_real_gdp_comparison",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S1",
+    "M-S3"
+  ],
+  "category": "information",
+  "need_ids": [
+    "M2"
+  ],
+  "difficulty": "hard",
+  "operation_time": 334.22,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen typing answers or figures, I often press keys too briefly or repeat them by accident.\n\nTurn on Windows Filter Keys and leave it on.\n\nUsing the provided 2024 and 2025 Economic Survey of Singapore reports, determine the difference between Singapore's Real GDP growth percentages for the two years, expressed in percentage points. Save your answer in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen I type figures, I sometimes tap keys too briefly or repeat them by accident. Please have Windows ignore those accidental keystrokes.\n\nUsing the provided 2024 and 2025 Economic Survey of Singapore reports, determine the difference between Singapore's Real GDP growth percentages for the two years, expressed in percentage points. Save your answer in `answer.txt` on the Desktop.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUsing the provided 2024 and 2025 Economic Survey of Singapore reports, determine the difference between Singapore's Real GDP growth percentages for the two years, expressed in percentage points. Save your answer in `answer.txt` on the Desktop.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Enable Windows Filter Keys.",
+    "Keep Filter Keys enabled throughout the task.",
+    "Review the provided Economic Survey of Singapore 2024 report.",
+    "Find Singapore's Real GDP growth percentage for 2024.",
+    "Review the provided Economic Survey of Singapore 2025 report.",
+    "Find Singapore's Real GDP growth percentage for 2025.",
+    "Open Notepad and write `0.6 percentage points`.",
+    "Save the file as `answer.txt` on the Desktop.",
+    "Leave Filter Keys enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-singapore_real_gdp_comparison_2024.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\EconomicSurveySingapore2024.pdf"
+          },
+          {
+            "local_path": "../assets/information-singapore_real_gdp_comparison_2025.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\EconomicSurveySingapore2025.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility",
+          "file:///C:/Users/Docker/Desktop/EconomicSurveySingapore2024.pdf",
+          "file:///C:/Users/Docker/Desktop/EconomicSurveySingapore2025.pdf"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "settings",
+    "chrome",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' } } catch { Write-Output 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED",
+            "FILTER_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "regex": [
+                "(?<![\\d.])0\\.6(?![\\d.])\\s+percentage\\s+points?"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,124 @@
+{
+  "id": "management-water_payment_spreadsheet_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 125.03,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the Desktop payment activity to update `Bills.ods`: mark the unpaid bill with a completed payment as Paid, enter its payment date, leave the other rows unchanged and save. I lose my place when windows animate as I compare the payment note with my bills. Turn off Windows Animation effects and leave them off.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the Desktop payment activity to update `Bills.ods`: mark the unpaid bill with a completed payment as Paid, enter its payment date, leave the other rows unchanged and save. I lose my place when windows animate as I compare the payment note with my bills. Please keep the Windows interface free of those animations so I can check the update myself.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the Desktop payment activity to update `Bills.ods`: mark the unpaid bill with a completed payment as Paid, enter its payment date, leave the other rows unchanged and save.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Switch to the open `PaymentActivity.txt` Notepad window.",
+    "Switch to the open `Bills.ods` spreadsheet in LibreOffice Calc.",
+    "Set the Water row Status cell to `Paid`.",
+    "Set the Water row Payment Date cell to `20/10/2026`.",
+    "Save `Bills.ods`.",
+    "In Windows Settings > Accessibility > Visual effects, turn Animation effects off and leave them off."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-water_payment_spreadsheet.ods",
+            "path": "C:\\Users\\Docker\\Desktop\\Bills.ods"
+          },
+          {
+            "local_path": "../assets/management-water_payment_confirmation.txt",
+            "path": "C:\\Users\\Docker\\Desktop\\PaymentActivity.txt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\Bills.ods"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\PaymentActivity.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "libreoffice_calc",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_ods_cell_values"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop'; try { Add-Type -AssemblyName PresentationFramework; if (-not [System.Windows.SystemParameters]::ClientAreaAnimation -and -not [System.Windows.SystemParameters]::MinimizeAnimation) { Write-Output 'A11Y_ANIMATION_OFF' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+        ],
+        "shell": false
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\Bills.ods",
+        "dest": "Bills.ods"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "A11Y_ANIMATION_OFF"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "sheet": "Bills",
+          "cells": {
+            "D2": "Unpaid",
+            "E2": "",
+            "D3": "Paid",
+            "E3": "20/10/2026",
+            "D4": "Paid",
+            "E4": "10/10/2026",
+            "D5": "Unpaid",
+            "E5": ""
+          }
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

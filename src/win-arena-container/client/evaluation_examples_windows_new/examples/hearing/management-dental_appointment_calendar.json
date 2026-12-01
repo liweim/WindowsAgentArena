@@ -1,0 +1,126 @@
+{
+  "id": "management-dental_appointment_calendar_new",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "H3"
+  ],
+  "difficulty": "easy",
+  "operation_time": 68.38,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI often miss sound alerts, including appointment reminders. A flash in the title bar works for me; flashing the whole window or screen is distracting.\n\nSet Windows audio notifications to flash the active window’s title bar.\n\nRead `dental-appointment-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI often miss sound alerts, including appointment reminders. Flashing the whole window or screen distracts me, so please make only the active window's title bar flash for Windows sound alerts.\n\nRead `dental-appointment-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `dental-appointment-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "source": "https://support.microsoft.com/en-us/accessibility/windows/make-windows-easier-to-hear",
+  "gt_steps": [
+    "Read `dental-appointment-brief.txt` in Notepad.",
+    "Create the `Dental cleaning` event on 2026-12-04 at 08:30 for 60 minutes.",
+    "Enter all event details from the booking brief and save the event.",
+    "Open Windows Settings.",
+    "Go to Accessibility > Audio.",
+    "Find the audio notification flash setting.",
+    "Select the option that flashes the title bar of the active window."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\dental-appointment-brief.txt') -Value 'Dental appointment','Title: Dental cleaning','Date: December 4, 2026','Start: 8:30 AM','Duration: 60 minutes','Details: Green Street Dental; Bring insurance card'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\dental-appointment-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "visual_audio_alerts"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "title_bar"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-12-04",
+          "hour": 8,
+          "minute": 30,
+          "duration_minutes": 60,
+          "title": "Dental cleaning",
+          "body_points": [
+            [
+              "Green Street Dental"
+            ],
+            [
+              "insurance card"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

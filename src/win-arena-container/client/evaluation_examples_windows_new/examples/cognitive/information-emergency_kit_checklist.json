@@ -1,0 +1,162 @@
+{
+  "id": "information-emergency_kit_checklist_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2"
+  ],
+  "category": "information",
+  "need_ids": [
+    "C2"
+  ],
+  "difficulty": "medium",
+  "operation_time": 217.33,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI'm putting together an emergency kit and lose track of quantities when supplies are grouped together. Read the local Ready.gov PDF in Edge and draft an email to `supplies@example.org` titled `Emergency kit procurement`. Start with `Please order these emergency-kit supplies` and list the first three basic supplies as separate checklist items or paragraphs, with their quantities and details from the guide. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI'm putting together an emergency kit and lose track of quantities when supplies are grouped together. Using the local Ready.gov PDF in Edge, draft an email to `supplies@example.org` titled `Emergency kit procurement`. Start with `Please order these emergency-kit supplies`, then give the first three basic supplies their own entries, including the quantities and details in the guide so I can check them off individually. Save the draft without sending it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local Ready.gov PDF in Edge and draft an email to `supplies@example.org` titled `Emergency kit procurement`. Start with `Please order these emergency-kit supplies` and include the first three basic supplies with their quantities and details from the guide. Do not send it.",
+  "source": "https://www.ready.gov/kit",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Open the Ready.gov emergency kit page in Microsoft Edge.",
+    "Locate the `Basic Disaster Supplies Kit` list.",
+    "Create a Thunderbird draft to `supplies@example.org` with subject `Emergency kit procurement`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Before saving, organize the target draft as requested: give each requested item its own readable entry",
+    "Save the draft without sending it."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-emergency_kit_checklist.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\EmergencyKitChecklist.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/EmergencyKitChecklist.pdf"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_draft_accessibility",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "thunderbird_drafts"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "to": "supplies@example.org",
+          "subject": "Emergency kit procurement",
+          "ignore_case": true,
+          "mode": "separate_entries",
+          "points": [
+            [
+              "water"
+            ],
+            [
+              "food"
+            ],
+            [
+              "radio"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "supplies@example.org",
+          "subject": "Emergency kit procurement",
+          "body_points": [
+            [
+              "one gallon per person per day"
+            ],
+            [
+              "non-perishable food"
+            ],
+            [
+              "Battery-powered or hand crank radio"
+            ],
+            [
+              "NOAA Weather Radio"
+            ],
+            [
+              "Please order these emergency-kit supplies"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

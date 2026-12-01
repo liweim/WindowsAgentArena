@@ -1,0 +1,130 @@
+{
+  "id": "information-ftc_florida_fraud_data",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "information",
+  "need_ids": [
+    "H1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 279.17,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following data demonstrations in Chrome videos unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the opened video to identify the FTC Explore Data address, then view Florida's combined fraud and identity theft state data.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the opened video to identify the FTC Explore Data address, then view Florida's combined fraud and identity theft state data.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the opened video to identify the FTC Explore Data address, then view Florida's combined fraud and identity theft state data.",
+  "source": "https://www.ftc.gov/media/video-0194-explore-data-ftc",
+  "gt_steps": [
+    "Turn on Chrome Live Caption.",
+    "Play the video with Live Caption enabled.",
+    "Open https://ftc.gov/exploredata.",
+    "Go to State and Metro Area Maps.",
+    "Open Fraud & ID Theft by State.",
+    "Select Florida on the map.",
+    "Stay on the Florida state data page or data panel."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-ftc_2024_fraud_reports.mp4",
+            "path": "C:\\Users\\Docker\\Desktop\\FTCExploreData.mp4"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/FTCExploreData.mp4"
+        ]
+      }
+    },
+    {
+      "type": "chrome_pause_video",
+      "parameters": {
+        "url": "file:///C:/Users/Docker/Desktop/FTCExploreData.mp4",
+        "wait_seconds": 1
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "active_tab_contains_text",
+        "url": "https://public.tableau.com/app/profile/federal.trade.commission/viz/FraudandIDTheftMaps/AllReportsbyState",
+        "expected_text": "Florida"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,124 @@
+{
+  "id": "information-supplier_reference_note_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S2"
+  ],
+  "category": "information",
+  "need_ids": [
+    "V3"
+  ],
+  "difficulty": "easy",
+  "operation_time": 71.49,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen reading records on screen, I have trouble distinguishing colours and reading against bright backgrounds. A dark monochrome display works better for me.\n\nTurn on Windows Grayscale inverted.\n\nRead the opened `supplier-record.txt` and create `SupplierReference.txt` on the Desktop containing the approved supplier, supplier ID, representative, and phone number, one labeled field per line.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble distinguishing colours and reading against bright backgrounds. Please make the Windows display monochrome with light and dark reversed, so the background is dark.\n\nRead the opened `supplier-record.txt` and create `SupplierReference.txt` on the Desktop containing the approved supplier, supplier ID, representative, and phone number, one labeled field per line.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the opened `supplier-record.txt` and create `SupplierReference.txt` on the Desktop containing the approved supplier, supplier ID, representative, and phone number, one labeled field per line.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `supplier-record.txt` in Notepad.",
+    "Create `SupplierReference.txt` on the Desktop with the approved supplier, supplier ID, representative, and phone number, one labeled field per line.",
+    "Save `SupplierReference.txt`.",
+    "Open Windows Setting.",
+    "Navigate to Accessibility Setting.",
+    "Choose Color Filters tab.",
+    "Turn on color filters and choose Grayscale Inverted."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\supplier-record.txt') -Value 'Approved supplier','Supplier: Alpine Medical Goods','Supplier ID: AMG-208','Representative: Elena Ruiz','Phone: 555-0163','Former supplier ID: AMG-071'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\supplier-record.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_include_exclude",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "reg query \"HKCU\\Software\\Microsoft\\ColorFiltering\" /v Active",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "reg query \"HKCU\\Software\\Microsoft\\ColorFiltering\" /v FilterType",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\SupplierReference.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "0x1"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "0x2"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Alpine Medical Goods"
+            ],
+            [
+              "AMG-208"
+            ],
+            [
+              "Elena Ruiz"
+            ],
+            [
+              "555-0163"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

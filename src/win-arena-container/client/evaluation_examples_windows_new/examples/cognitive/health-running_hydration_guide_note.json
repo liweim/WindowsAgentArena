@@ -1,0 +1,147 @@
+{
+  "id": "health-running_hydration_guide_note_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "health",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 157.27,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local SELF hydration guide in Edge and save an unsent Thunderbird draft to `race-coordinator@example.org` with the subject `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can use the permitted system for training before race day. Moving windows distract me when I go back to an article while reviewing an email. Turn off Windows Animation effects and leave them off.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local SELF hydration guide in Edge and save an unsent Thunderbird draft to `race-coordinator@example.org` with the subject `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can use the permitted system for training before race day. Moving windows distract me when I go back to an article while reviewing an email. I'd like the Windows interface to stay still instead of animating when I switch apps.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local SELF hydration guide in Edge and save a Thunderbird draft to `race-coordinator@example.org` titled `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can train with a permitted pack before race day. Do not send it.",
+  "source": "https://www.self.com/gallery/best-hydration-packs",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Switch to the SELF hydration article in Microsoft Edge.",
+    "Read the `Type of Activity` section.",
+    "Create a Thunderbird draft to `race-coordinator@example.org` with subject `Permitted hydration system`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Save the draft without sending it.",
+    "In Windows Settings > Accessibility > Visual effects, turn Animation effects off and leave them off."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/running_hydration_guide.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\RunningHydrationGuide.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/RunningHydrationGuide.pdf"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop'; try { Add-Type -AssemblyName PresentationFramework; if (-not [System.Windows.SystemParameters]::ClientAreaAnimation -and -not [System.Windows.SystemParameters]::MinimizeAnimation) { Write-Output 'A11Y_ANIMATION_OFF' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+        ],
+        "shell": false
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "A11Y_ANIMATION_OFF"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "race-coordinator@example.org",
+          "subject": "Permitted hydration system",
+          "body_points": [
+            [
+              "which hydration systems are permitted"
+            ],
+            [
+              "official race"
+            ],
+            {
+              "regex": [
+                "\\btrain(?:ing)?\\b",
+                "\\bpracti[cs]e\\b"
+              ]
+            },
+            [
+              "before race day"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

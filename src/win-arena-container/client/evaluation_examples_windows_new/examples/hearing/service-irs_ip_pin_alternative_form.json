@@ -1,0 +1,118 @@
+{
+  "id": "service-irs_ip_pin_alternative_form",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "service",
+  "need_ids": [
+    "H1"
+  ],
+  "difficulty": "hard",
+  "operation_time": 216.49,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following customer voicemail in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the customer's voicemail, then use the official IRS website to find the alternative IP PIN application option that fits the customer's situation. Leave the official application form open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the customer's voicemail, then use the official IRS website to find the alternative IP PIN application option that fits the customer's situation. Leave the official application form open.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the customer's voicemail, then use the official IRS website to find the alternative IP PIN application option that fits the customer's situation. Leave the official application form open.",
+  "source": "https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin",
+  "transcript": "Hi, I'm calling because I couldn't get through the IRS online identity check. My adjusted gross income on my last return was 72400 dollars, and I file as an individual. I still need another way to apply for an Identity Protection PIN.",
+  "gt_steps": [
+    "Turn on Chrome Live Caption.",
+    "Play the customer's voicemail.",
+    "Open the official IRS Identity Protection PIN page.",
+    "Open `https://irs.gov/pub/irs-pdf/f15227.pdf`.",
+    "Leave Form 15227 open.",
+    "Leave Chrome Live Caption enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/service-irs_ip_pin_alternative_form.mp3",
+            "path": "C:\\Users\\Docker\\Desktop\\IRSIPPINRequest.mp3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/IRSIPPINRequest.mp3",
+          "https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "active_tab_info_simple"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?irs\\.gov/(?:pub/irs-pdf/f15227\\.pdf.*|dmaf/form/f15227/?(?:[?#].*)?)"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "medium"
+}

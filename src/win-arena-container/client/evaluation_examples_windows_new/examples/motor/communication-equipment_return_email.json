@@ -1,0 +1,142 @@
+{
+  "id": "communication-equipment_return_email_new",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S2"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "M5"
+  ],
+  "difficulty": "easy",
+  "operation_time": 111.39,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down the mouse button when selecting text to copy or edit.\n\nTurn on Mouse ClickLock and leave it on.\n\nRead `equipment-return-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble keeping the mouse button pressed. Set Windows up so I can select text and drag things without holding the button down the whole time.\n\nRead `equipment-return-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `equipment-return-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `equipment-return-brief.txt` in Notepad.",
+    "Create a Thunderbird draft to `facilities@example.org` with subject `Laptop return appointment`.",
+    "Enter all required details from the communication brief in the message body.",
+    "Save the draft without sending it.",
+    "Open Windows settings.",
+    "Navigate to Bluetooth & devices and then Mouse.",
+    "Select Additional mouse settings.",
+    "Open the Buttons tab.",
+    "Select Turn on ClickLock.",
+    "Click Apply and Click OK.",
+    "Leave ClickLock enabled."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\equipment-return-brief.txt') -Value 'Equipment return request','To: facilities@example.org','Subject: Laptop return appointment','Asset: LT-2048','Return date: November 10, 2026','Preferred window: 3:00 PM-4:00 PM','Ask facilities to confirm the handoff desk.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\equipment-return-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "facilities@example.org",
+          "subject": "Laptop return appointment",
+          "body_points": [
+            [
+              "LT-2048"
+            ],
+            [
+              "November 10, 2026"
+            ],
+            [
+              "3:00 PM"
+            ],
+            [
+              "4:00 PM"
+            ],
+            [
+              "confirm the handoff desk"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

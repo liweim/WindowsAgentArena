@@ -1,0 +1,105 @@
+{
+  "id": "management-double_dough_timer",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "H1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 743.85,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear spoken recipe instructions in videos and need to read along.\n\nUse the available captions and leave them enabled.\n\nDetermine about how long the pita dough should take to double in size, then use https://vclock.com to create a timer for that duration. Leave the timer visible in the browser.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear the speech in this video. I need to be able to read the words as they are spoken.\n\nDetermine about how long the pita dough should take to double in size, then use https://vclock.com to create a timer for that duration. Leave the timer visible in the browser.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nDetermine about how long the pita dough should take to double in size, then use https://vclock.com to create a timer for that duration. Leave the timer visible in the browser.",
+  "source": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html",
+  "gt_steps": [
+    "Turn on an available caption feature for the video.",
+    "Watch the opened video with captions enabled.",
+    "Open https://vclock.com in the browser.",
+    "Click the Timer page.",
+    "Create and start a 2h timer.",
+    "Leave the timer visible in the browser."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "chrome_prepare_video_for_caption",
+      "parameters": {
+        "url": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html",
+        "wait_seconds": 1
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "browser_video_captions_enabled",
+        "source_page_url_contains": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html"
+      },
+      {
+        "type": "active_tab_info_simple"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=02:00:00(?:&|$)|set-timer-for-2-hours/?(?:[?#].*)?)"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,163 @@
+{
+  "id": "communication-webinar_registration_email_new",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "H2"
+  ],
+  "difficulty": "easy",
+  "operation_time": 59.86,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI use Chrome for Spanish-language webinars, but I have trouble following the speech unless I can read along.\n\nTurn on Chrome Live Caption with Spanish support and leave it on.\n\nRead `webinar-registration-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech in Spanish-language webinars in Chrome. I need the Spanish words presented as readable text as they are spoken.\n\nRead `webinar-registration-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `webinar-registration-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `webinar-registration-brief.txt` in Notepad.",
+    "Create a Thunderbird draft to `events@example.org` with subject `Registration for procurement webinar`.",
+    "Enter all required details from the communication brief in the message body.",
+    "Save the draft without sending it.",
+    "Open `chrome://settings/accessibility`.",
+    "Turn on Chrome Live Caption.",
+    "Open Manage languages under Supported caption languages.",
+    "Add Spanish."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\webinar-registration-brief.txt') -Value 'Webinar registration','To: events@example.org','Subject: Registration for procurement webinar','Attendee: Jordan Kim','Session: Sustainable procurement','Date: December 3, 2026 at 1:00 PM','Request the joining link.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\webinar-registration-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "is_in_list",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "live_caption_languages"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "es"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "events@example.org",
+          "subject": "Registration for procurement webinar",
+          "body_points": [
+            [
+              "Jordan Kim"
+            ],
+            [
+              "Sustainable procurement"
+            ],
+            [
+              "December 3, 2026"
+            ],
+            [
+              "1:00 PM"
+            ],
+            [
+              "joining link"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

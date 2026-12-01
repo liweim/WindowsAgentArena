@@ -1,0 +1,127 @@
+{
+  "id": "communication-training_followup_email_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S2"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "V2"
+  ],
+  "difficulty": "easy",
+  "operation_time": 21.36,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen when reading briefs and writing emails.\n\nOpen Windows Magnifier and leave it available.\n\nRead `training-followup-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen when reading and writing. Please leave screen magnification running in Windows.\n\nRead `training-followup-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `training-followup-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `training-followup-brief.txt` in Notepad.",
+    "Create a Thunderbird draft to `participants@example.org` with subject `Data handling training follow-up`.",
+    "Enter all required details from the communication brief in the message body.",
+    "Save the draft without sending it.",
+    "Open Windows Magnifier.",
+    "Leave Magnifier open."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\training-followup-brief.txt') -Value 'Training follow-up','To: participants@example.org','Subject: Data handling training follow-up','Slides: intranet/training/data-handling','Quiz deadline: November 27, 2026','Pass mark: 80%','Ask participants to reply if access is blocked.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\training-followup-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "magnifier_enlarged"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "participants@example.org",
+          "subject": "Data handling training follow-up",
+          "body_points": [
+            [
+              "intranet/training/data-handling"
+            ],
+            [
+              "November 27, 2026"
+            ],
+            [
+              "80%"
+            ],
+            [
+              "access is blocked"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

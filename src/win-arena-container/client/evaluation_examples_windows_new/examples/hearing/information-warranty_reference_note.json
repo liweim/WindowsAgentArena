@@ -1,0 +1,115 @@
+{
+  "id": "information-warranty_reference_note_new",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "information",
+  "need_ids": [
+    "H4",
+    "H3"
+  ],
+  "difficulty": "easy",
+  "operation_time": 56.13,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFor support calls on this computer, I need both stereo channels together because I hear mainly through one ear. I also miss sound alerts, but I can notice a flash across the screen.\n\nTurn on Windows Mono audio and set audio notifications to flash the entire screen.\n\nRead the opened `warranty-record.txt` and create `WarrantyReference.txt` on the Desktop containing the current asset, warranty provider, expiry date, and support phone, one labeled field per line.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI hear mainly through one ear and miss sound alerts during support work. Please combine both audio channels in Windows so I can hear them through either ear, and make the whole screen flash when Windows plays an alert sound.\n\nRead the opened `warranty-record.txt` and create `WarrantyReference.txt` on the Desktop containing the current asset, warranty provider, expiry date, and support phone, one labeled field per line.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the opened `warranty-record.txt` and create `WarrantyReference.txt` on the Desktop containing the current asset, warranty provider, expiry date, and support phone, one labeled field per line.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `warranty-record.txt` in Notepad.",
+    "Create `WarrantyReference.txt` on the Desktop with the current asset, warranty provider, expiry date, and support phone, one labeled field per line.",
+    "Save `WarrantyReference.txt`.",
+    "Open Windows Settings.",
+    "Go to Accessibility > Audio.",
+    "Turn on Mono audio.",
+    "Set Flash my screen during audio notifications to Flash the entire screen."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\warranty-record.txt') -Value 'Current equipment warranty','Asset: MON-3381','Provider: Everview Support','Expires: December 31, 2027','Support phone: 555-0116','Retired asset: MON-0800'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\warranty-record.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "entire_screen"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "MON-3381"
+            ],
+            [
+              "Everview Support"
+            ],
+            [
+              "December 31, 2027"
+            ],
+            [
+              "555-0116"
+            ]
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "type": "mono_audio_enabled"
+      },
+      {
+        "type": "visual_audio_alerts"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\WarrantyReference.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

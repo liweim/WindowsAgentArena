@@ -1,0 +1,111 @@
+{
+  "id": "management-monthly_expenses_total",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S1",
+    "M-S3"
+  ],
+  "category": "management",
+  "need_ids": [
+    "M2"
+  ],
+  "difficulty": "medium",
+  "operation_time": 223.91,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen entering spreadsheet formulas, I often press keys too briefly or repeat them by accident.\n\nTurn on Windows Filter Keys and leave it on.\n\nIn the provided `MonthlyBills.ods`, use a formula in cell B12 to calculate the total amount due for all bills with status `Unpaid`, then save the spreadsheet.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI sometimes tap keys too briefly or repeat them accidentally when entering formulas. Please have Windows ignore those accidental keystrokes.\n\nIn the provided `MonthlyBills.ods`, use a formula in cell B12 to calculate the total amount due for all bills with status `Unpaid`, then save the spreadsheet.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIn the provided `MonthlyBills.ods`, use a formula in cell B12 to calculate the total amount due for all bills with status `Unpaid`, then save the spreadsheet.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Enable Windows Filter Keys.",
+    "Keep Filter Keys enabled throughout the task.",
+    "Open MonthlyBills.ods in LibreOffice Calc.",
+    "Review the Amount Due and Status columns.",
+    "Select cell B12.",
+    "Enter a formula that sums the amounts for all rows whose status is `Unpaid`.",
+    "Save `MonthlyBills.ods`.",
+    "Keep Filter Keys enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-monthly_expenses_total.ods",
+            "path": "C:\\Users\\Docker\\Desktop\\MonthlyBills.ods"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\MonthlyBills.ods"
+      }
+    }
+  ],
+  "related_apps": [
+    "settings",
+    "libreoffice_calc"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_ods_cell_values"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'FILTER_KEYS_ENABLED' } else { 'FILTER_KEYS_DISABLED' } } catch { 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\MonthlyBills.ods",
+        "dest": "MonthlyBills.ods"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED",
+            "FILTER_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "sheet": "Monthly Bills",
+          "cells": {
+            "B12": 648.49
+          },
+          "formulas": {
+            "B12": true
+          },
+          "formula_regex": {
+            "B12": [
+              "(?is)(?:^(?=.*(?:SUMIFS?|SUMPRODUCT|IF\\s*\\())(?=.*Unpaid)(?=.*D\\$?2(?![0-9]).*D\\$?10(?![0-9]))(?=.*B\\$?2(?![0-9]).*B\\$?10(?![0-9])).*$|^(?=.*B\\$?2(?![0-9]))(?=.*B\\$?4(?![0-9]))(?=.*B\\$?5(?![0-9]))(?=.*B\\$?7(?![0-9]))(?=.*B\\$?9(?![0-9]))(?!.*B\\$?(?:3|6|8|10)(?![0-9])).*$)"
+            ]
+          }
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

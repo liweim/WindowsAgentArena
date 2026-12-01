@@ -1,0 +1,139 @@
+{
+  "id": "management-contract_review_calendar_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S2"
+  ],
+  "category": "management",
+  "need_ids": [
+    "V3"
+  ],
+  "difficulty": "easy",
+  "operation_time": 87.81,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nLow contrast makes it hard for me to read documents and distinguish calendar controls. I prefer light text on a dark, high-contrast background in Windows.\n\nApply a dark Windows contrast theme.\n\nRead `contract-review-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nLow contrast makes documents and calendar controls difficult for me to read. Please keep Windows in high contrast with light text on a dark background.\n\nRead `contract-review-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `contract-review-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `contract-review-brief.txt` in Notepad.",
+    "Create the `Supplier contract review` event on 2026-11-23 at 13:30 for 60 minutes.",
+    "Enter all event details from the booking brief and save the event.",
+    "Open Windows Settings.",
+    "Navigate to Accessibility settings.",
+    "Open Contrast Themes settings.",
+    "Apply a dark Windows contrast theme (for example, Aquatic) and wait for it to take effect."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\contract-review-brief.txt') -Value 'Contract review','Title: Supplier contract review','Date: November 23, 2026','Start: 1:30 PM','Duration: 60 minutes','Details: Review renewal clause and pricing schedule; Contract SUP-314'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\contract-review-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_dark_contrast_enabled"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-23",
+          "hour": 13,
+          "minute": 30,
+          "duration_minutes": 60,
+          "title": "Supplier contract review",
+          "body_points": [
+            [
+              "renewal clause"
+            ],
+            [
+              "pricing schedule"
+            ],
+            [
+              "SUP-314"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

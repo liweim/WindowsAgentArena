@@ -1,0 +1,142 @@
+{
+  "id": "health-doctor_appointment_preparation_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2",
+    "C-S3"
+  ],
+  "category": "health",
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "operation_time": 135.17,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease create a two-hour event in Thunderbird Calendar called `Doctor appointment` for tomorrow at 9:00 AM. In its description, quote the local appointment-preparation PDF's exact advice on which medicines and related health products to list on paperwork at home. I tend to forget to do the paperwork before a visit, so set a calendar reminder one day before the appointment.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease create a two-hour event in Thunderbird Calendar called `Doctor appointment` for tomorrow at 9:00 AM. In the description, quote the local appointment-preparation PDF's exact advice on which medicines and related health products to list on paperwork at home. I tend to forget to do the paperwork before a visit, so remind me the day before the appointment, while I still have time to check my medicines at home.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease create a two-hour event in Thunderbird Calendar called `Doctor appointment` for tomorrow at 9:00 AM. In the description, quote the local appointment-preparation PDF's exact advice on which medicines and related health products to list on paperwork at home.",
+  "source": "https://apnews.com/article/3fcde5b5c927734429818bd0ed1c6680",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Open the appointment-preparation AP News article in Microsoft Edge.",
+    "Open Thunderbird Calendar.",
+    "Enable the `Home` calendar if it is disabled.",
+    "Create a new calendar event for tomorrow at `9:00 AM`.",
+    "Set the event duration to `2 hours`.",
+    "Set the event title to `Doctor appointment`.",
+    "Enter `Include both prescription and over-the-counter medicines, pills or creams — and don’t forget vitamins and supplements.` in the event description.",
+    "Set a calendar reminder one day before the event and save it."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-doctor_appointment_preparation.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\DoctorAppointmentPreparation.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 2
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/DoctorAppointmentPreparation.pdf"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "days_from_today": 1,
+          "hour": 9,
+          "minute": 0,
+          "title": "Doctor appointment",
+          "reminder_minutes_before": 1440
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "days_from_today": 1,
+          "hour": 9,
+          "minute": 0,
+          "duration_minutes": 120,
+          "title": "Doctor appointment",
+          "body_points": [
+            [
+              "Include both prescription and over-the-counter medicines, pills or creams — and don’t forget vitamins and supplements."
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

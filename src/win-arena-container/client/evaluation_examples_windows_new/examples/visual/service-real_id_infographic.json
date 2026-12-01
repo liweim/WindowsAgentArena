@@ -1,0 +1,171 @@
+{
+  "id": "service-real_id_infographic_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1",
+    "V-S2"
+  ],
+  "category": "service",
+  "need_ids": [
+    "V5"
+  ],
+  "difficulty": "medium",
+  "operation_time": 153.0,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t follow the visual decision chart in the California DMV REAL ID infographic PDF on the Desktop. Please fill in the `Decision:` line of `real-id-review.txt` for the scenario already in the file, explaining whether REAL ID is needed and why. In that same file, write out the decision steps that lead to this answer, with the question about the trip and the question about the traveler’s existing ID easy for me to follow. Save it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t follow the visual decision chart in the California DMV REAL ID infographic PDF on the Desktop. Please fill in the `Decision:` line of `real-id-review.txt` for the scenario already in the file, explaining whether REAL ID is needed and why. In that same file, write out the decision steps that lead to this answer, with the question about the trip and the question about the traveler’s existing ID easy for me to follow. Save it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can't follow the visual decision chart in the California DMV REAL ID infographic PDF on the Desktop. Please fill in the `Decision:` line of `real-id-review.txt` for the scenario already in the file, explaining whether REAL ID is needed and why. Then write out the chart's guidance in the same file: what to consider for air travel or federal facilities, what changes if you already have a federally approved ID or don't have one, and how to get a REAL ID in person. Save it.",
+  "source": "https://qr.dmv.ca.gov/portal/file/real-id-infographic-english/",
+  "gt_steps": [
+    "Read the California DMV REAL ID decision infographic.",
+    "Complete the Decision line: no REAL ID needed because a valid passport is a federally approved ID.",
+    "Write out the two decision steps for the given domestic flight and existing valid passport, as readable text in the same file.",
+    "Save the updated review file."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/service-real_id_infographic.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\RealIDInfographic.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/RealIDInfographic.pdf"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt') -Value 'REAL ID scenario','The traveler plans a domestic flight and has a valid passport.','Decision:'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\real-id-review.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "domestic flight",
+                  "domestic air travel",
+                  "air travel",
+                  "travel by airplane"
+                ],
+                [
+                  "yes",
+                  "plans",
+                  "will fly"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "federally approved ID",
+                  "federally approved document",
+                  "federally accepted identification",
+                  "approved federal ID"
+                ],
+                [
+                  "valid passport"
+                ],
+                [
+                  "yes",
+                  "has",
+                  "already"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ],
+          "decision_path": "domestic_flight_with_valid_passport",
+          "require_conclusion": false
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Decision"
+                ],
+                [
+                  "No REAL ID needed",
+                  "do not need a REAL ID"
+                ],
+                [
+                  "valid passport",
+                  "federally approved ID",
+                  "federally approved document"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,143 @@
+{
+  "id": "management-medication_timer_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "management",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "easy",
+  "operation_time": 65.78,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of waiting times when giving eye drops. I usually use vclock.com for countdowns.\n\nSet up a countdown for the waiting time in the caregiver note and leave it visible.\n\nRead the caregiver note on the Desktop and save `EyeDropPlan.txt` with the two eye-drop actions in order and the waiting interval between them.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of waiting times when giving eye drops. I normally use vclock.com for countdowns. Have a visible countdown ready for the waiting interval in the caregiver note.\n\nRead the caregiver note on the Desktop and save `EyeDropPlan.txt` with the two eye-drop actions in order and the waiting interval between them.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the caregiver note on the Desktop and save `EyeDropPlan.txt` with the two eye-drop actions in order and the waiting interval between them.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open `caregiver_note.txt` on the Desktop.",
+    "Create `EyeDropPlan.txt` with `Give the latanoprost eye drop`, `Wait 5 minutes`, and `Give the artificial tears` in that order.",
+    "Save `EyeDropPlan.txt` on the Desktop.",
+    "Open the five-minute timer preset on vclock.com and leave it visible and ready to start."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "start",
+          "chrome",
+          "--remote-debugging-port=1337"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\caregiver_note.txt') -Value 'Caregiver note: Give the latanoprost eye drop, wait 5 minutes, then give the artificial tears.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "is_expected_url_pattern_match",
+      "exact_match",
+      "exact_match",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "active_tab_info_simple"
+      },
+      {
+        "type": "active_tab_contains_text",
+        "url_contains": "vclock.com",
+        "expected_text": "00:05:00"
+      },
+      {
+        "type": "active_tab_contains_text",
+        "url_contains": "vclock.com",
+        "expected_text": "Start 5 Minute timer"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\EyeDropPlan.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:05:00(?:&|$)|set-timer-for-5-minutes/?(?:[?#].*)?)"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "latanoprost eye drop"
+            ],
+            [
+              "Wait 5 minutes"
+            ],
+            [
+              "artificial tears"
+            ]
+          ],
+          "ordered": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1,
+        2
+      ],
+      "task_outcome": [
+        3
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

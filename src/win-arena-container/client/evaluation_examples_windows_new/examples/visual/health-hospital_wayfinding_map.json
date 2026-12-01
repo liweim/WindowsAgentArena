@@ -1,0 +1,152 @@
+{
+  "id": "health-hospital_wayfinding_map_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1",
+    "V-S2"
+  ],
+  "category": "health",
+  "need_ids": [
+    "V5"
+  ],
+  "difficulty": "hard",
+  "operation_time": 211.79,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have an appointment at the Outpatient Pharmacy. Using the hospital map, fill in the `Destination:` line in `hospital-map-review.txt` with the service name, zone and level. I can’t follow visual maps, so include the name of that zone and the entrance label shown on the map that will help me recognize the area, in the same file. Save it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have an appointment at the Outpatient Pharmacy. Using the hospital map, fill in the `Destination:` line in `hospital-map-review.txt` with the service name, zone and level. I can’t follow visual maps, so include the name of that zone and the entrance label shown on the map that will help me recognize the area, in the same file. Save it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have an appointment at the Outpatient Pharmacy. Using the hospital map, fill in the `Destination:` line in `hospital-map-review.txt` with the service name, zone and level. I can't follow visual maps, so also include the zones and levels for MRI, OPD and radiology in that same file, with each service easy to look up. Save it.",
+  "source": "https://www.gatesheadhealth.nhs.uk/wp-content/uploads/2026/04/QEH00-Z-Website-Site-Map.pdf",
+  "gt_steps": [
+    "Read the Queen Elizabeth Hospital site map.",
+    "Complete the Destination line with Outpatient Pharmacy, Blue Zone, Level 2.",
+    "Add the Blue Zone legend name (Emergency Care Centre) and the ECC Entrance map label, without inventing an accessible route.",
+    "Save the updated review file."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-hospital_wayfinding_map.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\HospitalMap.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/HospitalMap.pdf"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\hospital-map-review.txt') -Value 'Hospital appointment destination','Destination:'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\hospital-map-review.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\hospital-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\hospital-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Blue Zone"
+                ],
+                [
+                  "Emergency Care Centre",
+                  "Emergency Care Center"
+                ]
+              ]
+            },
+            [
+              "ECC Entrance",
+              "Emergency Care Centre entrance",
+              "Emergency Care Center entrance"
+            ]
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Destination"
+                ],
+                [
+                  "Outpatient Pharmacy"
+                ],
+                [
+                  "Blue Zone"
+                ],
+                [
+                  "Level 2"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

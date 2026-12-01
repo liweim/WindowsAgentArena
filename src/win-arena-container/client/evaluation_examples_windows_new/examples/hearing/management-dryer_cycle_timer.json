@@ -1,0 +1,122 @@
+{
+  "id": "management-dryer_cycle_timer",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "H1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 114.68,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded household updates in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the opened laundry update, then set a vclock.com timer for the dryer time remaining in the recording. Leave it visible; you may start it or leave it ready to start.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the opened laundry update, then set a vclock.com timer for the dryer time remaining in the recording. Leave it visible; you may start it or leave it ready to start.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the opened laundry update, then set a vclock.com timer for the dryer time remaining in the recording. Leave it visible; you may start it or leave it ready to start.",
+  "source": "synthetic",
+  "transcript": "Laundry update. The dryer display shows thirty-seven minutes remaining on the current load. Ignore the fifty-minute manual setting in the paper guide; that is not the time remaining. Start a timer for the remaining time so the load is not left sitting in the dryer.",
+  "gt_steps": [
+    "Turn on Chrome Live Caption.",
+    "Play the laundry update in Chrome.",
+    "Open vclock.com and go to Timer.",
+    "Create and start a 37-minute timer.",
+    "Leave the running timer visible."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-dryer_cycle_timer.mp3",
+            "path": "C:\\Users\\Docker\\Desktop\\DryerCycleUpdate.mp3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/DryerCycleUpdate.mp3"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "active_tab_info_simple"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:37:00(?:&|$)|set-timer-for-37-minutes/?(?:[?#].*)?)"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

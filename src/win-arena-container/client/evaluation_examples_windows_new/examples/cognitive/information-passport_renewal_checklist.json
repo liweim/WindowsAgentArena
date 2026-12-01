@@ -1,0 +1,175 @@
+{
+  "id": "information-passport_renewal_checklist_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2"
+  ],
+  "category": "information",
+  "need_ids": [
+    "C2"
+  ],
+  "difficulty": "medium",
+  "operation_time": 126.5,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI'm checking whether I can renew my passport online, and I lose track of the requirements when they're all in one paragraph. Read the local AP passport-renewal PDF in Edge and draft an email to `applicant@example.org` titled `Confirm online renewal eligibility`. Start with `Please confirm each eligibility condition` and put each of the four conditions in its own list item or paragraph. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI'm checking whether I can renew my passport online, and I lose track of the requirements when they're all in one paragraph. Read the local AP passport-renewal PDF in Edge and draft an email to `applicant@example.org` titled `Confirm online renewal eligibility`. Start with `Please confirm each eligibility condition` and set out the four conditions in the article separately so I can check them one by one. Save it without sending.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local AP passport-renewal PDF in Edge and draft an email to `applicant@example.org` titled `Confirm online renewal eligibility`. Start with `Please confirm each eligibility condition` and include the four conditions from the article. Do not send it.",
+  "source": "https://apnews.com/article/70fbd31bdc1a519701c83a177ed3ef95",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Open the AP News passport renewal article in Microsoft Edge.",
+    "Locate the four online passport renewal eligibility conditions highlighted in the article.",
+    "Create a Thunderbird draft to `applicant@example.org` with subject `Confirm online renewal eligibility`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Before saving, organize the target draft as requested: give each requested item its own readable entry",
+    "Save the draft without sending it."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-passport_renewal_checklist.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\PassportRenewalChecklist.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/PassportRenewalChecklist.pdf"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_draft_accessibility",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "thunderbird_drafts"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "to": "applicant@example.org",
+          "subject": "Confirm online renewal eligibility",
+          "ignore_case": true,
+          "mode": "separate_entries",
+          "points": [
+            [
+              "25",
+              "age",
+              "aged"
+            ],
+            {
+              "all_of": [
+                [
+                  "passport"
+                ],
+                [
+                  "issued"
+                ]
+              ]
+            },
+            [
+              "personal information",
+              "personal details"
+            ],
+            [
+              "travel"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "applicant@example.org",
+          "subject": "Confirm online renewal eligibility",
+          "body_points": [
+            [
+              "25 or older"
+            ],
+            [
+              "issued between 2009 and 2015"
+            ],
+            [
+              "not changing any personal information"
+            ],
+            [
+              "at least eight weeks"
+            ],
+            [
+              "Please confirm each eligibility condition"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

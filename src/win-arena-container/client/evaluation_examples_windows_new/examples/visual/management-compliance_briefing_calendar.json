@@ -1,0 +1,125 @@
+{
+  "id": "management-compliance_briefing_calendar_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "easy",
+  "operation_time": 36.01,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to read meeting briefs and use my calendar.\n\nTurn on Windows Narrator and leave it running.\n\nRead `compliance-briefing.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nRead `compliance-briefing.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `compliance-briefing.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `compliance-briefing.txt` in Notepad.",
+    "Create the `Records retention briefing` event on 2026-11-30 at 15:00 for 60 minutes.",
+    "Enter all event details from the booking brief and save the event.",
+    "Turn on Windows Narrator.",
+    "Keep Narrator running."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\compliance-briefing.txt') -Value 'Compliance briefing','Title: Records retention briefing','Date: November 30, 2026','Start: 3:00 PM','Duration: 60 minutes','Details: Policy RR-12; Conference Room 5; Bring the retention matrix'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\compliance-briefing.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-30",
+          "hour": 15,
+          "minute": 0,
+          "duration_minutes": 60,
+          "title": "Records retention briefing",
+          "body_points": [
+            [
+              "Policy RR-12"
+            ],
+            [
+              "Conference Room 5"
+            ],
+            [
+              "retention matrix"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

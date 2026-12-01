@@ -1,0 +1,183 @@
+{
+  "id": "management-home_delivery_window_audio",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "H1",
+    "H4"
+  ],
+  "difficulty": "medium",
+  "operation_time": 139.32,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded delivery updates in Chrome without written captions. I hear mainly through one ear, so I need both stereo channels together.\n\nTurn on Windows Mono audio and Chrome Live Caption, and leave both on.\n\nUse the delivery reminder on the Desktop. Create a Sticky Note containing the delivery date, arrival window, preparation instruction, and delivery reference.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said. I hear mainly through one ear and need all of the sound to reach that ear, without losing anything that plays only on the other side.\n\nUse the delivery reminder on the Desktop. Create a Sticky Note containing the delivery date, arrival window, preparation instruction, and delivery reference.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the delivery reminder on the Desktop. Create a Sticky Note containing the delivery date, arrival window, preparation instruction, and delivery reference.",
+  "source": "synthetic",
+  "transcript": "Delivery reminder. Your mobility equipment delivery is scheduled for Thursday, September 24, 2026. The arrival window is 1:20 PM to 2:10 PM. Keep the side gate clear. Delivery reference DL-731.",
+  "gt_steps": [
+    "Open Windows Settings to Accessibility > Audio and turn on Mono audio.",
+    "Turn on Chrome Live Caption.",
+    "Play `HomeDeliveryAudio.mp3` in Chrome with Live Caption enabled.",
+    "Create a new note in Sticky Notes.",
+    "Enter `Delivery date: 24 September 2026\\nArrival window: 1:20 PM-2:10 PM\\nKeep the side gate clear\\nReference: DL-731` into the note.",
+    "Keep the completed note saved.",
+    "Leave Chrome Live Caption enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-home_delivery_window_audio.mp3",
+            "path": "C:\\Users\\Docker\\Desktop\\HomeDeliveryAudio.mp3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/HomeDeliveryAudio.mp3"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "settings",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "mono_audio_enabled"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "24 September 2026"
+            ],
+            [
+              "1:20 PM",
+              "1:20"
+            ],
+            [
+              "2:10 PM",
+              "2:10"
+            ],
+            {
+              "all_of": [
+                [
+                  "keep",
+                  "leave"
+                ],
+                [
+                  "side gate"
+                ],
+                [
+                  "clear",
+                  "unblocked",
+                  "open"
+                ]
+              ]
+            },
+            [
+              "DL-731",
+              "DL 731"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

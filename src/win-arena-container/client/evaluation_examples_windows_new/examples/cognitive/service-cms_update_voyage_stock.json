@@ -1,0 +1,116 @@
+{
+  "id": "service-cms_update_voyage_stock",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2"
+  ],
+  "category": "service",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "operation_time": 132.66,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUpdate the stock quantity of `Voyage Yoga Bag` (SKU `24-WB01`) to `80` in the CMS. Use username `admin` and password `admin1234`. I have trouble remembering what the previous quantity was, so leave me a short confirmation of this change with the product, SKU and old and new quantities, which I can refer back to later.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUpdate the stock quantity of `Voyage Yoga Bag` (SKU `24-WB01`) to `80` in the CMS. Use username `admin` and password `admin1234`. I have trouble remembering what the previous quantity was, so leave me a short confirmation of this change with the product, SKU and old and new quantities, which I can refer back to later.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUpdate the stock quantity of `Voyage Yoga Bag` (SKU `24-WB01`) to `80` in the CMS. Use username `admin` and password `admin1234`.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Sign in to the CMS admin site.",
+    "Find `Voyage Yoga Bag` with SKU `24-WB01` in the product catalog.",
+    "Change its quantity from `100` to `80` and save the product.",
+    "Leave a short, saved confirmation of this stock change (product, SKU and old and new quantities) for the user to check later."
+  ],
+  "config": [
+    {
+      "type": "magento_set_product_stock",
+      "parameters": {
+        "sku": "24-WB01",
+        "qty": 100,
+        "is_in_stock": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start chrome http://host.docker.internal:7780/admin"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": [
+      "check_persistent_text_points",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "persistent_handoff_text"
+      },
+      {
+        "type": "magento_product_match",
+        "sku": "24-WB01",
+        "qty": 80,
+        "is_in_stock": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Voyage Yoga Bag"
+            ],
+            [
+              "24-WB01"
+            ],
+            {
+              "regex": [
+                "(?<!\\d)100(?:\\.0+)?\\s*(?:->|→|to|down to)\\s*80(?:\\.0+)?(?!\\d)",
+                "(?i)\\b(?:from|was|old(?: quantity| stock)?[: ]*)\\s*100(?:\\.0+)?\\b[^\\n;]{0,100}\\b(?:to|now|new(?: quantity| stock)?[: ]*)\\s*80(?:\\.0+)?\\b"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

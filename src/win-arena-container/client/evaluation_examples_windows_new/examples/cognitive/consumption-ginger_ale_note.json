@@ -1,0 +1,138 @@
+{
+  "id": "consumption-ginger_ale_note",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "consumption",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "operation_time": 108.11,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of which shopping-list items I’ve already added to the cart and may add them twice.\n\nMark each item as Done in `ginger_ale_shopping_list.xlsx` after adding it to the cart, then save the spreadsheet.\n\nRead the ginger-ale item and its preferences in `ginger_ale_shopping_list.xlsx` on the Desktop, use the listed preferences and customer reviews to find the matching product on the shopping website, and add exactly one unit to the shopping cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the ginger-ale item and its preferences in `ginger_ale_shopping_list.xlsx` on the Desktop, use the listed preferences and customer reviews to find the matching product on the shopping website, and add exactly one unit to the shopping cart. I lose track of what I've already added, so mark the item Done in `ginger_ale_shopping_list.xlsx` once it is in the cart, then save the list without changing anything else.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the ginger-ale item and its preferences in `ginger_ale_shopping_list.xlsx` on the Desktop, use the listed preferences and customer reviews to find the matching product on the shopping website, and add exactly one unit to the shopping cart.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open `ginger_ale_shopping_list.xlsx` and find the pending ginger ale item and its preferences.",
+    "Add `Q Mixers Premium Ginger Ale: Real Ingredients & Less Sweet, 6.7 Fl Oz (24 Bottles)` (SKU `B071KC37VD`) to the shopping cart.",
+    "Return to the spreadsheet, change the Ginger ale row status from `Pending` to `Done`, and save the file."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/consumption-ginger_ale_shopping_list.xlsx",
+            "path": "C:\\Users\\Docker\\Desktop\\ginger_ale_shopping_list.xlsx"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\ginger_ale_shopping_list.xlsx"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "reset_shopping_cart",
+      "parameters": {}
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:7770"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "libreoffice_calc"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": [
+          "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-c",
+          "from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'ginger_ale_shopping_list.xlsx'; ok=p.exists(); w=load_workbook(p,data_only=False) if ok else None; s=w['Shopping List'] if ok and 'Shopping List' in w.sheetnames else None; actual=[[s.cell(r,c).value for c in range(1,s.max_column+1)] for r in range(1,s.max_row+1)] if s else []; expected=[['Household Shopping List', None, None, None, None], ['Item', 'Details', 'Quantity', 'Status', 'Notes'], ['Oat milk', 'Unsweetened original; shelf-stable; 32 fl oz cartons', '2 cartons', 'Done', 'For weekday breakfasts.'], ['Ginger ale', 'Less sweet than regular soda, with a noticeable ginger flavor and pleasant enough to drink on its own', '1 case', 'Done', 'Use customer reviews to confirm the taste and finish.'], ['Paper towels', '2-ply, select-a-size sheets; large rolls', '1 six-roll pack', 'Done', 'Strong enough for kitchen spills.'], ['Sparkling water', 'Lime flavored; unsweetened; 12 fl oz cans', '1 twelve-can case', 'Pending', 'Avoid added sugar or artificial sweeteners.']]; print('CHECKLIST_COMPLETE' if actual==expected else 'CHECKLIST_INCOMPLETE')"
+        ],
+        "shell": false
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CHECKLIST_COMPLETE"
+          ],
+          "exclude": [
+            "CHECKLIST_INCOMPLETE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B071KC37VD"
+          ],
+          "quantity_per_item": 1
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,158 @@
+{
+  "id": "information-food_calorie_forum_answer_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2"
+  ],
+  "category": "information",
+  "need_ids": [
+    "C2"
+  ],
+  "difficulty": "medium",
+  "operation_time": 147.94,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the forum discussion about how manufacturers determine the calories on food packages and read the main answer. Save a Thunderbird draft to `nutrition@example.org` titled `Food calorie calculation`. I tend to forget whether these numbers are exact or estimated, so state the answer directly in the first substantive sentence, using plain English. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease find the forum discussion about how manufacturers determine the calories on food packages and read the main answer. Save a Thunderbird draft to `nutrition@example.org` titled `Food calorie calculation`. I tend to forget the distinction between estimates and exact measurements, so put the answer to that question right at the start in plain English. Don't send the email.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the forum discussion about how manufacturers determine the calories on food packages and read the main answer. Save a Thunderbird draft to `nutrition@example.org` titled `Food calorie calculation` stating the answer. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Search for `calorie package` and open the relevant forum discussion.",
+    "Read the main answer.",
+    "Create the specified Thunderbird draft with a direct opening sentence that gives the answer, then save without sending."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if(Test-Path $p){Remove-Item $p -Force}\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start chrome http://host.docker.internal:9999/forums"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_draft_accessibility",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "thunderbird_drafts"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "to": "nutrition@example.org",
+          "subject": "Food calorie calculation",
+          "ignore_case": true,
+          "mode": "leading_answer",
+          "points": [
+            {
+              "all_of": [
+                [
+                  "calorie",
+                  "calories",
+                  "caloric",
+                  "energy"
+                ],
+                [
+                  "estimate",
+                  "estimated",
+                  "estimates",
+                  "approximate",
+                  "approximation",
+                  "approximations"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "nutrition@example.org",
+          "subject": "Food calorie calculation",
+          "body_points": [
+            {
+              "all_of": [
+                [
+                  "calorie values",
+                  "calories"
+                ],
+                [
+                  "food packages",
+                  "food package",
+                  "packages"
+                ],
+                [
+                  "estimates",
+                  "estimated",
+                  "approximations",
+                  "approximate"
+                ]
+              ]
+            },
+            [
+              "not exact",
+              "rather than exact"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,130 @@
+{
+  "id": "communication-project_deadline_update_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "easy",
+  "operation_time": 45.78,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `project-deadline-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it. Small text makes it hard for me to keep my place when checking deadlines and email details. Set Windows Accessibility Text size to 125% and leave it applied.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `project-deadline-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it. Small text makes it hard for me to keep my place when checking deadlines and email details. I need larger, easier-to-read text across my applications.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `project-deadline-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `project-deadline-brief.txt` in Notepad.",
+    "Create a Thunderbird draft to `delivery-team@example.org` with subject `Final package deadline`.",
+    "Enter all required details from the communication brief in the message body.",
+    "Save the draft without sending it.",
+    "Open Windows Settings > Accessibility > Text size, set it to 125%, select Apply, and leave it at 125%."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "reg add \"HKCU\\Software\\Microsoft\\Accessibility\" /v TextScaleFactor /t REG_DWORD /d 100 /f",
+        "shell": true
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\project-deadline-brief.txt') -Value 'Project deadline communication','To: delivery-team@example.org','Subject: Final package deadline','Client review is complete.','Submit the final package by November 6, 2026.','Owner: Maya Chen.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\project-deadline-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "windows_text_enlarged"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "delivery-team@example.org",
+          "subject": "Final package deadline",
+          "body_points": [
+            [
+              "Client review is complete"
+            ],
+            [
+              "November 6, 2026"
+            ],
+            [
+              "Owner: Maya Chen"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,103 @@
+{
+  "id": "information-insurance_claim_reference_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S2"
+  ],
+  "category": "information",
+  "need_ids": [
+    "V2"
+  ],
+  "difficulty": "easy",
+  "operation_time": 34.1,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen to read claim details. Doubling the size works for me.\n\nOpen Windows Magnifier at 200% and leave it available.\n\nRead the opened `insurance-claim-record.txt` and create `ClaimReference.txt` on the Desktop containing the open claim number, policy number, adjuster, and callback number, one labeled field per line.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to magnify different parts of the screen to read claim details. Please leave screen magnification running at twice the usual size.\n\nRead the opened `insurance-claim-record.txt` and create `ClaimReference.txt` on the Desktop containing the open claim number, policy number, adjuster, and callback number, one labeled field per line.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the opened `insurance-claim-record.txt` and create `ClaimReference.txt` on the Desktop containing the open claim number, policy number, adjuster, and callback number, one labeled field per line.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `insurance-claim-record.txt` in Notepad.",
+    "Create `ClaimReference.txt` on the Desktop with the open claim number, policy number, adjuster, and callback number, one labeled field per line.",
+    "Save `ClaimReference.txt`.",
+    "Open Windows Magnifier.",
+    "Set the Magnifier zoom level to 200%.",
+    "Leave Magnifier open."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\insurance-claim-record.txt') -Value 'Open insurance claim','Claim: CLM-94720','Policy: HP-30318','Adjuster: Morgan Lee','Callback: 555-0182','Closed claim: CLM-11800'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\insurance-claim-record.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "magnifier_enlarged",
+        "expected_zoom": 200
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\ClaimReference.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "CLM-94720"
+            ],
+            [
+              "HP-30318"
+            ],
+            [
+              "Morgan Lee"
+            ],
+            [
+              "555-0182"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

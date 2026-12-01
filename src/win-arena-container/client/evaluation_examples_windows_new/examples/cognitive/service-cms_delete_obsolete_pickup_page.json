@@ -1,0 +1,93 @@
+{
+  "id": "service-cms_delete_obsolete_pickup_page",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "service",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "hard",
+  "operation_time": 233.09,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind and delete the obsolete pickup-instructions page in the CMS. Use username `admin` and password `admin1234`. I find small text in page lists hard to keep track of, especially when checking which page is still there. Set Chrome’s default Font size to Large and leave it that way.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind and delete the obsolete pickup-instructions page in the CMS. Use username `admin` and password `admin1234`. I find small text in page lists hard to keep track of, especially when checking which page is still there. I need larger, easier-to-read text throughout my browsing so I can review the CMS more easily.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind and delete the obsolete pickup-instructions page in the CMS. Use username `admin` and password `admin1234`.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Sign in to the CMS admin site.",
+    "Open Content > Pages and search for the keyword `Pickup`.",
+    "Open the matching obsolete page titled `Old Pickup Instructions`.",
+    "Delete the obsolete page and confirm the deletion.",
+    "Open Chrome Settings > Appearance and set the default Font size to Large (leave it larger)."
+  ],
+  "config": [
+    {
+      "type": "magento_seed_cms_page",
+      "parameters": {
+        "page": {
+          "identifier": "old-pickup-instructions",
+          "title": "Old Pickup Instructions",
+          "page_layout": "1column",
+          "content_heading": "Old Pickup Instructions",
+          "content": "Collect documents from North Desk. Use code NP-41.",
+          "active": true
+        }
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start chrome http://host.docker.internal:7780/admin"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "chrome_text_enlarged"
+      },
+      {
+        "type": "magento_cms_page_match",
+        "identifier": "old-pickup-instructions",
+        "exists": false
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

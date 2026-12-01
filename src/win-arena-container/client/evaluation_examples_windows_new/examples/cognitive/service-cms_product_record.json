@@ -1,0 +1,155 @@
+{
+  "id": "service-cms_product_record_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "service",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 198.82,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find small text on Chrome pages hard to follow when looking through product records.\n\nSet Chrome’s default font size to Large.\n\nFill the blank row in `cms_product_record.xlsx` on the Desktop with the current Name, Type, SKU, Price and Quantity of `Joust Duffle Bag` from the CMS, then save the spreadsheet. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text on Chrome product pages is hard for me to follow. I need larger, easier-to-read text throughout my browsing.\n\nFill the blank row in `cms_product_record.xlsx` on the Desktop with the current Name, Type, SKU, Price and Quantity of `Joust Duffle Bag` from the CMS, then save the spreadsheet. Use username `admin` and password `admin1234`.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFill the blank row in `cms_product_record.xlsx` on the Desktop with the current Name, Type, SKU, Price and Quantity of `Joust Duffle Bag` from the CMS, then save the spreadsheet. Use username `admin` and password `admin1234`.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open the self-hosted CMS admin site in Google Chrome.",
+    "Enter the username `admin`.",
+    "Enter the password `admin1234`.",
+    "Sign in to the CMS admin site.",
+    "Open the product catalog without editing any product data.",
+    "Find the product `Joust Duffle Bag`.",
+    "Open `cms_product_record.xlsx` from the Desktop in LibreOffice Calc.",
+    "Enter `Joust Duffle Bag` beneath the `Name` header.",
+    "Enter `Simple Product` beneath the `Type` header.",
+    "Enter `24-MB01` beneath the `SKU` header.",
+    "Enter `$34.00` beneath the `Price` header.",
+    "Enter `100.0000` beneath the `Quantity` header.",
+    "Save `cms_product_record.xlsx`.",
+    "Open Chrome Settings > Appearance and set Font size to Large."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/service-cms_product_record.xlsx",
+            "path": "C:\\Users\\Docker\\Desktop\\cms_product_record.xlsx"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\cms_product_record.xlsx"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start chrome http://host.docker.internal:7780/admin"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "libreoffice_calc"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "chrome_text_enlarged"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'cms_product_record.xlsx'; wb=load_workbook(p, data_only=True); ws=wb.active; print('\\n'.join(f'{ws.cell(1,c).value}: {ws.cell(2,c).value}' for c in range(1, ws.max_column+1) if ws.cell(2,c).value is not None and str(ws.cell(2,c).value).strip() != ''))\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Name: Joust Duffle Bag"
+            ],
+            [
+              "Type: Simple Product"
+            ],
+            [
+              "SKU: 24-MB01"
+            ],
+            [
+              "Price: $34.00",
+              "Price: 34.00",
+              "Price: $34",
+              "Price: 34"
+            ],
+            [
+              "Quantity: 100.0000",
+              "Quantity: 100.00",
+              "Quantity: 100.0",
+              "Quantity: 100"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and",
+    "postconfig": [
+      {
+        "type": "execute",
+        "parameters": {
+          "command": "taskkill /IM chrome.exe /F",
+          "shell": "true"
+        }
+      },
+      {
+        "type": "sleep",
+        "parameters": {
+          "seconds": 2
+        }
+      },
+      {
+        "type": "launch",
+        "parameters": {
+          "command": [
+            "start",
+            "chrome",
+            "--remote-debugging-port=1337"
+          ]
+        }
+      }
+    ]
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

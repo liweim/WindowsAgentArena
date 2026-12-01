@@ -1,0 +1,182 @@
+{
+  "id": "communication-mouse_keys_equipment_update_email",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S2"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "M3"
+  ],
+  "difficulty": "medium",
+  "operation_time": 224.39,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to control a mouse accurately when working with documents and email, but I can use the numeric keypad.\n\nTurn on Windows Mouse Keys and leave it on.\n\nUse the official Quantum 600E owner’s manual saved on the Desktop to create and save a Thunderbird draft to `equipmentdesk@example.org` with subject `Quantum 600E charging guidance`. Include the battery type and voltage, the required charger, and the extension-cord warning. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble controlling a mouse accurately, but I can use the numeric keypad. Please set it up so I can move the Windows pointer with those keys.\n\nUse the official Quantum 600E owner’s manual saved on the Desktop to create and save a Thunderbird draft to `equipmentdesk@example.org` with subject `Quantum 600E charging guidance`. Include the battery type and voltage, the required charger, and the extension-cord warning. Do not send it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the official Quantum 600E owner’s manual saved on the Desktop to create and save a Thunderbird draft to `equipmentdesk@example.org` with subject `Quantum 600E charging guidance`. Include the battery type and voltage, the required charger, and the extension-cord warning. Do not send it.",
+  "source": "https://www.quantumrehab.com/pdf/owners-manuals/us_q600e_om.pdf",
+  "gt_steps": [
+    "Enable Windows Mouse Keys and leave them enabled.",
+    "Switch to the Quantum 600E owner's manual open in Chrome.",
+    "Use the PDF find control to search for `BATTERIES AND CHARGING` and navigate to Section VI, `BATTERIES AND CHARGING`, on manual page 29.",
+    "Open Thunderbird and create a new email.",
+    "Set To to `equipmentdesk@example.org`.",
+    "Set Subject to `Quantum 600E charging guidance`.",
+    "In the email body, state that the Quantum 600E uses two 12-volt, deep-cycle batteries that are sealed and maintenance free.",
+    "State that the batteries must be recharged with the supplied off-board battery charger.",
+    "State that an extension cord must never be used to plug in the battery charger.",
+    "Save the message as a draft.",
+    "Do not send the email.",
+    "Leave Windows Mouse Keys enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/communication-mouse_keys_equipment_update_email.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\Quantum600EManual.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility",
+          "file:///C:/Users/Docker/Desktop/Quantum600EManual.pdf"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "settings",
+    "chrome",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\MouseKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'MOUSE_KEYS_ENABLED' } else { 'MOUSE_KEYS_DISABLED' } } catch { 'MOUSE_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED",
+            "MOUSE_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "equipmentdesk@example.org",
+          "subject": "Quantum 600E charging guidance",
+          "body_points": [
+            {
+              "all_of": [
+                [
+                  "two",
+                  "2"
+                ],
+                [
+                  "12-volt",
+                  "12 volt"
+                ],
+                [
+                  "deep-cycle",
+                  "deep cycle"
+                ],
+                [
+                  "sealed"
+                ],
+                [
+                  "maintenance free",
+                  "maintenance-free"
+                ],
+                [
+                  "batteries",
+                  "battery"
+                ]
+              ]
+            },
+            [
+              "supplied off-board battery charger",
+              "supplied charger",
+              "off-board battery charger"
+            ],
+            [
+              "Never use an extension cord",
+              "do not use an extension cord",
+              "no extension cord"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

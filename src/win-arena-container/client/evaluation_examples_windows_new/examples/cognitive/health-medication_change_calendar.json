@@ -1,0 +1,142 @@
+{
+  "id": "health-medication_change_calendar_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "health",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "operation_time": 131.13,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget when a new dose starts and need a prompt at the changeover, including what to stop taking.\n\nPut the first dose change in my Thunderbird calendar with an alert and the two medication instructions.\n\nUse the medication plan on the Desktop to identify the first change after the 4:00 PM follow-up on September 25, 2026. Save a Thunderbird draft to `careteam@example.org` titled `Medication change confirmation`, quoting the new-dose instruction and old-dose action from the plan and asking `Please confirm this change`. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget when a new medication dose starts and what I need to stop taking. I need a prompt at the first changeover, with the plan’s exact instructions on what to take and what to stop available then.\n\nUse the medication plan on the Desktop to identify the first change after the 4:00 PM follow-up on September 25, 2026. Save a Thunderbird draft to `careteam@example.org` titled `Medication change confirmation`, quoting the new-dose instruction and old-dose action from the plan and asking `Please confirm this change`. Do not send it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the medication plan on the Desktop to identify the first change after the 4:00 PM follow-up on September 25, 2026. Save a Thunderbird draft to `careteam@example.org` titled `Medication change confirmation`, quoting the new-dose instruction and old-dose action from the plan and asking `Please confirm this change`. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Switch to the open `MedicationChange.txt` Notepad window.",
+    "Switch to Thunderbird Calendar.",
+    "Create a calendar event on `25 September 2026` at `7:00 PM`.",
+    "Use a descriptive title for the new-dose or medication-change event.",
+    "Enter the following event description:\n`Take 20 mg with dinner\nStop the old 10 mg dose when the new dose starts`",
+    "Set an alert for the medication-change event before saving it.",
+    "Save the calendar event.",
+    "Save the unsent `Medication change confirmation` draft with the new dose, the old-dose action, and `Please confirm this change`."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-medication_change_calendar.txt",
+            "path": "C:\\Users\\Docker\\Desktop\\MedicationChange.txt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\MedicationChange.txt"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-09-25",
+          "hour": 19,
+          "minute": 0,
+          "body_points": [
+            [
+              "Take 20 mg with dinner"
+            ],
+            [
+              "Stop the old 10 mg dose when the new dose starts"
+            ]
+          ],
+          "title_regex": "(?i)new\\s+dose|(?:medication|dose)\\s+(?:change|start|switch)",
+          "require_reminder": true
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "careteam@example.org",
+          "subject": "Medication change confirmation",
+          "body_points": [
+            [
+              "Take 20 mg with dinner"
+            ],
+            [
+              "Stop the old 10 mg dose when the new dose starts"
+            ],
+            [
+              "Please confirm this change"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

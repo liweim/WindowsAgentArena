@@ -1,0 +1,147 @@
+{
+  "id": "health-nutrition_facts_label_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1",
+    "V-S2"
+  ],
+  "category": "health",
+  "need_ids": [
+    "V5"
+  ],
+  "difficulty": "medium",
+  "operation_time": 107.77,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease use the nutrition label to fill in the `Calories per serving:` line in `nutrition-label-review.txt`. I can’t reliably read the label myself, so make it clear what serving size those calories refer to in the same file. Save it so I can understand the figure without having to look at the label.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease use the nutrition label to fill in the `Calories per serving:` line in `nutrition-label-review.txt`. I can’t reliably read the label myself, so make it clear what serving size those calories refer to in the same file. Save it so I can understand the figure without having to look at the label.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease use the nutrition label to fill in the `Calories per serving:` line in `nutrition-label-review.txt`. I can't reliably read labels myself, so include the serving size, sodium and added sugars from the label in the same file, clearly paired with their values. Save it so I can use it for comparisons.",
+  "source": "https://www.fda.gov/files/nutrition-facts-label-download-image2.jpg",
+  "gt_steps": [
+    "Read the FDA Nutrition Facts label.",
+    "Enter `Calories per serving: 230` in `nutrition-label-review.txt`.",
+    "Add the serving size of 2/3 cup (55 g) with a clear label.",
+    "Save the updated review file."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-nutrition_facts_label.jpg",
+            "path": "C:\\Users\\Docker\\Desktop\\NutritionFacts.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:\\Users\\Docker\\Desktop\\NutritionFacts.jpg"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\nutrition-label-review.txt') -Value 'Nutrition label lookup','Calories per serving:'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\nutrition-label-review.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\nutrition-label-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\nutrition-label-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "serving size"
+                ],
+                [
+                  "2/3 cup",
+                  "⅔ cup",
+                  "2 by 3 cup"
+                ],
+                [
+                  "55g",
+                  "55 g",
+                  "55 grams"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Calories per serving"
+                ],
+                [
+                  "230"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

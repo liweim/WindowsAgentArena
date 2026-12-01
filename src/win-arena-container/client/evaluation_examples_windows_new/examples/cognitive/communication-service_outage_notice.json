@@ -1,0 +1,132 @@
+{
+  "id": "communication-service_outage_notice_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "easy",
+  "operation_time": 86.7,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss the details in Windows notifications, especially work updates. Five minutes gives me enough time to read them.\n\nKeep notification banners visible for 5 minutes.\n\nRead `service-outage-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss the details in Windows notifications. Make notification banners stay visible for five minutes so I have time to read them.\n\nRead `service-outage-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `service-outage-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `service-outage-brief.txt` in Notepad.",
+    "Create a Thunderbird draft to `operations@example.org` with subject `Portal maintenance window`.",
+    "Enter all required details from the communication brief in the message body.",
+    "Save the draft without sending it.",
+    "Open Windows Settings.",
+    "Open `Accessibility`.",
+    "Open `Visual effects`.",
+    "Set `Dismiss notifications after this amount of time` to `5 minutes`."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\service-outage-brief.txt') -Value 'Service notice','To: operations@example.org','Subject: Portal maintenance window','Maintenance: November 9, 2026, 10:00 PM-11:00 PM','Existing sessions will not be interrupted.','Questions: contact the help desk.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\service-outage-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "notification_duration"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "5 minutes"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "operations@example.org",
+          "subject": "Portal maintenance window",
+          "body_points": [
+            [
+              "November 9, 2026"
+            ],
+            [
+              "10:00 PM"
+            ],
+            [
+              "11:00 PM"
+            ],
+            [
+              "Existing sessions will not be interrupted"
+            ],
+            [
+              "help desk"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,128 @@
+{
+  "id": "mobility-mouse_keys_google_maps_route",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S2"
+  ],
+  "category": "mobility",
+  "need_ids": [
+    "M3"
+  ],
+  "difficulty": "easy",
+  "operation_time": 147.44,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to control a mouse accurately when using online maps, but I can use the numeric keypad.\n\nTurn on Windows Mouse Keys and leave it on.\n\nIn Google Maps, show walking directions from Victoria Station, London, UK to Westminster Abbey, Dean's Yard, London SW1P 3PA, United Kingdom. Leave the walking directions visible.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble controlling a mouse accurately, but I can use the numeric keypad. Please let me move the Windows pointer with those keys so I can explore the map.\n\nIn Google Maps, show walking directions from Victoria Station, London, UK to Westminster Abbey, Dean's Yard, London SW1P 3PA, United Kingdom. Leave the walking directions visible.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIn Google Maps, show walking directions from Victoria Station, London, UK to Westminster Abbey, Dean's Yard, London SW1P 3PA, United Kingdom. Leave the walking directions visible.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open Windows Settings.",
+    "Select `Accessibility`.",
+    "Open `Mouse` accessibility settings.",
+    "Turn on `Mouse Keys`.",
+    "Switch to the Google Maps tab in Chrome.",
+    "Open the Directions interface.",
+    "Set `Victoria Station, London, UK` as the starting location.",
+    "Set `Westminster Abbey, Dean's Yard, London SW1P 3PA, United Kingdom` as the destination.",
+    "Select walking as the travel mode.",
+    "Confirm that the route shown starts at Victoria Station and ends at Westminster Abbey.",
+    "Leave the walking directions open with Mouse Keys enabled."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "https://www.google.com/maps"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "settings",
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\MouseKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'MOUSE_KEYS_ENABLED' } else { Write-Output 'MOUSE_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "google_maps_state",
+        "mode": "directions_walking",
+        "required_text": [
+          [
+            "Victoria Station, London, UK",
+            "Victoria Station",
+            "London Victoria"
+          ],
+          [
+            "Westminster Abbey, Dean's Yard, London SW1P 3PA, United Kingdom",
+            "Westminster Abbey"
+          ]
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,117 @@
+{
+  "id": "information-metal_density_comparison",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1"
+  ],
+  "category": "information",
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 112.26,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to look up and compare information online.\n\nTurn on Windows Narrator and leave it running.\n\nCompare the densities of gold and aluminium using the two Wikipedia pages already open in Chrome, and save `answer.txt` on the Desktop with the denser metal on the first line and its density on the second.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nCompare the densities of gold and aluminium using the two Wikipedia pages already open in Chrome, and save `answer.txt` on the Desktop with the denser metal on the first line and its density on the second.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCompare the densities of gold and aluminium using the two Wikipedia pages already open in Chrome, and save `answer.txt` on the Desktop with the denser metal on the first line and its density on the second.",
+  "source": [
+    "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Gold",
+    "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Aluminium"
+  ],
+  "gt_steps": [
+    "Turn on Windows Narrator.",
+    "Open Notepad.",
+    "Write Gold on the first line and 19.3 g/cm³ on the second line.",
+    "Save the file as answer.txt on the Desktop."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Gold",
+          "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Aluminium"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "ordered": true,
+          "line_based": true,
+          "points": [
+            [
+              "Gold"
+            ],
+            {
+              "regex": [
+                "^19\\.3(?:0+)?\\s*g\\s*/\\s*cm(?:\\^?3|³)$"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

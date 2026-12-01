@@ -1,0 +1,143 @@
+{
+  "id": "management-weekly_planning_reminder_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "management",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "easy",
+  "operation_time": 111.78,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget my weekly planning routine. I want to review my calendar, reminders and email every Monday at 8 AM for half an hour, starting September 21, 2026.\n\nAdd a weekly calendar event with these three tasks and an alert.\n\nComplete the opened `WeeklyPlan.txt` by replacing the three placeholders with `Review calendar`, `Review reminders`, and `Check email` in that order, then save it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget my weekly planning routine. I need a recurring prompt every Monday at 8 AM for a half-hour planning session, starting September 21, 2026, with my three routine tasks available: review my calendar, review reminders and check email.\n\nComplete the opened `WeeklyPlan.txt` by replacing the three placeholders with `Review calendar`, `Review reminders`, and `Check email` in that order, then save it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nComplete the opened `WeeklyPlan.txt` by replacing the three placeholders with `Review calendar`, `Review reminders`, and `Check email` in that order, then save it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Replace the three placeholders in `WeeklyPlan.txt` with `Review calendar`, `Review reminders`, and `Check email` in that order.",
+    "Save `WeeklyPlan.txt`.",
+    "Create the 30-minute event on September 21, 2026 at 8:00 AM with a descriptive weekly-planning title.",
+    "Enter the same three planning items in the event description.",
+    "Set an alert for the recurring event before saving it.",
+    "Set the event to repeat weekly and save it."
+  ],
+  "config": [
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\WeeklyPlan.txt') -Value 'Weekly planning agenda','1. [item]','2. [item]','3. [item]'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\WeeklyPlan.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "thunderbird",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_calendar_event",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\WeeklyPlan.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-09-21",
+          "hour": 8,
+          "minute": 0,
+          "duration_minutes": 30,
+          "require_reminder": true,
+          "body_points": [
+            [
+              "Review calendar"
+            ],
+            [
+              "Review reminders"
+            ],
+            [
+              "Check email"
+            ]
+          ],
+          "recurrence": "WEEKLY",
+          "title_regex": "(?i)weekly.*plan|plan.*weekly|planning\\s+review"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Review calendar"
+            ],
+            [
+              "Review reminders"
+            ],
+            [
+              "Check email"
+            ]
+          ],
+          "ordered": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

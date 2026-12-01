@@ -1,0 +1,130 @@
+{
+  "id": "information-ucla_economics_premajor_gpa",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S1",
+    "M-S3"
+  ],
+  "category": "information",
+  "need_ids": [
+    "M2"
+  ],
+  "difficulty": "medium",
+  "operation_time": 202.88,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find multi-key shortcuts difficult when working with documents in my browser. I can press the keys one at a time.\n\nTurn on Windows Sticky Keys and leave it on.\n\nIn the UCLA Economics Undergraduate Handbook PDF already open in Chrome, find the minimum pre-major GPA requirement for the UCLA Economics major. Save the minimum pre-major GPA in a text file named `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it difficult to hold down several shortcut keys at once. Please let me use Windows shortcuts by pressing the keys one at a time.\n\nIn the UCLA Economics Undergraduate Handbook PDF already open in Chrome, find the minimum pre-major GPA requirement for the UCLA Economics major. Save the minimum pre-major GPA in a text file named `answer.txt` on the Desktop.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIn the UCLA Economics Undergraduate Handbook PDF already open in Chrome, find the minimum pre-major GPA requirement for the UCLA Economics major. Save the minimum pre-major GPA in a text file named `answer.txt` on the Desktop.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open Windows Accessibility keyboard settings.",
+    "Enable Sticky Keys and keep it enabled.",
+    "Return to the UCLA Economics Undergraduate Handbook PDF already open in Chrome.",
+    "Find the UCLA Economics major requirements.",
+    "Find the minimum pre-major GPA requirement.",
+    "Open Notepad.",
+    "Write `2.5` in the text file.",
+    "Save the file as `answer.txt` on the Desktop.",
+    "Leave the saved file on the Desktop.",
+    "Leave Sticky Keys enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-ucla_economics_premajor_gpa.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\UCLAEconomicsHandbook.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility",
+          "file:///C:/Users/Docker/Desktop/UCLAEconomicsHandbook.pdf"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "settings",
+    "chrome",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_include_exclude"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\StickyKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { Write-Output 'STICKY_KEYS_ENABLED' } else { Write-Output 'STICKY_KEYS_DISABLED' } } catch { Write-Output 'STICKY_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\answer.txt'; if (-not (Test-Path $file)) { 'FILE_MISSING'; exit }; $c=(Get-Content $file -Raw).Trim(); if ($c -match '(?i)^(?:minimum(?: pre-major)? GPA(?: requirement)?(?: is|:)?\\s*)?2\\.50?\\.?$') { 'CORRECT_GPA_FOUND' } else { 'INCORRECT_GPA' }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "STICKY_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "STICKY_KEYS_DISABLED",
+            "STICKY_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CORRECT_GPA_FOUND"
+          ],
+          "exclude": [
+            "FILE_MISSING",
+            "INCORRECT_GPA"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

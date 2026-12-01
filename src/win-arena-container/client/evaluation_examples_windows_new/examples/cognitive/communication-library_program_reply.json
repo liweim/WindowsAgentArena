@@ -1,0 +1,158 @@
+{
+  "id": "communication-library_program_reply",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S4"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "hard",
+  "operation_time": 398.94,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget appointment times, room numbers and confirmation codes. I need a nudge before the Thursday memory-support workshop at the library.\n\nPut the workshop in my Thunderbird calendar, with its location, confirmation code and an alert.\n\nUse the library program notice on the Desktop to find the Thursday workshop. Save a Thunderbird draft to `programs@example.org` titled `Workshop confirmation`, confirming one place and including the date, time, library, room and confirmation code. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the library program notice on the Desktop to find the Thursday workshop. Save a Thunderbird draft to `programs@example.org` titled `Workshop confirmation`, confirming one place and including the date, time, library, room and confirmation code. I tend to forget appointment times and codes, so I need a timely prompt for the workshop with its location and confirmation code available. Don't send the email.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the library program notice on the Desktop to find the Thursday workshop. Save a Thunderbird draft to `programs@example.org` titled `Workshop confirmation`, confirming one place and including the date, time, library, room and confirmation code. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Switch to the open `LibraryProgram.txt` Notepad window.",
+    "Switch to Thunderbird.",
+    "Create a new email draft.",
+    "Set To to `programs@example.org`.",
+    "Set Subject to `Workshop confirmation`.",
+    "Enter the following message body:\n`Please confirm one place for the memory-support workshop on Thursday, 24 September 2026 from 1:30 PM to 2:30 PM in Riverside Library, Meeting Room 2. Code: MEM-42.`",
+    "Save the message as a draft without sending it.",
+    "Create the September 24, 2026 1:30–2:30 PM calendar event with a descriptive memory-support workshop title.",
+    "Set the calendar event location to `Riverside Library, Meeting Room 2` and the description to `Code: MEM-42`.",
+    "Set an alert before the calendar event and save it."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/communication-library_program_reply.txt",
+            "path": "C:\\Users\\Docker\\Desktop\\LibraryProgram.txt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\LibraryProgram.txt"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-09-24",
+          "hour": 13,
+          "minute": 30,
+          "duration_minutes": 60,
+          "location": "Riverside Library, Meeting Room 2",
+          "description_points": [
+            [
+              "MEM-42"
+            ]
+          ],
+          "require_reminder": true,
+          "title_regex": "(?i)memory[- ]support.*workshop|workshop.*memory[- ]support"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "programs@example.org",
+          "subject": "Workshop confirmation",
+          "body_points": [
+            [
+              "confirm"
+            ],
+            [
+              "24 September 2026"
+            ],
+            [
+              "1:30 PM",
+              "1:30"
+            ],
+            [
+              "2:30 PM",
+              "2:30"
+            ],
+            [
+              "Riverside Library"
+            ],
+            [
+              "Meeting Room 2"
+            ],
+            [
+              "MEM-42",
+              "MEM 42"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

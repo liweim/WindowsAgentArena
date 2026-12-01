@@ -1,0 +1,136 @@
+{
+  "id": "management-document_deadline_calendar_new",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "M2"
+  ],
+  "difficulty": "easy",
+  "operation_time": 42.64,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. I can press them one at a time.\n\nTurn on Windows Sticky Keys and leave it on.\n\nRead `document-deadline-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please let me use Windows keyboard shortcuts by pressing the keys one at a time.\n\nRead `document-deadline-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `document-deadline-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `document-deadline-brief.txt` in Notepad.",
+    "Create the `Submit insurance documents` event on 2026-11-20 at 16:00 for 30 minutes.",
+    "Enter all event details from the booking brief and save the event.",
+    "Open Windows settings.",
+    "Navigate to Keyboard accessibility settings.",
+    "Turn on Sticky Keys.",
+    "Keep the Sticky Keys enabled."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\document-deadline-brief.txt') -Value 'Document deadline','Title: Submit insurance documents','Date: November 20, 2026','Start: 4:00 PM','Duration: 30 minutes','Details: Upload claim form and receipts; Reference CLM-5824'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\document-deadline-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$flags = [int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags'); if (($flags -band 1) -eq 1) { Write-Output 'STICKY_KEYS_ENABLED' } else { Write-Output 'STICKY_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "STICKY_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "STICKY_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-20",
+          "hour": 16,
+          "minute": 0,
+          "duration_minutes": 30,
+          "title": "Submit insurance documents",
+          "body_points": [
+            [
+              "claim form"
+            ],
+            [
+              "receipts"
+            ],
+            [
+              "CLM-5824"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,143 @@
+{
+  "id": "consumption-lavender_coupon",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1"
+  ],
+  "category": "consumption",
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 71.23,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to shop online and check coupon fields.\n\nTurn on Windows Narrator and leave it running.\n\nFind the French Provence live lavender plant with blue flowers that comes as one plant in a 2.5-quart pot on OneStopShop. Add exactly two units to the shopping cart, enter coupon code `LAVENDER20` without applying it, and leave the cart page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nFind the French Provence live lavender plant with blue flowers that comes as one plant in a 2.5-quart pot on OneStopShop. Add exactly two units to the shopping cart, enter coupon code `LAVENDER20` without applying it, and leave the cart page open.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the French Provence live lavender plant with blue flowers that comes as one plant in a 2.5-quart pot on OneStopShop. Add exactly two units to the shopping cart, enter coupon code `LAVENDER20` without applying it, and leave the cart page open.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Turn on Windows Narrator.",
+    "Open the OneStopShop website already available in Chrome.",
+    "Search for the matching French Provence Lavender product.",
+    "Use Narrator to review the search results and product details.",
+    "Open the French Provence Lavender with blue flowers, supplied as one live plant in a 2.5-quart pot.",
+    "Set the quantity to 2 and add the product to the shopping cart.",
+    "Open the shopping cart.",
+    "Expand the coupon or discount section if necessary.",
+    "Enter LAVENDER20 in the coupon code field.",
+    "Do not apply the coupon.",
+    "Leave the shopping cart page open."
+  ],
+  "config": [
+    {
+      "type": "reset_shopping_cart",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:7770"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "is_page_contains_items",
+      "exact_coupon_code",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "coupon_code_value",
+        "selector": "#coupon_code"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "name": "L+ Lavender French Provence Very Fragrant ( Blue Flowers, 2.5QT Size Pot, 1 Live Plant)",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "LAVENDER20",
+          "require_unapplied": true
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "url": "http://host.docker.internal:7770/checkout/cart/"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

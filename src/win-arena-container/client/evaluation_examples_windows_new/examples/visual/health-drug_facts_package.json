@@ -1,0 +1,152 @@
+{
+  "id": "health-drug_facts_package_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1",
+    "V-S2"
+  ],
+  "category": "health",
+  "need_ids": [
+    "V5"
+  ],
+  "difficulty": "medium",
+  "operation_time": 144.81,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the medicine carton image to answer the NSAID question in `drug-facts-review.txt`. I can’t reliably read the small print, so make the active ingredient information readable in that same file, with each ingredient matched to its amount per caplet and the NSAID clearly identified. Save the file.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the medicine carton image to answer the NSAID question in `drug-facts-review.txt`. I can’t reliably read the small print, so make the active ingredient information readable in that same file, with each ingredient matched to its amount per caplet and the NSAID clearly identified. Save the file.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the medicine carton image to answer the NSAID question in `drug-facts-review.txt`. I can't reliably read the small print, so in the same file also record each active ingredient with its amount per caplet, identify which is the NSAID, and include the warning about other medicines containing acetaminophen and liver damage. Save the file.",
+  "source": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?name=aceta-ibu-fig2.jpg&setid=b39fb93f-c140-40ab-8247-9559ef6df50a",
+  "gt_steps": [
+    "Read the Drug Facts carton image.",
+    "In `drug-facts-review.txt`, enter `Answer: Ibuprofen`.",
+    "Add labeled plain-text active ingredients and amounts per caplet, identifying ibuprofen as the NSAID.",
+    "Save the updated review file."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-drug_facts_package.jpeg",
+            "path": "C:\\Users\\Docker\\Desktop\\DrugFactsPackage.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:\\Users\\Docker\\Desktop\\DrugFactsPackage.jpg"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt') -Value 'Drug Facts lookup','Question: Which active ingredient is identified as an NSAID?','Answer:'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\drug-facts-review.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Acetaminophen"
+                ],
+                [
+                  "250 mg",
+                  "250mg"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "Ibuprofen"
+                ],
+                [
+                  "125 mg",
+                  "125mg"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Answer"
+                ],
+                [
+                  "Ibuprofen"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

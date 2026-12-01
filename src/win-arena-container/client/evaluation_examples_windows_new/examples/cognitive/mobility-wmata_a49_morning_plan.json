@@ -1,0 +1,144 @@
+{
+  "id": "mobility-wmata_a49_morning_plan_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "mobility",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 251.5,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAt 7:05 AM I’ll be at Glen Carlyn Dr + Vista Dr and need the first eastbound A49 to Metro Center. Use the open WMATA A49 weekday timetable in Edge and save an unsent Thunderbird draft to `colleague@example.org` with the subject `A49 Metro Center arrival plan`, giving the boarding and arrival locations and times as `Board at ... at ...` and `Arrive at ... at ...`. I find it difficult to follow small text when checking stop names and times. Set Windows Accessibility Text size to 125% and leave it applied.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAt 7:05 AM I’ll be at Glen Carlyn Dr + Vista Dr and need the first eastbound A49 to Metro Center. Use the open WMATA A49 weekday timetable in Edge and save an unsent Thunderbird draft to `colleague@example.org` with the subject `A49 Metro Center arrival plan`, giving the boarding and arrival locations and times as `Board at ... at ...` and `Arrive at ... at ...`. I find it difficult to follow small text when checking stop names and times. I need larger text across my applications to review my travel information.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the open WMATA A49 weekday timetable in Edge and save a Thunderbird draft to `colleague@example.org` titled `A49 Metro Center arrival plan`, with the boarding and arrival locations and times as `Board at ... at ...` and `Arrive at ... at ...`. Do not send it.",
+  "source": "https://www.wmata.com/content/dam/wmata-com/Timetables/A49_timetable.pdf",
+  "gt_steps": [
+    "Read the A49 weekday eastbound timetable.",
+    "Create a Thunderbird draft to `colleague@example.org` with subject `A49 Metro Center arrival plan`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Save the draft without sending it.",
+    "Open Windows Settings > Accessibility > Text size, set it to 125%, select Apply, and leave it at 125%."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "reg add \"HKCU\\Software\\Microsoft\\Accessibility\" /v TextScaleFactor /t REG_DWORD /d 100 /f",
+        "shell": true
+      }
+    },
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/mobility-wmata_a49_morning_plan.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\WMATA_A49_Timetable.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/WMATA_A49_Timetable.pdf"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "windows_text_enlarged"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "colleague@example.org",
+          "subject": "A49 Metro Center arrival plan",
+          "body_points": [
+            [
+              "7:20 AM"
+            ],
+            [
+              "Glen Carlyn Dr"
+            ],
+            [
+              "Vista Dr"
+            ],
+            [
+              "8:29 AM"
+            ],
+            [
+              "Metro Center"
+            ],
+            [
+              "Board at Glen Carlyn Dr"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "medium"
+}

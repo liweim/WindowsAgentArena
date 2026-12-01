@@ -1,0 +1,161 @@
+{
+  "id": "management-cfpb_autopay_review_reminder_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "management",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "operation_time": 141.73,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget follow-up appointments and the steps I meant to review. My automatic-payment review is October 2, 2026 at 9 AM for 30 minutes.\n\nAdd the review to my Thunderbird calendar with an alert and the four steps from the article.\n\nRead the local CFPB automatic-payments PDF and save a Thunderbird draft to `billing@example.org` titled `Automatic payment review`. Include the four action headings under `How to stop automatic debits from your account` in order, followed by `Please provide the current authorization terms`. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget follow-up appointments and the steps I meant to review. I need a prompt for my 30-minute automatic-payment review on October 2, 2026 at 9 AM, with the four action headings from the article easy to check in order.\n\nRead the local CFPB automatic-payments PDF and save a Thunderbird draft to `billing@example.org` titled `Automatic payment review`. Include the four action headings under `How to stop automatic debits from your account` in order, followed by `Please provide the current authorization terms`. Do not send it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local CFPB automatic-payments PDF and save a Thunderbird draft to `billing@example.org` titled `Automatic payment review`. Include the four action headings under `How to stop automatic debits from your account` in order, followed by `Please provide the current authorization terms`. Do not send it.",
+  "source": "https://www.consumerfinance.gov/ask-cfpb/how-do-i-stop-automatic-payments-from-my-bank-account-en-2023/",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Switch to the CFPB automatic payments guidance in Microsoft Edge.",
+    "Scroll to `How to stop automatic debits from your account`.",
+    "Switch to Thunderbird Calendar.",
+    "Create a calendar event on `October 2, 2026` at `9:00 AM`.",
+    "Set the duration to `30 minutes`.",
+    "Use a descriptive title for reviewing automatic payments or debits.",
+    "Enter the following event description, one heading per line:\n`Call and write the company`\n`Call and write your bank or credit union`\n`Your bank or credit union might use stop payment orders`\n`Monitor your accounts`",
+    "Set a reminder for the review before saving the event.",
+    "Save the calendar event.",
+    "Save the unsent `Automatic payment review` draft with the four ordered action headings followed by `Please provide the current authorization terms`."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-cfpb_autopay_review_reminder.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\CFPBAutomaticPayments.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/CFPBAutomaticPayments.pdf"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-10-02",
+          "hour": 9,
+          "minute": 0,
+          "duration_minutes": 30,
+          "require_reminder": true,
+          "body_ordered": true,
+          "body_line_based": true,
+          "body_points": [
+            [
+              "Call and write the company"
+            ],
+            [
+              "Call and write your bank or credit union"
+            ],
+            [
+              "Your bank or credit union might use stop payment orders"
+            ],
+            [
+              "Monitor your accounts"
+            ]
+          ],
+          "title_regex": "(?i)(?:review.*automatic\\s+(?:payments|debits)|automatic\\s+(?:payments|debits).*review)"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "billing@example.org",
+          "subject": "Automatic payment review",
+          "body_points": [
+            [
+              "Call and write the company"
+            ],
+            [
+              "Call and write your bank or credit union"
+            ],
+            [
+              "Your bank or credit union might use stop payment orders"
+            ],
+            [
+              "Monitor your accounts"
+            ],
+            [
+              "Please provide the current authorization terms"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

@@ -1,0 +1,142 @@
+{
+  "id": "health-sunscreen_ingredient_age_note_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "health",
+  "need_ids": [
+    "C2"
+  ],
+  "difficulty": "medium",
+  "operation_time": 138.34,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local AP sunscreen PDF in Edge and save an unsent Thunderbird draft to `careteam@example.org` with the subject `Bemotrizinol age guidance`, asking them to confirm whether bemotrizinol is appropriate for a child aged 6 months and whether Parsol Shield is available. I have trouble finding and spelling words when I write emails. Enable Windows text suggestions for the physical keyboard so I can use them when I edit the draft.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local AP sunscreen PDF in Edge and save an unsent Thunderbird draft to `careteam@example.org` with the subject `Bemotrizinol age guidance`, asking them to confirm whether bemotrizinol is appropriate for a child aged 6 months and whether Parsol Shield is available. I have trouble finding and spelling words when I write emails. When I go back to edit this draft, I would like Windows to offer word suggestions as I type on my keyboard.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local AP sunscreen PDF in Edge and save a Thunderbird draft to `careteam@example.org` titled `Bemotrizinol age guidance`, asking them to confirm whether bemotrizinol is appropriate for a child aged 6 months and whether Parsol Shield is available. Do not send it.",
+  "source": "https://apnews.com/article/9b9c7e04b418b3c9c1fbaa7ddabade25",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge and read the relevant age and brand guidance.",
+    "Create a Thunderbird draft to `careteam@example.org` with subject `Bemotrizinol age guidance`.",
+    "Ask whether bemotrizinol is appropriate at six months and whether Parsol Shield is available.",
+    "Save the draft without sending it.",
+    "In Windows Settings > Time & language > Typing, enable text suggestions when typing on the physical keyboard. Leave the setting enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/sunscreen_ingredient_guidance.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\SunscreenIngredientGuidance.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/SunscreenIngredientGuidance.pdf"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop'; try { $v=Get-ItemPropertyValue -LiteralPath 'HKCU:\\Software\\Microsoft\\Input\\Settings' -Name EnableHwkbTextPrediction; if ($null -ne $v -and [int]$v -eq 1) { Write-Output 'A11Y_PHYSICAL_KEYBOARD_SUGGESTIONS_ON' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+        ],
+        "shell": false
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "A11Y_PHYSICAL_KEYBOARD_SUGGESTIONS_ON"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "careteam@example.org",
+          "subject": "Bemotrizinol age guidance",
+          "body_points": [
+            [
+              "bemotrizinol"
+            ],
+            [
+              "6 months"
+            ],
+            [
+              "Parsol Shield"
+            ],
+            [
+              "confirm"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

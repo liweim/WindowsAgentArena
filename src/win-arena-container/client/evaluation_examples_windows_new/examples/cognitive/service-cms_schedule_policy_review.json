@@ -1,0 +1,133 @@
+{
+  "id": "service-cms_schedule_policy_review_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "service",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "operation_time": 252.41,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget compliance reviews and which policy to reopen. I plan to review the Privacy Policy for 30 minutes on September 22, 2026 at 9 AM, and need a nudge 15 minutes before.\n\nAdd that review to my Thunderbird calendar with the policy’s URL key and a 15-minute alert.\n\nFind the existing Privacy Policy in the CMS. Use username `admin` and password `admin1234`. Save a Thunderbird draft to `compliance@example.org` titled `Privacy policy review`, naming `Privacy Policy`, giving its actual `URL key: ...` and stating `Review scheduled for September 22, 2026 at 9:00 AM`. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget compliance reviews and which policy I meant to reopen. I need a prompt 15 minutes before my 30-minute Privacy Policy review on September 22, 2026 at 9 AM, with the policy’s URL key available so I can reopen it.\n\nFind the existing Privacy Policy in the CMS. Use username `admin` and password `admin1234`. Save a Thunderbird draft to `compliance@example.org` titled `Privacy policy review`, naming `Privacy Policy`, giving its actual `URL key: ...` and stating `Review scheduled for September 22, 2026 at 9:00 AM`. Do not send it.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the existing Privacy Policy in the CMS. Use username `admin` and password `admin1234`. Save a Thunderbird draft to `compliance@example.org` titled `Privacy policy review`, naming `Privacy Policy`, giving its actual `URL key: ...` and stating `Review scheduled for September 22, 2026 at 9:00 AM`. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Sign in to the CMS admin site.",
+    "Open Content > Pages and use the keyword `Privacy Policy` to filter the existing Pages table.",
+    "Open the existing page titled `Privacy Policy`.",
+    "Open Thunderbird Calendar.",
+    "Create a 30-minute event on September 22, 2026 at 9:00 AM with a descriptive privacy-policy review title.",
+    "Enter `URL key: privacy-policy-cookie-restriction-mode` in the event description.",
+    "Set a reminder for 15 minutes before the event and save it.",
+    "Save the unsent `Privacy policy review` draft with the page title, URL key, and scheduled review date and time."
+  ],
+  "config": [
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start chrome http://host.docker.internal:7780/admin"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-09-22",
+          "hour": 9,
+          "minute": 0,
+          "duration_minutes": 30,
+          "body_points": [
+            [
+              "URL key: privacy-policy-cookie-restriction-mode"
+            ]
+          ],
+          "reminder_minutes_before": 15,
+          "title_regex": "(?i)(?:privacy\\s+policy.*review|review.*privacy\\s+policy)"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "compliance@example.org",
+          "subject": "Privacy policy review",
+          "body_points": [
+            [
+              "Privacy Policy"
+            ],
+            [
+              "URL key: privacy-policy-cookie-restriction-mode"
+            ],
+            [
+              "September 22, 2026"
+            ],
+            [
+              "9:00 AM"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

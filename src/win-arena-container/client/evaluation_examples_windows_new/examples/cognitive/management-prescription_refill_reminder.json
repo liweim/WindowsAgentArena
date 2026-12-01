@@ -1,0 +1,116 @@
+{
+  "id": "management-prescription_refill_reminder_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "management",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "operation_time": 113.74,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget medication refill deadlines even after asking for a refill.\n\nAdd a calendar reminder for the refill deadline in the pharmacy message.\n\nRead the pharmacy message on the Desktop and save a Thunderbird draft to `refills@example.org` titled `Medication refill request`, requesting the named medication by the stated deadline. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the pharmacy message on the Desktop and draft an email to `refills@example.org` titled `Medication refill request`, requesting the named medication by the stated deadline. I forget refill deadlines even after asking for a refill, so I need a prompt on the deadline day that remains easy to find throughout that day. Don't send the email.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the pharmacy message on the Desktop and save a Thunderbird draft to `refills@example.org` titled `Medication refill request`, requesting the named medication by the stated deadline. Do not send it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open `pharmacy_message.txt` on the Desktop.",
+    "Save an unsent draft to `refills@example.org` with subject `Medication refill request` requesting `latanoprost eye drops` by `July 20, 2026`.",
+    "Create an all-day event on July 20, 2026 with a descriptive medication-refill title.",
+    "Set a reminder on the due date and save the all-day event."
+  ],
+  "config": [
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\pharmacy_message.txt') -Value 'Pharmacy message: Please request a refill of latanoprost eye drops by July 20, 2026.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "hour": 0,
+          "minute": 0,
+          "duration_minutes": 1440,
+          "all_day": true,
+          "require_reminder": true,
+          "date": "2026-07-20",
+          "title_regex": "(?i)(?:refill.*(?:medication|prescription)|(?:medication|prescription).*refill)"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "refills@example.org",
+          "subject": "Medication refill request",
+          "body_points": [
+            [
+              "latanoprost eye drops"
+            ],
+            [
+              "July 20, 2026"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

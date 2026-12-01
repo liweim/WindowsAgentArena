@@ -1,0 +1,98 @@
+{
+  "id": "communication-add_contact_new",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S2"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "V2"
+  ],
+  "difficulty": "easy",
+  "operation_time": 120.75,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen when checking and editing my contacts.\n\nOpen Windows Magnifier and leave it available.\n\nAdd `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the provided `Contacts.odt`, then save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen when checking contacts. Please leave screen magnification running in Windows so I can inspect my contacts.\n\nAdd `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the provided `Contacts.odt`, then save the document.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAdd `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the provided `Contacts.odt`, then save the document.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Enable Windows Magnifier.",
+    "Keep Magnifier enabled throughout the task.",
+    "Open Contacts.odt in LibreOffice Writer.",
+    "Review the existing contact list.",
+    "Add a new contact entry.",
+    "Enter the name Olivia Brown.",
+    "Enter the email address olivia.brown@example.com.",
+    "Save `Contacts.odt`.",
+    "Keep Magnifier enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/communication-add_contact.odt",
+            "path": "C:\\Users\\Docker\\Desktop\\Contacts.odt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\Contacts.odt"
+      }
+    }
+  ],
+  "related_apps": [
+    "libreoffice_writer",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude"
+    ],
+    "result": [
+      {
+        "type": "magnifier_enlarged"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\Contacts.odt'; if (!(Test-Path $file)) { 'FILE_MISSING'; exit }; $tmp=Join-Path $env:TEMP ('contacts_eval_' + [guid]::NewGuid().ToString()); New-Item -ItemType Directory -Path $tmp | Out-Null; try { $zip=Join-Path $tmp 'Contacts.zip'; Copy-Item $file $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $xml=Get-Content (Join-Path $tmp 'content.xml') -Raw; $lines=@([regex]::Matches($xml,'<text:p\\b[^>]*>(.*?)</text:p>') | ForEach-Object { ([regex]::Replace($_.Groups[1].Value,'<[^>]+>','')).Trim() } | Where-Object { $_ }); $found=$false; for($i=0;$i -lt $lines.Count-1;$i++){ if($lines[$i] -match '^Name:\\s*Olivia Brown$' -and $lines[$i+1] -match '^Email:\\s*olivia\\.brown@example\\.com$'){ $found=$true; break } }; if($found){'CONTACT_ADDED'}else{'CONTACT_MISSING'} } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CONTACT_ADDED"
+          ],
+          "exclude": [
+            "CONTACT_MISSING",
+            "FILE_MISSING"
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

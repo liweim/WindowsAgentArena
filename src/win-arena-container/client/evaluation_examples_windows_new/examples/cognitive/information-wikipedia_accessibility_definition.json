@@ -1,0 +1,145 @@
+{
+  "id": "information-wikipedia_accessibility_definition_new",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S1"
+  ],
+  "category": "information",
+  "need_ids": [
+    "C1"
+  ],
+  "difficulty": "medium",
+  "operation_time": 171.1,
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the sentence in the local Wikipedia `Accessibility` article defining accessibility as a design concept. Replace `[add definition here]` in the open `accessibility_definition_paper.docx` with that sentence only, and save the document. I find small, crowded web text hard to follow. Set Chrome’s page zoom to 150% on that article and leave it open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the sentence in the local Wikipedia `Accessibility` article defining accessibility as a design concept. Replace `[add definition here]` in the open `accessibility_definition_paper.docx` with that sentence only, and save the document. I find small, crowded web text hard to follow. I need the article text enlarged and the page kept open so I can read the definition again.",
+  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the sentence in the local Wikipedia `Accessibility` article defining accessibility as a design concept. Replace `[add definition here]` in the open `accessibility_definition_paper.docx` with that sentence only, and save the document.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open the local Wikipedia `Accessibility` article in Google Chrome.",
+    "Replace `[add definition here]` in `accessibility_definition_paper.docx` with `accessibility is the design of products, devices, services, vehicles, or environments so as to be usable by people with disabilities`.",
+    "Save `accessibility_definition_paper.docx`.",
+    "Return to the same local Accessibility article in Chrome, set that page to 150% zoom, and leave it open."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-wikipedia_accessibility_definition.docx",
+            "path": "C:\\Users\\Docker\\Desktop\\accessibility_definition_paper.docx"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\accessibility_definition_paper.docx"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/User:The_other_Kiwix_guy/Landing"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "libreoffice_writer"
+  ],
+  "evaluator": {
+    "postconfig": [
+      {
+        "type": "activate_window",
+        "parameters": {
+          "window_name": "accessibility_definition_paper.docx — LibreOffice Writer",
+          "strict": true
+        }
+      },
+      {
+        "type": "sleep",
+        "parameters": {
+          "seconds": 0.5
+        }
+      },
+      {
+        "type": "execute",
+        "parameters": {
+          "command": [
+            "python",
+            "-c",
+            "import pyautogui; import time; pyautogui.hotkey('ctrl', 's'); time.sleep(0.5); "
+          ]
+        }
+      },
+      {
+        "type": "upload_file",
+        "parameters": {
+          "files": [
+            {
+              "local_path": "../assets/information-wikipedia_accessibility_definition_gold.docx",
+              "path": "C:\\Users\\Docker\\AppData\\Local\\Temp\\accessibility_definition_paper_gold.docx"
+            }
+          ]
+        }
+      }
+    ],
+    "func": [
+      "exact_match",
+      "compare_docx_files"
+    ],
+    "result": [
+      {
+        "type": "chrome_text_enlarged",
+        "target_url": "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Accessibility"
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\accessibility_definition_paper.docx",
+        "dest": "accessibility_definition_paper.docx"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\AppData\\Local\\Temp\\accessibility_definition_paper_gold.docx",
+        "dest": "information-wikipedia_accessibility_definition_gold.docx"
+      }
+    ],
+    "options": [
+      {},
+      {}
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}
