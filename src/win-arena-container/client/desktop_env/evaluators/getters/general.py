@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import subprocess
@@ -230,6 +231,120 @@ def get_vm_command_line(env, config: Dict[str, str]):
         logger.error("Failed to get vm command line. Status code: %d", response.status_code)
         return None
 
+
+def get_windows_animation_effects_enabled(env, config: Dict[str, str]):
+    """Read the current user's Windows client-area animation setting."""
+    script = (
+        "import ctypes; value=ctypes.c_int(); "
+        "ok=ctypes.windll.user32.SystemParametersInfoW(0x1042,0,ctypes.byref(value),0); "
+        "print(('true' if value.value else 'false') if ok else 'unavailable')"
+    )
+    output = get_vm_command_line(
+        env, {"command": ["python", "-c", script], "shell": config.get("shell", False)}
+    )
+    value = str(output or "").strip().casefold()
+    return value if value in {"true", "false"} else "unavailable"
+
+
+def _get_windows_accessibility_preference(env, path, name, enabled_value=None, token=None):
+    """Read a concrete user preference; unreadable state must not pass."""
+    script = f'''
+import winreg
+try:
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, {path!r}) as key:
+        value, _ = winreg.QueryValueEx(key, {name!r})
+    token = {token!r}
+    enabled = (token in [part.strip().casefold() for part in str(value).split(',')]
+               if token is not None else int(value) == {enabled_value!r})
+    print("true" if enabled else "false")
+except Exception:
+    print("unavailable")
+'''
+    output = get_vm_command_line(env, {"command": ["python", "-c", script], "shell": False})
+    value = str(output or "").strip().casefold()
+    return value if value in {"true", "false"} else "unavailable"
+
+
+def get_windows_text_cursor_indicator_enabled(env, config: Dict[str, str]):
+    return _get_windows_accessibility_preference(
+        env, r"Software\Microsoft\Windows NT\CurrentVersion\Accessibility",
+        "Configuration", token="cursorindicator")
+
+
+def get_windows_always_show_scrollbars(env, config: Dict[str, str]):
+    return _get_windows_accessibility_preference(
+        env, r"Control Panel\Accessibility", "DynamicScrollbars", enabled_value=0)
+
+
+def get_windows_hardware_text_suggestions_enabled(env, config: Dict[str, str]):
+    return _get_windows_accessibility_preference(
+        env, r"Software\Microsoft\Input\Settings", "EnableHwkbTextPrediction", enabled_value=1)
+
+
+def get_windows_transparency_effects_enabled(env, config: Dict[str, str]):
+    """Read the current user's Windows transparency-effects registry state."""
+    script = r'''
+import winreg
+try:
+    key = winreg.OpenKey(
+        winreg.HKEY_CURRENT_USER,
+        r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+    )
+    value, _ = winreg.QueryValueEx(key, "EnableTransparency")
+    print("true" if int(value) != 0 else "false")
+except Exception:
+    print("unavailable")
+'''
+    output = get_vm_command_line(
+        env, {"command": ["python", "-c", script], "shell": config.get("shell", False)}
+    )
+    value = str(output or "").strip().casefold()
+    return value if value in {"true", "false"} else "unavailable"
+
+
+def get_windows_dark_contrast_enabled(env, config: Dict[str, str]):
+    """Return true only for an enabled dark-background Windows contrast theme."""
+    script = r'''
+import ctypes
+
+class HIGHCONTRASTW(ctypes.Structure):
+    _fields_ = [
+        ("cbSize", ctypes.c_uint),
+        ("dwFlags", ctypes.c_uint),
+        ("lpszDefaultScheme", ctypes.c_wchar_p),
+    ]
+
+def relative_luminance(colorref):
+    channels = (
+        colorref & 0xff,
+        (colorref >> 8) & 0xff,
+        (colorref >> 16) & 0xff,
+    )
+    linear = []
+    for channel in channels:
+        value = channel / 255.0
+        linear.append(value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+user32 = ctypes.windll.user32
+state = HIGHCONTRASTW(ctypes.sizeof(HIGHCONTRASTW), 0, None)
+ok = user32.SystemParametersInfoW(0x0042, state.cbSize, ctypes.byref(state), 0)
+if not ok:
+    print("unavailable")
+else:
+    background = relative_luminance(user32.GetSysColor(5))
+    foreground = relative_luminance(user32.GetSysColor(8))
+    contrast = (max(background, foreground) + 0.05) / (min(background, foreground) + 0.05)
+    enabled = bool(state.dwFlags & 0x1)
+    print("true" if (enabled or not require_theme) and background < foreground and contrast >= 4.5 else "false")
+'''
+    script = "require_theme = " + repr(not config.get("accept_custom_palette", False)) + "\n" + script
+    output = get_vm_command_line(
+        env, {"command": ["python", "-c", script], "shell": config.get("shell", False)}
+    )
+    value = str(output or "").strip().casefold()
+    return value if value in {"true", "false"} else "unavailable"
+
 def get_vm_command_error(env, config: Dict[str, str]):
     vm_ip = env.vm_ip
     port = 5000
@@ -252,35 +367,167 @@ def get_vm_terminal_output(env, config: Dict[str, str]):
 
 
 def get_sticky_notes_content(env, config: Dict[str, str]):
-    command = [
-        "python",
-        "-c",
-        (
-            "import glob, os, sqlite3, sys, time; "
-            "sys.stdout.reconfigure(encoding='utf-8'); "
-            "sys.stderr.reconfigure(encoding='utf-8'); "
-            "base=os.path.join(os.environ['LOCALAPPDATA'], 'Packages', "
-            "'Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe', 'LocalState'); "
-            "paths=glob.glob(os.path.join(base, 'plum.sqlite')); out=[]; seen=set()\n"
-            "for attempt in range(5):\n"
-            "    for path in paths:\n"
-            "        try:\n"
-            "            con=sqlite3.connect('file:' + path.replace('\\\\', '/') + '?mode=ro', uri=True, timeout=2); cur=con.cursor();\n"
-            "            for table in ('Note', 'LegacyNote'):\n"
-            "                try:\n"
-            "                    cols=[r[1] for r in cur.execute('PRAGMA table_info(%s)' % table)];\n"
-            "                    for col in ('Text', 'Body', 'Content'):\n"
-            "                        if col in cols:\n"
-            "                            for row in cur.execute('SELECT %s FROM %s' % (col, table)):\n"
-            "                                value=str(row[0] or '')\n"
-            "                                if value and value not in seen: seen.add(value); out.append(value)\n"
-            "                except Exception:\n"
-            "                    pass\n"
-            "            con.close()\n"
-            "        except Exception:\n"
-            "            pass\n"
-            "    if attempt < 4: time.sleep(1)\n"
-            "print('\\n'.join(out))"
+    """Read saved, non-deleted notes; optionally preserve individual records."""
+    script = r'''
+import glob, json, os, sqlite3, sys
+from pathlib import Path
+sys.stdout.reconfigure(encoding='utf-8')
+base = os.path.join(os.environ['LOCALAPPDATA'], 'Packages',
+                    'Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe', 'LocalState')
+notes = []
+for path in glob.glob(os.path.join(base, 'plum.sqlite')):
+    try:
+        con = sqlite3.connect('file:' + path.replace('\\', '/') + '?mode=ro', uri=True, timeout=2)
+        con.row_factory = sqlite3.Row
+        try:
+            for table in ('Note', 'LegacyNote'):
+                cols = [r[1] for r in con.execute('PRAGMA table_info(%s)' % table)]
+                text_col = next((c for c in ('Text', 'Body', 'Content') if c in cols), None)
+                if not text_col:
+                    continue
+                for index, row in enumerate(con.execute('SELECT * FROM %s' % table)):
+                    values = {key.casefold(): row[key] for key in row.keys()}
+                    deleted = any(values.get(c) not in (None, '', 0, '0', False)
+                                  for c in ('isdeleted', 'deleted', 'deletedat', 'deletedtime', 'deletiontime'))
+                    if deleted:
+                        continue
+                    content = str(row[text_col] or '')
+                    if content.strip():
+                        notes.append({'id': table + ':' + str(values.get('id', index)), 'content': content})
+        finally:
+            con.close()
+    except sqlite3.Error:
+        continue
+print(json.dumps(notes, ensure_ascii=False))
+'''
+    output = get_vm_command_line(env, {"command": ["python", "-c", script], "shell": False})
+    try:
+        notes = json.loads(output or "[]")
+        if not isinstance(notes, list):
+            notes = []
+    except (TypeError, json.JSONDecodeError):
+        notes = []
+    if config.get("individual", False):
+        return notes
+    return "\n".join(note.get("content", "") for note in notes)
+
+
+def get_persistent_handoff_text(env, config: Dict[str, str]):
+    """Return individual Sticky Notes and files from common user save locations.
+
+    Uploaded task inputs are excluded so a source/reference file or an edited
+    ordinary task-output file cannot satisfy the accessibility handoff merely
+    because it already contains the required facts.  Each returned artifact is
+    kept separate; the metric therefore cannot assemble an answer from several
+    unrelated files.
+    """
+    sticky_notes = get_sticky_notes_content(env, {**config, "individual": True})
+
+    excluded_names = {
+        str(name).casefold()
+        for name in config.get("exclude_names", [])
+        if name
+    }
+    for setup_item in getattr(env, "config", []) or []:
+        if setup_item.get("type") != "upload_file":
+            continue
+        for uploaded in setup_item.get("parameters", {}).get("files", []) or []:
+            target = str(uploaded.get("path", "")).replace("/", "\\")
+            if target:
+                excluded_names.add(target.rsplit("\\", 1)[-1].casefold())
+
+    script = r'''
+import html
+import json
+import os
+import re
+import sys
+import zipfile
+
+sys.stdout.reconfigure(encoding="utf-8")
+home = os.environ.get("USERPROFILE", r"C:\Users\Docker")
+roots = [os.path.join(home, name) for name in ('Desktop', 'Documents', 'Downloads')]
+for key in ('OneDrive', 'OneDriveConsumer', 'OneDriveCommercial'):
+    if os.environ.get(key):
+        roots.extend(os.path.join(os.environ[key], name) for name in ('Desktop', 'Documents'))
+excluded = set(json.loads(sys.argv[1]))
+allowed = {".txt", ".md", ".docx", ".odt"}
+artifacts = []
+
+def xml_text(data, paragraph_endings):
+    text = data.decode("utf-8", errors="replace")
+    for ending in paragraph_endings:
+        text = re.sub(ending, "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", "", text)
+    return html.unescape(text)
+
+def read_text(path, extension):
+    if extension in {".txt", ".md"}:
+        data = open(path, "rb").read()
+        for encoding in ("utf-8-sig", "utf-16", "cp1252"):
+            try:
+                return data.decode(encoding)
+            except UnicodeDecodeError:
+                pass
+        return data.decode("utf-8", errors="replace")
+    with zipfile.ZipFile(path) as archive:
+        if extension == ".docx":
+            return xml_text(
+                archive.read("word/document.xml"),
+                (r"</w:p\s*>", r"<w:br\s*/>"),
+            )
+        return xml_text(
+            archive.read("content.xml"),
+            (r"</text:p\s*>", r"</text:h\s*>", r"<text:line-break\s*/>"),
         )
-    ]
-    return get_vm_command_line(env, {"command": command, "shell": config.get("shell", False)})
+
+seen_paths = set()
+for root in roots:
+    for directory, dirs, names in os.walk(root, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if not d.startswith('.') and not os.path.islink(os.path.join(directory, d)))
+        for name in sorted(names, key=str.casefold):
+            path = os.path.join(directory, name)
+            if os.path.realpath(path) in seen_paths:
+                continue
+            seen_paths.add(os.path.realpath(path))
+            extension = os.path.splitext(name)[1].casefold()
+            if (
+                not os.path.isfile(path)
+                or name.casefold() in excluded
+                or name.startswith((".", "~$"))
+                or extension not in allowed
+            ):
+                continue
+            try:
+                size = os.path.getsize(path)
+                if size <= 0 or size > 2 * 1024 * 1024:
+                    continue
+                content = read_text(path, extension)
+                if content.strip():
+                    artifacts.append({"name": path, "content": content})
+            except (OSError, KeyError, zipfile.BadZipFile):
+                continue
+print(json.dumps(artifacts, ensure_ascii=False))
+'''
+    output = get_vm_command_line(
+        env,
+        {
+            "command": [
+                "python",
+                "-c",
+                script,
+                json.dumps(sorted(excluded_names), ensure_ascii=False),
+            ],
+            "shell": config.get("shell", False),
+        },
+    )
+    try:
+        artifacts = json.loads(output or "[]")
+    except (TypeError, json.JSONDecodeError):
+        logger.error("Unable to decode persistent handoff artifacts")
+        artifacts = []
+
+    return {
+        "sticky_notes": sticky_notes,
+        "artifacts": artifacts if isinstance(artifacts, list) else [],
+    }

@@ -98,11 +98,6 @@ if [ "$task_execution" = true ]; then
     if [ "$ephemeral_vm_storage" = true ]; then
         log_error_exit "Task execution only supports per-task isolation; --ephemeral-vm-storage is not allowed."
     fi
-else
-    if [ "$prepare_image" != true ] && [ "$connect" != true ] && \
-       [ "$mount_vm_storage" = true ] && [ "$ephemeral_vm_storage" != true ]; then
-        log_error_exit "Non-task VM sessions must use --ephemeral-vm-storage true; writable golden VM storage is forbidden."
-    fi
 fi
 
 if ! [[ "$num_workers" =~ ^[1-9][0-9]*$ ]]; then
@@ -196,6 +191,8 @@ container_name_base="$container_name"
 
 # The outer launcher owns only container/VM options. Preserve every other
 # token for the selected agent's parser inside the client.
+WAA_TASK_CONFIG_BASE_DIR=$(dirname -- "$json_name")
+export WAA_TASK_CONFIG_BASE_DIR
 if [ ${#method_cli_args[@]} -gt 0 ]; then
     printf -v method_cli_serialized '%q ' "${method_cli_args[@]}"
     MM_AGENTS_EXTRA_ARGS="${MM_AGENTS_EXTRA_ARGS:+$MM_AGENTS_EXTRA_ARGS }$method_cli_serialized"
@@ -334,6 +331,7 @@ invoke_docker_container() {
     docker_command+=" -v ${locallstc_root_path}/.:/locallstc -e PYTHONPATH=/locallstc:/client"
     docker_command+=" --add-host=host.docker.internal:host-gateway"
     docker_command+=" -e LOCAL_API_URL=http://host.docker.internal:30000/v1 -e GTA1_API_URL=http://host.docker.internal:1234/v1 -e UITARS_API_URL=http://host.docker.internal:1235/v1"
+    docker_command+=" -e WAA_TASK_CONFIG_BASE_DIR"
     if [ -n "${MM_AGENTS_EXTRA_ARGS:-}" ]; then docker_command+=" -e MM_AGENTS_EXTRA_ARGS"; fi
     if [ -n "${LOCALLSTC_EXTRA_ARGS:-}" ]; then docker_command+=" -e LOCALLSTC_EXTRA_ARGS"; fi
     if [ -n "${PARAKEET_ASR_URL:-}" ]; then docker_command+=" -e PARAKEET_ASR_URL"; fi
@@ -413,7 +411,7 @@ prepare_task_storage() {
     mkdir -p "$destination"
     started_at=$(date +%s)
     echo "Preparing isolated VM storage: $destination"
-    "$SCRIPT_DIR/prepare-task-overlay.sh" "$vm_storage_base_path" "$destination"
+    "$SCRIPT_DIR/prepare-task-overlay.sh" "$vm_storage_base_path" "$destination" "$winarena_full_image_name:$winarena_image_tag"
     finished_at=$(date +%s)
     echo "Prepared isolated VM storage in $((finished_at - started_at)) seconds: $destination"
 }
@@ -518,6 +516,16 @@ source_path, manifest_path, service_manifest_path, result_dir, legacy_args, meth
 extra_argv = shlex.split(legacy_args) + shlex.split(method_args)
 rerun = "--rerun" in extra_argv or clean_results == "true"
 rerun_fail = "--rerun_fail" in extra_argv or "--rerun-fail" in extra_argv
+
+# Clear error results across the entire run directory before planning tasks,
+# including tasks absent from the selected JSON batch.
+removed_error_result_count = 0
+if result_dir and os.path.isdir(result_dir):
+    for task_dir, _, filenames in os.walk(result_dir):
+        if "err_reason.txt" in filenames and "result.txt" in filenames:
+            os.remove(os.path.join(task_dir, "result.txt"))
+            removed_error_result_count += 1
+print(f"Startup cleanup: removed {removed_error_result_count} error result.txt files")
 
 if clean_results == "true" and result_dir:
     target = os.path.realpath(os.path.abspath(result_dir))

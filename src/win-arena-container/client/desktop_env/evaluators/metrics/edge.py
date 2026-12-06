@@ -1,5 +1,6 @@
 import logging
 from typing import Any, Dict, List, Union
+from urllib.parse import unquote
 
 logger = logging.getLogger("desktopenv.metrics.edge")
 
@@ -25,8 +26,17 @@ def check_edge_immersive_reader_state(state: Dict[str, Any], rule):
       - line_focus_visible: bool
       - one_line_focus_visible: bool
       - one_line_focus_selected: bool
+      - active_url_contains: string or list of strings that must all identify
+        the active Reader source
     """
     if not state:
+        return 0.
+
+    required_url_parts = rule.get("active_url_contains", [])
+    if isinstance(required_url_parts, str):
+        required_url_parts = [required_url_parts]
+    active_url = unquote(unquote(str(state.get("active_url", "")))).casefold()
+    if any(str(part).casefold() not in active_url for part in required_url_parts):
         return 0.
 
     for key in [

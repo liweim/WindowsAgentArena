@@ -89,6 +89,8 @@ from .general import (
     compare_xlsx_items,
     compare_emergency_kit_items_xlsx,
     check_text_points,
+    check_scoped_text_points,
+    check_persistent_text_points,
     check_ods_cell_values,
     check_odt_cell_values
 )
@@ -144,6 +146,7 @@ from .thunderbird import (
     check_thunderbird_filter,
     check_thunderbird_folder,
     check_thunderbird_email_composition,
+    check_thunderbird_draft_accessibility,
     check_thunderbird_email_absent,
     check_thunderbird_calendar_event
 )

@@ -127,6 +127,29 @@ def clean_result_directory(result_dir):
         else:
             os.unlink(path)
 
+def load_task_config(config_file, args):
+    with open(config_file, "r", encoding="utf-8") as f:
+        example = json.load(f)
+    if getattr(args, "explicit", False):
+        try:
+            instruction = example["explicit_instruction"]
+            evaluator = example["explicit_evaluator"]
+        except KeyError as exc:
+            raise ValueError(
+                f"--explicit requires {exc.args[0]} in task config: {config_file}"
+            ) from exc
+        example.update(instruction=instruction, evaluator=evaluator)
+    for option, field in (("implicit", "implicit_instruction"), ("no_need", "no_need_instruction")):
+        if getattr(args, option, False):
+            try:
+                example["instruction"] = example[field]
+            except KeyError as exc:
+                flag = option.replace("_", "-")
+                raise ValueError(f"--{flag} requires {field} in task config: {config_file}") from exc
+    example["__task_config_path"] = os.path.abspath(config_file)
+    return example
+
+
 def test(
         args,
         test_all_meta: dict
@@ -210,6 +233,10 @@ def test(
     if cfg_args["agent_name"] in STEP_AGENT_NAMES:
         agent = build_step_agent(args, env)
 
+    test_config_base_dir = os.environ.get("WAA_TASK_CONFIG_BASE_DIR")
+    if not test_config_base_dir:
+        test_config_base_dir = os.path.dirname(args.test_all_meta_path) or "."
+
     for domain in tqdm(test_all_meta, desc="Domain"):
         for example_id in tqdm(test_all_meta[domain], desc="Example", leave=False):
             if not ensure_server_ready_or_restart(args.emulator_ip):
@@ -219,21 +246,19 @@ def test(
 
             if args.diff_lvl == "normal":
                 logger.info(f"Windows Agent Arena: Starting on NORMAL difficulty")
-                config_file = os.path.join(args.test_config_base_dir, f"examples/{domain}/{example_id}.json")
+                config_file = os.path.join(test_config_base_dir, f"examples/{domain}/{example_id}.json")
                 logger.info(f"\nTESTING ON TASK CONFIG PATH: {config_file}")
 
             elif args.diff_lvl == "hard":
                 logger.info(f"Windows Agent Arena: Starting on HARDER difficulty")
                 
-                config_file = os.path.join(args.test_config_base_dir, f"examples_noctxt/{domain}/{example_id}.json")
+                config_file = os.path.join(test_config_base_dir, f"examples_noctxt/{domain}/{example_id}.json")
                 logger.info(f"\nTESTING ON TASK CONFIG PATH: {config_file}")
 
             else:
                 sys.exit("Invalid value for arg --diff_lvl. Choose 'normal' or 'hard'.")
 
-            with open(config_file, "r", encoding="utf-8") as f:
-                example = json.load(f)
-            example["__task_config_path"] = os.path.abspath(config_file)
+            example = load_task_config(config_file, args)
             example["domain"] = domain
 
             logger.info(f"[Domain]: {domain}")

@@ -475,6 +475,13 @@ def is_page_contains_items(active_tab_info, rule):
     db_score = _score_shopping_cart_db(rule)
     if db_score is not None:
         return db_score
+    if (rule.get("quantity_per_item") is not None or rule.get("options")
+            or any(not isinstance(item, str) for item in items)
+            or any(not isinstance(item, str) for group in item_groups for item in group)):
+        # HTML substring fallback cannot reliably bind quantities or selected
+        # options to a cart line.  Fail diagnostically instead of silently
+        # accepting an unverified variant/quantity when DB inspection failed.
+        return 0.
 
     matched = sum(1 for item in items if item in content)
     matched += sum(
@@ -512,6 +519,7 @@ def _score_shopping_cart_db(rule):
     password = rule.get("db_password", "MyPassword")
     items = rule.get("items", [])
     item_groups = rule.get("item_groups", [])
+    quantity_per_item = rule.get("quantity_per_item")
     sql = (
         "SELECT qi.item_id, qi.product_id, qi.sku, qi.name, qi.qty "
         "FROM quote q JOIN quote_item qi ON qi.quote_id=q.entity_id "
@@ -579,8 +587,19 @@ def _score_shopping_cart_db(rule):
                         return False
                 except (TypeError, ValueError):
                     return False
-            return True
-        return str(expected).lower() in actual["text"]
+            matched = True
+        else:
+            matched = str(expected).lower() in actual["text"]
+
+        if matched and quantity_per_item is not None:
+            try:
+                return (
+                    actual.get("quantity") is not None
+                    and abs(float(actual["quantity"]) - float(quantity_per_item)) <= 1e-6
+                )
+            except (TypeError, ValueError):
+                return False
+        return matched
 
     matched = sum(1 for item in items if any(item_matches(item, cart_item) for cart_item in cart_items))
     matched += sum(
@@ -780,4 +799,28 @@ def check_zoom_access_tree(result, rule):
 
 def exact_coupon_code(result, rules):
     expected = rules["expected"]
-    return result == expected
+    if result != expected:
+        return 0.
+    if not rules.get("require_unapplied", False):
+        return 1.
+
+    host = rules.get("db_host", "host.docker.internal")
+    port = str(rules.get("db_port", 13306))
+    database = rules.get("db_name", "magentodb")
+    user = rules.get("db_user", "magentouser")
+    password = rules.get("db_password", "MyPassword")
+    command = [
+        "mysql", "--skip-ssl", "-h", host, "-P", port, "-u", user,
+        f"-p{password}", database, "-N", "-B", "-e",
+        (
+            "SELECT COALESCE(coupon_code,'') FROM quote "
+            "WHERE items_count > 0 AND is_active=1 "
+            "ORDER BY updated_at DESC LIMIT 1;"
+        ),
+    ]
+    try:
+        query = subprocess.run(command, check=True, capture_output=True, text=True)
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        logger.warning("Could not inspect applied coupon state: %s", exc)
+        return 0.
+    return 1. if not query.stdout.strip() else 0.

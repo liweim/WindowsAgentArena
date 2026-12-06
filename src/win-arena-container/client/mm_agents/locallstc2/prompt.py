@@ -16,6 +16,27 @@ Rules:
 - Do not solve the task or output anything except the JSON list.
 """
 
+COMPLETION_CRITERIA_OUTCOME_COMPLETE_PROMPT = """Derive the immutable final verification goals for a task from its instruction.
+
+Return exactly one JSON list:
+["final goal 1", "final goal 2"]
+
+Rules:
+- Include only independently required final deliverables or final states.
+- Never make an intermediate discovery, lookup result, or value needed by a later deliverable its own goal. Keep that work inside the deliverable goal.
+- Keep every requirement of one artifact or app state in one goal. Do not split its existence, contents, formatting, correctness, or saved state across goals.
+- Preserve the full requested outcome. Bookkeeping such as checking off or saving a list does not replace completing the underlying item.
+- Treat user-stated constraints, preferences, and conditions on continued use as required outcomes when they may remain unsatisfied after the main task is complete.
+- Preserve such requirements at the semantic level of the instruction; do not invent a specific implementation unless it is uniquely implied.
+- Before returning, check whether all listed goals could pass while any persistent user requirement remains false. If so, add or merge the missing final state.
+- Do not turn rationale, incidental context, or transient execution methods into separate goals unless they must remain true at completion.
+- Keep the list short and high level.
+- Order the goals in the operational sequence you judge most efficient and reliable for completing the task. Infer this order from dependencies and expected app interactions rather than copying the order in which requirements are mentioned.
+- Place each required state where you judge it can be established and preserved most reliably within that operational sequence.
+- Do not include actions, tool calls, intermediate findings, or verification steps.
+- Do not solve the task or output anything except the JSON list.
+"""
+
 FINAL_VERIFICATION_PROMPT = """Decide whether the listed verification targets are fully satisfied after the observed workflow.
 
 You will receive:

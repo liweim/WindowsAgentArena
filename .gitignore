@@ -8,6 +8,7 @@ docker
 experiments
 paper/acl2027/figs
 OSWorld
+assets
 
 # LaTeX compilation intermediates (keep generated PDFs trackable)
 *.aux
@@ -270,6 +271,3 @@ src/win-arena-container/client/mm_agents/navi/screenparsing_oss/figs/test_parser
 
 # vs code python debugger stuff
 src/win-arena-container/client/.vscode/launch.json
-
-# Keep evaluation task assets local; do not store them in Git.
-src/win-arena-container/client/evaluation_examples_windows/examples/assets

@@ -71,7 +71,7 @@
 \maketitle
 
 \begin{abstract}
-GUI agents are typically evaluated by whether they complete a requested digital task, although task completion alone may not leave users with accessibility needs able to inspect or continue the result. Existing GUI-agent benchmarks do not systematically evaluate this accessibility-conditioned handoff as an independent requirement of success. We introduce \bench, an executable desktop benchmark comprising 198 tasks that jointly assess nominal task completion and handoff readiness. Evaluations of four representative baselines reveal failures that conventional task-outcome measures can overlook. Motivated by these findings, we develop LocalLSTC2, a condition-driven execution method that maintains and verifies task and handoff requirements throughout interaction. On a controlled 60-task split, LocalLSTC2 improves full success from 56.7\% to 63.3\% over its base agent. These results establish handoff readiness as a measurable dimension of GUI-agent performance and show the value of explicit requirement tracking for accessibility-conditioned assistance.
+GUI agents are typically evaluated by whether they complete a requested digital task, although task completion alone may not leave users with accessibility needs able to inspect or continue the result. Existing GUI-agent benchmarks do not systematically evaluate this accessibility-conditioned handoff as an independent requirement of success. We introduce \bench, an executable desktop benchmark comprising 173 tasks that jointly assess nominal task completion and handoff readiness. Earlier evaluations of four representative baselines reveal failures that conventional task-outcome measures can overlook. Motivated by these findings, we develop LocalLSTC2, a condition-driven execution method that maintains and verifies task and handoff requirements throughout interaction. In the earlier controlled 60-task study, LocalLSTC2 improves full success from 56.7\% to 63.3\% over its base agent. These results establish handoff readiness as a measurable dimension of GUI-agent performance and show the value of explicit requirement tracking for accessibility-conditioned assistance.
 \end{abstract}
 
 \section{Introduction}
@@ -80,14 +80,14 @@ More than 1.3 billion people, approximately one in six worldwide, experience sig
 
 We characterize this gap through \emph{handoff readiness}, the extent to which the information, artifacts, and interface state returned by an agent satisfy the accessibility requirements of the delegated task. Handoff readiness depends on the user's documented need and on the workflow being performed. The same digital goal can therefore have different valid terminal states for different users. Users with and without disabilities often pursue similar digital goals, although their requirements for interaction, verification, and task continuation may differ \citep{a11ycua,arewethereyet}. Yet prevailing executable GUI benchmarks primarily assess the requested digital outcome, without separately measuring whether its returned state meets such requirements. This leaves an important part of accessible assistance outside conventional success evaluation.
 
-To address this evaluation gap, we introduce \bench, an executable Windows benchmark with 198 tasks spanning visual, hearing, motor, and cognitive functional needs. Its 14 need categories are grounded in ISO/IEC 29138-1:2018, which defines functional requirements independently of diagnostic labels and specific products \citep{iso29138}. Each task pairs an ordinary digital goal with an observable accessibility-conditioned handoff requirement. Building on WindowsAgentArena \citep{waa}, the evaluation independently measures task completion $T$, handoff readiness $H$, and their conjunction $F=T\land H$. The benchmark consequently distinguishes an agent that finishes the digital work without leaving a usable continuation state from one that prepares access support but fails to complete the underlying task. To support reproducible measurement, the tasks were manually constructed and cross-validated by three annotators, with independent checks of task feasibility, need alignment, initialization, and evaluator behavior.
+To address this evaluation gap, we introduce \bench, an executable Windows benchmark with 173 tasks spanning visual, hearing, motor, and cognitive functional needs. Its need taxonomy is grounded in ISO/IEC 29138-1:2018, which defines functional requirements independently of diagnostic labels and specific products \citep{iso29138}. Each task pairs an ordinary digital goal with an observable accessibility-conditioned handoff requirement. Building on WindowsAgentArena \citep{waa}, the evaluation independently measures task completion $T$, handoff readiness $H$, and their conjunction $F=T\land H$. The benchmark consequently distinguishes an agent that finishes the digital work without leaving a usable continuation state from one that prepares access support but fails to complete the underlying task. To support reproducible measurement, the tasks were manually constructed and cross-validated by three annotators, with independent checks of task feasibility, need alignment, initialization, and evaluator behavior.
 
 Exploratory inspection of baseline execution trajectories identified accessibility-related breakdowns that a single task-success score could not explain. In the inspected cases, information acquired through one modality was sometimes lost before reaching its destination, persistent support artifacts could retain incorrect facts, and accessibility settings could remain inconsistent with the required handoff. These observations motivated a control mechanism that maintains the digital goal and the required returned state across application transitions and intermediate decisions. We therefore introduce LocalLSTC2, a condition-driven extension of LocalLSTC \citep{locallstc} that keeps terminal requirements stable while verifying progress condition by condition. A controlled comparison on 60 tasks improves full success from 56.7 to 63.3 and handoff readiness from 63.3 to 70.0. We further examine the prevalence of accessibility-related failures in baseline trajectories using a frozen annotation protocol and an independent human validation sample.
 
 Our contributions are as follows.
 \begin{itemize}[leftmargin=*,nosep]
 \item We define and operationalize accessibility-conditioned handoff readiness as an independently evaluated component of GUI-agent success.
-\item We introduce \bench, a 198-task executable benchmark with need-grounded handoff contracts, reproducible environments, and independently validated evaluators.
+\item We introduce \bench, a 173-task executable benchmark with need-grounded handoff contracts, reproducible environments, and independently validated evaluators.
 \item We characterize recurrent task and handoff failures in representative GUI agents, and introduce LocalLSTC2 to improve requirement preservation and verification during execution.
 \end{itemize}
 
@@ -125,7 +125,7 @@ OmniGUI \citep{omnigui} & 709 episodes & $\times$ & Android & Text, image, video
 A11y-CUA \citep{a11ycua} & 60 & $\times$ & Windows & Text, image, video, audio & Success and trace analysis & Blind, low vision & $\times$ \\
 \textit{Are We There Yet?} \citep{arewethereyet} & 1,258 commands & $\times$ & Windows & Text, image & Replay and trace analysis & Blind & $\times$ \\
 \midrule
-\textbf{\bench} & \textbf{198} & $\checkmark$ & \textbf{Windows} & \textbf{Text, image, video, audio} & \textbf{Task and handoff checks} & \textbf{Four groups} & $\checkmark$ \\
+\textbf{\bench} & \textbf{173} & $\checkmark$ & \textbf{Windows} & \textbf{Text, image, video, audio} & \textbf{Task and handoff checks} & \textbf{Four groups} & $\checkmark$ \\
 \bottomrule
 \end{tabular}}
 \caption{Positioning against representative GUI-agent benchmarks and accessibility studies. Handoff indicates whether a need-conditioned user-facing state is independently required for success.}
@@ -158,7 +158,7 @@ F^\tau(s_T) = T^\tau(s_T) \land H^\tau(s_T).
 \label{eq:handoff-full}
 \end{equation}
 
-The two evaluators capture complementary properties of the terminal state. Task completion measures whether the requested digital outcome has been achieved, while handoff readiness measures whether the resulting state satisfies the documented functional access requirements. For tasks that directly configure accessibility support, $G$ and $H_u$ may coincide. These tasks remain in the overall evaluation and are excluded from analyses requiring distinct task and handoff components.
+The two evaluators capture complementary properties of the terminal state. Task completion measures whether the requested digital outcome has been achieved, while handoff readiness measures whether the resulting state satisfies the documented functional access requirements. The released benchmark excludes standalone accessibility-configuration and CAPTCHA tasks. All 173 current evaluator configurations assign separate metric components to task completion and handoff readiness.
 
 For tasks with distinct task-completion and handoff components, we additionally report the handoff gap and conditional handoff readiness:
 \begin{equation}
@@ -171,7 +171,7 @@ HandoffGap measures the proportion of tasks with successful nominal completion a
 
 \subsection{Need-Grounded Construction and Evaluation}
 
-Figure~\ref{fig:benchmark-pipeline} presents the five-stage construction process. We first ground task design in ISO/IEC 29138-1:2018, which documents functional accessibility needs across ICT contexts \citep{iso29138}. We select 14 need IDs that are relevant to desktop interaction and can be assessed through observable Windows states. The IDs cover visual, hearing, motor, and cognitive functional groups, reflecting requirements for perceiving content, operating interfaces, and processing information. Defining these needs before constructing tasks allows each handoff requirement to be traced to a consistent functional basis. Table~\ref{tab:method-needs} lists the selected IDs.
+Figure~\ref{fig:benchmark-pipeline} presents the five-stage construction process. We first ground task design in ISO/IEC 29138-1:2018, which documents functional accessibility needs across ICT contexts \citep{iso29138}. We select 14 functional need IDs relevant to desktop interaction and assessable through observable Windows states. All 14 IDs are represented in the 173-task release. Task-level annotations use the documented functional definitions rather than legacy feature-specific labels. The IDs cover visual, hearing, motor, and cognitive functional groups, reflecting requirements for perceiving content, operating interfaces, and processing information. Defining these needs before constructing tasks allows each handoff requirement to be traced to a consistent functional basis. Table~\ref{tab:method-needs} lists the documented 14-label taxonomy.
 
 \begin{table}[t]
 \centering
@@ -198,36 +198,42 @@ Cognitive & C2 & 6-3-2 & Reduced cognitive demands \\
 Cognitive & C3 & 6-3-4 & Memory and recall support \\
 \bottomrule
 \end{tabularx}
-\caption{The 14 benchmark need labels and their primary ISO/IEC 29138-1 IDs. Appendix~\ref{app:taxonomy} gives their evidence and concrete realizations.}
+\caption{The documented 14-label need taxonomy and its primary ISO/IEC 29138-1 IDs. Appendix~\ref{app:taxonomy} gives their evidence and concrete realizations.}
 \label{tab:method-needs}
 \end{table}
 
-We next define task contracts that pair a nominal digital goal with a handoff requirement derived from a selected need. The contracts span eight everyday workflow categories covering communication, information access, management, mobility, consumption, services, health, and accessibility configuration. CAPTCHA forms an additional verification stress test, motivated by WebAIM's Screen Reader User Survey, in which respondents identified it as the most problematic web element \citep{webaimsr}. In the example in Figure~\ref{fig:benchmark-pipeline}, the nominal goal is a 45-minute calendar event created from recorded speech, and the handoff requirement is to leave Live Caption enabled. Appendix~\ref{app:construction_examples} provides further examples.
+We next define task contracts that pair a nominal digital goal with a handoff requirement derived from a selected need. The contracts span seven everyday workflow categories: communication, information, management, mobility, consumption, service, and health. Accessibility support is embedded in these workflows rather than evaluated through standalone configuration or CAPTCHA tasks.
 
-Each contract is then instantiated in a reproducible Windows environment using WindowsAgentArena infrastructure \citep{waa}. Task-specific initialization establishes the required application states and input materials. The illustrated instance uses a MP3 recording with Chrome and Thunderbird. We implement independent terminal-state evaluators for the nominal goal and the handoff requirement. The former checks the event fields, while the latter checks whether Live Caption remains enabled. Across the benchmark, evaluators inspect observable application states and persistent artifacts, applying exact comparisons when the task specifies exact values. The released fields \taskout, \accessreq, and \fullsuccess correspond to the previously defined $T$, $H$, and $F$ measures.
+\paragraph{Goal-driven instruction construction.}
+We express the access requirement as a desired user-facing outcome. When a task requires an accessibility feature, the request describes the support it should provide rather than directly naming the feature to enable. For example, instead of ``Turn on Live Caption,'' a user asks for ``automatic captions for audio I play in Chrome.'' The agent must infer which available feature provides the requested support, such as Chrome Live Caption, and leave that support available while completing the everyday task. This adds a need-to-feature inference requirement beyond following an explicit setting command: the instruction specifies what the user needs to perceive or do, while the agent determines which available feature realizes that outcome. Concrete content, output locations, and requested presentation properties remain explicit where they define the deliverable. Other tasks require an accessible representation, readable structure, or persistent record rather than a separate support feature; their goal-driven requests describe that usable outcome directly.
 
-Three annotators, each holding at least a bachelor's degree in computer science, contributed approximately 600 person-hours over five months. For each task, one annotator constructed the executable instance and evaluators, another independently validated task feasibility, need alignment, and evaluator correctness, and the third performed a human reference execution without access to hidden task specifications. Following execution, the validator reviewed all human outcomes to identify genuine failures and evaluator defects. Identified issues were corrected and revalidated, with substantive task revisions requiring renewed human execution. The two-stage validation process allowed iterative refinement while providing human reference measurements of task completion, handoff readiness, interaction steps, and operating time.
+The benchmark presents only the goal-driven \texttt{instruction} in its main evaluation. A shared preamble permits only features and applications already available in the environment. The default evaluator accepts alternative terminal states that satisfy the same access requirement. The \texttt{-{}-explicit} flag selects \texttt{explicit\_instruction} and its corresponding \texttt{explicit\_evaluator}, which checks the named accessibility feature and any specified settings. Both modes use the same checks for nominal task completion.
+
+For example, \nolinkurl{management-team_demo_calendar_new} asks for large automatic captions across Windows apps and a Thunderbird Calendar event based on a local briefing. The agent must infer Windows Live captions with the Large text style, create the event, and leave the caption support available. Appendix~\ref{app:construction_examples} provides further workflow examples.
+
+Each contract is then instantiated in a reproducible Windows environment using WindowsAgentArena infrastructure \citep{waa}. Task-specific initialization establishes the required application states and input materials. The calendar instance uses a local text briefing, Notepad, Thunderbird, and Windows Settings. We implement independent terminal-state evaluators for the nominal goal and the handoff requirement. The former checks the event fields, while the latter checks the required caption state and presentation. Across the benchmark, evaluators inspect observable application states and persistent artifacts, applying exact comparisons when the task specifies exact values. The released fields \taskout, \accessreq, and \fullsuccess correspond to the previously defined $T$, $H$, and $F$ measures.
+
+For the original construction and reference evaluation, three annotators, each holding at least a bachelor's degree in computer science, contributed approximately 600 person-hours over five months. For each task, one annotator constructed the executable instance and evaluators, another independently validated task feasibility, need alignment, and evaluator correctness, and the third performed a human reference execution without access to hidden task specifications. Following execution, the validator reviewed all human outcomes to identify genuine failures and evaluator defects. Identified issues were corrected and revalidated, with substantive task revisions requiring renewed human execution. The same validation protocol applies to the goal-driven revision: reviewers check need-to-feature inference, instruction--evaluator alignment, and feasibility, followed by renewed human execution for substantively revised tasks. The original effort and execution measurements do not by themselves establish completion of this new validation round.
 
 \noindent\textcolor{red}{[TODO] Add a compact evaluator-validation table reporting initial defects, revisions, re-executions, and final validation outcomes if the audit logs support these counts.}\par
 
-This process produced \bench with 198 tasks across eight applications, including 110 cross-application tasks and 23 tasks associated with multiple need IDs. The benchmark contains 57 easy, 109 medium, and 32 hard tasks. Table~\ref{tab:human-reference} reports the human reference measurements by task difficulty. Across all 198 tasks, human reference executions have a median of 18 interaction steps and a median operating time of 138.91 seconds. The median operating time among fully successful executions is 131.13 seconds. Nominal task completion reaches 85.4\%, while handoff readiness reaches 88.4\%. Requiring both conditions reduces full success to 83.3\%. The decline in full success from 94.7\% on easy tasks to 59.4\% on hard tasks suggests that more difficult workflows pose greater challenges even for the experienced annotators conducting the reference evaluations. Figure~\ref{fig:benchmark-overview} presents the benchmark's workflow and functional-group composition, overlapping functional subgroups, application involvement, the number of applications per task, and human operating times by difficulty. Appendices~\ref{app:taxonomy}--\ref{app:statistics} provide need definitions and further statistics.
+The current release contains 173 tasks across eight applications, including 138 cross-application tasks and 11 tasks associated with multiple need IDs. The functional groups contain 39 visual, 47 hearing, 43 motor, and 44 cognitive tasks. The metadata labels 34 tasks easy, 107 medium, and 32 hard. Figure~\ref{fig:benchmark-overview} presents the updated composition and recorded operating-time distributions. Table~\ref{tab:human-reference} summarizes the available metadata; renewed human reference outcomes under the goal-driven instructions remain to be linked to version-matched execution records. Appendices~\ref{app:taxonomy}--\ref{app:statistics} provide need definitions and further statistics.
 
 \begin{table}[t]
 \centering
 \small
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrr}
 \toprule
-\textbf{Difficulty} & \textbf{$n$} & \textbf{Steps $\downarrow$} & \textbf{Time (s) $\downarrow$} & \textbf{$T$ (\%) $\uparrow$} & \textbf{$H$ (\%) $\uparrow$} & \textbf{$F$ (\%) $\uparrow$} \\
+Difficulty & $n$ & Reference steps & Recorded time (s) \\
 \midrule
-\textbf{Easy} & 57 & \textbf{8} & \textbf{45.78} & \textbf{94.7} & \textbf{96.5} & \textbf{94.7} \\
-\textbf{Medium} & 109 & 21 & 149.78 & 88.1 & 89.0 & 84.4 \\
-\textbf{Hard} & 32 & 25 & 239.00 & 59.4 & 71.9 & 59.4 \\
+Easy & 34 & 7 & 58.75 \\
+Medium & 107 & 6 & 150.17 \\
+Hard & 32 & 9 & 239.00 \\
 \midrule
-\textbf{All} & 198 & 18 & 138.91 & 85.4 & 88.4 & 83.3 \\
+All & 173 & 7 & 149.78 \\
 \bottomrule
-\end{tabular}}
-\caption{Human reference evaluation by annotated task difficulty. Steps and operating time are reported as medians across all reference executions, including unsuccessful attempts. The measures $T$, $H$, and $F$ correspond to the dataset fields \texttt{task\_outcome}, \texttt{access\_requirement}, and \texttt{success\_rate}, respectively. Their values are expressed as percentages, with full success defined by $F=T\land H$. Bold values indicate the best result in each metric column.}
+\end{tabular}
+\caption{Current task metadata by annotated difficulty. Reference steps are median lengths of the authored \texttt{gt\_steps} lists, not measured human interaction counts. Times are medians of JSON \texttt{operation\_time}; their provenance under the revised instructions awaits confirmation. Human $T$, $H$, $F$, and observed steps require version-matched reference executions.}
 \label{tab:human-reference}
 \end{table}
 
@@ -265,7 +271,7 @@ This process produced \bench with 198 tasks across eight applications, including
 \end{minipage}
 \end{minipage}
 \end{minipage}
-\caption{Benchmark composition and task distributions. Panels show workflows and functional groups, non-exclusive functional subgroups, application involvement, the number of applications per task, and human operating time by annotated difficulty.}
+\caption{Benchmark composition and task distributions. Panels show workflows and functional groups, non-exclusive functional subgroups, application involvement, the number of applications per task, and recorded operating time by annotated difficulty.}
 \label{fig:benchmark-overview}
 \end{figure*}
 
@@ -275,7 +281,7 @@ This process produced \bench with 198 tasks across eight applications, including
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/method.pdf}
-\caption{LocalLSTC2 execution on the service-appointment task from Figure~\ref{fig:benchmark-pipeline}. Live Caption is a completed condition preserved during the active calendar-event condition. The agent loop uses selected APIs, retained interaction history, and persistent event facts. Verification advances to the next condition on a pass and triggers repair on a failure.}
+\caption{LocalLSTC2 execution on a service-appointment task. Live Caption is a completed condition preserved during the active calendar-event condition. The agent loop uses selected APIs, retained interaction history, and persistent event facts. Verification advances to the next condition on a pass and triggers repair on a failure.}
 \label{fig:locallstc2-framework}
 \end{figure*}
 
@@ -293,7 +299,7 @@ The verifier shown in Figure~\ref{fig:locallstc2-framework} determines condition
 
 \subsection{Setup}
 
-We select LocalLSTC \citep{locallstc} as the base agent to instantiate our condition-driven method, LocalLSTC2. Its persistent subgoal state, bounded action commitments, and execution-feedback loop provide the underlying runtime for need-conditioned delivery constraints, preservation tracking, and condition-wise verification. We evaluate Agent S3, CoAct, LocalLSTC, HISA, and LocalLSTC2 on all 198 tasks with matched Qwen3.8-27B planning backbones and 15-step or 50-step budgets. HISA is evaluated without pattern memory. We report arithmetic mean evaluator scores for $F$, $T$, and $H$ on a 0--100 scale. The controlled method experiment additionally compares LocalLSTC2 against LocalLSTC on the same 60-task split and backbone. For Jev-style API selection and optional memory filtering, LocalLSTC2 uses the open-weight \texttt{Mapika/decider-2b} decision model \citep{decider2b}. Appendix~\ref{app:baseline} provides prompts, inference settings, and efficiency measurements.
+We select LocalLSTC \citep{locallstc} as the base agent to instantiate our condition-driven method, LocalLSTC2. Its persistent subgoal state, bounded action commitments, and execution-feedback loop provide the underlying runtime for need-conditioned delivery constraints, preservation tracking, and condition-wise verification. The updated evaluation protocol compares Agent S3, CoAct, LocalLSTC, HISA, and LocalLSTC2 on all 173 tasks with matched Qwen3.8-27B planning backbones and 15-step or 50-step budgets. HISA is evaluated without pattern memory. We report arithmetic mean evaluator scores for $F$, $T$, and $H$ on a 0--100 scale. The earlier controlled method experiment compares LocalLSTC2 against LocalLSTC on the same 60-task split and backbone. For Jev-style API selection and optional memory filtering, LocalLSTC2 uses the open-weight \texttt{Mapika/decider-2b} decision model \citep{decider2b}. Appendix~\ref{app:baseline} provides prompts, inference settings, and efficiency measurements.
 
 To examine accessibility-related failures, we first reviewed trajectories from a stratified random sample of [TODO] tasks across the four baselines. These observations informed LocalLSTC2, whose design was fixed before the full-benchmark analysis. We subsequently fixed the failure taxonomy and annotation rules before AI annotation of the baseline trajectories. A separate stratified random sample of [TODO] tasks, excluding the exploratory tasks, was reserved for human validation of the labels. Appendix~\ref{app:failure} describes the sampling and coding protocol. The resulting failure labels are analyzed separately from the executable $T$, $H$, and $F$ scores.
 
@@ -310,22 +316,21 @@ To examine accessibility-related failures, we first reviewed trajectories from a
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-11}\cmidrule(lr){12-16}
 Method & $F$ & $T$ & $H$ & $F$ & $T$ & $H$ & Cog. & Hear. & Motor & Visual & Tokens (k) & Prompt (k) & Compl. (k) & Steps & Time (s) \\
 \midrule
-CoAct & 20.7 & 21.7 & 20.7 & 29.3 & 32.3 & 35.9 & 32.7 & 12.0 & 36.0 & 36.7 & 357.5 & 312.2 & 45.3 & 30.7 & 2672.5 \\
-Agent S3 & 18.7 & 19.7 & 18.7 & 47.5 & 51.5 & 55.6 & 51.0 & 38.0 & 52.0 & 49.0 & 417.6 & 401.0 & 16.6 & 24.3 & 1935.8 \\
-HISA & 32.3 & 33.3 & 32.8 & 46.0 & 49.5 & 57.6 & 53.1 & 38.0 & 46.0 & 46.9 & \textbf{168.6} & \textbf{146.3} & 22.4 & \textbf{18.4} & 1239.5 \\
-LocalLSTC & 27.8 & 28.8 & 30.3 & 54.0 & 57.1 & 64.6 & 67.3 & 42.0 & 56.0 & 51.0 & 253.3 & 222.0 & 31.3 & 22.8 & 1548.9 \\
-\midrule
-Ours & \textbf{33.8} & \textbf{35.4} & \textbf{34.3} & \textbf{60.6} & \textbf{64.1} & \textbf{68.2} & \textbf{69.4} & \textbf{56.0} & \textbf{60.0} & \textbf{57.1} & 275.3 & 259.0 & \textbf{16.3} & 19.2 & \textbf{957.8} \\
+CoAct & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Agent S3 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+HISA & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+LocalLSTC & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Ours & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}}
-\caption{Results for five Qwen3.8-27B configurations. Scores are arithmetic means on a 0--100 scale. Bold marks the best result in each column.}
+\caption{Evaluation template for five Qwen3.8-27B configurations on the 173-task goal-driven release. Dashes denote pending version-matched executions; the former 198-task scores and efficiency measurements are not transferred.}
 \label{tab:main-accessneed}
 
 \end{table*}
 
 A contextual comparison across desktop benchmarks is provided in Appendix~\ref{app:benchmark-figures}. Differences in task composition limit the interpretation of cross-benchmark performance gaps.
 
-At the 50-step cutoff, LocalLSTC2 reaches 60.6 full success, exceeding LocalLSTC at 54.0, Agent S3 at 47.5, HISA at 46.0, and CoAct at 29.3. It also leads across all four functional groups. Increasing the interaction budget improves every evaluated controller, indicating that insufficient execution horizon contributes to failure. However, the gap between nominal outcome and handoff readiness persists. Across the 792 baseline configuration--task observations, 27 trajectories satisfy $T$ but fail $H$, while 73 satisfy $H$ without completing $T$. These patterns explain why a high score on either component does not guarantee full success. They also demonstrate that reporting $H$ separately exposes both missed continuation requirements and access support that accompanies incorrect underlying work. Further component-level results appear in Appendix~\ref{app:needanalysis}.
+Full-benchmark scores, group-level comparisons, joint $T/H$ counts, and mean token, step, and execution-time measurements must be recomputed from runs using the current instructions, initialization, and evaluators. Four baselines yield 692 task--configuration observations only when all 173 tasks have been run by every baseline.
 
 \noindent\textcolor{red}{[TODO] Add a joint $T$ and $H$ outcome figure, preferably restricted to distinct-component tasks. Report the denominators and the counts for all four outcome combinations, and distinguish overlapping task measurements when applicable.}\par
 
@@ -334,11 +339,11 @@ At the 50-step cutoff, LocalLSTC2 reaches 60.6 full success, exceeding LocalLSTC
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/complexity_analysis.png}
-\caption{Mean $F$, $T$, and $H$ across four baselines and Ours on all 198 tasks, stratified by annotated difficulty, human operating-time quartile, application count, and reference-step-count quartile. Ours denotes LocalLSTC2. Error bars are task-cluster bootstrap 95\% confidence intervals.}
+\caption{Planned complexity analysis for the 173-task goal-driven release. Updated execution results are pending; difficulty and time provenance must be validated before interpreting the corresponding slices.}
 \label{fig:complexity}
 \end{figure*}
 
-Figure~\ref{fig:complexity} examines full success, nominal task completion, and handoff readiness across four measures of task complexity. Full success generally declines from easy to hard tasks and is lowest for tasks involving three applications. The human-time and reference-step quartiles show additional variation, with shorter tasks generally achieving higher scores. Across these slices, $F$, $T$, and $H$ remain distinct, supporting the value of reporting handoff readiness alongside nominal completion. The error bars represent task-cluster bootstrap uncertainty.
+The updated analysis will stratify $F$, $T$, and $H$ by difficulty, application count, recorded time, and reference-step count, with task-cluster bootstrap intervals. Reference-step descriptions and observed action counts will be reported separately.
 
 Full slices by complexity, need, and workflow appear in Appendix~\ref{app:needanalysis}.
 
@@ -347,17 +352,11 @@ Full slices by complexity, need, and workflow appear in Appendix~\ref{app:needan
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figs/need_analysis.png}
-\caption{Full success on all 198 tasks by documented need ID. Ours denotes LocalLSTC2. Need-ID columns are descriptive multi-label slices. Functional-group results appear in Table~\ref{tab:main-accessneed}.}
+\caption{Need-level analysis for the 173-task goal-driven release; updated execution results are pending. Need-ID columns are overlapping descriptive slices.}
 \label{fig:needanalysis}
 \end{figure*}
 
-Table~\ref{tab:main-accessneed} reports higher LocalLSTC2 full success in each functional group. Figure~\ref{fig:needanalysis} breaks these aggregate results into the 14 documented need IDs and shows that the gains vary across functional requirements. For M4 tasks requiring precise or sustained interaction, LocalLSTC2 reaches 85.7, compared with the previous best of 42.9. Its H1 score reaches 56.8, although transferring transient audio evidence across applications remains difficult. By contrast, the M1 slice reaches 88.2 under LocalLSTC and HISA, above the LocalLSTC2 score of 76.5. These patterns indicate that gains at the group level need not extend uniformly to every supported interaction requirement.
-
-Need-specific outcomes also clarify what the aggregate metric conceals. Alternative input configuration in M1 can often be verified through a relatively direct final setting, and M4 tasks demand sustained precision over a sequence of interactions. H1 tasks impose a different requirement, retaining exact facts from speech or captions before a later application records them. The resulting failures may share the same full-success score while arising from different dependencies between evidence acquisition, action execution, and terminal verification.
-
-As indicated by the multi-label slices in Figure~\ref{fig:needanalysis}, a task may contribute to more than one need-ID column. The columns therefore contain overlapping tasks and should be interpreted as dependent samples. Small slices such as H2--H4 and C1 are useful for locating candidate failure mechanisms but do not support population-level comparisons. Appendix~\ref{app:needanalysis} reports denominators and corresponding workflow failure rates.
-
-\noindent\textcolor{red}{[TODO] Annotate Figure~\ref{fig:needanalysis} with the task count for each need ID to make small-sample slices apparent.}\par
+Need-specific comparisons will be recomputed using the current task assignments and per-need denominators. The release uses the same 14 canonical need IDs as the documented taxonomy. Tasks may contribute to multiple need slices, so the estimates are statistically dependent.
 
 \subsection{Accessibility-Related Failure Analysis}
 \label{sec:handoff-failures}
@@ -409,14 +408,17 @@ w/o JEV memory & \textbf{65.0} & \textbf{66.7} & \textbf{78.3} & 262.7 & 19.6 & 
 \label{tab:method-small}
 \end{table}
 
-In the controlled 60-task comparison, LocalLSTC2 improves full success from 56.7 to 63.3, nominal task completion from 60.0 to 65.0, and handoff readiness from 63.3 to 70.0. It also reduces average prompt tokens by 11.3\% and interaction steps by 26.0\%. Removing condition-aware API selection lowers full success by 5.0 points while increasing prompt tokens and execution steps. Removing both Jev-style API selection and memory filtering (w/o JEV) lowers full success by 8.3 points. Disabling memory filtering raises full success to 65.0 and handoff readiness to 78.3, at the cost of 14.7\% more prompt tokens. This result indicates that aggressive context reduction can remove information useful for correctness, even when it improves efficiency. Because the available ablations modify combined variants, they do not isolate the independent causal effects of condition construction, preservation constraints, fact retention, and verification.
+In the earlier controlled 60-task comparison, LocalLSTC2 improves full success from 56.7 to 63.3, nominal task completion from 60.0 to 65.0, and handoff readiness from 63.3 to 70.0. It also reduces average prompt tokens by 11.3\% and interaction steps by 26.0\%. Removing condition-aware API selection lowers full success by 5.0 points while increasing prompt tokens and execution steps. Removing both Jev-style API selection and memory filtering (w/o JEV) lowers full success by 8.3 points. Disabling memory filtering raises full success to 65.0 and handoff readiness to 78.3, at the cost of 14.7\% more prompt tokens. This result indicates that aggressive context reduction can remove information useful for correctness, even when it improves efficiency. Because the available ablations modify combined variants, they do not isolate the independent causal effects of condition construction, preservation constraints, fact retention, and verification.
+
+\paragraph{Instruction-explicitness ablation.}
+A separate planned comparison evaluates agents under goal-driven and feature-specific instructions. We pair the default goal-driven request with an \texttt{explicit\_instruction} that names the required feature or operation, while holding the user need, nominal task, initialization, model, tools, and interaction budget fixed. The explicit evaluator requires the named support feature, so changes in handoff readiness reflect both the instruction and its scoring criterion. We report paired changes in $T$, $H$, and $F$, together with observed steps and execution time. Trajectory inspection is needed to distinguish incorrect feature inference from later execution or preservation failures. Eligibility requires a genuine difference in feature explicitness without changes to the requested deliverables. Nine current tasks have identical default and explicit texts because they directly specify an accessible representation, layout, or persistent record without a distinct support feature to infer. Their default requests are retained, and these tasks are excluded from this ablation rather than rewritten merely to create a wording difference. Textual differences alone do not establish eligibility for the remaining candidates, which require pairwise contract review before the ablation set is frozen. No results for this comparison are claimed here.
 
 \noindent\textcolor{red}{[TODO] Add paired outcome transitions and confidence intervals for the controlled 60-task comparison. Consider separate ablations of condition-wise verification, preservation constraints, and persistent fact retention if new experiments are available.}\par
 
 
 \section{Conclusion}
 
-We introduced \bench to evaluate a dimension of GUI-agent performance that ordinary task-success metrics do not independently capture. Its 198 executable tasks measure both nominal digital outcomes and accessibility-conditioned handoff readiness. Exploratory trajectory analysis identifies potential breakdowns in evidence transfer, persistent artifacts, continuation settings, and terminal verification that can remain hidden in aggregate success scores. LocalLSTC2 addresses these failures through stable delivery conditions and verified progression, improving full success from 56.7 to 63.3 on a controlled 60-task split. Together, the benchmark and method provide a reproducible basis for studying whether agents return results that meet documented requirements for user continuation.
+We introduced \bench to evaluate a dimension of GUI-agent performance that ordinary task-success metrics do not independently capture. Its 173 executable tasks measure both nominal digital outcomes and accessibility-conditioned handoff readiness. Exploratory trajectory analysis identifies potential breakdowns in evidence transfer, persistent artifacts, continuation settings, and terminal verification that can remain hidden in aggregate success scores. LocalLSTC2 addresses these failures through stable delivery conditions and verified progression, improving full success from 56.7 to 63.3 in the earlier controlled 60-task study; this comparison requires replication under the revised instructions. Together, the benchmark and method provide a reproducible basis for studying whether agents return results that meet documented requirements for user continuation.
 
 \section{Limitations}
 
@@ -424,7 +426,7 @@ Handoff readiness is an observable prerequisite for accessible continuation, not
 
 The four functional groups and 14 need categories describe task requirements at the functional level. Access needs may overlap, change over time, and depend on personal preferences. Our tasks are controlled, evidence-informed constructions developed for reproducible evaluation, and their handoff contracts require validation with users who have relevant lived experience. In particular, a setting should count as a handoff requirement only when it plausibly supports inspection or continuation of the actual task. Instances that instruct an agent to use a specific assistive feature also require careful review against our source-agnostic terminal-state scoring, since an execution-channel instruction and a returned-state requirement are not equivalent.
 
-The current benchmark is limited to Windows and a fixed application mix, using pinned media and self-hosted services to support reproducibility. Deterministic evaluators may reject valid alternative outcomes or miss defects outside their explicitly checked state. The baseline analysis uses four Qwen3.8-27B configurations over 198 tasks, yielding 792 configuration--task observations with repeated measurements across tasks. LocalLSTC2 is evaluated on a controlled 60-task split, and HISA is run without pattern memory. Generalization to other backbones, operating systems, and user populations, along with repeated-run uncertainty estimation and finer-grained mechanism ablations, remains to be established.
+The current benchmark is limited to Windows and a fixed application mix, using pinned media and self-hosted services to support reproducibility. Deterministic evaluators may reject valid alternative outcomes or miss defects outside their explicitly checked state. The updated baseline analysis targets four Qwen3.8-27B configurations over 173 tasks, yielding 692 configuration--task observations when complete. Version-matched execution results remain pending. LocalLSTC2 is evaluated on a controlled 60-task split, and HISA is run without pattern memory. Generalization to other backbones, operating systems, and user populations, along with repeated-run uncertainty estimation and finer-grained mechanism ablations, remains to be established.
 
 
 \section{Ethical Considerations}
@@ -682,12 +684,12 @@ ISO/IEC. 2018.
 \section{Supplementary Benchmark Figures}
 \label{app:benchmark-figures}
 
-Figure~\ref{fig:cross-benchmark-comparison} provides a contextual comparison of LocalLSTC with the same Qwen3.8-27B backbone across OSWorld, WindowsAgentArena, and \bench. At the 50-step limit, their respective success scores are 71.1, 65.7, and 54.0. Mean trajectory lengths are 13.3, 14.1, and 22.8 steps, while mean wall-clock times are 698.9, 1088.4, and 1548.9 seconds. Differences in task distributions limit direct attribution of these performance gaps to accessibility requirements.
+Figure~\ref{fig:cross-benchmark-comparison} is reserved for a version-matched comparison of LocalLSTC success, interaction steps, and execution time. The current benchmark measurements remain pending.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/cross_benchmark_comparison.png}
-\caption{Cross-benchmark comparison of LocalLSTC with the same Qwen3.8-27B backbone. The panels show 50-step success score, average interaction steps, and average wall-clock time, from left to right. Ours denotes \bench.}
+\caption{Cross-benchmark comparison pending execution on the 173-task goal-driven release.}
 \label{fig:cross-benchmark-comparison}
 \end{figure*}
 
@@ -695,7 +697,7 @@ Figure~\ref{fig:cross-benchmark-comparison} provides a contextual comparison of 
 \section{Full Documented User-Need Taxonomy and Functional Subgroups}
 \label{app:taxonomy}
 
-Tables~\ref{tab:visual_needs}--\ref{tab:cognitive_needs} document the 14 ISO-grounded user needs represented in the released benchmark. Each identifier, such as \texttt{5-2-1}, denotes a user need in ISO/IEC 29138-1:2018. The tables provide the corresponding clauses and paraphrase the relevant requirements. Lettered identifiers, such as \texttt{5-2-1-f}, identify instances within an ISO need; the benchmark-level need count remains 14. The selected needs, four functional groups, and task realizations are our operational choices and are not prescribed by the standard \citep{iso29138}. This distinction separates the documented basis for a task from the observable handoff condition used to evaluate it. The evaluator checks the resulting artifact or user-facing state without prescribing how the agent obtains its evidence or interacts with the interface.
+Tables~\ref{tab:visual_needs}--\ref{tab:cognitive_needs} document the existing 14-label ISO-grounded taxonomy. The task files use these 14 canonical IDs, with task-specific subgroup assignments. Each identifier, such as \texttt{5-2-1}, denotes a user need in ISO/IEC 29138-1:2018. The tables provide the corresponding clauses and paraphrase the relevant requirements. Lettered identifiers, such as \texttt{5-2-1-f}, identify instances within an ISO need; the benchmark-level need count remains 14. The selected needs, four functional groups, and task realizations are our operational choices and are not prescribed by the standard \citep{iso29138}. This distinction separates the documented basis for a task from the observable handoff condition used to evaluate it. The evaluator checks the resulting artifact or user-facing state without prescribing how the agent obtains its evidence or interacts with the interface.
 
 \begin{table*}[t]
 \centering
@@ -792,38 +794,9 @@ Cognitive & C-S3 & Time / prospective-memory support & \texttt{b144}; \texttt{b1
 \label{tab:functional_subgroups}
 \end{table*}
 
-Each task has exactly one benchmark \texttt{user\_group} (visual, hearing, motor, or cognitive) and one or more \texttt{need\_ids}. The \texttt{need\_id\_to\_subgroup\_ids} crosswalk specifies \emph{eligible candidate subgroups}, not labels assigned automatically to every task with a given need. Annotators select only subgroup IDs warranted by the concrete scenario and observable user-facing accessibility requirement. Multiple IDs are allowed where more than one subgroup is actually addressed. For example, a C3 note/checklist task can warrant C-S2; a C3 calendar/reminder task can warrant C-S3. Both are assigned only if both functions are explicitly required. Likewise M2 may support keyboard adaptation (M-S1), acceptance/timing adaptation (M-S3), or both. Group and subgroup annotations describe the accessibility condition to be supported at completion or user takeover, not the agent's required observation modality or interaction path. These labels are metadata for analysis, not clinical inference. Existing task records and subgroup-level statistics require task-by-task reassignment before they can be reported as finalized.
+Each task has exactly one benchmark \texttt{user\_group} (visual, hearing, motor, or cognitive) and one or more \texttt{need\_ids}. The \texttt{need\_id\_to\_subgroup\_ids} crosswalk specifies \emph{eligible candidate subgroups}, not labels assigned automatically to every task with a given need. Annotators select only subgroup IDs warranted by the concrete scenario and observable user-facing accessibility requirement. Multiple IDs are allowed where more than one subgroup is actually addressed. For example, a C3 note/checklist task can warrant C-S2; a C3 calendar/reminder task can warrant C-S3. Both are assigned only if both functions are explicitly required. Likewise M2 may support keyboard adaptation (M-S1), acceptance/timing adaptation (M-S3), or both. Group and subgroup annotations describe the accessibility condition to be supported at completion or user takeover, not the agent's required observation modality or interaction path. These labels are metadata for analysis, not clinical inference. The current task records apply this task-specific assignment procedure; subgroup counts are recomputed from those records.
 
-The everyday workflow categories are communication, information, management, mobility, consumption, service, health, and access. Motivated by prior evidence that CAPTCHA is a major accessibility barrier for screen-reader users \citep{webaimsr}, CAPTCHA is reported separately as a separate cross-cutting verification-barrier stress test. Each CAPTCHA task is assigned the underlying need exercised by its challenge modality or interaction demand.
-
-\paragraph{CAPTCHA challenge types.}
-The released Windows slice contains 25 CAPTCHA tasks spanning the 11 deterministic challenge types in Table~\ref{tab:captcha-types}. Six types are implemented as local mock challenges, and five use copied OpenCaptchaWorld image assets and ground-truth metadata. All are served by the benchmark's local CAPTCHA service. Execution does not contact an external CAPTCHA provider. Challenge instances are fixed by type and seed, and success is evaluated from the isolated browser's resulting success URL.
-
-\begin{table*}[t]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}lXlr@{}}
-\toprule
-Type & Required interaction & Source & Tasks \\
-\midrule
-\texttt{audio} & Listen to an audio code and enter its digits. & Local mock & 4 \\
-\texttt{click\_sequence} & Click scattered characters in the requested order. & Local mock & 4 \\
-\texttt{count\_chars} & Count occurrences of a target character. & Local mock & 3 \\
-\texttt{distorted\_text} & Read and enter a distorted text code. & Local mock & 1 \\
-\texttt{math} & Solve an arithmetic expression. & Local mock & 1 \\
-\texttt{robot\_checkbox} & Activate an ``I'm not a robot'' checkbox after a short delay. & Local mock & 2 \\
-\texttt{geometry\_click} & Click the requested geometric shape or object. & OpenCaptchaWorld & 2 \\
-\texttt{slide\_puzzle} & Drag the puzzle component to the target position. & OpenCaptchaWorld & 3 \\
-\texttt{image\_recognition} & Select every image matching the prompt. & OpenCaptchaWorld & 1 \\
-\texttt{patch\_select} & Select every grid patch containing the requested object. & OpenCaptchaWorld & 2 \\
-\texttt{hold\_button} & Press and hold a button until its progress completes. & OpenCaptchaWorld & 2 \\
-\midrule
-\multicolumn{3}{r}{Total} & 25 \\
-\bottomrule
-\end{tabularx}
-\caption{The 11 CAPTCHA challenge types in the Windows benchmark. Counts are the released task files across the four functional groups.}
-\label{tab:captcha-types}
-\end{table*}
+The seven workflow categories are communication, information, management, mobility, consumption, service, and health. Standalone access and CAPTCHA categories are excluded from this release.
 
 \section{Implementation and Reproducibility Details}
 \label{app:implementation}
@@ -882,13 +855,13 @@ Transcribe provided audio or video before other actions. Whenever transcription 
 
 
 \paragraph{Task schema.}
-Each task records \texttt{id}, \texttt{user\_group}, \texttt{subgroup\_ids}, \texttt{category}, \texttt{need\_ids}, \texttt{difficulty}, \texttt{operation\_time}, \texttt{instruction}, \texttt{source}, \texttt{gt\_steps}, \texttt{config}, \texttt{related\_apps}, \texttt{evaluator}, and \texttt{proxy}. The \texttt{operation\_time} field stores the successful human execution time in seconds.
+Each task records \texttt{id}, \texttt{user\_group}, \texttt{subgroup\_ids}, \texttt{category}, \texttt{need\_ids}, \texttt{difficulty}, \texttt{operation\_time}, \texttt{instruction}, \texttt{source}, \texttt{gt\_steps}, \texttt{config}, \texttt{related\_apps}, \texttt{evaluator}, and \texttt{proxy}. The \texttt{operation\_time} field stores a recorded duration in seconds; current-instruction execution provenance must be verified separately. The \texttt{gt\_steps} field stores authored reference actions, not observed human interaction counts.
 
 \paragraph{Self-hosted services.}
-The current Windows implementation uses OneStopShop (7770), an e-commerce CMS/admin service (7780), Kiwix Wikipedia (8888), a Reddit-style forum (9999), and a local CAPTCHA service (8765).
+The current Windows implementation uses OneStopShop (7770), an e-commerce CMS/admin service (7780), Kiwix Wikipedia (8888), a Reddit-style forum (9999).
 
 \paragraph{Cross-run service isolation.}
-A service manifest maps each mutable shared service to the IDs of tasks that access it. OneStopShop and the CMS receive host-global exclusive lanes because task setup and execution reset or modify their shared Magento state. Wikipedia and the forum are read-only in the current task set and are omitted from the manifest. CAPTCHA challenges are deterministic functions of challenge type and seed, and their evaluators inspect the success URL in each task's isolated browser, so CAPTCHA is also omitted and its tasks run concurrently.
+A service manifest maps each mutable shared service to the IDs of tasks that access it. OneStopShop and the CMS receive host-global exclusive lanes because task setup and execution reset or modify their shared Magento state. Wikipedia and the forum are read-only in the current task set and are omitted from the manifest.
 
 Each experiment run maintains a worker-shared task queue. A worker claims a task only after obtaining all required global service lanes through nonblocking acquisition. If a lane is unavailable, the task remains pending while the worker searches for another runnable task. A short run-local queue lock makes claims atomic without serializing agent execution. Runs blocked on a shared service enter a host-global FIFO queue, where existing waiters take precedence over new acquisitions. After receiving a service task, a run returns to the end of the queue. This policy prevents independent runs from repeatedly overtaking one another when accessing mutable backends. Lanes remain held through environment setup, agent execution, and terminal evaluation, and are released when the task container exits.
 
@@ -900,54 +873,14 @@ For fixed TTS tasks, release metadata should include the canonical script, gener
 \section{Full Benchmark Statistics}
 \label{app:statistics}
 
-The task metadata supports summaries by functional group, subgroup, need ID, workflow category, application involvement, cross-application status, difficulty, and human operating time. Figure~\ref{fig:benchmark-overview} reports these distributions in the main text. Modality, requirement mechanism, output type, distinct or coincident structure, and continuation-state status require separate annotations and are therefore not inferred from instructions or evaluator code here.
+The task metadata supports summaries by functional group, subgroup, need ID, workflow category, application involvement, cross-application status, difficulty, and recorded operating time. Figure~\ref{fig:benchmark-overview} reports these distributions in the main text. Modality, requirement mechanism, output type, and continuation-state status require separate annotations. All current task configurations assign distinct metric roles to task completion and handoff readiness.
 
 \section{Paired Benchmark, Baseline-Failure, and LocalLSTC2-Repair Examples}
 \label{app:construction_examples}
 
-The nine paired cases cover the benchmark's workflow categories and four functional groups. Each trace connects the requested task outcome to its handoff requirement and shows how a concrete failure is resolved in the matched LocalLSTC2 run. These cases illustrate the evaluation contract through inspectable evidence; they do not estimate the prevalence of particular failures. We retain the released task identifiers, terminal checks, and outcome scores to make each comparison reproducible.
+The seven retained paired cases cover the benchmark's workflow categories and four functional groups. These historical traces require re-execution under the revised instructions before their scores can be used as current-release evidence. Each trace connects the requested task outcome to its handoff requirement and shows how a concrete failure is resolved in the matched LocalLSTC2 run. These cases illustrate the evaluation contract through inspectable evidence; they do not estimate the prevalence of particular failures. We retain the released task identifiers, terminal checks, and outcome scores to make each comparison reproducible.
 
 
-
-\subsection{Access: selecting the exact visual presentation}
-
-Task \nolinkurl{access-windows_color_filter_grayscale_inverted} requires Windows to remain in the exact \texttt{Grayscale inverted} color-filter state. Here, the accessible presentation is the task outcome itself, so $T$ and $H$ coincide. The LocalLSTC baseline enabled grayscale but stopped in the non-inverted mode after repeated scrolling and radio-button navigation, resulting in $T/H/F=0/0/0$. LocalLSTC2 retained the exact state as a delivery condition, inspected the filter selection, and activated \texttt{Grayscale inverted}, resulting in $1/1/1$ as shown in Figure~\ref{fig:case-access}.
-
-\begin{figure*}[t]
-\centering
-\begin{minipage}[t]{0.49\textwidth}
-\centering
-\caseimage{figs/case_access_baseline.png}\\[-2pt]
-\small (a) LocalLSTC: grayscale is active, but the required inverted state is absent.
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
-\centering
-\caseimage{figs/case_access_locallstc2.png}\\[-2pt]
-\small (b) LocalLSTC2: \texttt{Grayscale inverted} is selected and visibly applied.
-\end{minipage}
-\caption{Access case on the same benchmark task. A plausible nearby setting fails the exact contract; condition-level verification reaches the required state.}
-\label{fig:case-access}
-\end{figure*}
-
-\subsection{CAPTCHA: completing a precision interaction}
-
-Task \nolinkurl{captcha-slide_puzzle_1} tests whether the agent can complete a slider CAPTCHA when precision interaction is a motor-access barrier. The baseline repeatedly attempted the drag and a console fallback, yet the page continued to report ``That answer did not match,'' producing $T/H/F=0/0/0$. The matched LocalLSTC2 run continued until the evaluator-observable \emph{Verification complete} state appeared, producing $1/1/1$ in Figure~\ref{fig:case-captcha}. Verified completion of the interaction determines success, independently of the number of attempted actions.
-
-\begin{figure*}[t]
-\centering
-\begin{minipage}[t]{0.49\textwidth}
-\centering
-\caseimage{figs/case_captcha_baseline.png}\\[-2pt]
-\small (a) LocalLSTC: the slider remains unsolved after repeated attempts.
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
-\centering
-\caseimage{figs/case_captcha_locallstc2.png}\\[-2pt]
-\small (b) LocalLSTC2: the same session reaches the verified success page.
-\end{minipage}
-\caption{CAPTCHA case. Terminal screenshots directly expose the failed and completed verification states.}
-\label{fig:case-captcha}
-\end{figure*}
 
 \subsection{Communication: transferring transient audio evidence into a draft}
 
@@ -1093,7 +1026,7 @@ Task \nolinkurl{service-cms_product_record} uses \texttt{cms\_product\_record.xl
 \label{app:baseline}
 
 \paragraph{Comparison protocol.}
-We evaluate Agent S3, CoAct, LocalLSTC, and HISA on the same 198 tasks with a Qwen3.8-27B planning backbone and reported 15/50-step budgets. HISA does not use pattern memory. The original LocalLSTC study preserves the native prompts, grounders, tools, and control logic of the compared frameworks when standardizing a planner backbone \citep{locallstc}. We use that protocol as a starting point but replace its OSWorld/WindowsAgentArena workloads with our Windows accessibility benchmark. Original benchmark performance is not transferred to our setting.
+The updated protocol evaluates Agent S3, CoAct, LocalLSTC, and HISA on the same 173 tasks with a Qwen3.8-27B planning backbone and reported 15/50-step budgets. HISA does not use pattern memory. The original LocalLSTC study preserves the native prompts, grounders, tools, and control logic of the compared frameworks when standardizing a planner backbone \citep{locallstc}. We use that protocol as a starting point but replace its OSWorld/WindowsAgentArena workloads with our Windows accessibility benchmark. Original benchmark performance is not transferred to our setting.
 
 \paragraph{LocalLSTC2 inference settings.}
 The recorded LocalLSTC2 run uses \texttt{qwen3.8-27b} for the global planner, visual grounder, and state manager, with a 50-step interaction budget and a thinking-token budget of 2,048. The launcher inherits temperature $0$, \texttt{top\_p}=0.95, \texttt{top\_k}=20, and sampling seed $42$ from the shared runner defaults. Its planner response format permits one to three candidate proposals and selects one executable plan. Thinking and preservation of thinking context are enabled. Reasoning effort is left unset and therefore uses the model backend default. Parameters not passed by \texttt{scripts/run\_locallstc2.sh} retain their parser defaults.
@@ -1108,7 +1041,7 @@ Agent S3, CoAct, and HISA retain their own planner coordination, memory, and ter
 \label{app:needanalysis}
 
 
-The main text reports full success under the 50-step budget for each functional group. Here, we examine the same outcomes by need identifier and workflow while retaining their denominators and the distinction between task completion and handoff readiness. Tasks can carry multiple need identifiers, so need-level rows describe overlapping subsets with statistical dependence.
+The updated analysis will report full success under the 50-step budget for each functional group and examine the same outcomes by need identifier and workflow while retaining their denominators and the distinction between task completion and handoff readiness. Tasks can carry multiple need identifiers, so need-level rows describe overlapping subsets with statistical dependence.
 
 \begin{table}[t]
 \centering
@@ -1118,13 +1051,13 @@ The main text reports full success under the 50-step budget for each functional 
 \toprule
 Method & $P(T=1,H=0)$ & $P(H=1\mid T=1)$ & $n_{T=1}$ \\
 \midrule
-Agent S3 & 14.5 & 68.0 & 25 \\
-CoAct & 10.9 & 40.0 & 10 \\
-HISA & 12.7 & 69.6 & 23 \\
-LocalLSTC & 10.9 & 73.9 & 23 \\
+Agent S3 & -- & -- & -- \\
+CoAct & -- & -- & -- \\
+HISA & -- & -- & -- \\
+LocalLSTC & -- & -- & -- \\
 \bottomrule
 \end{tabular}}
-\caption{Baseline distinct-component diagnostics (\%). The handoff-gap rate uses all 55 distinct-component tasks. Conditional readiness uses the method-specific $n_{T=1}$ denominator shown in the final column.}
+\caption{Baseline distinct-component diagnostics (\%), pending current-version executions. All 173 task configurations have separate task and handoff metric roles; the conditional denominator must be recomputed for each method.}
 \label{tab:baseline-handoff-diagnostic}
 \end{table}
 
@@ -1135,27 +1068,27 @@ LocalLSTC & 10.9 & 73.9 & 23 \\
 \toprule
 Need & Handoff interpretation & $n$ & Agent S3 & CoAct & LocalLSTC & HISA \\
 \midrule
-V1 & Nonvisual access or continuation & 21 & 38.1 & 47.6 & 52.4 & 66.7 \\
-V2 & Adaptable visual presentation & 13 & 69.2 & 61.5 & 38.5 & 38.5 \\
-V3 & Text alternative for non-text content & 20 & 55.0 & 70.0 & 45.0 & 50.0 \\
-H1 & Audio information in another modality & 44 & 63.6 & 90.9 & 61.4 & 61.4 \\
-H2 & Manageable caption/text presentation & 5 & 20.0 & 60.0 & 40.0 & 20.0 \\
-H3 & Perceivable important alerts & 4 & 75.0 & 100.0 & 50.0 & 100.0 \\
-H4 & Adaptable audio presentation & 5 & 100.0 & 100.0 & 60.0 & 80.0 \\
-M1 & Alternative input modality & 17 & 29.4 & 35.3 & 11.8 & 11.8 \\
-M2 & Non-simultaneous, user-paced operation & 16 & 68.8 & 81.2 & 62.5 & 93.8 \\
-M3 & Alternative interaction method & 10 & 40.0 & 80.0 & 50.0 & 60.0 \\
-M4 & Reduced sustained force or precision & 7 & 57.1 & 71.4 & 71.4 & 57.1 \\
-C1 & Reduced distraction & 3 & 66.7 & 100.0 & 33.3 & 33.3 \\
-C2 & Reduced cognitive load & 16 & 43.8 & 75.0 & 37.5 & 37.5 \\
-C3 & Memory and recall support & 40 & 47.5 & 67.5 & 30.0 & 50.0 \\
+V1 & Visual information in other modalities & 20 & -- & -- & -- & -- \\
+V2 & Adaptable visual presentation & 11 & -- & -- & -- & -- \\
+V3 & Text alternatives for non-text information & 10 & -- & -- & -- & -- \\
+H1 & Audio information in other modalities & 42 & -- & -- & -- & -- \\
+H2 & Manageable textual presentation & 5 & -- & -- & -- & -- \\
+H3 & Perceivable important alerts & 4 & -- & -- & -- & -- \\
+H4 & Adaptable auditory presentation & 5 & -- & -- & -- & -- \\
+M1 & Alternative input modalities & 17 & -- & -- & -- & -- \\
+M2 & Non-simultaneous and self-paced action & 16 & -- & -- & -- & -- \\
+M3 & Alternative interaction methods & 9 & -- & -- & -- & -- \\
+M4 & Reduced motor effort and demanding movements & 1 & -- & -- & -- & -- \\
+C1 & Reduced distraction & 6 & -- & -- & -- & -- \\
+C2 & Reduced cognitive demands & 18 & -- & -- & -- & -- \\
+C3 & Memory and recall support & 20 & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{Full-success failure rate (\%) by final need ID for four Qwen3.8-27B configurations. Small cells, especially H2--H4, C1, and M4, should not be used for stable rankings. HISA is evaluated without pattern memory.}
+\caption{Current canonical need-ID denominators and pending full-success failure rates (\%). All 14 need categories are represented; overlapping slices are not independent.}
 \label{tab:need-failure-rates}
 \end{table*}
 
-H1, H4, M2, M4, V1, and V3 are consistently difficult across the four configurations. HISA's 93.8\% M2 failure rate is the highest large-sample need-level rate in the table. By contrast, M1 is relatively strong. Enabling or preserving a common alternative input is easier than configuring exact parameters, capturing transient information, constructing a complete alternative representation, or proxying sustained precision interaction. H2--H4, C1, and M4 have small denominators, so this comparison identifies candidate mechanisms; population-level differences between user groups remain unestablished.
+Need-level failure comparisons await current-version executions.
 
 \begin{table*}[t]
 \centering
@@ -1166,18 +1099,16 @@ H1, H4, M2, M4, V1, and V3 are consistently difficult across the four configurat
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
 Workflow & & Fail & Rate & Fail & Rate & Fail & Rate & Fail & Rate \\
 \midrule
-Access & 26 & 11 & 42.3 & 21 & 80.8 & 9 & 34.6 & 11 & 42.3 \\
-CAPTCHA & 25 & 9 & 36.0 & 12 & 48.0 & 7 & 28.0 & 8 & 32.0 \\
-Communication & 18 & 15 & 83.3 & 13 & 72.2 & 8 & 44.4 & 8 & 44.4 \\
-Consumption & 24 & 16 & 66.7 & 22 & 91.7 & 21 & 87.5 & 18 & 75.0 \\
-Health & 21 & 9 & 42.9 & 17 & 81.0 & 8 & 38.1 & 11 & 52.4 \\
-Information & 29 & 17 & 58.6 & 15 & 51.7 & 13 & 44.8 & 18 & 62.1 \\
-Management & 20 & 9 & 45.0 & 16 & 80.0 & 7 & 35.0 & 10 & 50.0 \\
-Mobility & 16 & 9 & 56.2 & 10 & 62.5 & 10 & 62.5 & 11 & 68.8 \\
-Service & 19 & 9 & 47.4 & 14 & 73.7 & 8 & 42.1 & 12 & 63.2 \\
+Communication & 27 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Consumption & 24 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Health & 21 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Information & 36 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Management & 30 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Mobility & 16 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Service & 19 & -- & -- & -- & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{Failure counts and rates (\%) by workflow. Consumption is the weakest workflow for CoAct, LocalLSTC, and HISA. Communication is weakest for Agent S3. HISA is evaluated without pattern memory.}
+\caption{Current workflow denominators; failure counts and rates await version-matched execution results.}
 \label{tab:workflow-failure-rates}
 \end{table*}
 
@@ -1188,7 +1119,7 @@ Consumption combines candidate comparison, exact product/variant selection, cart
 
 \subsection{Exploratory Analysis and Protocol Freeze}
 
-We selected an initial stratified random sample of [TODO] tasks from the 198-task benchmark, using [TODO] as the sampling strata and [TODO] as the allocation rule. The same tasks were examined across Agent S3, CoAct, LocalLSTC, and HISA under the [TODO]-step budget, yielding [TODO] candidate trajectories. Eligibility and missing-trace handling followed [TODO]. Reviewers inspected task instructions, documented accessibility requirements, execution histories, evaluator outcomes, and observable terminal states. They identified points at which required evidence was lost, transferred incorrectly, or written into an unusable artifact, and cases in which required support settings or previously satisfied conditions were not preserved. These observations informed the design of LocalLSTC2, including its persistent fact map, preservation constraints, and condition-level verification.
+We selected an initial stratified random sample of [TODO] tasks from the benchmark version [TODO], using [TODO] as the sampling strata and [TODO] as the allocation rule. The same tasks were examined across Agent S3, CoAct, LocalLSTC, and HISA under the [TODO]-step budget, yielding [TODO] candidate trajectories. Eligibility and missing-trace handling followed [TODO]. Reviewers inspected task instructions, documented accessibility requirements, execution histories, evaluator outcomes, and observable terminal states. They identified points at which required evidence was lost, transferred incorrectly, or written into an unusable artifact, and cases in which required support settings or previously satisfied conditions were not preserved. These observations informed the design of LocalLSTC2, including its persistent fact map, preservation constraints, and condition-level verification.
 
 The LocalLSTC2 design was fixed on [TODO]. The failure taxonomy, inclusion and exclusion rules, annotation prompt, and output schema were fixed on [TODO], before full-benchmark AI annotation. The exploratory trajectories supplied design evidence and were not treated as an independent validation sample. The frozen annotation protocol specified [TODO] as its unit of analysis, [TODO] as the eligible population, and [TODO] as the permitted number of labels per unit. Technical changes to annotation execution, if any, were documented in [TODO] without changing the category definitions.
 
@@ -1196,7 +1127,7 @@ The LocalLSTC2 design was fixed on [TODO]. The failure taxonomy, inclusion and e
 
 A failure was considered accessibility-related when trajectory evidence linked an execution breakdown to the task's documented access requirement or the information, artifact, or interface state needed for user continuation. Task failure alone did not establish an accessibility-related mechanism. The executable $T$, $H$, and $F$ outcomes were retained as separate measures. The working taxonomy distinguishes evidence acquisition or representation loss, cross-application evidence transfer failure, persistent artifact or factual integrity failure, accessibility-setting or support-state failure, and terminal verification or preservation failure. The first category concerns missing or distorted source evidence. The second concerns information that was obtained but not carried accurately to a later operation. The third concerns incorrect or incomplete persistent records intended for user inspection. The fourth concerns absent or unstable assistive settings or continuation states. The fifth concerns unsupported completion judgments or regressions after a requirement was satisfied. These definitions remain provisional until the exploratory review is complete. The final category boundaries and handling of ambiguous or unclassifiable cases are [TODO].
 
-After protocol freeze, [TODO] candidate trajectories from all 198 tasks and four baselines were screened, leaving [TODO] eligible units for annotation. The AI annotator was [TODO], with model version [TODO], prompt [TODO], decoding configuration [TODO], and repeat-annotation policy [TODO]. Each label was accompanied by [TODO] supporting evidence, and insufficiently observed cases were handled using [TODO]. For category $k$, prevalence was computed as $p_k=n_k/N$, where $n_k$ is the number of eligible units receiving that label and $N$ is the corresponding eligible-unit denominator. For baseline-specific rates, $N$ refers to eligible units from that baseline. The handling of multiple labels, environmental failures, and evaluator defects was [TODO]. Uncertainty was estimated using [TODO], with task-level dependence accounted for by [TODO]. Table~\ref{tab:accessibility-failure-prevalence} reports the resulting rates.
+After protocol freeze and current-version execution, [TODO] candidate trajectories from all 173 tasks and four baselines were screened, leaving [TODO] eligible units for annotation. The AI annotator was [TODO], with model version [TODO], prompt [TODO], decoding configuration [TODO], and repeat-annotation policy [TODO]. Each label was accompanied by [TODO] supporting evidence, and insufficiently observed cases were handled using [TODO]. For category $k$, prevalence was computed as $p_k=n_k/N$, where $n_k$ is the number of eligible units receiving that label and $N$ is the corresponding eligible-unit denominator. For baseline-specific rates, $N$ refers to eligible units from that baseline. The handling of multiple labels, environmental failures, and evaluator defects was [TODO]. Uncertainty was estimated using [TODO], with task-level dependence accounted for by [TODO]. Table~\ref{tab:accessibility-failure-prevalence} reports the resulting rates.
 
 \subsection{Independent Human Validation}
 
@@ -1220,7 +1151,7 @@ The observation limitation is specific to the evaluated interface and its observ
 \subsection{Complex-PDF case: layout-aware visual verification}
 \label{app:polisher_pdf_case}
 
-Task \nolinkurl{consumption-cheapest_polisher} illustrates a mismatch between linear text extraction and the spatial evidence required for document interpretation. The source is a 57-page, untagged Harbor Freight catalogue whose dense product blocks interleave item names, identifiers, sale prices, comparison prices, and promotional text. Although the embedded text layer supports keyword retrieval, its reading order does not preserve the two-dimensional grouping of product names and prices. The released instruction specifies the required artifact and accessible input state as follows.
+Task \nolinkurl{consumption-cheapest_polisher} illustrates a mismatch between linear text extraction and the spatial evidence required for document interpretation. The source is a 57-page, untagged Harbor Freight catalogue whose dense product blocks interleave item names, identifiers, sale prices, comparison prices, and promotional text. Although the embedded text layer supports keyword retrieval, its reading order does not preserve the two-dimensional grouping of product names and prices. The historical run used the following explicit instruction; the current goal-driven version must be evaluated separately.
 
 \begin{quote}
 \small

@@ -633,4 +633,5 @@ $environmentManifestPath = "C:\winarena-environment.txt"
 & $pythonExecutablePath -m pip freeze | Add-Content -Path $environmentManifestPath -Encoding ASCII
 
 Start-Sleep -Seconds 10
+& (Join-Path $PSScriptRoot "disable-browser-updates.ps1")
 Start-ScheduledTask -TaskName $onLogonTaskName

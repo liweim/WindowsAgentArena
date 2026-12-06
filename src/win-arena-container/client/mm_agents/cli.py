@@ -29,6 +29,24 @@ def _parse_bool(value: str) -> bool:
     raise argparse.ArgumentTypeError("expected a boolean value")
 
 
+def _add_implicit_instruction_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--implicit",
+        action="store_true",
+        help="Use each task's implicit_instruction instead of instruction.",
+    )
+
+
+def _add_no_need_instruction_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--no-need",
+        "--no_need",
+        dest="no_need",
+        action="store_true",
+        help="Use each task's no_need_instruction instead of instruction.",
+    )
+
+
 def _extract_agent_name(argv: List[str]) -> str:
     """Select a method without interpreting or validating any other token."""
     selected = "navi"
@@ -55,6 +73,11 @@ def _extract_agent_name(argv: List[str]) -> str:
 
 
 def _add_common_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--explicit",
+        action="store_true",
+        help="Use each task's explicit_instruction and explicit_evaluator.",
+    )
     # Environment
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--action_space", "--action-space", default="pyautogui")
@@ -85,12 +108,6 @@ def _add_common_options(parser: argparse.ArgumentParser) -> None:
         type=int,
         default=3,
     )
-    parser.add_argument(
-        "--test_config_base_dir",
-        "--test-config-base-dir",
-        default="evaluation_examples_windows",
-    )
-
     # Shared model sampling settings.  Individual methods decide which ones
     # they use, but the container launcher supplies them for every method.
     parser.add_argument("--model", default="gpt-4-vision-preview")
@@ -152,6 +169,8 @@ def _add_standalone_environment_options(
 
 def _add_gta1_options(parser: argparse.ArgumentParser) -> None:
     _add_standalone_environment_options(parser)
+    _add_implicit_instruction_option(parser)
+    _add_no_need_instruction_option(parser)
     parser.add_argument("--client_password", "--client-password", default="password")
     parser.add_argument(
         "--thinking_token_budget", "--thinking-token-budget", type=int, default=None
@@ -216,6 +235,8 @@ def _add_navi_options(parser: argparse.ArgumentParser) -> None:
 
 def _add_agents3_options(parser: argparse.ArgumentParser) -> None:
     _add_standalone_environment_options(parser, provider=True)
+    _add_implicit_instruction_option(parser)
+    _add_no_need_instruction_option(parser)
     parser.add_argument("--ground_model", "--ground-model", required=True)
     parser.add_argument(
         "--thinking_token_budget", "--thinking-token-budget", type=int, default=None
@@ -281,6 +302,8 @@ def _add_locallstc_options(
 ) -> None:
     _add_standalone_environment_options(parser, provider=True)
     _add_planner_options(parser, include_wo_roi=include_wo_roi)
+    _add_implicit_instruction_option(parser)
+    _add_no_need_instruction_option(parser)
     parser.add_argument(
         "--guest_platform",
         "--guest-platform",
@@ -379,6 +402,7 @@ def _add_locallstc2_options(parser: argparse.ArgumentParser) -> None:
         "wo_jev_memory",
         "wo_jev_api",
         "wo_subtask",
+        "outcome_complete_criteria",
     ):
         parser.add_argument(
             "--{}".format(option),
@@ -390,6 +414,8 @@ def _add_locallstc2_options(parser: argparse.ArgumentParser) -> None:
 def _add_hisa_options(parser: argparse.ArgumentParser) -> None:
     _add_standalone_environment_options(parser, provider=True)
     _add_planner_options(parser)
+    _add_implicit_instruction_option(parser)
+    _add_no_need_instruction_option(parser)
     parser.add_argument("--vm_ram", "--vm-ram", default="4G")
     parser.add_argument("--wo_pattern", "--wo-pattern", action="store_true")
     parser.add_argument("--pattern_dir", "--pattern-dir", default="./qdrant_storage")
@@ -429,6 +455,8 @@ def _add_hisa_options(parser: argparse.ArgumentParser) -> None:
 
 def _add_coact_options(parser: argparse.ArgumentParser) -> None:
     _add_standalone_environment_options(parser)
+    _add_implicit_instruction_option(parser)
+    _add_no_need_instruction_option(parser)
     parser.add_argument("--client_password", "--client-password", default="password")
     parser.add_argument(
         "--thinking_token_budget", "--thinking-token-budget", type=int, default=None
@@ -681,6 +709,8 @@ def parse_agent_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 
     # This is the first point at which values are interpreted or validated.
     args = parser.parse_args(raw_argv)
+    if args.explicit and (getattr(args, "implicit", False) or getattr(args, "no_need", False)):
+        parser.error("--explicit cannot be combined with --implicit or --no-need")
     args.agent_name = normalize_agent_name(args.agent_name)
     if args.agent_name != selected:
         parser.error("agent selection changed while parsing")

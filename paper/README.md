@@ -122,60 +122,55 @@ Each released task stores three accessibility annotation layers directly in JSON
 
 #### Broad user subgroups
 
-| User group | Subgroup ID | Broad subgroup | Need IDs that map here |
+The current 173-task release uses the 14 canonical needs and nine subgroups below. Legacy IDs are not accepted in released task metadata.
+
+| User group | Subgroup ID | Broad subgroup | Eligible need IDs |
 | --- | --- | --- | --- |
-| visual | `V-S1` | Blindness | `V1`, `V5`, `V6` |
-| visual | `V-S2` | Low vision / visual perception difficulty | `V2`, `V3`, `V4`, `V5`, `V6` |
-| hearing | `H-S1` | Deaf or hard of hearing | `H1`, `H2`, `H3`, `H4`, `H5` |
-| motor | `M-S1` | Keyboard input difficulty | `M1`, `M2` |
-| motor | `M-S2` | Pointer / fine-motor control difficulty | `M4`, `M5`, `M6`, `M7` |
-| motor | `M-S3` | Involuntary input / timing difficulty | `M3`, `M7` |
-| cognitive | `C-S1` | Attention / readability / simplification difficulty | `C1` |
-| cognitive | `C-S2` | Memory / persistent-information support | `C2` |
+| visual | `V-S1` | Blindness / non-visual access | `V1`, `V3` |
+| visual | `V-S2` | Low vision / adaptable visual presentation | `V2`, `V3` |
+| hearing | `H-S1` | Deaf or hard of hearing / auditory access limitations | `H1`, `H2`, `H3`, `H4` |
+| motor | `M-S1` | Keyboard input difficulty | `M1`, `M2`, `M3` |
+| motor | `M-S2` | Pointer / fine-motor control difficulty | `M3`, `M4` |
+| motor | `M-S3` | Input control / timing difficulty | `M2` |
+| cognitive | `C-S1` | Attention / comprehension and simplification support | `C1`, `C2` |
+| cognitive | `C-S2` | Memory / persistent-information support | `C3` |
 | cognitive | `C-S3` | Time / prospective-memory support | `C3` |
 
-During benchmark curation, a task receives the union of subgroup IDs associated with its `need_ids`. Therefore a task may have multiple subgroup labels when the broad populations genuinely overlap. For example, a motor task with `need_ids: ["M7"]` maps to both `M-S2` and `M-S3`. Cognitive tasks use a deliberately narrower three-need taxonomy aligned to attention/readability, memory externalization, and prospective-memory/time support. Hearing currently uses a single broad subgroup (`H-S1`) because the benchmark tasks do not support a reliable Deaf-versus-hard-of-hearing split.
+Choose subgroups from the task-specific requirement, not the union of all eligible candidates. For example, Sticky Keys supports sequential keyboard actions (M-S1), while Filter Keys also addresses unintended input timing (M-S3). C3 notes and completion records use C-S2; prospective reminders and timers use C-S3.
 
 #### Visual
 
-| ID | Documented user need | Definition | Evidence |
+| ID | Documented user need | Definition | ISO need ID |
 | --- | --- | --- | --- |
-| `V1` | Non-visual access to digital text and interface content | Use screen readers or equivalent non-visual representations to read, navigate, and act on digital text, controls, documents, and web content. | WebAIM Screen Reader Survey #10; W3C Visual Disabilities |
-| `V2` | Magnification and text enlargement | Enlarge text, controls, or the screen through zoom, text sizing, or magnification so content is perceivable and usable. | WebAIM Low Vision Survey #2; WCAG 1.4.4 Resize Text |
-| `V3` | Contrast and display-palette customization | Adjust contrast, foreground/background presentation, inversion, or display palette to improve visual readability. | WebAIM Low Vision Survey #2; W3C Visual Disabilities; Microsoft color/contrast docs |
-| `V4` | Color-vision differentiation support | Use color filters or non-color cues when color differences are difficult or impossible to distinguish. | WCAG 1.4.1 Use of Color; Microsoft color-filter docs |
-| `V5` | Access to non-text visual information | Obtain equivalent information from images, maps, charts, infographics, scans, labels, and other visual-only or poorly described content. | WebAIM Screen Reader Survey #10; WCAG 1.1.1 Non-text Content |
-| `V6` | Accessible CAPTCHA and verification | Complete verification without depending on inaccessible visual perception, using an alternative modality or accessible verification path. | WebAIM Screen Reader Survey #10; WCAG 1.1.1 Non-text Content |
+| `V1` | Visual information in other modalities | Visual information can be made available through another sensory modality. | `5-1-2` |
+| `V2` | Adaptable visual presentation | Visual presentation characteristics can be adapted to individual perceptual needs. | `5-2-1` |
+| `V3` | Text alternatives for non-text information | Non-text information can be understood using a textual alternative. | `6-2-4` |
 
 #### Hearing
 
-| ID | Documented user need | Definition | Evidence |
+| ID | Documented user need | Definition | ISO need ID |
 | --- | --- | --- | --- |
-| `H1` | Speech-to-text access through captions or transcripts | Access spoken and relevant non-speech audio information through captions, live captions, or transcripts. | W3C media accessibility guidance; ACMA captioning research; AFB caption survey analysis |
-| `H2` | Caption readability and language customization | Configure caption language and visual presentation so caption text is readable and appropriate for the media. | Microsoft hearing-access docs; ACMA captioning research |
-| `H3` | Visual and persistent alternatives to auditory notifications | Receive alerts visually rather than by sound alone and keep visual notifications available long enough to notice and read. | Microsoft hearing-access docs |
-| `H4` | Single-channel access to stereo audio | Combine stereo channels so information is not missed when a user hears through one channel or one headphone. | Microsoft hearing-access docs |
-| `H5` | Verification without relying on hearing | Complete verification when the challenge depends on auditory perception, using a non-auditory alternative or accessible verification path. | WCAG 1.1.1 Non-text Content |
+| `H1` | Audio information in other modalities | Audio information can be made available through other sensory modalities. | `5-1-4` |
+| `H2` | Manageable textual presentation | Text presentation characteristics can be adapted to individual reading needs. | `5-2-2` |
+| `H3` | Perceivable important alerts | Important information can attract attention through a suitable sensory modality. | `5-6` |
+| `H4` | Adaptable auditory presentation | Audio presentation characteristics can be adapted to an individual listening need. | `5-2-5` |
 
 #### Motor
 
-| ID | Documented user need | Definition | Evidence |
+| ID | Documented user need | Definition | ISO need ID |
 | --- | --- | --- | --- |
-| `M1` | Alternative text entry without a physical keyboard | Enter text through an on-screen keyboard or other alternative input when physical keyboard use is difficult. | WebAIM Motor Disability Survey; Microsoft mobility docs |
-| `M2` | Sequential modifier-key input | Use multi-key commands one key at a time instead of holding multiple keys simultaneously. | Microsoft mobility docs / Sticky Keys |
-| `M3` | Keystroke filtering and sensitivity control | Reduce accidental repeated or brief key presses by adjusting keyboard sensitivity/filtering. | Microsoft mobility docs / Filter Keys |
-| `M4` | Alternative pointer control | Use keyboard, speech, or other alternative pointer-control support when conventional mouse use is difficult. | Microsoft mobility docs; WebAIM Motor Disability Survey |
-| `M5` | Reduced press-hold and dragging demand | Avoid or reduce sustained press-hold-drag-release movements that require dexterity or sustained pointer control. | WCAG 2.5.7 Dragging Movements |
-| `M6` | Mouse-button and handedness customization | Configure the primary mouse button or equivalent pointer settings to match reach, strength, dexterity, or unilateral motor needs. | Microsoft mobility docs |
-| `M7` | Reduced pointer precision, repetition, and timing demand | Avoid or delegate repeated precise target acquisition, tightly timed pointer actions, or fine motor control. | WebAIM Motor Disability Survey; WCAG 2.5.7 |
+| `M1` | Alternative input modalities | People can use alternative sensory or interaction modalities to provide input. | `7-1-1` |
+| `M2` | Non-simultaneous and self-paced action | Input can be performed without requiring simultaneous actions. | `7-4-3` |
+| `M3` | Alternative interaction methods | Functionality can be operated by an individually suitable interaction method. | `7-3` |
+| `M4` | Reduced motor effort and demanding movements | Physical and tactile input demands can be adjusted to manageable force and movement. | `7-2-1` |
 
 #### Cognitive
 
-| ID | Documented user need | Definition | Evidence |
+| ID | Documented user need | Definition | ISO need ID |
 | --- | --- | --- | --- |
-| `C1` | Focus, readability, and simplification | Reduce distraction, visual/cognitive clutter, or reading load so attention, language processing, and comprehension are easier to sustain. | W3C Cognitive Accessibility; COGA Support Simplification |
-| `C2` | Memory externalization and persistent information support | Reduce reliance on working memory or short-term retention by creating or using notes, checklists, persistent cues, and other durable external representations. | COGA memory/calculation pattern |
-| `C3` | Time and prospective-memory support | Use reminders, calendars, timers, notification persistence, and other time-based cues to manage appointments, deadlines, intervals, and future actions. | COGA Provide Reminders |
+| `C1` | Reduced distraction | Distracting stimuli that interfere with attention can be avoided or reduced. | `5-4-2` |
+| `C2` | Reduced cognitive demands | Information can be presented with a manageable cognitive burden. | `6-3-2` |
+| `C3` | Memory and recall support | People can receive support for remembering or recalling information. | `6-3-4` |
 
 #### Evidence source registry
 
@@ -213,13 +208,13 @@ Each released task JSON carries these accessibility fields immediately before `c
 
 - `user_group`: exactly one of `visual`, `hearing`, `motor`, or `cognitive`; it must match the task directory.
 - `subgroup_ids`: one or more IDs from `paper/documented_user_subgroup_taxonomy.json`. Multiple IDs are expected when a task serves overlapping subgroups.
-- `need_ids`: one or more IDs from `paper/documented_user_need_taxonomy.json` (for example, `C2`, `M4`, `V6`). `[]` may be used only during drafting to flag an unresolved mapping; a released task must have at least one defensible need ID.
+- `need_ids`: one or more IDs from `paper/documented_user_need_taxonomy.json` (for example, `C2`, `M4`, `V3`). `[]` may be used only during drafting to flag an unresolved mapping; a released task must have at least one defensible need ID.
 
 `subgroup_ids` should be assigned consistently during curation using the `need_id_to_subgroup_ids` table in the subgroup taxonomy file. This mapping can be applied by a validation script, but it is not a runtime derivation step. The purpose is to keep broad subgroup analysis reproducible while `need_ids` retain the more precise accessibility construct.
 
 The mapping question for `need_ids` remains: **Which documented accessibility barrier or support need does this task instantiate for its user group?** The exact task topic does not need to appear in the evidence source. Do not force a mapping merely to pass the schema: an unresolved task should be revised or withheld from release. Naturalness and task–need fit should still be reviewed during curation, but those judgments belong in review notes/checklists rather than released task metadata.
 
-For CAPTCHA tasks, inspect the actual challenge rather than inferring the barrier from the word “CAPTCHA.” An audio-only challenge can directly instantiate `H5`; a visual CAPTCHA can instantiate `V6`; sustained press/hold or dragging can instantiate `M5`; and `M4` should be used only when the task establishes or preserves an alternative pointer-control support rather than merely asking the agent to perform an otherwise ordinary click.
+The current release excludes standalone CAPTCHA and accessibility-configuration tasks. Annotate the support required by the current instruction and terminal contract rather than inferring a need solely from the source modality.
 
 Do not use survey percentages as population prevalence unless the survey design supports that inference. In particular, WebAIM explicitly describes Screen Reader Survey #10 as uncontrolled, and its Motor Disability Survey has a small convenience sample. These sources are used here to establish the existence and character of needs, not population-level rates.
 

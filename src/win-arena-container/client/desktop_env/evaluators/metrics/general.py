@@ -175,6 +175,7 @@ def check_text_points(result: str, rules: Dict[str, Any]) -> float:
     ignore_case = rules.get("ignore_case", True)
     ordered = rules.get("ordered", False)
     line_based = rules.get("line_based", False)
+    segment_delimiters = set(rules.get("segment_delimiters", []))
 
     month_numbers = {
         "jan": 1, "january": 1, "feb": 2, "february": 2,
@@ -334,6 +335,57 @@ def check_text_points(result: str, rules: Dict[str, Any]) -> float:
             return None
         return min(x[0] for x in spans), max(x[1] for x in spans)
 
+    if segment_delimiters:
+        raw = str(result)
+        if "newline" in segment_delimiters:
+            raw = re.sub(r"[\r\n]+", "\n", raw)
+        if "semicolon" in segment_delimiters:
+            raw = re.sub(r"\s*;\s*", "\n", raw)
+        if "arrow" in segment_delimiters:
+            raw = re.sub(r"\s*(?:->|=>|→|⇒|➜|➔)\s*", "\n", raw)
+        if "sentence" in segment_delimiters:
+            # Split ordinary complete sentences without breaking decimals or
+            # common short abbreviations such as "p.m." and "St.".
+            abbreviations = {
+                "a.m.", "p.m.", "am.", "pm.", "mr.", "mrs.", "ms.",
+                "dr.", "st.", "ave.", "rd.", "no.", "e.g.", "i.e.",
+            }
+            pieces = []
+            start = 0
+            for match in re.finditer(r"[.!?]+(?=\s+|$)", raw):
+                token_match = re.search(r"(?:\S+)$", raw[start:match.end()])
+                token = token_match.group(0).casefold() if token_match else ""
+                if token in abbreviations or re.fullmatch(r"[a-z]\.", token):
+                    continue
+                pieces.append(raw[start:match.end()])
+                start = match.end()
+            pieces.append(raw[start:])
+            raw = "\n".join(pieces)
+
+        segments = [
+            normalize_point_text(part)
+            for part in raw.splitlines()
+            if normalize_point_text(part)
+        ]
+        matched = 0
+        next_segment = 0
+        used = set()
+        for point in points:
+            candidates = range(next_segment, len(segments)) if ordered else range(len(segments))
+            found = None
+            for idx in candidates:
+                if idx in used:
+                    continue
+                if requirement_span(segments[idx], point) is not None:
+                    found = idx
+                    break
+            if found is not None:
+                matched += 1
+                used.add(found)
+                if ordered:
+                    next_segment = found + 1
+        return 1. if matched == len(points) else 0.
+
     if line_based:
         lines = [
             normalize_point_text(line)
@@ -369,6 +421,232 @@ def check_text_points(result: str, rules: Dict[str, Any]) -> float:
             if ordered:
                 previous_end = span[1]
     return 1. if matched == len(points) else 0.
+
+
+def _decode_text_payload(result: Any) -> Union[str, None]:
+    """Decode command output without losing Windows UTF-16 text."""
+    if result is None:
+        return None
+    if isinstance(result, str):
+        return result
+    if isinstance(result, bytes):
+        encodings = ("utf-8-sig", "utf-16", "utf-16-le", "utf-16-be")
+        for encoding in encodings:
+            try:
+                return result.decode(encoding)
+            except (UnicodeDecodeError, UnicodeError):
+                continue
+        return result.decode("utf-8", errors="replace")
+    return str(result)
+
+
+def _scoped_text_segments(text: str, delimiters: set[str]) -> List[tuple[str, int]]:
+    """Split semantic fields while preserving ordinary punctuation such as decimals."""
+    raw = text.replace("\r\n", "\n").replace("\r", "\n")
+    if "semicolon" in delimiters:
+        raw = re.sub(r"\s*;\s*", "\ue000", raw)
+    if "arrow" in delimiters:
+        raw = re.sub(r"\s*(?:->|=>|→|⇒|➜|➔)\s*", "\ue000", raw)
+    if "newline" not in delimiters:
+        raw = raw.replace("\n", " ")
+    segments: List[tuple[str, int]] = []
+    for group, hard_segment in enumerate(raw.splitlines()):
+        hard_segment = hard_segment.replace("\ue000", "\n")
+        if "sentence" in delimiters:
+            # A period is a boundary only when it looks like sentence
+            # punctuation; decimals, initials and common abbreviations remain.
+            hard_segment = re.sub(
+                r"(?<!\bMr)(?<!\bMs)(?<!\bDr)(?<!\bSt)(?<=[.!?])\s+(?=[A-Z0-9])",
+                "\n",
+                hard_segment,
+            )
+        segments.extend(
+            (part.strip(), group)
+            for part in hard_segment.splitlines()
+            if part.strip()
+        )
+    return segments
+
+
+def check_scoped_text_points(result: Any, rules: Dict[str, Any]) -> float:
+    """Score facts in one explicitly selected text payload.
+
+    Unlike the persistent-artifact metric, this adapter never searches for or
+    combines other files.  Compound facts must occur in one semantic segment,
+    or in two adjacent sentences (for a warning followed by its consequence).
+    Ordered route rules retain natural from/to prose and arrow/list layouts.
+    """
+    text = _decode_text_payload(result)
+    if text is None or not text.strip():
+        return 0.
+
+    points = rules.get("points", [])
+    if not points:
+        return 0.
+
+    if rules.get("decision_path") == "domestic_flight_with_valid_passport":
+        return _check_domestic_flight_passport_path(text, rules)
+
+    if rules.get("ordered", False):
+        ordered_rules = dict(rules)
+        ordered_rules.pop("segment_delimiters", None)
+        ordered_rules["ordered"] = True
+        if check_text_points(text, ordered_rules) == 1.0:
+            return 1.
+        # The CTA rule is logically origin -> line -> transfer -> line ->
+        # destination, while idiomatic English places the line before its
+        # origin ("Take the Blue Line from O'Hare ...").  Accept only that
+        # equivalent from/to construction; reversed lines or endpoints fail.
+        route_text = normalize_text(text).casefold()
+        if rules.get("route_transfer_scored_by_task", False) and re.search(
+            r"\bblue line\b.{0,80}\bfrom\s+o['’]?hare\b"
+            r".{0,160}\borange line\b.{0,80}\bto\s+midway\b",
+            route_text,
+        ):
+            return 1.
+        if len(points) == 5 and re.search(
+            r"\bblue line\b.{0,80}\bfrom\s+o['’]?hare\b.{0,80}\bto\s+clark\s*/?\s*lake\b"
+            r".{0,120}\borange line\b.{0,80}\bto\s+midway\b",
+            route_text,
+        ):
+            return 1.
+        return 0.
+
+    delimiters = set(rules.get("segment_delimiters", []))
+    if not delimiters:
+        return check_text_points(text, rules)
+
+    segments = _scoped_text_segments(text, delimiters)
+    if not segments:
+        return 0.
+
+    base_rules = {
+        "ignore_case": rules.get("ignore_case", True),
+    }
+    for point in points:
+        point_rules = dict(base_rules, points=[point])
+        matched = False
+        for index, (segment, group) in enumerate(segments):
+            # Two adjacent sentences support a warning and its immediately
+            # following consequence without allowing unrelated distant fields
+            # to satisfy one compound fact.
+            candidates = [segment]
+            if index + 1 < len(segments) and segments[index + 1][1] == group:
+                candidates.append(segment + " " + segments[index + 1][0])
+            if any(check_text_points(candidate, point_rules) == 1.0 for candidate in candidates):
+                matched = True
+                break
+        if not matched:
+            return 0.
+    return 1.
+
+
+def _check_domestic_flight_passport_path(text: str, rules: Dict[str, Any]) -> float:
+    """Require two explicit REAL ID decisions plus the conclusion.
+
+    The fixture seeds a scenario sentence containing ``domestic flight`` and
+    ``has a valid passport``.  That sentence supplies context, not the two
+    accessible decision steps requested from the agent, so it is excluded.
+    The opt-in remains deliberately narrow and leaves every other scoped-text
+    task on the generic matcher.
+    """
+    delimiters = set(rules.get("segment_delimiters", []))
+    segments = _scoped_text_segments(text, delimiters)
+    normalized = [
+        (segment, group, normalize_text(segment, ignore_case=True).casefold())
+        for segment, group in segments
+    ]
+    authored = [
+        (segment, group, value)
+        for segment, group, value in normalized
+        if not (
+            "traveler plans a domestic flight" in value
+            and "has a valid passport" in value
+        )
+    ]
+    candidates = []
+    for index, (segment, group, value) in enumerate(authored):
+        candidates.append((index, value))
+        # Natural question/answer prose is commonly split at ``?``.  Treat an
+        # immediately adjacent answer in the same original line as one step.
+        if index + 1 < len(authored) and authored[index + 1][1] == group:
+            candidates.append((index, value + " " + authored[index + 1][2]))
+
+    flight_pattern = re.compile(
+        r"(?:domestic\s+(?:(?:u\.?s\.?|united\s+states)\s+)?(?:flight|air\s+travel)"
+        r"|air\s+travel|travel\s+by\s+airplane)"
+    )
+    affirmative_pattern = re.compile(r"\b(?:yes|plans?|will\s+fly)\b")
+    federal_id_pattern = re.compile(
+        r"federally\s+(?:approved\s+(?:id|document)|accepted\s+identification)"
+        r"|approved\s+federal\s+id|tsa[- ](?:accepted|approved)\s+id"
+    )
+    possession_pattern = re.compile(r"\b(?:yes|has|already)\b")
+    passport_pattern = re.compile(r"\bvalid\s+(?:(?:u\.?s\.?|united\s+states)\s+)?passport\b")
+    negative_step_pattern = re.compile(r"\b(?:no|not|doesn['’]?t|won['’]?t)\b")
+    conclusion_pattern = re.compile(
+        r"\b(?:no\s+real\s+id\s+needed|(?:do|does)\s+not\s+need\s+a\s+real\s+id|real\s+id\s+is\s+not\s+needed)\b"
+    )
+
+    flight_step = None
+    id_step = None
+    conclusion = None
+    for index, value in candidates:
+        if (
+            flight_step is None
+            and flight_pattern.search(value)
+            and affirmative_pattern.search(value)
+            and not negative_step_pattern.search(value)
+        ):
+            flight_step = index
+        if (
+            id_step is None
+            and passport_pattern.search(value)
+            and possession_pattern.search(value)
+            and not negative_step_pattern.search(value)
+        ):
+            id_step = index
+        if (
+            conclusion is None
+            and "decision" in value
+            and conclusion_pattern.search(value)
+            and (passport_pattern.search(value) or federal_id_pattern.search(value))
+        ):
+            conclusion = index
+
+    if not rules.get("require_conclusion", True):
+        return float(
+            flight_step is not None and id_step is not None
+            and flight_step != id_step
+        )
+
+    # Distinct segments prevent a single embellished Decision line from
+    # masquerading as both decision steps and the task conclusion.
+    return 1. if (
+        flight_step is not None
+        and id_step is not None
+        and conclusion is not None
+        and len({flight_step, id_step, conclusion}) == 3
+    ) else 0.
+
+
+def check_persistent_text_points(result: Any, rules: Dict[str, Any]) -> float:
+    """Accept one complete saved note or file, never a concatenation of notes."""
+    if isinstance(result, list):
+        return max((check_text_points(note.get("content", ""), rules)
+                    for note in result if isinstance(note, dict)), default=0.0)
+    if not isinstance(result, dict):
+        return check_text_points(result, rules)
+
+    if check_persistent_text_points(result.get("sticky_notes", []), rules) == 1.0:
+        return 1.0
+
+    for artifact in result.get("artifacts", []) or []:
+        if not isinstance(artifact, dict) or not artifact.get("name"):
+            continue
+        if check_text_points(artifact.get("content", ""), rules) == 1.0:
+            return 1.0
+    return 0.0
 
 
 def is_in_list(result, rules) -> float:
@@ -430,7 +708,8 @@ def check_ods_cell_values(result: str, rules: Dict[str, Any]) -> float:
 
     expected_cells = rules.get("cells", {})
     expected_formulas = rules.get("formulas", {})
-    if not expected_cells and not expected_formulas:
+    formula_regex = rules.get("formula_regex", {})
+    if not expected_cells and not expected_formulas and not formula_regex:
         return 0.
 
     sheet_name = rules.get("sheet")
@@ -450,7 +729,7 @@ def check_ods_cell_values(result: str, rules: Dict[str, Any]) -> float:
             value = value * 26 + ord(char) - ord("A") + 1
         return value
 
-    targets = set(expected_cells) | set(expected_formulas)
+    targets = set(expected_cells) | set(expected_formulas) | set(formula_regex)
     try:
         target_positions = {
             address: (int(re.search(r"[0-9]+$", address).group()), col_to_index(address))
@@ -561,6 +840,15 @@ def check_ods_cell_values(result: str, rules: Dict[str, Any]) -> float:
             return 0.
         has_formula = bool(actual[address].get("formula"))
         if has_formula != bool(should_have_formula):
+            return 0.
+
+    for address, patterns in formula_regex.items():
+        if address not in actual or not actual[address].get("formula"):
+            return 0.
+        if isinstance(patterns, str):
+            patterns = [patterns]
+        formula = str(actual[address]["formula"])
+        if not all(re.search(pattern, formula, re.IGNORECASE) for pattern in patterns):
             return 0.
 
     return 1.

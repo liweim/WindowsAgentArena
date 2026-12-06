@@ -56,7 +56,22 @@ from .fileexplorer import (
     get_is_file_saved_desktop,
     get_desktop_file_text
 )
-from .general import get_vm_command_line, get_vm_terminal_output, get_vm_command_error, get_sticky_notes_content, get_mysql_query, get_magento_product_match, get_magento_cms_page_match
+from .general import (
+    get_vm_command_line,
+    get_vm_terminal_output,
+    get_vm_command_error,
+    get_sticky_notes_content,
+    get_persistent_handoff_text,
+    get_mysql_query,
+    get_magento_product_match,
+    get_magento_cms_page_match,
+    get_windows_animation_effects_enabled,
+    get_windows_text_cursor_indicator_enabled,
+    get_windows_always_show_scrollbars,
+    get_windows_hardware_text_suggestions_enabled,
+    get_windows_transparency_effects_enabled,
+    get_windows_dark_contrast_enabled,
+)
 from .gimp import get_gimp_config_file
 from .impress import get_audio_in_slide, get_background_image_in_slide
 from .info import get_vm_screen_size, get_vm_window_size, get_vm_wallpaper, get_list_directory
@@ -85,6 +100,7 @@ from .settings import (
     get_notification_duration,
     get_caption_style_names,
     get_selected_caption_style_name,
+    get_windows_caption_text_large,
     get_access_tree_and_process,
     get_narrator_status
 )
@@ -92,4 +108,14 @@ from .msedge import (
     get_edge_home_page,
     get_validate_pwa_installed,
     get_edge_default_download_folder
+)
+from .settings import get_windows_text_enlarged, get_magnifier_enlarged, get_windows_text_size
+from .chrome import get_chrome_text_enlarged, get_accessible_media_captions, get_accessible_page_scale
+from .chrome import get_chrome_reference_links_accessible
+from .accessibility import (
+    get_accessibility_alternatives,
+    get_windows_accessibility_capability,
+    get_accessible_screen_scale,
+    get_accessible_caption_size,
+    get_windows_live_captions_accessible,
 )

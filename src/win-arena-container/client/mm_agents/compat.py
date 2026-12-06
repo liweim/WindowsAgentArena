@@ -253,6 +253,7 @@ def _run_locallstc(env, example, args, example_result_dir) -> Optional[float]:
             "wo_jev_memory": args.wo_jev_memory,
             "wo_jev_api": args.wo_jev_api,
             "wo_subtask": args.wo_subtask,
+            "outcome_complete_criteria": args.outcome_complete_criteria,
             "enable_thinking": args.enable_thinking,
             "preserve_thinking": args.preserve_thinking,
             "reasoning_effort": args.reasoning_effort,

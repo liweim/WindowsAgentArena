@@ -30,6 +30,7 @@ from mm_agents.locallstc2.prompt import (
     ANDROID_PLANNER_RESPONSE_FORMAT_PROMPT,
     ANDROID_STEP_ABSTRACTION_PROMPT,
     COMPLETION_CRITERIA_PROMPT,
+    COMPLETION_CRITERIA_OUTCOME_COMPLETE_PROMPT,
     CONTEXT_REFINEMENT_PROMPT,
     FINAL_VERIFICATION_PROMPT,
     FIX_RESPONSE_PROMPT,
@@ -151,6 +152,7 @@ class LocalLSTC:
         wo_jev_memory: bool = False,
         wo_jev_api: bool = False,
         wo_subtask: bool = False,
+        outcome_complete_criteria: bool = False,
         thinking_token_budget: Optional[int] = None,
         enable_thinking: bool = True,
         preserve_thinking: bool = True,
@@ -209,6 +211,7 @@ class LocalLSTC:
         self.wo_jev_memory = bool(wo_jev_memory)
         self.wo_jev_api = bool(wo_jev_api)
         self.wo_subtask = bool(wo_subtask)
+        self.outcome_complete_criteria = bool(outcome_complete_criteria)
         self.api_enabled = not self.wo_l2s
         self.enable_thinking = enable_thinking
         self.thinking_token_budget = thinking_token_budget
@@ -381,8 +384,13 @@ class LocalLSTC:
 
     def _generate_completion_criteria(self) -> Tuple[str, ...]:
         """Generate the task's immutable final verification goals once."""
+        criteria_prompt = (
+            COMPLETION_CRITERIA_OUTCOME_COMPLETE_PROMPT
+            if self.outcome_complete_criteria
+            else COMPLETION_CRITERIA_PROMPT
+        )
         messages = [
-            {"role": "system", "content": COMPLETION_CRITERIA_PROMPT},
+            {"role": "system", "content": criteria_prompt},
             {"role": "user", "content": self.task_instruction},
         ]
         last_error: Optional[Exception] = None
@@ -5280,6 +5288,7 @@ except subprocess.TimeoutExpired as e:
                 "wo_jev_memory": self.wo_jev_memory,
                 "wo_jev_api": self.wo_jev_api,
                 "wo_subtask": self.wo_subtask,
+                "outcome_complete_criteria": self.outcome_complete_criteria,
                 "jev_api_include_threshold": self._get_jev_api_include_threshold(),
                 "l2s_enabled": self._planner_subgoal_enabled(),
                 "s2l_enabled": self._s2l_enabled(),

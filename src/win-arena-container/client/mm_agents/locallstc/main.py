@@ -3187,6 +3187,9 @@ print(output)
         """
         # Convert screenshot bytes to PIL Image
         img = Image.open(io.BytesIO(screenshot))
+        screenshot_width, screenshot_height = img.size
+        self.current_screen_width = screenshot_width
+        self.current_screen_height = screenshot_height
 
         def call_grounder(target_desc: str):
             scale = self.visual_grounder_scale if self.visual_grounder_llm.model_name.startswith("gta1") else 1.0
@@ -3196,8 +3199,8 @@ print(output)
                     "target_description": target_desc,
                     "code_template": code,
                     "environment": self.guest_platform,
-                    "screen_width": self.screen_width,
-                    "screen_height": self.screen_height,
+                    "screen_width": screenshot_width,
+                    "screen_height": screenshot_height,
                     "scale": scale,
                     "screenshot": "<omitted image bytes>",
                 },
@@ -3206,8 +3209,8 @@ print(output)
                 target_desc,
                 img,
                 environment=self.guest_platform,
-                screen_width=self.screen_width,
-                screen_height=self.screen_height,
+                screen_width=screenshot_width,
+                screen_height=screenshot_height,
                 scale=scale
             )
             self._dump_prompt_entry(

@@ -69,7 +69,7 @@ class PythonController:
         """
         Gets a screenshot from the server. With the cursor.
         """
-        response = requests.get(self.http_server + "/screenshot")
+        response = requests.get(self.http_server + "/screenshot", timeout=(5, 30))
         if response.status_code == 200:
             return response.content
         else:

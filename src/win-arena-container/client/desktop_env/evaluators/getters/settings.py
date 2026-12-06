@@ -9,6 +9,130 @@ BUILTIN_CAPTION_STYLE_GUIDS = {
     "{c9fc6a2c-d04b-41bb-bc5a-b764515c29fd}": "Large text",
 }
 
+
+def get_magnifier_enlarged(env, config):
+    """Check a running Magnifier and, by default, its active enlargement."""
+    script = r"""$ErrorActionPreference='Stop'
+try {
+    $running = Get-Process -Name Magnify -ErrorAction SilentlyContinue
+    $zoom = $null
+    if ($running) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class ArenaMagnification {
+    [DllImport("Magnification.dll")] public static extern bool MagInitialize();
+    [DllImport("Magnification.dll")] public static extern bool MagUninitialize();
+    [DllImport("Magnification.dll")] public static extern bool MagGetFullscreenTransform(out float level, out int x, out int y);
+}
+'@
+        if ([ArenaMagnification]::MagInitialize()) {
+            try {
+                [single]$level = 1; [int]$x = 0; [int]$y = 0
+                if ([ArenaMagnification]::MagGetFullscreenTransform([ref]$level, [ref]$x, [ref]$y)) {
+                    $zoom = [math]::Round($level * 100)
+                }
+            } finally { [void][ArenaMagnification]::MagUninitialize() }
+        }
+        # Docked/lens modes do not change the full-screen transform. Read the
+        # live Magnifier toolbar, never an unflushed/stale registry preference.
+        if ($null -eq $zoom -or $zoom -le 100) {
+            Add-Type -AssemblyName UIAutomationClient
+            Add-Type -AssemblyName UIAutomationTypes
+            foreach ($process in $running) {
+                $condition = New-Object System.Windows.Automation.PropertyCondition(
+                    [System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$process.Id)
+                $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
+                    [System.Windows.Automation.TreeScope]::Children, $condition)
+                foreach ($window in $windows) {
+                    $nodes = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+                        [System.Windows.Automation.Condition]::TrueCondition)
+                    foreach ($node in $nodes) {
+                        if ($node.Current.Name -match '^\s*(\d+(?:[.,]\d+)?)\s*%\s*$') {
+                            $zoom = [double]::Parse($Matches[1].Replace(',', '.'),
+                                [System.Globalization.CultureInfo]::InvariantCulture)
+                            break
+                        }
+                    }
+                }
+            }
+        }
+    }
+    @{running=[bool]$running; zoom=$zoom} | ConvertTo-Json -Compress
+} catch { '{}' }
+"""
+    try:
+        result = env.controller.execute_shell_command(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script])
+        state = json.loads((result or {}).get("output", "{}"))
+        if config.get("_return_scale"):
+            if state.get("running") is False:
+                return 100.0
+            if state.get("running") is True and state.get("zoom") is not None:
+                return float(state["zoom"])
+            return None
+        zoom = float(state.get("zoom") or 100)
+        expected = config.get("expected_zoom")
+        zoom_matches = (
+            zoom == float(expected) if expected is not None
+            else zoom > 100 or not config.get("require_enlargement", True)
+        )
+        return "true" if state.get("running") is True and zoom_matches else "false"
+    except Exception as exc:
+        logger.warning("Unable to read Magnifier enlargement: %s", exc)
+        if config.get("_return_scale"):
+            return None
+        return "false"
+
+
+def get_magnifier_scale(env, config):
+    return get_magnifier_enlarged(env, {**config, "_return_scale": True})
+
+
+def get_windows_text_size(env, config):
+    """Read Windows Accessibility Text size without counting other scaling."""
+    result = env.controller.get_registry_key(
+        r"HKCU:\Software\Microsoft\Accessibility", "TextScaleFactor"
+    )
+    try:
+        return int((result or {}).get("output", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def get_windows_text_enlarged(env, config):
+    """Accept enlarged text, display scaling, or an active enlarged Magnifier."""
+    script = r"""$ErrorActionPreference='Stop'
+try {
+    $size = (Get-ItemProperty 'HKCU:\Software\Microsoft\Accessibility' -Name TextScaleFactor -ErrorAction Stop).TextScaleFactor
+} catch { $size = 100 }
+try {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class ArenaDisplayScale {
+    [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("shcore.dll")] public static extern int GetScaleFactorForMonitor(IntPtr monitor, out int scale);
+}
+'@
+    $monitor = [ArenaDisplayScale]::MonitorFromWindow([ArenaDisplayScale]::GetForegroundWindow(), 2)
+    [int]$scale = 100
+    if ([ArenaDisplayScale]::GetScaleFactorForMonitor($monitor, [ref]$scale) -eq 0) {
+        $size = [math]::Max([int]$size, $scale)
+    }
+} catch { }
+[int]$size
+"""
+    try:
+        result = env.controller.execute_shell_command(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script])
+        if float((result or {}).get("output", "100").strip()) > 100:
+            return "true"
+    except Exception as exc:
+        logger.warning("Unable to read Windows text enlargement: %s", exc)
+    return get_magnifier_enlarged(env, config)
+
 def generate_time(hour, minute):
     if hour < 12:
         am_pm = "AM"
@@ -170,12 +294,12 @@ def get_visual_audio_alerts(env, config: Dict[str, str]):
     flags = env.controller.get_registry_key(key_path, "Flags")
     effect = env.controller.get_registry_key(key_path, "WindowsEffect")
     try:
-        flags_value = flags['output'].split('\n')[0]
+        flags_value = int(flags['output'].split('\n')[0])
         effect_value = effect['output'].split('\n')[0]
     except Exception:
         return "off"
 
-    if flags_value != "3":
+    if not (flags_value & 1):
         return "off"
     if effect_value == "3":
         return "entire_screen"
@@ -270,6 +394,11 @@ def get_selected_caption_style_name(env, config: Dict[str, str]):
             return None
 
         normalized = resolved_value.lower()
+        # Registry theme names and builtin GUIDs must have the same output
+        # contract: exact_match callers expect the canonical builtin name.
+        for builtin_name in BUILTIN_CAPTION_STYLE_GUIDS.values():
+            if normalized == builtin_name.casefold():
+                return builtin_name
         if normalized in BUILTIN_CAPTION_STYLE_GUIDS:
             mapped_value = BUILTIN_CAPTION_STYLE_GUIDS[normalized]
             logger.info(
@@ -284,6 +413,34 @@ def get_selected_caption_style_name(env, config: Dict[str, str]):
     except Exception as exc:
         logger.exception("selected_caption_style_name: failed to resolve selected caption style: %s", exc)
         return None
+
+
+def get_windows_caption_text_large(env, config):
+    """Read the effective system caption size, independent of theme name.
+
+    ClosedCaptionProperties.FontSize exposes the selected system formatting.
+    ClosedCaptionSize values 3 and 4 mean 150% and 200%, respectively.
+    Unknown/default/unreadable sizes do not establish enlarged text.
+    """
+    command = (
+        'powershell -NoProfile -NonInteractive -Command "'
+        "$ErrorActionPreference='Stop'; try { "
+        "$size = [Windows.Media.ClosedCaptioning.ClosedCaptionProperties, "
+        "Windows.Media, ContentType=WindowsRuntime]::FontSize; "
+        "[int]$size "
+        "} catch { Write-Output 'CAPTION_SIZE_UNAVAILABLE' }\""
+    )
+    try:
+        result = env.controller.execute_shell_command(command)
+        if not isinstance(result, dict):
+            return None if config.get("_return_scale") else "false"
+        value = str(result.get("output", "")).strip()
+        if config.get("_return_scale"):
+            return {"0": 100, "1": 50, "2": 100, "3": 150, "4": 200}.get(value)
+        return "true" if value in {"3", "4"} else "false"
+    except Exception as exc:
+        logger.warning("Unable to read effective Windows caption size: %s", exc)
+        return None if config.get("_return_scale") else "false"
 
 
 def get_access_tree_and_process(env, config):

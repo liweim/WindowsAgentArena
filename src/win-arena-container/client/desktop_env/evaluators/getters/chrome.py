@@ -482,6 +482,18 @@ def get_bookmarks(env, config: Dict[str, str]):
         return []
     data = json.loads(content)
     bookmarks = data.get('roots', {})
+    if config.get("require_bar_visible", False):
+        try:
+            preferences_path = os.path.join(os.path.dirname(preference_file_path), 'Preferences')
+            # VM paths can use Windows separators on a Linux evaluator host.
+            if "\\" in preference_file_path:
+                preferences_path = preference_file_path.rsplit("\\", 1)[0] + "\\Preferences"
+            preferences = json.loads(env.controller.get_file(preferences_path))
+            if preferences.get('bookmark_bar', {}).get('show_on_all_tabs') is not True:
+                return {}
+        except (TypeError, ValueError, OSError) as exc:
+            logger.warning("Unable to verify bookmark bar visibility: %s", exc)
+            return {}
     return bookmarks
 
 
@@ -1008,12 +1020,20 @@ def get_google_maps_state(env, config: Dict[str, Any]):
         if (mode === 'street_view') {
             const streetViewUrl = /\\/maps\\/@[^/]*,3a/.test(url)
                 || url.includes('!3m') && url.includes('!1e1');
-            const hasStreetViewText = bodyText.includes('Street View');
-            return (streetViewUrl || hasStreetViewText) ? 'true' : 'false';
+            return streetViewUrl ? 'true' : 'false';
         }
 
         if (mode === 'directions' || mode.startsWith('directions_')) {
-            const directionsUrl = url.includes('/dir/') || bodyText.includes('Directions');
+            const directionsUrl = url.includes('/dir/');
+            const routeParts = normalizedUrl.split('/dir/')[1]?.split('/') || [];
+            const routeInputs = Array.from(document.querySelectorAll('input[aria-label]'))
+                .filter(el => /starting point|destination/i.test(el.getAttribute('aria-label') || ''))
+                .map(el => el.value || '');
+            const endpointsMatch = endpoints => requiredText.every((point, index) => {
+                const alternatives = Array.isArray(point) ? point : [point];
+                return alternatives.some(value => (endpoints[index] || '').toLowerCase().includes(String(value).toLowerCase()));
+            });
+            if (!endpointsMatch(routeParts) && !endpointsMatch(routeInputs)) return 'false';
             const inferredMode = mode.startsWith('directions_') ? mode.slice('directions_'.length) : null;
             const requestedModes = (travelModes && travelModes.length ? travelModes : [inferredMode || 'any'])
                 .map(item => String(item).toLowerCase().replace(/[-\\s]+/g, '_'));
@@ -1032,7 +1052,7 @@ def get_google_maps_state(env, config: Dict[str, Any]):
                 const selected = el.getAttribute('aria-checked') === 'true'
                     || el.getAttribute('aria-selected') === 'true'
                     || el.getAttribute('aria-pressed') === 'true'
-                    || el.className.toString().includes('selected');
+                    || el.classList.contains('selected');
                 return {label: label.trim(), selected};
             }).filter(item => item.label);
             const travelModeMatched = requestedModes.includes('any') || requestedModes.some(requestedMode => {
@@ -1040,9 +1060,15 @@ def get_google_maps_state(env, config: Dict[str, Any]):
                 const selectedCandidate = travelModeCandidates.find(item => (
                     item.selected && patterns.some(pattern => pattern.test(item.label))
                 ));
-                const bodyMatched = patterns.some(pattern => pattern.test(bodyText));
-                const urlMatched = patterns.some(pattern => pattern.test(url));
-                return Boolean(selectedCandidate) || bodyMatched || urlMatched;
+                // Route mode tokens are distinct from place names and visible,
+                // unselected mode buttons. A selected control takes precedence.
+                const codes = {driving: '0', bicycling: '1', cycling: '1', walking: '2', transit: '3', public_transport: '3', two_wheeler: '9'};
+                const code = url.match(/!3e(\\d+)(?=!|[/?&#]|$)/)?.[1]
+                    || new URL(window.location.href).searchParams.get('travelmode');
+                const selectedModes = travelModeCandidates.filter(item => item.selected
+                    && Object.values(modeAliases).slice(0, -1).some(ps => ps.some(p => p.test(item.label))));
+                if (selectedModes.length) return Boolean(selectedCandidate);
+                return code === codes[requestedMode] || code === requestedMode;
             });
             return (directionsUrl && travelModeMatched) ? 'true' : 'false';
         }
@@ -1069,10 +1095,11 @@ def get_google_maps_state(env, config: Dict[str, Any]):
                 if "google." in page.url and "/maps" in page.url:
                     try:
                         page.wait_for_load_state("domcontentloaded", timeout=int(config.get("timeout", 30000)))
-                        return page.evaluate(
+                        if page.evaluate(
                             script,
                             {"mode": mode, "requiredText": required_text, "travelModes": travel_modes},
-                        )
+                        ) == "true":
+                            return "true"
                     except Exception as e:
                         logger.warning("Failed to check Google Maps state on %s: %s", page.url, e)
                         return "false"
@@ -1382,17 +1409,26 @@ def get_live_caption_enabled(env, config: Dict[str, str]):
 
 
 def get_browser_video_captions_enabled(env, config: Dict[str, str]):
-    """Accept Chrome Live Caption or captions enabled in a YouTube player."""
-    if get_live_caption_enabled(env, config) == "true":
+    """Accept live captions or a showing subtitle track on the source media."""
+    if config.get("include_live_caption", True) and get_live_caption_enabled(env, config) == "true":
         return "true"
 
     remote_debugging_url = f"http://{env.vm_ip}:9222"
+    source_page_url_contains = str(config.get("source_page_url_contains", "")).casefold()
+    language = str(config.get("language") or "").lower()
     script = """() => {
+        const language = LANGUAGE;
+        const matches = lang => !language || String(lang || '').toLowerCase().split('-')[0] === language;
+        for (const media of document.querySelectorAll('video, audio')) {
+            if (Array.from(media.textTracks || []).some(track =>
+                track.mode === 'showing' && ['captions', 'subtitles'].includes(track.kind) && matches(track.language))) return true;
+        }
         const player = document.querySelector('#movie_player');
         if (player && typeof player.getOption === 'function') {
             const track = player.getOption('captions', 'track');
-            if (track && Object.keys(track).length > 0) return true;
+            if (track && Object.keys(track).length > 0 && matches(track.languageCode)) return true;
         }
+        if (language) return false;
         if (document.querySelector('.ytp-caption-segment')) return true;
         const button = document.querySelector('.ytp-subtitles-button');
         if (!button) return false;
@@ -1400,12 +1436,31 @@ def get_browser_video_captions_enabled(env, config: Dict[str, str]):
         return button.getAttribute('aria-pressed') === 'true'
             || button.classList.contains('ytp-button-active')
             || title.includes('turn off');
-    }"""
+    }""".replace("LANGUAGE", json.dumps(language))
+    source_frame_ids = set()
     with sync_playwright() as p:
         try:
             browser = p.chromium.connect_over_cdp(remote_debugging_url)
             for context in browser.contexts:
                 for page in context.pages:
+                    if (
+                        source_page_url_contains
+                        and source_page_url_contains not in page.url.casefold()
+                    ):
+                        continue
+                    try:
+                        session = context.new_cdp_session(page)
+                        try:
+                            tree = session.send("Page.getFrameTree")["frameTree"]
+                            pending = [tree]
+                            while pending:
+                                frame_tree = pending.pop()
+                                source_frame_ids.add(frame_tree["frame"]["id"])
+                                pending.extend(frame_tree.get("childFrames", []))
+                        finally:
+                            session.detach()
+                    except Exception:
+                        pass
                     for frame in page.frames:
                         try:
                             if frame.evaluate(script):
@@ -1423,9 +1478,17 @@ def get_browser_video_captions_enabled(env, config: Dict[str, str]):
         targets = requests.get(
             f"{remote_debugging_url}/json", timeout=10
         ).json()
+        if source_page_url_contains and not any(
+            target.get("type") == "page"
+            and source_page_url_contains in target.get("url", "").casefold()
+            for target in targets
+        ):
+            return "false"
         youtube_domains = ("youtube.com/", "youtube-nocookie.com/")
         for target in targets:
             if target.get("type") not in {"iframe", "page"}:
+                continue
+            if source_page_url_contains and target.get("id") not in source_frame_ids:
                 continue
             if not any(
                 domain in target.get("url", "")
@@ -2047,12 +2110,48 @@ def get_chrome_page_zoom_from_preferences(env, config):
     because Ctrl+Plus changes can reach the browser UI before Chrome flushes
     the corresponding per-host value to disk.
     """
+    target_url = config.get("target_url")
+    active_url = None
+    target_is_open = not target_url
+    if target_url:
+        try:
+            active_url = get_active_url_from_accessTree(env, config)
+            target_is_open = bool(active_url and compare_urls(target_url, active_url))
+        except Exception as e:
+            logger.warning("Failed to compare active Chrome URL with zoom target: %s", e)
+
+        # A page may legitimately be open in a background tab. Query the
+        # already-running debugging endpoint without launching or changing
+        # browser state.
+        if not target_is_open:
+            for port in (9222, 1337):
+                try:
+                    response = requests.get(
+                        f"http://{env.vm_ip}:{port}/json", timeout=3
+                    )
+                    response.raise_for_status()
+                    for tab in response.json():
+                        tab_url = tab.get("url", "") if isinstance(tab, dict) else ""
+                        if tab_url and compare_urls(target_url, tab_url):
+                            target_is_open = True
+                            break
+                except (requests.RequestException, ValueError):
+                    continue
+                if target_is_open:
+                    break
+
+        if not target_is_open:
+            logger.warning("Target zoom page is not open: %s", target_url)
+            return ""
+
     try:
         accessibility_tree = env.controller.get_accessibility_tree(backend="uia")
         zoom_match = re.search(
             r'name="Zoom:\s*(\d+)%"', accessibility_tree or "", re.IGNORECASE
         )
-        if zoom_match:
+        if zoom_match and (
+            not target_url or (active_url and compare_urls(target_url, active_url))
+        ):
             zoom_percent = int(zoom_match.group(1))
             print("Chrome live UIA zoom percent:", zoom_percent)
             return f"{zoom_percent}%"
@@ -2082,8 +2181,8 @@ def get_chrome_page_zoom_from_preferences(env, config):
         zoom_level = partition.get("default_zoom_level", {}).get("x", 0)
 
         # A host-specific setting takes precedence over Chrome's default zoom.
-        active_url = get_active_url_from_accessTree(env, config)
-        parsed_url = urlparse(active_url) if active_url else None
+        zoom_url = target_url or active_url or get_active_url_from_accessTree(env, config)
+        parsed_url = urlparse(zoom_url) if zoom_url else None
         hostname = parsed_url.hostname if parsed_url else None
         host_levels = partition.get("per_host_zoom_levels", {}).get("x", {})
         host_key = hostname
@@ -2106,6 +2205,146 @@ def get_chrome_page_zoom_from_preferences(env, config):
     except Exception as e:
         logger.error("Failed to read Chrome page zoom: %s", e)
         return ""
+
+def get_chrome_text_enlarged(env, config):
+    """Read enlarged page/browser text without requiring one preset size.
+
+    A target page must remain open. For browsing-wide needs, only persistent
+    browser defaults or system-wide enlargement count, not an unrelated tab.
+    """
+    from .settings import get_windows_text_enlarged
+
+    if config.get("target_url"):
+        zoom = get_chrome_page_zoom_from_preferences(env, config)
+        if not zoom:
+            return "false"
+        try:
+            if float(zoom.rstrip("%")) > 100:
+                return "true"
+        except (TypeError, ValueError):
+            return "false"
+
+    try:
+        fonts = get_chrome_font_size(env, config)
+        if max(float(fonts.get("default_font_size", 16)),
+               float(fonts.get("minimum_font_size", 0))) > 16:
+            return "true"
+        path = _get_windows_chrome_path(env, 'Default', 'Preferences')
+        preferences = json.loads(env.controller.get_file(path))
+        if not config.get("target_url") and float(
+            preferences.get("partition", {}).get("default_zoom_level", {}).get("x", 0)
+        ) > 0:
+            return "true"
+    except (TypeError, ValueError, OSError, AttributeError) as exc:
+        logger.warning("Unable to read Chrome enlargement defaults: %s", exc)
+    return get_windows_text_enlarged(env, config)
+
+
+def get_accessible_media_captions(env, config):
+    """Caption alternatives for the requested media, not an unrelated open tab.
+
+    App-wide requests without a media URL need live captioning. A player's
+    caption setting can only establish access to that particular source.
+    """
+    from .accessibility import get_windows_live_captions_accessible
+
+    language = config.get("language")
+    try:
+        if get_live_caption_enabled(env, config) == "true":
+            if not language or language in get_live_caption_languages(env, config):
+                return "true"
+    except Exception as exc:
+        logger.warning("Chrome live captions unavailable: %s", exc)
+    if get_windows_live_captions_accessible(env, config) == "true":
+        return "true"
+    if config.get("source_page_url_contains"):
+        return get_browser_video_captions_enabled(env, {**config, "include_live_caption": False})
+    return "false"
+
+
+def get_accessible_page_scale(env, config):
+    """Require the target page to remain open at the requested effective scale."""
+    from .accessibility import _windows_state, _matches_scale, _number
+    from .settings import get_magnifier_scale
+
+    # This getter verifies target presence before returning a zoom value.
+    zoom = get_chrome_page_zoom_from_preferences(env, config)
+    page = _number(str(zoom).rstrip("%"), None)
+    if page is None:
+        return "false"
+    display = _number(_windows_state(env).get("display_scale"), None)
+    magnifier = get_magnifier_scale(env, {})
+    if display is None or magnifier is None:
+        return "false"
+    return "true" if _matches_scale(page * display / 100 * magnifier / 100, config) else "false"
+
+
+def get_chrome_reference_links_accessible(env, config):
+    """Each reference may be a visible-bar bookmark (including a folder) or a pinned tab."""
+    required = set(config.get("urls", []))
+    if not required:
+        return "false"
+    found = set()
+    try:
+        roots = get_bookmarks(env, {"require_bar_visible": True})
+        pending = list(roots.get("bookmark_bar", {}).get("children", []))
+        while pending:
+            item = pending.pop()
+            if item.get("type") == "url":
+                found.add(item.get("url"))
+            pending.extend(item.get("children", []))
+    except Exception as exc:
+        logger.warning("Unable to inspect reference bookmarks: %s", exc)
+    if required <= found:
+        return "true"
+
+    # Chrome's English UIA tab name is '<title> - Pinned', possibly followed
+    # by audio/status suffixes. Only inspect browser-chrome tabs, excluding
+    # tabs inside web documents. Match titles to live CDP URLs below.
+    # https://chromium.googlesource.com/chromium/src/+/main/chrome/app/generated_resources.grd
+    script = r'''Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$root = [System.Windows.Automation.AutomationElement]::RootElement
+$labels = @()
+foreach ($p in (Get-Process -Name chrome -ErrorAction SilentlyContinue)) {
+    $condition = New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$p.Id)
+    foreach ($window in $root.FindAll([System.Windows.Automation.TreeScope]::Children, $condition)) {
+        $tabs = New-Object System.Windows.Automation.PropertyCondition(
+            [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::TabItem)
+        foreach ($tab in $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $tabs)) {
+            if ($tab.Current.IsOffscreen) { continue }
+            $parent = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($tab)
+            $web = $false
+            while ($null -ne $parent -and $parent.Current.ControlType -ne [System.Windows.Automation.ControlType]::Window) {
+                if ($parent.Current.ControlType -eq [System.Windows.Automation.ControlType]::Document) { $web = $true; break }
+                $parent = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($parent)
+            }
+            if (-not $web) { $labels += $tab.Current.Name }
+        }
+    }
+}
+ConvertTo-Json -InputObject @($labels) -Compress'''
+    try:
+        output = env.controller.execute_shell_command(["powershell", "-NoProfile", "-NonInteractive", "-Command", script])
+        labels = json.loads((output or {}).get("output", "[]"))
+        if not isinstance(labels, list):
+            return "false"
+        targets = requests.get(f"http://{env.vm_ip}:9222/json", timeout=10).json()
+        pages = [t for t in targets if t.get("type") == "page" and t.get("title")]
+        for url in required - found:
+            for page in pages:
+                title = page["title"]
+                if page.get("url") != url or sum(p["title"] == title for p in pages) != 1:
+                    continue
+                prefix = title + " - Pinned"
+                if any(label == prefix or label.startswith(prefix + " - ") for label in labels):
+                    found.add(url)
+                    break
+    except Exception as exc:
+        logger.warning("Unable to inspect pinned reference tabs: %s", exc)
+    return "true" if required <= found else "false"
+
 
 def get_coupon_code_value(env, config):
     host = env.vm_ip

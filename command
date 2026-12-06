@@ -5,7 +5,7 @@ sudo npm install -g @openai/codex@latest
 cd /home/weimingli/projects/LocalLSTC/benchmarks/WindowsAgentArena/scripts
 build win11: ./run-local.sh --prepare-image true (监听：http://localhost:3380/，日志：/shared/ps_script_log.txt和/shared/server.log)
 手动启动服务：& "C:\Users\Docker\AppData\Local\Programs\Python\Python310\python.exe" "C:\oem\server\main.py" --port 5000
-手动更新软件并关闭保存：./run.sh --mode dev --prepare-image false --skip-build true --start-client false --container-name a11yarena-lwm --browser-port 9005 --rdp-port 3370 （每个软件都打开一下，xlsx需要新建一个然后保存成xlsx格式）
+手动更新软件并关闭保存：./run.sh --mode dev --prepare-image false --skip-build true --start-client false --container-name a11yarena-lwm --browser-port 9005 --rdp-port 3370 （每个软件都打开一下，xlsx需要新建一个然后保存成xlsx格式，打开chrome live caption下降语言包）
 build env: ./build-container-image.sh --mode dev --image-tag locallstc-stable
 bash run_win.sh
 
@@ -13,7 +13,7 @@ bash run_win.sh
 conda activate winarena
 cd /home/weimingli/projects/WindowsAgentArena/scripts
 python run_human.py \
-    --example /home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/examples/cognitive/captcha-click_sequence_3.json \
+    --example /home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/examples/hearing/communication-equipment_reimbursement_email.json \
     --container-name winarena-human \
     --browser-port 9016 \
     --rdp-port 3400
@@ -70,4 +70,4 @@ git部分添加：git -C /home/weimingli/projects/WindowsAgentArena add -A -- . 
 
 ssh -N -L 13400:127.0.0.1:3400 -L 19005:127.0.0.1:9005 weimingli@129.94.175.253
 
-编译pdf：cd /home/weimingli/projects/WindowsAgentArena/paper/acl2027 && latexmk -pdf main.tex
+编译pdf：cd /home/weimingli/projects/LocalGUI/paper/acl2027 && latexmk -pdf main.tex

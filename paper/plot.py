@@ -34,11 +34,10 @@ from plotnine import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_EXAMPLES_DIR = (
     REPO_ROOT
-    / "src/win-arena-container/client/evaluation_examples_windows/examples"
+    / "src/win-arena-container/client/evaluation_examples_windows_new/examples"
 )
 DEFAULT_OUTPUT_DIR = Path(__file__).parent / "acl2027" / "figs"
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results"
-DEFAULT_HUMAN_EVALUATION_CSV = Path(__file__).parent / "human_evaluation.csv"
 
 USER_GROUPS = ("visual", "hearing", "motor", "cognitive")
 CATEGORIES = (
@@ -49,8 +48,6 @@ CATEGORIES = (
     "consumption",
     "service",
     "health",
-    "access",
-    "captcha",
 )
 DIFFICULTIES = ("easy", "medium", "hard")
 
@@ -150,9 +147,9 @@ LOCAL_LSTC_BENCHMARK_COMPARISON = pd.DataFrame(
             "WAA",
             "Ours",
         ],
-        "sr_50": [71.1, 65.7, 54.0],
-        "steps": [13.3, 14.1, 22.8],
-        "time": [698.9, 1088.4, 1548.9],
+        "sr_50": [71.1, 65.7, np.nan],
+        "steps": [13.3, 14.1, np.nan],
+        "time": [698.9, 1088.4, np.nan],
     }
 )
 
@@ -184,8 +181,47 @@ def configure_style() -> None:
     )
 
 
+def plot_benchmark_pipeline(metadata: pd.DataFrame, output_dir: Path) -> Path:
+    """Render the construction overview from the current release metadata."""
+    from matplotlib.patches import FancyBboxPatch
+
+    panels = (
+        ("01  Need grounding", "14 needs · Four functional groups",
+         "Document functional needs\nDefine an observable\nuser-facing outcome"),
+        ("02  Goal-driven request", f"{len(metadata)} tasks · {len(CATEGORIES)} workflows",
+         '“Automatic captions for\naudio across Windows apps”\nAgent infers the feature'),
+        ("03  Executable instance",
+         f"{len(set(metadata.related_apps.explode()))} apps · {metadata.related_apps.map(len).gt(1).sum()} cross-app tasks",
+         "Initialize the Windows state\nCreate the requested event\nPreserve caption support"),
+        ("04  Independent checks", "Task T · Handoff H · Full F",
+         "Check event fields (T)\nCheck caption state (H)\nFull success: T AND H"),
+        ("05  Human validation", "Review · Execute · Audit",
+         "Validate need-to-feature fit\nRecord actions and duration\nRe-execute revised tasks"),
+    )
+    fig, ax = plt.subplots(figsize=(14, 2.45))
+    ax.set(xlim=(0, 5), ylim=(0, 1))
+    ax.axis("off")
+    for i, (title, subtitle, body) in enumerate(panels):
+        ax.add_patch(FancyBboxPatch(
+            (i + .04, .09), .90, .82, boxstyle="round,pad=0.015",
+            facecolor="white", edgecolor=FRAMEWORK_ACCENTS[i], linewidth=1.3))
+        ax.add_patch(FancyBboxPatch(
+            (i + .04, .64), .90, .27, boxstyle="round,pad=0.015",
+            facecolor=FRAMEWORK_FILLS[i], edgecolor=FRAMEWORK_ACCENTS[i]))
+        ax.text(i + .49, .82, title, ha="center", va="center", weight="bold", fontsize=11)
+        ax.text(i + .49, .70, subtitle, ha="center", va="center", fontsize=8)
+        ax.text(i + .49, .37, body, ha="center", va="center", linespacing=1.8, fontsize=10)
+        if i < 4:
+            ax.annotate("", xy=(i + 1.03, .49), xytext=(i + .96, .49),
+                        arrowprops=dict(arrowstyle="->", color=TEXT_COLOR))
+    fig.tight_layout(pad=.2)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_dir / "benchmark_pipeline_preview.png", bbox_inches="tight")
+    return save(fig, output_dir, "benchmark_pipeline.pdf")
+
+
 def load_metadata(
-    examples_dir: Path, human_evaluation_csv: Path = DEFAULT_HUMAN_EVALUATION_CSV
+    examples_dir: Path
 ) -> pd.DataFrame:
     """Load and validate every metadata field used by the figures."""
     required = {
@@ -197,8 +233,14 @@ def load_metadata(
         "difficulty",
         "related_apps",
         "gt_steps",
+        "operation_time",
+        "instruction",
+        "config",
+        "evaluator",
     }
     records: list[dict[str, object]] = []
+    needs = json.loads((REPO_ROOT / "paper/documented_user_need_taxonomy.json").read_text())["taxonomy"]
+    subgroups = json.loads((REPO_ROOT / "paper/documented_user_subgroup_taxonomy.json").read_text())
     task_paths = sorted(examples_dir.glob("*/*.json"))
     if not task_paths:
         raise ValueError(f"No task JSON files found under {examples_dir}")
@@ -220,81 +262,25 @@ def load_metadata(
         for field in ("subgroup_ids", "need_ids", "related_apps", "gt_steps"):
             if not isinstance(task[field], list) or not task[field]:
                 raise ValueError(f"Invalid {field} in {task_path}")
+        for need in task["need_ids"]:
+            if need not in needs or needs[need]["group"] != task["user_group"]:
+                raise ValueError(f"Noncanonical or wrong-group need {need}: {task_path}")
+        eligible = set().union(*(set(subgroups["need_id_to_subgroup_ids"][n])
+                                 for n in task["need_ids"]))
+        if not set(task["subgroup_ids"]) <= eligible:
+            raise ValueError(f"Subgroups incompatible with need IDs: {task_path}")
         records.append(task)
 
     metadata = pd.DataFrame.from_records(records)
 
-    human_evaluation = pd.read_csv(human_evaluation_csv, encoding="utf-8-sig")
-    required_csv_columns = {
-        "Task ID",
-        "Group",
-        "Category",
-        "Difficulty",
-        "operation_time",
-    }
-    missing_csv_columns = required_csv_columns - set(human_evaluation.columns)
-    if missing_csv_columns:
-        raise ValueError(
-            f"Missing {sorted(missing_csv_columns)}: {human_evaluation_csv}"
-        )
-    duplicate_ids = human_evaluation.loc[
-        human_evaluation["Task ID"].duplicated(keep=False), "Task ID"
-    ].unique()
-    if len(duplicate_ids):
-        raise ValueError(
-            f"Duplicate Task ID values in {human_evaluation_csv}: "
-            f"{sorted(duplicate_ids)}"
-        )
-
-    human_evaluation["operation_time"] = pd.to_numeric(
-        human_evaluation["operation_time"], errors="coerce"
-    )
-    invalid_times = human_evaluation.loc[
-        ~np.isfinite(human_evaluation["operation_time"])
-        | (human_evaluation["operation_time"] < 0),
-        "Task ID",
-    ].tolist()
-    if invalid_times:
-        raise ValueError(
-            f"Invalid operation_time values in {human_evaluation_csv}: "
-            f"{invalid_times}"
-        )
-
-    csv_metadata = human_evaluation[
-        ["Task ID", "Group", "Category", "Difficulty", "operation_time"]
-    ].rename(
-        columns={
-            "Task ID": "id",
-            "Group": "csv_user_group",
-            "Category": "csv_category",
-            "Difficulty": "csv_difficulty",
-        }
-    )
-    metadata = metadata.merge(csv_metadata, on="id", how="left", validate="one_to_one")
-    missing_times = metadata.loc[metadata["operation_time"].isna(), "id"].tolist()
-    if missing_times:
-        raise ValueError(
-            f"Tasks missing from {human_evaluation_csv}: {missing_times}"
-        )
-
-    consistency_columns = (
-        ("user_group", "csv_user_group"),
-        ("category", "csv_category"),
-        ("difficulty", "csv_difficulty"),
-    )
-    for metadata_column, csv_column in consistency_columns:
-        mismatched_ids = metadata.loc[
-            metadata[metadata_column] != metadata[csv_column], "id"
-        ].tolist()
-        if mismatched_ids:
-            raise ValueError(
-                f"{metadata_column} mismatch in {human_evaluation_csv}: "
-                f"{mismatched_ids}"
-            )
-
-    return metadata.drop(
-        columns=["csv_user_group", "csv_category", "csv_difficulty"]
-    )
+    if metadata["id"].duplicated().any():
+        raise ValueError("Duplicate task IDs in task metadata")
+    metadata["operation_time"] = pd.to_numeric(metadata["operation_time"], errors="raise")
+    if (~np.isfinite(metadata["operation_time"]) | (metadata["operation_time"] < 0)).any():
+        raise ValueError("Invalid operation_time in task metadata")
+    # These are recorded metadata times, not proof of a new human execution.
+    # Never join the legacy 198-row CSV by a stripped or renamed task ID.
+    return metadata
 
 
 def save(fig: plt.Figure, output_dir: Path, filename: str) -> Path:
@@ -440,8 +426,6 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
         "Consumption",
         "Service",
         "Health",
-        "Access",
-        "CAPTCHA",
     )
     inner_labels = [
         f"{label}\n{int(count)}"
@@ -467,7 +451,7 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
         },
     )
     # Separate the two long labels that meet at the 12 o'clock boundary.
-    for index, label_radius in ((0, 0.54), (8, 0.42)):
+    for index, label_radius in ((0, 0.54), (len(CATEGORIES) - 1, 0.42)):
         angle = np.deg2rad(
             (inner_wedges[index].theta1 + inner_wedges[index].theta2) / 2
         )
@@ -607,11 +591,11 @@ def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
             linestyle="-",
             linewidth=2.1,
         )
-    ax.set_xlabel("Human operating time (s)")
+    ax.set_xlabel("Recorded operating time (s)")
     ax.set_ylabel("Cumulative proportion")
     ax.set_xlim(left=0)
     ax.set_ylim(0, 1.02)
-    ax.set_title("Operating-time distribution")
+    ax.set_title("Recorded operating-time distribution")
     ax.grid(color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="lower right")
@@ -654,8 +638,8 @@ def plot_difficulty_time(metadata: pd.DataFrame, output_dir: Path) -> Path:
             alpha=0.75,
             zorder=2,
         )
-    ax.set_ylabel("Human operating time (s)")
-    ax.set_title("Operating time by difficulty")
+    ax.set_ylabel("Recorded operating time (s)")
+    ax.set_title("Recorded time by annotated difficulty")
     ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     fig.tight_layout()
@@ -684,9 +668,8 @@ def plot_app_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
     return save(fig, output_dir, "tasks_by_app_count.png")
 
 
-def plot_cross_benchmark_comparison(_: pd.DataFrame, output_dir: Path) -> Path:
+def plot_cross_benchmark_comparison(data: pd.DataFrame, output_dir: Path) -> Path:
     """Compare LocalLSTC quality and execution cost across three benchmarks."""
-    data = LOCAL_LSTC_BENCHMARK_COMPARISON
     # Reuse the exact benchmark-count palette from Figure 2(d).
     colors = DISTRIBUTION_BAR_COLORS[: len(data)]
     panels = (
@@ -711,7 +694,7 @@ def plot_cross_benchmark_comparison(_: pd.DataFrame, output_dir: Path) -> Path:
         )
         ax.set_xticks(x, data["benchmark"])
         ax.set_ylabel(ylabel)
-        ax.set_ylim(0, ymax)
+        ax.set_ylim(0, max(ymax, float(values.max()) * 1.2))
         ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
         ax.set_axisbelow(True)
         ax.bar_label(
@@ -808,6 +791,14 @@ def load_result_data(
             task_dir = _task_result_dir(method_dir, task["user_group"], task_id)
             if task_dir is None:
                 continue
+            log_path = task_dir / "execution_log.json"
+            if not log_path.exists():
+                continue
+            recorded = json.loads(log_path.read_text(encoding="utf-8")).get("task_config", {})
+            # An unchanged ID does not establish instruction/evaluator compatibility.
+            if any(recorded.get(key) != task[key] for key in
+                   ("id", "instruction", "config", "evaluator")):
+                continue
             full, outcome, handoff = _read_result_metrics(task_dir)
             completed[method].add(task_id)
             records.append(
@@ -821,8 +812,11 @@ def load_result_data(
             )
     common = set.intersection(*completed.values())
     results = pd.DataFrame(records)
-    if results.empty or not common:
-        raise ValueError("No common completed tasks found across result methods")
+    if results.empty or len(common) != len(metadata):
+        counts = {method: len(task_ids) for method, task_ids in completed.items()}
+        raise ValueError(
+            f"Current-contract results incomplete: {counts}; common={len(common)}/{len(metadata)}"
+        )
     results = results[results["task_id"].isin(common)].merge(
         task_metadata, on="task_id"
     )
@@ -1082,20 +1076,15 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_RESULTS_DIR,
         help=f"Top-level result directory (default: {DEFAULT_RESULTS_DIR})",
     )
-    parser.add_argument(
-        "--human-evaluation-csv",
-        type=Path,
-        default=DEFAULT_HUMAN_EVALUATION_CSV,
-        help=f"Human evaluation CSV (default: {DEFAULT_HUMAN_EVALUATION_CSV})",
-    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     configure_style()
-    metadata = load_metadata(args.examples_dir, args.human_evaluation_csv)
+    metadata = load_metadata(args.examples_dir)
     plotters = (
+        plot_benchmark_pipeline,
         plot_user_groups,
         plot_categories,
         plot_applications,
@@ -1106,29 +1095,53 @@ def main() -> None:
         plot_operation_time_ecdf,
         plot_difficulty_time,
         plot_app_count,
-        plot_cross_benchmark_comparison,
     )
     outputs = [plotter(metadata, args.output_dir) for plotter in plotters]
-    results, completed_counts, common_n = load_result_data(metadata, args.results_dir)
-    outputs.extend(
-        (
-            plot_complexity_analysis(results, common_n, args.output_dir),
-            plot_handoff_gap(results, common_n, args.output_dir),
-            plot_need_analysis(results, common_n, args.output_dir),
-        )
-    )
     manifest = {
+        "examples_dir": str(args.examples_dir.resolve()),
         "methods": RESULT_METHODS,
-        "completed_tasks": completed_counts,
-        "common_completed_tasks": common_n,
         "total_metadata_tasks": len(metadata),
-        "distinct_component_tasks_in_common_set": int(
-            results.loc[
-                results["requirement_relation"] == "distinct", "task_id"
-            ].nunique()
-        ),
-        "outputs": [str(output) for output in outputs],
+        "groups": metadata["user_group"].value_counts().to_dict(),
+        "categories": metadata["category"].value_counts().to_dict(),
+        "difficulty": metadata["difficulty"].value_counts().to_dict(),
+        "cross_application_tasks": int(metadata["related_apps"].map(len).gt(1).sum()),
+        "multiple_need_tasks": int(metadata["need_ids"].map(len).gt(1).sum()),
+        "need_counts": dict(sorted(Counter(metadata["need_ids"].explode()).items())),
+        "subgroup_counts": dict(sorted(Counter(metadata["subgroup_ids"].explode()).items())),
+        "operation_time_source": "Task JSON; renewed human-execution provenance pending",
+        "reference_steps_source": "Task JSON gt_steps; not observed human interaction counts",
     }
+    try:
+        results, completed_counts, common_n = load_result_data(metadata, args.results_dir)
+    except ValueError as error:
+        manifest["result_status"] = str(error)
+        # Replace stale figures with an explicit pending state, not old-version scores.
+        for filename in ("complexity_analysis.png", "handoff_gap.png", "need_analysis.png",
+                         "cross_benchmark_comparison.png"):
+            fig, ax = plt.subplots(figsize=(7.1, 1.4))
+            ax.axis("off")
+            ax.text(0.5, 0.5,
+                    f"{len(metadata)}-task goal-driven benchmark\nUpdated execution results pending",
+                    ha="center", va="center", transform=ax.transAxes)
+            outputs.append(save(fig, args.output_dir, filename))
+    else:
+        outputs.extend((plot_complexity_analysis(results, common_n, args.output_dir),
+                        plot_handoff_gap(results, common_n, args.output_dir),
+                        plot_need_analysis(results, common_n, args.output_dir)))
+        manifest.update(completed_tasks=completed_counts, common_completed_tasks=common_n,
+                        result_status="Current task contracts matched")
+        # The benchmark comparison requires measured efficiency, too.
+        comparison = LOCAL_LSTC_BENCHMARK_COMPARISON.copy()
+        logs = [json.loads((_task_result_dir(
+            args.results_dir / RESULT_METHODS["LocalLSTC"], row.user_group, row.id
+        ) / "execution_log.json").read_text()) for row in metadata.itertuples()]
+        comparison.loc[comparison.benchmark == "Ours", ["sr_50", "steps", "time"]] = [
+            results.loc[results.method == "LocalLSTC", "F"].mean() * 100,
+            np.mean([log["statistics"]["total_steps"] for log in logs]),
+            np.mean([log["statistics"]["execution_time"] for log in logs]),
+        ]
+        outputs.append(plot_cross_benchmark_comparison(comparison, args.output_dir))
+    manifest["outputs"] = [str(output) for output in outputs]
     manifest_path = args.output_dir / "result_figure_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 

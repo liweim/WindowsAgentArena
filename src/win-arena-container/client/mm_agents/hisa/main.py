@@ -1643,14 +1643,16 @@ Based on the execution_history and current screenshot, decide the next action. A
         step_start_time = time.time()
 
         step = self.operation_count + 1
+        screenshot_file = ""
 
         try:
             # Get before screenshot
             before_screenshot = self.env.controller.get_screenshot()
-            screenshot_file = f"step_{step}_gui_action.png"
+            screenshot_name = f"step_{step}_gui_action.png"
 
-            with open(os.path.join(self.operations_dir, screenshot_file), "wb") as f:
+            with open(os.path.join(self.operations_dir, screenshot_name), "wb") as f:
                 f.write(before_screenshot)
+            screenshot_file = screenshot_name
 
             if self.direct_coordinate_grounding:
                 with Image.open(io.BytesIO(before_screenshot)) as screenshot_image:
@@ -1903,11 +1905,16 @@ Based on the execution_history and current screenshot, decide the next action. A
         except Exception as e:
             self.logger.error(f"Windows script execution error: {e}")
 
-            screenshot = self.env.controller.get_screenshot()
-            screenshot_file = f"step_{step}_bash_error.png"
-
-            with open(os.path.join(self.operations_dir, screenshot_file), "wb") as f:
-                f.write(screenshot)
+            screenshot_file = ""
+            try:
+                screenshot = self.env.controller.get_screenshot()
+                if screenshot:
+                    screenshot_name = f"step_{step}_bash_error.png"
+                    with open(os.path.join(self.operations_dir, screenshot_name), "wb") as f:
+                        f.write(screenshot)
+                    screenshot_file = screenshot_name
+            except Exception as capture_error:
+                self.logger.warning("Could not capture error screenshot: %s", capture_error)
 
             # Generate step_abstract summary for error
             thought_prefix = f"Thought: {self.current_thought} | " if self.current_thought else ""
