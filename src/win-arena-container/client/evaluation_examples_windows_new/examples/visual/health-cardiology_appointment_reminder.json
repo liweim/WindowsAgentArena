@@ -1,10 +1,10 @@
 {
-  "id": "management-cardiology_appointment_reminder",
+  "id": "health-cardiology_appointment_reminder",
   "user_group": "visual",
   "subgroup_ids": [
     "V-S1"
   ],
-  "category": "management",
+  "category": "health",
   "need_ids": [
     "V1"
   ],

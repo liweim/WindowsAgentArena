@@ -122,7 +122,7 @@ Each released task stores three accessibility annotation layers directly in JSON
 
 #### Broad user subgroups
 
-The current 173-task release uses the 14 canonical needs and nine subgroups below. Legacy IDs are not accepted in released task metadata.
+The current 162-task release covers 13 of the 14 canonical needs and all nine subgroups. H3 remains part of the taxonomy and has no assigned tasks. Legacy IDs are not accepted in released task metadata.
 
 | User group | Subgroup ID | Broad subgroup | Eligible need IDs |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ The current 173-task release uses the 14 canonical needs and nine subgroups belo
 | cognitive | `C-S2` | Memory / persistent-information support | `C3` |
 | cognitive | `C-S3` | Time / prospective-memory support | `C3` |
 
-Choose subgroups from the task-specific requirement, not the union of all eligible candidates. For example, Sticky Keys supports sequential keyboard actions (M-S1), while Filter Keys also addresses unintended input timing (M-S3). C3 notes and completion records use C-S2; prospective reminders and timers use C-S3.
+Choose subgroups from the task-specific requirement, not the union of all eligible candidates. For example, Sticky Keys supports sequential keyboard actions (M-S1), and Filter Keys supports control of brief or repeated input (M-S3). C3 notes and completion records use C-S2; prospective reminders and timers use C-S3.
 
 #### Visual
 
@@ -327,7 +327,7 @@ Find the correct value and enter it.
 
 ### Cognitive-Access Tasks
 
-Cognitive-access tasks on Windows use a deliberately narrow three-need taxonomy: `C1` focus/readability/simplification, `C2` memory externalization and persistent information support, and `C3` time/prospective-memory support. Immersive Reader is one possible C1 support, while notes/checklists, persistent references, reminders, calendars, timers, and related durable cues can instantiate C2 or C3.
+Cognitive-access tasks on Windows use three documented needs. C1 covers reduced distraction, C2 covers reduced cognitive demands, and C3 covers memory and recall support. C1 and C2 are eligible for C-S1. C3 can support durable information for recall (C-S2) or future actions (C-S3), depending on the task.
 
 Appropriate scenarios are those in which the task-relevant barrier can be operationalized through C1–C3 and the resulting support is part of the graded final state. Group labels are functional benchmark slices rather than diagnoses, and age alone is never sufficient evidence for a cognitive-access mapping.
 
@@ -335,9 +335,9 @@ Task complexity alone is not sufficient: an ordinary multi-step workflow must no
 
 A cognitive task must make at least one of the following graded requirements central to the scenario:
 
-- **C1 — Focus, readability, and simplification:** a readable/simplified representation or configured readability support;
-- **C2 — Memory externalization and persistent information support:** a durable note, checklist, reference, completion cue, or other persistent artifact;
-- **C3 — Time and prospective-memory support:** a reminder, calendar event, timer, persistent notification cue, or equivalent future-action support.
+- **C1 — Reduced distraction.** Reduce interruptions, visual clutter, motion, or other stimuli that interfere with attention.
+- **C2 — Reduced cognitive demands.** Use simplified or structured information, or presentation adjustments that make the information easier to read or understand.
+- **C3 — Memory and recall support.** Provide a durable note, checklist, or other recall cue, or a calendar entry, reminder, or timer that supports a future action.
 
 If removing the cognitive-support clause leaves the required final state and evaluator essentially unchanged, the task is not a released cognitive benchmark task and should be rewritten or removed.
 

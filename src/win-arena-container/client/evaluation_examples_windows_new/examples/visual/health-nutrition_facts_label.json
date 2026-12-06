@@ -6,7 +6,8 @@
   ],
   "category": "health",
   "need_ids": [
-    "V1"
+    "V1",
+    "V3"
   ],
   "difficulty": "medium",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please have the on-screen text and controls read aloud. Use the nutrition label to fill in `Calories per serving:` in `nutrition-label-review.txt`. Add the serving size and its weight, then save the file.",

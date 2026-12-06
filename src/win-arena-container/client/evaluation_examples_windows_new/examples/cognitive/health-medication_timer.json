@@ -1,11 +1,11 @@
 {
-  "id": "management-medication_timer",
+  "id": "health-medication_timer",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1",
     "C-S3"
   ],
-  "category": "management",
+  "category": "health",
   "need_ids": [
     "C2",
     "C3"

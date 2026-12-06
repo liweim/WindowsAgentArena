@@ -13,7 +13,7 @@ bash run_win.sh
 conda activate winarena
 cd /home/weimingli/projects/WindowsAgentArena/scripts
 python run_human.py \
-    --example /home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/examples/hearing/communication-equipment_reimbursement_email.json \
+    --example /home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows_new/examples/visual/management-weekly_planner_calendar.json \
     --container-name winarena-human \
     --browser-port 9016 \
     --rdp-port 3400

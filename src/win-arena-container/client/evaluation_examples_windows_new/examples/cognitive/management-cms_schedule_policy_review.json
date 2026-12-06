@@ -1,11 +1,11 @@
 {
-  "id": "service-cms_schedule_policy_review",
+  "id": "management-cms_schedule_policy_review",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1",
     "C-S3"
   ],
-  "category": "service",
+  "category": "management",
   "need_ids": [
     "C2",
     "C3"
@@ -22,7 +22,7 @@
     "Open Thunderbird Calendar.",
     "Create a 30-minute event on September 22, 2026 at 9:00 AM with a descriptive privacy-policy review title.",
     "Enter `URL key: privacy-policy-cookie-restriction-mode` in the event description.",
-    "Set a reminder for 115 seconds before the event and save it."
+    "Set a reminder for 15 mins before the event and save it."
   ],
   "config": [
     {

@@ -6,7 +6,8 @@
   ],
   "category": "information",
   "need_ids": [
-    "V1"
+    "V1",
+    "V3"
   ],
   "difficulty": "medium",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Then find the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the Apple financial report PDF that’s open. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",

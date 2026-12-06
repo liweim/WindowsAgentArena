@@ -6,7 +6,8 @@
   ],
   "category": "management",
   "need_ids": [
-    "V1"
+    "V1",
+    "V3"
   ],
   "difficulty": "medium",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. I’d like the text and controls on screen to be read aloud. Then add a two-hour event called `Archived webinar` to Thunderbird Calendar using the date and start time on the open webinar flyer. Include both featured speakers and the flyer's original date, start and end times, and printed time zone in the description so I can check the schedule later.",

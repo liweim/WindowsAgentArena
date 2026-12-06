@@ -6,7 +6,8 @@
   ],
   "category": "information",
   "need_ids": [
-    "V1"
+    "V1",
+    "V3"
   ],
   "difficulty": "hard",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please have the on-screen text and controls read aloud. Then identify the city or town label immediately southeast of Brisbane in the Australia map PDF already open in Chrome. Save that label in `answer.txt` on the Desktop.",

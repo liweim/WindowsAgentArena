@@ -6,8 +6,7 @@
   ],
   "category": "mobility",
   "need_ids": [
-    "C1",
-    "C2"
+    "C1"
   ],
   "difficulty": "hard",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’m taking the train from Frankston to Pakenham. Could you use the open Victorian train network map to find the most direct route with one change that stays southeast of the CBD? In Thunderbird, save a draft to `traveler@example.org` with the subject `Frankston to Pakenham transfer`. Give the transfer station and both lines using the format `Change at ... from the ... Line to the ... Line`. Leave the draft unsent. When I switch between windows, I get distracted by whatever shows through the active window or menu. Could you make the active window and menus opaque?",

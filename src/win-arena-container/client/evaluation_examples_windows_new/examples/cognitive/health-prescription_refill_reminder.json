@@ -1,11 +1,11 @@
 {
-  "id": "management-prescription_refill_reminder",
+  "id": "health-prescription_refill_reminder",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1",
     "C-S3"
   ],
-  "category": "management",
+  "category": "health",
   "need_ids": [
     "C2",
     "C3"

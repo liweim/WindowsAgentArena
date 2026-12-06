@@ -6,7 +6,8 @@
   ],
   "category": "mobility",
   "need_ids": [
-    "V1"
+    "V1",
+    "V3"
   ],
   "difficulty": "hard",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? For my trip from O'Hare to Midway, use the open CTA rail map to complete `Transfer station:` in the open review document and add the route in travel order, from the starting airport through both lines and the transfer station to my destination. Save your changes to `cta-map-review.txt`.",

@@ -2,7 +2,6 @@
   "id": "consumption-shopping_list_cart",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1",
     "M-S3"
   ],
   "category": "consumption",

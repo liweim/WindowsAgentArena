@@ -6,7 +6,8 @@
   ],
   "category": "health",
   "need_ids": [
-    "V1"
+    "V1",
+    "V3"
   ],
   "difficulty": "hard",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Could the text and controls on screen be read aloud? Use the hospital map to fill in `Destination:` in `hospital-map-review.txt` with the Outpatient Pharmacy’s service name, zone and its full name, level, and nearby entrance label. Save the file.",

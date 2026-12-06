@@ -8,7 +8,6 @@
   "category": "consumption",
   "need_ids": [
     "C1",
-    "C2",
     "C3"
   ],
   "difficulty": "medium",

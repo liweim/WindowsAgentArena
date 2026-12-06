@@ -2,11 +2,13 @@
   "id": "management-quarterly_review_calendar",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S1"
+    "C-S1",
+    "C-S3"
   ],
   "category": "management",
   "need_ids": [
-    "C2"
+    "C2",
+    "C3"
   ],
   "difficulty": "easy",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place. Could you make the text in my apps larger? Then create a Thunderbird Calendar event using the title, date, start time, duration, and details in the open quarterly review brief.",

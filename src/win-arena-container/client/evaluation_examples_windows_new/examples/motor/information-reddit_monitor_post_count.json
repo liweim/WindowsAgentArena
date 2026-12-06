@@ -1,10 +1,10 @@
 {
-  "id": "service-reddit_monitor_post_count",
+  "id": "information-reddit_monitor_post_count",
   "user_group": "motor",
   "subgroup_ids": [
     "M-S2"
   ],
-  "category": "service",
+  "category": "information",
   "need_ids": [
     "M3"
   ],

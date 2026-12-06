@@ -2,7 +2,6 @@
   "id": "management-volunteer_orientation_calendar",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1",
     "M-S3"
   ],
   "category": "management",

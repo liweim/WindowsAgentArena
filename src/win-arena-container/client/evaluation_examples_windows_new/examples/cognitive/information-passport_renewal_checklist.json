@@ -2,10 +2,12 @@
   "id": "information-passport_renewal_checklist",
   "user_group": "cognitive",
   "subgroup_ids": [
+    "C-S1",
     "C-S2"
   ],
   "category": "information",
   "need_ids": [
+    "C2",
     "C3"
   ],
   "difficulty": "medium",

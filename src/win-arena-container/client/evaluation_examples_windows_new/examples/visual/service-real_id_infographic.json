@@ -6,7 +6,8 @@
   ],
   "category": "service",
   "need_ids": [
-    "V1"
+    "V1",
+    "V3"
   ],
   "difficulty": "medium",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Use the California DMV infographic to fill in `Decision:` in `real-id-review.txt`. Explain whether the traveler needs a REAL ID for the planned trip, given the ID they already have. Save the file.",

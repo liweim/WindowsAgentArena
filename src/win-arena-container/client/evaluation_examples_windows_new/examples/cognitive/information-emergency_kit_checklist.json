@@ -2,11 +2,13 @@
   "id": "information-emergency_kit_checklist",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S1"
+    "C-S1",
+    "C-S2"
   ],
   "category": "information",
   "need_ids": [
-    "C2"
+    "C2",
+    "C3"
   ],
   "difficulty": "medium",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then read the local Ready.gov PDF in Edge and draft an email to `supplies@example.org` titled `Emergency kit procurement`. Start with `Please order these emergency-kit supplies` and list the first three basic supplies as separate checklist items or paragraphs, with their quantities and details from the guide. Leave it unsent.",

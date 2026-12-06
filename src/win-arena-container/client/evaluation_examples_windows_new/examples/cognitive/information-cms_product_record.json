@@ -1,10 +1,10 @@
 {
-  "id": "service-cms_product_record",
+  "id": "information-cms_product_record",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1"
   ],
-  "category": "service",
+  "category": "information",
   "need_ids": [
     "C2"
   ],

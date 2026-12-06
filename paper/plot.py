@@ -38,6 +38,18 @@ DEFAULT_EXAMPLES_DIR = (
 )
 DEFAULT_OUTPUT_DIR = Path(__file__).parent / "acl2027" / "figs"
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results"
+DEFAULT_HUMAN_EVALUATION = Path(__file__).with_name("human_evaluation.csv")
+
+# The human-step records predate these category-only ID changes.
+HUMAN_TASK_ID_RENAMES = {
+    "management-cardiology_appointment_reminder": "health-cardiology_appointment_reminder",
+    "management-medication_timer": "health-medication_timer",
+    "management-prescription_refill_reminder": "health-prescription_refill_reminder",
+    "management-sunscreen_ingredient_reminder": "health-sunscreen_ingredient_reminder",
+    "service-cms_product_record": "information-cms_product_record",
+    "service-cms_schedule_policy_review": "management-cms_schedule_policy_review",
+    "service-reddit_monitor_post_count": "information-reddit_monitor_post_count",
+}
 
 USER_GROUPS = ("visual", "hearing", "motor", "cognitive")
 CATEGORIES = (
@@ -220,6 +232,10 @@ def plot_benchmark_pipeline(metadata: pd.DataFrame, output_dir: Path) -> Path:
     return save(fig, output_dir, "benchmark_pipeline.pdf")
 
 
+def documented_needs() -> dict:
+    return json.loads((REPO_ROOT / "paper/documented_user_need_taxonomy.json").read_text())["taxonomy"]
+
+
 def load_metadata(
     examples_dir: Path
 ) -> pd.DataFrame:
@@ -233,13 +249,12 @@ def load_metadata(
         "difficulty",
         "related_apps",
         "gt_steps",
-        "operation_time",
         "instruction",
         "config",
         "evaluator",
     }
     records: list[dict[str, object]] = []
-    needs = json.loads((REPO_ROOT / "paper/documented_user_need_taxonomy.json").read_text())["taxonomy"]
+    needs = documented_needs()
     subgroups = json.loads((REPO_ROOT / "paper/documented_user_subgroup_taxonomy.json").read_text())
     task_paths = sorted(examples_dir.glob("*/*.json"))
     if not task_paths:
@@ -251,6 +266,8 @@ def load_metadata(
         missing = required - task.keys()
         if missing:
             raise ValueError(f"Missing {sorted(missing)}: {task_path}")
+        if task["id"] != task_path.stem or not task["id"].startswith(task["category"] + "-"):
+            raise ValueError(f"Task ID, category, and filename disagree: {task_path}")
         if task["user_group"] != task_path.parent.name:
             raise ValueError(f"user_group does not match directory: {task_path}")
         if task["user_group"] not in USER_GROUPS:
@@ -269,18 +286,66 @@ def load_metadata(
                                  for n in task["need_ids"]))
         if not set(task["subgroup_ids"]) <= eligible:
             raise ValueError(f"Subgroups incompatible with need IDs: {task_path}")
-        records.append(task)
+        records.append({**task, "operation_time": task.get("operation_time")})
 
     metadata = pd.DataFrame.from_records(records)
 
     if metadata["id"].duplicated().any():
         raise ValueError("Duplicate task IDs in task metadata")
     metadata["operation_time"] = pd.to_numeric(metadata["operation_time"], errors="raise")
-    if (~np.isfinite(metadata["operation_time"]) | (metadata["operation_time"] < 0)).any():
+    recorded_times = metadata["operation_time"].dropna()
+    if (~np.isfinite(recorded_times) | (recorded_times < 0)).any():
         raise ValueError("Invalid operation_time in task metadata")
-    # These are recorded metadata times, not proof of a new human execution.
-    # Never join the legacy 198-row CSV by a stripped or renamed task ID.
     return metadata
+
+
+def attach_human_evaluation(metadata: pd.DataFrame, csv_path: Path) -> pd.DataFrame:
+    """Join human measurements to current tasks by group and explicit task ID."""
+    measurements = pd.read_csv(csv_path).rename(
+        columns={"Group": "user_group", "Task ID": "id", "Steps": "human_steps"}
+    )
+    keys = ["user_group", "id"]
+    required = {*keys, "human_steps"}
+    if missing := required - set(measurements):
+        raise ValueError(f"Missing {sorted(missing)} in {csv_path}")
+    measurements["id"] = measurements["id"].replace(HUMAN_TASK_ID_RENAMES)
+    steps = pd.to_numeric(measurements["human_steps"], errors="raise")
+    if (~np.isfinite(steps) | (steps < 0) | (steps % 1 != 0)).any():
+        raise ValueError(f"Invalid Steps in {csv_path}")
+    measurements["human_steps"] = steps.astype(int)
+    measurements["operation_time"] = pd.to_numeric(
+        measurements.get("operation_time", pd.Series(np.nan, index=measurements.index)),
+        errors="raise",
+    )
+    times = measurements["operation_time"].dropna()
+    if (~np.isfinite(times) | (times < 0)).any():
+        raise ValueError(f"Invalid operation_time in {csv_path}")
+    result = metadata.drop(columns="operation_time").merge(
+        measurements[[*keys, "human_steps", "operation_time"]],
+        on=keys,
+        how="outer",
+        validate="one_to_one",
+        indicator=True,
+    )
+    unmatched = result.loc[result["_merge"] != "both", keys + ["_merge"]]
+    if not unmatched.empty:
+        raise ValueError(f"Unmatched task IDs in {csv_path}: {unmatched.to_dict('records')}")
+    return result.drop(columns="_merge")
+
+
+def instruction_length_stats(instructions: pd.Series) -> dict:
+    """Count whitespace-delimited words in the default task instructions."""
+    parts = instructions.str.partition("\n\nUser instruction:\n")
+    user_text = parts[2].where(parts[1].ne(""), instructions)
+    lengths = pd.DataFrame({
+        "full_instruction": instructions.str.split().str.len(),
+        "user_request": user_text.str.split().str.len(),
+    })
+    return {
+        "unit": "whitespace-delimited words",
+        "task_count": len(instructions),
+        **lengths.agg(["min", "max", "mean", "median"]).to_dict(),
+    }
 
 
 def save(fig: plt.Figure, output_dir: Path, filename: str) -> Path:
@@ -507,7 +572,9 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
 def plot_needs(metadata: pd.DataFrame, output_dir: Path) -> Path:
     counts = Counter(need for needs in metadata["need_ids"] for need in needs)
     group_rank = {"V": 0, "H": 1, "M": 2, "C": 3}
-    ordered = sorted(counts, key=lambda need: (group_rank[need[0]], int(need[1:])))
+    ordered = sorted(
+        documented_needs(), key=lambda need: (group_rank[need[0]], int(need[1:]))
+    )
     fig, ax = plt.subplots(figsize=(4.0, 4.6))
     y = np.arange(len(ordered))
     bars = ax.barh(
@@ -579,7 +646,7 @@ def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
     fig, ax = plt.subplots(figsize=(3.8, 2.75))
     for difficulty, color in zip(DIFFICULTIES, DIFFICULTY_COLORS):
         values = np.sort(
-            metadata.loc[metadata["difficulty"] == difficulty, "operation_time"].to_numpy()
+            metadata.loc[metadata["difficulty"] == difficulty, "operation_time"].dropna().to_numpy()
         )
         cumulative = np.arange(1, len(values) + 1) / len(values)
         ax.step(
@@ -604,13 +671,29 @@ def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
 
 
 def plot_difficulty_time(metadata: pd.DataFrame, output_dir: Path) -> Path:
-    time_data = [
-        metadata.loc[metadata["difficulty"] == difficulty, "operation_time"].to_numpy()
+    return plot_measurement_by_difficulty(
+        metadata, output_dir, "operation_time", "Recorded operating time (s)",
+        "Recorded time by annotated difficulty", "difficulty_operation_time.png",
+    )
+
+
+def plot_human_steps(metadata: pd.DataFrame, output_dir: Path) -> Path:
+    return plot_measurement_by_difficulty(
+        metadata, output_dir, "human_steps", "Human interaction steps",
+        "Human steps by annotated difficulty", "difficulty_human_steps.png",
+    )
+
+
+def plot_measurement_by_difficulty(
+    metadata: pd.DataFrame, output_dir: Path, field: str, ylabel: str, title: str, filename: str
+) -> Path:
+    observations = [
+        metadata.loc[metadata["difficulty"] == difficulty, field].dropna().to_numpy()
         for difficulty in DIFFICULTIES
     ]
     fig, ax = plt.subplots(figsize=(3.4, 2.75))
     box = ax.boxplot(
-        time_data,
+        observations,
         labels=[name.title() for name in DIFFICULTIES],
         patch_artist=True,
         widths=0.58,
@@ -625,7 +708,7 @@ def plot_difficulty_time(metadata: pd.DataFrame, output_dir: Path) -> Path:
 
     rng = np.random.default_rng(2027)
     for index, (values, color) in enumerate(
-        zip(time_data, DIFFICULTY_COLORS), start=1
+        zip(observations, DIFFICULTY_COLORS), start=1
     ):
         jitter = rng.uniform(-0.16, 0.16, size=len(values))
         ax.scatter(
@@ -638,12 +721,12 @@ def plot_difficulty_time(metadata: pd.DataFrame, output_dir: Path) -> Path:
             alpha=0.75,
             zorder=2,
         )
-    ax.set_ylabel("Recorded operating time (s)")
-    ax.set_title("Recorded time by annotated difficulty")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
     ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     fig.tight_layout()
-    return save(fig, output_dir, "difficulty_operation_time.png")
+    return save(fig, output_dir, filename)
 
 
 def plot_app_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -772,11 +855,13 @@ def load_result_data(
             else "coincident"
         )
     )
-    task_metadata["time_quartile"] = pd.qcut(
-        task_metadata["operation_time"], 4, labels=["Q1", "Q2", "Q3", "Q4"]
-    )
+    if task_metadata["operation_time"].notna().any():
+        task_metadata["time_quartile"] = pd.qcut(
+            task_metadata["operation_time"], 4, labels=["Q1", "Q2", "Q3", "Q4"]
+        )
+    step_counts = task_metadata.get("human_steps", task_metadata["gt_step_count"])
     task_metadata["step_quartile"] = pd.qcut(
-        task_metadata["gt_step_count"],
+        step_counts,
         4,
         labels=["Q1", "Q2", "Q3", "Q4"],
         duplicates="drop",
@@ -860,12 +945,9 @@ def _bootstrap_means(
 def plot_complexity_analysis(
     results: pd.DataFrame, common_n: int, output_dir: Path
 ) -> Path:
-    """Plot four task-intrinsic complexity slices without task matching."""
+    """Plot task-intrinsic complexity slices without task matching."""
     difficulty = _bootstrap_means(
         results, "difficulty", DIFFICULTIES, ("F", "T", "H")
-    )
-    quartiles = _bootstrap_means(
-        results, "time_quartile", ("Q1", "Q2", "Q3", "Q4"), ("F", "T", "H")
     )
     app_counts = tuple(str(value) for value in sorted(results["related_app_count"].unique()))
     apps = _bootstrap_means(
@@ -877,14 +959,20 @@ def plot_complexity_analysis(
     step_quartiles = _bootstrap_means(
         results, "step_quartile", ("Q1", "Q2", "Q3", "Q4"), ("F", "T", "H")
     )
-    fig, axes = plt.subplots(1, 4, figsize=(7.1, 1.65), sharey=True)
-    panels = (
-        (axes[0], difficulty, DIFFICULTIES, "(a) Difficulty", "plain"),
-        (axes[1], apps, app_counts, "(b) Applications", "apps"),
-        (axes[2], quartiles, ("Q1", "Q2", "Q3", "Q4"), "(c) Human time", "quartile"),
-        (axes[3], step_quartiles, ("Q1", "Q2", "Q3", "Q4"), "(d) Reference steps", "quartile"),
-    )
-    for ax, data, order, title, label_kind in panels:
+    panels = [
+        (difficulty, DIFFICULTIES, "Difficulty", "plain"),
+        (apps, app_counts, "Applications", "apps"),
+    ]
+    quartile_order = ("Q1", "Q2", "Q3", "Q4")
+    if "time_quartile" in results:
+        quartiles = _bootstrap_means(
+            results, "time_quartile", quartile_order, ("F", "T", "H")
+        )
+        panels.append((quartiles, quartile_order, "Human time", "quartile"))
+    step_title = "Human steps" if "human_steps" in results else "Reference steps"
+    panels.append((step_quartiles, quartile_order, step_title, "quartile"))
+    fig, axes = plt.subplots(1, len(panels), figsize=(7.1, 1.65), sharey=True)
+    for index, (ax, (data, order, title, label_kind)) in enumerate(zip(axes, panels)):
         x = np.arange(len(order))
         for metric in ("F", "T", "H"):
             values = data[data["metric"] == metric].set_index("group").loc[list(order)]
@@ -911,7 +999,7 @@ def plot_complexity_analysis(
         elif label_kind == "apps":
             labels = [f"{name} app" if name == "1" else f"{name} apps" for name in order]
         ax.set_xticks(x, labels)
-        ax.set_title(title, fontsize=8.5, fontweight="bold", pad=2)
+        ax.set_title(f"({chr(ord('a') + index)}) {title}", fontsize=8.5, fontweight="bold", pad=2)
         ax.set_ylim(0, 100)
         ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
         ax.set_axisbelow(True)
@@ -1076,6 +1164,11 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_RESULTS_DIR,
         help=f"Top-level result directory (default: {DEFAULT_RESULTS_DIR})",
     )
+    parser.add_argument(
+        "--human-evaluation",
+        type=Path,
+        help="Human measurements CSV (defaults to paper/human_evaluation.csv for the current release)",
+    )
     return parser.parse_args()
 
 
@@ -1083,6 +1176,12 @@ def main() -> None:
     args = parse_args()
     configure_style()
     metadata = load_metadata(args.examples_dir)
+    human_csv = args.human_evaluation
+    if human_csv is None and args.examples_dir.resolve() == DEFAULT_EXAMPLES_DIR:
+        if DEFAULT_HUMAN_EVALUATION.is_file():
+            human_csv = DEFAULT_HUMAN_EVALUATION
+    if human_csv is not None:
+        metadata = attach_human_evaluation(metadata, human_csv)
     plotters = (
         plot_benchmark_pipeline,
         plot_user_groups,
@@ -1092,11 +1191,14 @@ def main() -> None:
         plot_needs,
         plot_subgroups,
         plot_difficulty,
-        plot_operation_time_ecdf,
-        plot_difficulty_time,
         plot_app_count,
     )
+    if metadata["operation_time"].notna().any():
+        plotters += (plot_operation_time_ecdf, plot_difficulty_time)
+    if human_csv is not None:
+        plotters += (plot_human_steps,)
     outputs = [plotter(metadata, args.output_dir) for plotter in plotters]
+    need_counts = Counter(metadata["need_ids"].explode())
     manifest = {
         "examples_dir": str(args.examples_dir.resolve()),
         "methods": RESULT_METHODS,
@@ -1106,11 +1208,29 @@ def main() -> None:
         "difficulty": metadata["difficulty"].value_counts().to_dict(),
         "cross_application_tasks": int(metadata["related_apps"].map(len).gt(1).sum()),
         "multiple_need_tasks": int(metadata["need_ids"].map(len).gt(1).sum()),
-        "need_counts": dict(sorted(Counter(metadata["need_ids"].explode()).items())),
+        "instruction_length": instruction_length_stats(metadata["instruction"]),
+        "need_counts": {need: need_counts[need] for need in sorted(documented_needs())},
         "subgroup_counts": dict(sorted(Counter(metadata["subgroup_ids"].explode()).items())),
-        "operation_time_source": "Task JSON; renewed human-execution provenance pending",
+        "tasks_with_recorded_operation_time": int(metadata["operation_time"].notna().sum()),
         "reference_steps_source": "Task JSON gt_steps; not observed human interaction counts",
     }
+    if human_csv is not None:
+        manifest["human_evaluation"] = {
+            "source": str(human_csv.resolve()),
+            "step_column": "Steps",
+            "task_count": len(metadata),
+            "median_steps": float(metadata["human_steps"].median()),
+            "median_steps_by_difficulty": metadata.groupby("difficulty")["human_steps"].median().to_dict(),
+        }
+        timed = metadata.dropna(subset="operation_time")
+        if not timed.empty:
+            manifest["human_evaluation"].update(
+                time_column="operation_time",
+                median_operation_time_seconds=float(timed["operation_time"].median()),
+                median_operation_time_seconds_by_difficulty=(
+                    timed.groupby("difficulty")["operation_time"].median().to_dict()
+                ),
+            )
     try:
         results, completed_counts, common_n = load_result_data(metadata, args.results_dir)
     except ValueError as error:

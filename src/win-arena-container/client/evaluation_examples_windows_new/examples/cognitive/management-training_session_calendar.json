@@ -2,11 +2,13 @@
   "id": "management-training_session_calendar",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S1"
+    "C-S1",
+    "C-S3"
   ],
   "category": "management",
   "need_ids": [
-    "C2"
+    "C2",
+    "C3"
   ],
   "difficulty": "medium",
   "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Could notifications stay on screen for 30 seconds? Then add the session in the open training brief to my Thunderbird calendar, using the title, date, start time, duration and details in the brief.",
