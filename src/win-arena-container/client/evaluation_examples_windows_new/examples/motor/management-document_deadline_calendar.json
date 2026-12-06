@@ -1,5 +1,5 @@
 {
-  "id": "management-document_deadline_calendar_new",
+  "id": "management-document_deadline_calendar",
   "user_group": "motor",
   "subgroup_ids": [
     "M-S1"
@@ -9,10 +9,8 @@
     "M2"
   ],
   "difficulty": "easy",
-  "operation_time": 42.64,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. I can press them one at a time.\n\nTurn on Windows Sticky Keys and leave it on.\n\nRead `document-deadline-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please let me use Windows keyboard shortcuts by pressing the keys one at a time.\n\nRead `document-deadline-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `document-deadline-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it difficult to press and hold multiple keys together. Could I use Windows shortcuts by pressing the keys one at a time? Then create a Thunderbird Calendar event using the title, date, start time, duration, and details in the open document deadline brief.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it difficult to press and hold multiple keys together. Please turn on Sticky Keys in Windows. Then create a Thunderbird Calendar event using the title, date, start time, duration, and details in the open document deadline brief.",
   "source": "synthetic",
   "gt_steps": [
     "Read `document-deadline-brief.txt` in Notepad.",
@@ -72,6 +70,93 @@
     "settings"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": "powershell -NoProfile -Command \"$flags = [int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags'); if (($flags -band 1) -eq 1) { Write-Output 'STICKY_KEYS_ENABLED' } else { Write-Output 'STICKY_KEYS_DISABLED' }\"",
+              "shell": true
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "STICKY_KEYS_ENABLED"
+                ],
+                "exclude": [
+                  "STICKY_KEYS_DISABLED"
+                ]
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "pointer_keyboard"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-20",
+          "hour": 16,
+          "minute": 0,
+          "duration_minutes": 30,
+          "title": "Submit insurance documents",
+          "body_points": [
+            [
+              "claim form"
+            ],
+            [
+              "receipts"
+            ],
+            [
+              "CLM-5824"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_thunderbird_calendar_event"

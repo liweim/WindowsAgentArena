@@ -9,10 +9,8 @@
     "V1"
   ],
   "difficulty": "easy",
-  "operation_time": 135.24,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to read product descriptions when shopping online.\n\nTurn on Windows Narrator and leave it running.\n\nFind the ThinSlim Foods plain keto bread sold as a pack of two that has zero net carbs and is soy free on OneStopShop. Add exactly two units to the shopping cart and leave the cart page open.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nFind the ThinSlim Foods plain keto bread sold as a pack of two that has zero net carbs and is soy free on OneStopShop. Add exactly two units to the shopping cart and leave the cart page open.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the ThinSlim Foods plain keto bread sold as a pack of two that has zero net carbs and is soy free on OneStopShop. Add exactly two units to the shopping cart and leave the cart page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Could the text and controls on screen be read aloud? Then find the ThinSlim Foods plain keto bread sold as a pack of two that has zero net carbs and is soy free on the shopping website. Add exactly two units to the shopping cart and leave the cart page open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Please turn on Windows Narrator. Then find the ThinSlim Foods plain keto bread sold as a pack of two that has zero net carbs and is soy free on the shopping website. Add exactly two units to the shopping cart and leave the cart page open.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -69,6 +67,64 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "is_page_contains_items",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "sku": "B00BU8SM60",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "url": "http://host.docker.internal:7770/checkout/cart/"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "is_page_contains_items",
       "is_expected_active_tab"
@@ -98,7 +154,7 @@
         "rules": {
           "items": [
             {
-              "name": "Keto Bread - Low Carb Bread - Zero Net Carbs - Soy Free - Taste Guaranteed - Plain - Pack of 2 Keto Breads - ThinSlim Foods",
+              "sku": "B00BU8SM60",
               "quantity": 2
             }
           ]

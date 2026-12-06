@@ -9,10 +9,8 @@
     "M3"
   ],
   "difficulty": "easy",
-  "operation_time": 56.54,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to control a mouse accurately when browsing, but I can use the numeric keypad.\n\nTurn on Windows Mouse Keys and leave it on.\n\nAdd the opened local Wikipedia `Accessibility` article to Chrome's Other bookmarks folder.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble controlling a mouse accurately, but I can use the numeric keypad. Please let me move the Windows pointer with those keys.\n\nAdd the opened local Wikipedia `Accessibility` article to Chrome's Other bookmarks folder.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAdd the opened local Wikipedia `Accessibility` article to Chrome's Other bookmarks folder.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble getting the mouse pointer exactly where I want it. Could I control the pointer with just the keyboard? Then add the opened local Wikipedia `Accessibility` article to Chrome's Other bookmarks folder.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble getting the mouse pointer exactly where I want it. Please turn on Mouse Keys in Windows. Then add the opened local Wikipedia `Accessibility` article to Chrome's Other bookmarks folder.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Mouse Keys.",
@@ -64,6 +62,57 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_include_exclude"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$flags = [int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\MouseKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'MOUSE_KEYS_ENABLED' } else { Write-Output 'MOUSE_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$url='http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Accessibility'; $paths=@('C:\\Users\\Docker\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Bookmarks','C:\\Temp\\winarena-chrome-user-data\\Default\\Bookmarks'); $found=$false; foreach($path in $paths) { if(Test-Path $path) { try { $json=Get-Content $path -Raw | ConvertFrom-Json; $items=@($json.roots.other.children); foreach($item in $items) { if($item.url -eq $url) { $found=$true } } } catch {} } }; if($found) { Write-Output 'BOOKMARK_FOUND' } else { Write-Output 'BOOKMARK_NOT_FOUND' }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "BOOKMARK_FOUND"
+          ],
+          "exclude": [
+            "BOOKMARK_NOT_FOUND"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_include_exclude"

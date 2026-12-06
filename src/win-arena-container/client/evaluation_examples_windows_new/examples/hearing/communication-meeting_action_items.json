@@ -10,10 +10,8 @@
     "H2"
   ],
   "difficulty": "medium",
-  "operation_time": 164.28,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen reviewing meeting recordings, I need large captions to follow speech across Windows apps.\n\nTurn on Windows Live captions with the Large text style and leave it on.\n\nIdentify the three operational warnings in the cloud-cluster meeting audio, then record them in a Sticky Note.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI need large captions to follow speech in meeting recordings. Please make large automatic captions available for audio across Windows apps.\n\nIdentify the three operational warnings in the cloud-cluster meeting audio, then record them in a Sticky Note.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIdentify the three operational warnings in the cloud-cluster meeting audio, then record them in a Sticky Note.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the recording. Could you show the words in larger text as the recording plays? Then put the three operational warnings from the cloud-cluster meeting recording into a Sticky Note.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the recording. Please turn on Windows Live captions and choose the Large text style. Then put the three operational warnings from the cloud-cluster meeting recording into a Sticky Note.",
   "source": "synthetic",
   "transcript": "Alright team, thanks for joining the sync. Regarding the new deployment workflow on the cloud cluster, there are three absolute deal-breakers you need to remember. First, under no circumstances should you manually delete the cluster cache—this will crash the live gateway. Second, please, never bypass the pre-check script before pushing your updates to staging. Um, and the last one, let's see... ah, yes, do not hardcode any API tokens in the configuration files, use the environment vault instead. Make sure to log these down so the rest of the team doesn't mess up.",
   "gt_steps": [
@@ -106,23 +104,18 @@
       }
     ],
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "exact_match",
       "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": [
-          "powershell",
-          "-NoProfile",
-          "-Command",
-          "$found = Get-Process | Where-Object { $_.ProcessName -match 'LiveCaptions|LiveCaption' -or $_.MainWindowTitle -match 'Live captions|Live Caption' }; if ($found) { 'windows_live_caption_enabled' }"
-        ]
+        "type": "windows_live_captions_accessible"
       },
       {
-        "type": "windows_caption_text_large"
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "sticky_notes_content",
@@ -133,15 +126,135 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "windows_live_caption_enabled"
-          ]
+          "expected": "true"
         }
       },
       {
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
+                [
+                  "delete",
+                  "clear",
+                  "remove"
+                ],
+                [
+                  "cluster cache"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
+                [
+                  "bypass",
+                  "skip",
+                  "disable"
+                ],
+                [
+                  "pre-check script",
+                  "precheck script",
+                  "pre-check"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
+                [
+                  "hardcode",
+                  "hard-code",
+                  "embed"
+                ],
+                [
+                  "API tokens",
+                  "API token"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "postconfig": [
+      {
+        "type": "sleep",
+        "parameters": {
+          "seconds": 1
+        }
+      }
+    ],
+    "func": [
+      "exact_match",
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
         }
       },
       {

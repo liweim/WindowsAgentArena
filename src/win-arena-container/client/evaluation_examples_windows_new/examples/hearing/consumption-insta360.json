@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 117.46,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following spoken shopping reminders in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nIdentify the exact item in the audio shopping reminder, then find the standalone version on the shopping website and add it to the cart.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nIdentify the exact item in the audio shopping reminder, then find the standalone version on the shopping website and add it to the cart.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIdentify the exact item in the audio shopping reminder, then find the standalone version on the shopping website and add it to the cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the shopping reminder plays? Then check the audio shopping reminder for the exact item, then add the standalone version from the shopping website to the cart.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then check the audio shopping reminder for the exact item, then add the standalone version from the shopping website to the cart.",
   "source": "synthetic",
   "transcript": "Leo, the kayak rental finally confirmed our Saturday slot, so I need to replace the old action cam before we go. Can you order the Insta360 ONE X2 from the shopping site? I want that model for the paddle trip.",
   "gt_steps": [
@@ -79,6 +77,53 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ShoppingReminder.mp3"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B08M3B9754"
+          ],
+          "options": {
+            "B08M3B9754": {
+              "Style": "Standalone"
+            }
+          }
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "is_page_contains_items"

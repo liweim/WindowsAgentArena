@@ -2,18 +2,15 @@
   "id": "health-sticky_keys_emergency_contact_card",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1",
-    "M-S3"
+    "M-S1"
   ],
   "category": "health",
   "need_ids": [
     "M2"
   ],
   "difficulty": "medium",
-  "operation_time": 327.03,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find multi-key shortcuts difficult when working with documents and notes. I can press the keys one at a time.\n\nTurn on Windows Sticky Keys and leave it on.\n\nUse the CDC Backpack Emergency Card saved on the Desktop to create one Sticky Note listing the seven fields shown in the child-information section, one field per line in the same order as the form. Keep the completed note saved.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have difficulty holding down multiple shortcut keys. Please let me press the keys one at a time instead.\n\nUse the CDC Backpack Emergency Card saved on the Desktop to create one Sticky Note listing the seven fields shown in the child-information section, one field per line in the same order as the form. Keep the completed note saved.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the CDC Backpack Emergency Card saved on the Desktop to create one Sticky Note listing the seven fields shown in the child-information section, one field per line in the same order as the form. Keep the completed note saved.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Could I use Windows shortcuts by pressing the keys one at a time? Then use the open CDC backpack emergency card to create one Sticky Note listing the seven fields shown in the child-information section, one field per line in the same order as the form. Keep the completed note saved.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please turn on Sticky Keys in Windows. Then use the open CDC backpack emergency card to create one Sticky Note listing the seven fields shown in the child-information section, one field per line in the same order as the form. Keep the completed note saved.",
   "source": "https://stacks.cdc.gov/view/cdc/139829/cdc_139829_DS1.pdf",
   "gt_steps": [
     "Enable Windows Sticky Keys and leave them enabled.",
@@ -76,6 +73,117 @@
     "sticky_notes"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { 'STICKY_KEYS_ENABLED' } else { 'STICKY_KEYS_DISABLED' }\"",
+              "shell": true
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "STICKY_KEYS_ENABLED"
+                ],
+                "exclude": [
+                  "STICKY_KEYS_DISABLED"
+                ]
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "pointer_keyboard"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Child's Name",
+              "Child’s Name"
+            ],
+            [
+              "Date of Birth"
+            ],
+            [
+              "Home Phone"
+            ],
+            [
+              "Cell Phone"
+            ],
+            [
+              "School Name"
+            ],
+            [
+              "School Phone Number"
+            ],
+            {
+              "all_of": [
+                [
+                  "Special needs"
+                ],
+                [
+                  "medical conditions"
+                ],
+                [
+                  "allergies"
+                ],
+                [
+                  "important information"
+                ]
+              ]
+            }
+          ],
+          "ordered": true,
+          "line_based": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_persistent_text_points"

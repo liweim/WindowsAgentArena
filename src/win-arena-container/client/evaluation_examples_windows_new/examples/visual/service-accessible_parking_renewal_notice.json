@@ -2,22 +2,18 @@
   "id": "service-accessible_parking_renewal_notice",
   "user_group": "visual",
   "subgroup_ids": [
-    "V-S1",
     "V-S2"
   ],
   "category": "service",
   "need_ids": [
-    "V2",
-    "V3"
+    "V2"
   ],
   "difficulty": "medium",
-  "operation_time": 167.05,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen when reading small-print notices.\n\nOpen Windows Magnifier and leave it available.\n\nRead the small-print accessible-parking renewal notice image on the Desktop and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen to read small print. Please leave screen magnification running in Windows.\n\nRead the small-print accessible-parking renewal notice image on the Desktop and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the small-print accessible-parking renewal notice image on the Desktop and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then read the small-print accessible-parking renewal notice image that’s open and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then read the small-print accessible-parking renewal notice image that’s open and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable Windows Magnifier and leave it open.",
+    "Enable Windows Magnifier.",
     "Open `ParkingRenewalNotice.png` on the Desktop.",
     "Open Notepad.",
     "Enter `AP-60428\\n30 September 2026\\n555-018-4402`, one item per line.",
@@ -58,7 +54,62 @@
     "conj": "and",
     "result": [
       {
-        "type": "magnifier_enlarged"
+        "type": "accessible_screen_scale"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "ordered": true,
+          "line_based": true,
+          "points": [
+            [
+              "AP-60428",
+              "AP 60428"
+            ],
+            [
+              "30 September 2026"
+            ],
+            {
+              "regex": [
+                "\\b555\\s*-?\\s*018\\s*-?\\s*4402\\b"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "magnifier_enlarged",
+        "require_enlargement": false
       },
       {
         "type": "desktop_file_text",

@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 121.56,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded appointment details in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the service appointment recording on the Desktop. Create a 45-minute Thunderbird Calendar event titled `Home support assessment` at the stated date and time.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the service appointment recording on the Desktop. Create a 45-minute Thunderbird Calendar event titled `Home support assessment` at the stated date and time.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the service appointment recording on the Desktop. Create a 45-minute Thunderbird Calendar event titled `Home support assessment` at the stated date and time.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Could you put the words on screen while the recording plays? Then check the open service appointment recording for the date and time. Add a 45-minute event called `Home support assessment` to Thunderbird Calendar for that slot.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Please turn on Chrome Live Caption. Then check the open service appointment recording for the date and time. Add a 45-minute event called `Home support assessment` to Thunderbird Calendar for that slot.",
   "source": "synthetic",
   "transcript": "Your home support assessment is booked for Tuesday, September 29, 2026 at 1:15 PM. Allow forty-five minutes for the appointment. The appointment title is Home support assessment.",
   "gt_steps": [
@@ -108,6 +106,49 @@
     "thunderbird"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ServiceAppointmentAudio.mp3"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-09-29",
+          "hour": 13,
+          "minute": 15,
+          "duration_minutes": 45,
+          "title": "Home support assessment"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_thunderbird_calendar_event"

@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 255.14,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following explanations in Chrome videos unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the opened video to identify the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the opened video to identify the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the opened video to identify the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. I’d like to read along on screen while the video plays. Then use the video to find the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then use the video to find the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
   "source": "https://www.ftc.gov/media/video-0054-how-file-complaint-federal-trade-commission",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -86,6 +84,53 @@
     "notepad"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/FakeJobBankAccount.mp4"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "bank account number",
+              "banking account number",
+              "bank account details",
+              "banking details"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_text_points"

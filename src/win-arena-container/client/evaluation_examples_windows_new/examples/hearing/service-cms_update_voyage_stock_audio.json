@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 197.49,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded stock-change requests in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the inventory service recording on the Desktop, then make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the inventory service recording on the Desktop, then make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the inventory service recording on the Desktop, then make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. I’d like to read along on screen while the recording plays. Then use the open inventory service recording, then make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Please turn on Chrome Live Caption. Then use the open inventory service recording, then make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
   "source": "synthetic",
   "transcript": "Hi, this is Maya from the inventory desk with a quick update from this morning's stock count. We finished checking the bags after receiving put away the latest delivery. The signed count sheet is on Jordan's desk, and I'll be in the weekly warehouse meeting for most of the afternoon if anyone needs me. For the Voyage Yoga Bag, SKU 24-WB01, the available quantity is sixty-five units. The item is ready for sale and isn't under a quality hold, so please update the CMS quantity and keep it listed as in stock. Thanks.",
   "gt_steps": [
@@ -84,6 +82,48 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/CMSStockUpdate.mp3"
+      },
+      {
+        "type": "magento_product_match",
+        "sku": "24-WB01",
+        "name": "Voyage Yoga Bag",
+        "qty": 65,
+        "is_in_stock": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "exact_match"

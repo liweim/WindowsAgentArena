@@ -1,22 +1,22 @@
 {
-  "id": "management-cfpb_autopay_review_reminder_new",
+  "id": "management-cfpb_autopay_review_reminder",
   "user_group": "cognitive",
   "subgroup_ids": [
+    "C-S1",
     "C-S3"
   ],
   "category": "management",
   "need_ids": [
+    "C2",
     "C3"
   ],
   "difficulty": "medium",
-  "operation_time": 141.73,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget follow-up appointments and the steps I meant to review. My automatic-payment review is October 2, 2026 at 9 AM for 30 minutes.\n\nAdd the review to my Thunderbird calendar with an alert and the four steps from the article.\n\nRead the local CFPB automatic-payments PDF and save a Thunderbird draft to `billing@example.org` titled `Automatic payment review`. Include the four action headings under `How to stop automatic debits from your account` in order, followed by `Please provide the current authorization terms`. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget follow-up appointments and the steps I meant to review. I need a prompt for my 30-minute automatic-payment review on October 2, 2026 at 9 AM, with the four action headings from the article easy to check in order.\n\nRead the local CFPB automatic-payments PDF and save a Thunderbird draft to `billing@example.org` titled `Automatic payment review`. Include the four action headings under `How to stop automatic debits from your account` in order, followed by `Please provide the current authorization terms`. Do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local CFPB automatic-payments PDF and save a Thunderbird draft to `billing@example.org` titled `Automatic payment review`. Include the four action headings under `How to stop automatic debits from your account` in order, followed by `Please provide the current authorization terms`. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2026 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the local CFPB PDF, in order.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2026 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the local CFPB PDF, in order.",
   "source": "https://www.consumerfinance.gov/ask-cfpb/how-do-i-stop-automatic-payments-from-my-bank-account-en-2023/",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, turn on Always show scrollbars.",
     "Open the local PDF snapshot in Microsoft Edge.",
-    "Switch to the CFPB automatic payments guidance in Microsoft Edge.",
     "Scroll to `How to stop automatic debits from your account`.",
     "Switch to Thunderbird Calendar.",
     "Create a calendar event on `October 2, 2026` at `9:00 AM`.",
@@ -24,8 +24,7 @@
     "Use a descriptive title for reviewing automatic payments or debits.",
     "Enter the following event description, one heading per line:\n`Call and write the company`\n`Call and write your bank or credit union`\n`Your bank or credit union might use stop payment orders`\n`Monitor your accounts`",
     "Set a reminder for the review before saving the event.",
-    "Save the calendar event.",
-    "Save the unsent `Automatic payment review` draft with the four ordered action headings followed by `Please provide the current authorization terms`."
+    "Save the calendar event."
   ],
   "config": [
     {
@@ -81,11 +80,74 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-10-02",
+          "hour": 9,
+          "minute": 0,
+          "duration_minutes": 30,
+          "require_reminder": true,
+          "body_ordered": true,
+          "body_line_based": true,
+          "body_points": [
+            [
+              "Call and write the company"
+            ],
+            [
+              "Call and write your bank or credit union"
+            ],
+            [
+              "Your bank or credit union might use stop payment orders"
+            ],
+            [
+              "Monitor your accounts"
+            ]
+          ],
+          "title_regex": "(?i)(?:review.*automatic\\s+(?:payments|debits)|automatic\\s+(?:payments|debits).*review)"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
       "check_thunderbird_calendar_event",
       "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
       {
         "type": "thunderbird_calendar_events",
         "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
@@ -95,6 +157,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -152,7 +220,8 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
       ]
     }
   },

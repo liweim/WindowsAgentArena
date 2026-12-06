@@ -1,5 +1,5 @@
 {
-  "id": "communication-website_review_email_new",
+  "id": "communication-website_review_email",
   "user_group": "visual",
   "subgroup_ids": [
     "V-S2"
@@ -9,10 +9,8 @@
     "V2"
   ],
   "difficulty": "easy",
-  "operation_time": 31.33,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the NSW accessibility and inclusivity toolkit open in Chrome is too small for me. I normally read web pages at 150% of their usual size.\n\nSet that toolkit page to 150% zoom and leave it open.\n\nRead `website-review-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the NSW accessibility and inclusivity toolkit open in Chrome is too small for me. I need its text enlarged and the toolkit page kept open so I can read it comfortably.\n\nRead `website-review-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `website-review-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the page open in Chrome is too small for me. Could you make the page easier to read by zooming in? Then use the brief open in Notepad to put together a Thunderbird draft. Use the recipient, subject, and details in the brief, and leave the draft unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the page open in Chrome is too small for me. Please set the open page to 150% using Chrome’s page zoom. Then use the brief open in Notepad to put together a Thunderbird draft. Use the recipient, subject, and details in the brief, and leave the draft unsent.",
   "source": "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit",
   "gt_steps": [
     "Read `website-review-brief.txt` in Notepad.",
@@ -99,7 +97,7 @@
     ],
     "result": [
       {
-        "type": "chrome_text_enlarged",
+        "type": "accessible_page_scale",
         "target_url": "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit"
       },
       {
@@ -111,6 +109,59 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "webteam@example.org",
+          "subject": "Checkout review findings",
+          "body_points": [
+            [
+              "/checkout/confirmation"
+            ],
+            [
+              "confirmation number is missing"
+            ],
+            [
+              "Priority: High"
+            ],
+            [
+              "November 17"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "chrome_page_zoom_from_preferences",
+        "target_url": "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "150%"
         }
       },
       {

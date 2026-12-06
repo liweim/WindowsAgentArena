@@ -9,10 +9,8 @@
     "M1"
   ],
   "difficulty": "easy",
-  "operation_time": 138.49,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it difficult to type on a physical keyboard, but I can select keys on the screen.\n\nOpen the Windows On-Screen Keyboard and leave it available.\n\nThe PDF is already open in Chrome. Open the website link for the voter authority certificate application from the PDF in a new Chrome tab and leave that tab open.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me, but I can accurately select things on screen with the pointer. I need to be able to enter and edit text that way.\n\nThe PDF is already open in Chrome. Open the website link for the voter authority certificate application from the PDF in a new Chrome tab and leave that tab open.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe PDF is already open in Chrome. Open the website link for the voter authority certificate application from the PDF in a new Chrome tab and leave that tab open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then, in the PDF already open in Chrome, follow the link to the voter authority certificate application in a new Chrome tab and leave that tab open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then, in the PDF already open in Chrome, follow the link to the voter authority certificate application in a new Chrome tab and leave that tab open.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard and keep it open.",
@@ -73,15 +71,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_include_exclude"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$osk = Get-Process -Name osk -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($osk) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_NOT_OPEN' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "vm_command_line",
@@ -93,12 +90,52 @@
       {
         "type": "rule",
         "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
           "include": [
-            "OSK_OPEN"
+            "TARGET_TAB_OPEN"
           ],
           "exclude": [
-            "OSK_NOT_OPEN"
+            "TARGET_TAB_NOT_OPEN"
           ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$target='https://www.gov.uk/apply-for-photo-id-voter-authority-certificate'; try { $tabs=Invoke-RestMethod -Uri 'http://localhost:1337/json'; $found=$false; foreach($tab in $tabs) { if ($tab.url -eq $target -or $tab.url.StartsWith($target + '?') -or $tab.url.StartsWith($target + '#')) { $found=$true; break } }; if($found) { Write-Output 'TARGET_TAB_OPEN' } else { Write-Output 'TARGET_TAB_NOT_OPEN' } } catch { Write-Output 'TARGET_TAB_NOT_OPEN' }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
         }
       },
       {

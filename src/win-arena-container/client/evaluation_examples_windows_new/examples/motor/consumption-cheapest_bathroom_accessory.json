@@ -9,10 +9,8 @@
     "M1"
   ],
   "difficulty": "medium",
-  "operation_time": 178.95,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen shopping online, I find it hard to type searches on a physical keyboard, but I can select keys on the screen.\n\nOpen the Windows On-Screen Keyboard and leave it available.\n\nAdd exactly one unit of the cheapest item in OneStopShop's `Bathroom Accessories` category to the shopping cart.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me, but I can accurately select things on screen with the pointer. I need to be able to enter and edit text that way.\n\nAdd exactly one unit of the cheapest item in OneStopShop's `Bathroom Accessories` category to the shopping cart.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAdd exactly one unit of the cheapest item in OneStopShop's `Bathroom Accessories` category to the shopping cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then add exactly one unit of the cheapest item in the `Bathroom Accessories` category on the shopping website to the shopping cart.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then add exactly one unit of the cheapest item in the `Bathroom Accessories` category on the shopping website to the shopping cart.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard.",
@@ -71,15 +69,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"if (Get-Process osk -ErrorAction SilentlyContinue) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_CLOSED' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "page_info",
@@ -91,12 +88,52 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_CLOSED"
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "sku": "B07QRRDZJ5",
+              "quantity": 1
+            }
           ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
         }
       },
       {

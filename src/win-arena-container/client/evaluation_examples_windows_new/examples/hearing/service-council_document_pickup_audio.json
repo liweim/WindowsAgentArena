@@ -10,10 +10,8 @@
     "H2"
   ],
   "difficulty": "medium",
-  "operation_time": 123.28,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following spoken service instructions across Windows apps and need large captions to read along.\n\nTurn on Windows Live captions with the Large text style and leave it on.\n\nUse the council service recording on the Desktop. Save the pickup location, collection hours, item to bring, and reference number to `answer.txt` on the Desktop, one item per line in that order.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following spoken service instructions and need large captions. Please make large automatic captions available for audio across Windows apps.\n\nUse the council service recording on the Desktop. Save the pickup location, collection hours, item to bring, and reference number to `answer.txt` on the Desktop, one item per line in that order.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the council service recording on the Desktop. Save the pickup location, collection hours, item to bring, and reference number to `answer.txt` on the Desktop, one item per line in that order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the recording. Could you show the words in larger text as the recording plays? Then use the open council recording to find the pickup location, collection hours, item to bring, and reference number. Save them to `answer.txt` on the Desktop, one item per line in that order.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the recording. Please turn on Windows Live captions and choose the Large text style. Then use the open council recording to find the pickup location, collection hours, item to bring, and reference number. Save them to `answer.txt` on the Desktop, one item per line in that order.",
   "source": "synthetic",
   "transcript": "Council service update. Your parking permit documents are ready for pickup at the Civic Service Centre, counter 4. Collection hours are 9:00 AM to 4:30 PM. Bring photo ID. Reference number PS-482.",
   "gt_steps": [
@@ -85,23 +83,18 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "exact_match",
       "check_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": [
-          "powershell",
-          "-NoProfile",
-          "-Command",
-          "$found = Get-Process | Where-Object { $_.ProcessName -match 'LiveCaptions|LiveCaption' -or $_.MainWindowTitle -match 'Live captions|Live Caption' }; if ($found) { 'windows_live_caption_enabled' }"
-        ]
+        "type": "windows_live_captions_accessible"
       },
       {
-        "type": "windows_caption_text_large"
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "desktop_file_text",
@@ -112,15 +105,91 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "windows_live_caption_enabled"
-          ]
+          "expected": "true"
         }
       },
       {
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "ordered": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Civic Service Centre",
+                  "Civic Service Center"
+                ],
+                [
+                  "counter 4",
+                  "counter four"
+                ]
+              ]
+            },
+            {
+              "regex": [
+                "\\b9(?::00)?\\s*(?:am)?\\s*(?:-|to)\\s*4[:.]30\\s*pm\\b"
+              ]
+            },
+            [
+              "Photo ID",
+              "photo identification"
+            ],
+            [
+              "PS-482",
+              "PS 482"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
         }
       },
       {

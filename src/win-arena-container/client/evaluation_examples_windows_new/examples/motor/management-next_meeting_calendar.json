@@ -9,10 +9,8 @@
     "M3"
   ],
   "difficulty": "medium",
-  "operation_time": 185.89,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble controlling a mouse accurately, but I can use the numeric keypad.\n\nTurn on Windows Mouse Keys and leave it on.\n\nUsing the next-meeting details in the provided meeting minutes PDF, create a one-hour Thunderbird Calendar appointment at the listed date and time, with the meeting place as the title.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble controlling a mouse accurately, but I can use the numeric keypad. Please let me move the Windows pointer with those keys.\n\nUsing the next-meeting details in the provided meeting minutes PDF, create a one-hour Thunderbird Calendar appointment at the listed date and time, with the meeting place as the title.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUsing the next-meeting details in the provided meeting minutes PDF, create a one-hour Thunderbird Calendar appointment at the listed date and time, with the meeting place as the title.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble getting the mouse pointer exactly where I want it. Could I control the pointer with just the keyboard? Then use the next-meeting details in the open meeting minutes to create a one-hour Thunderbird Calendar appointment at the listed date and time, with the meeting place as the title.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble getting the mouse pointer exactly where I want it. Please turn on Mouse Keys in Windows. Then use the next-meeting details in the open meeting minutes to create a one-hour Thunderbird Calendar appointment at the listed date and time, with the meeting place as the title.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Mouse Keys.",
@@ -106,6 +104,55 @@
     "thunderbird"
   ],
   "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\MouseKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'MOUSE_KEYS_ENABLED' } else { Write-Output 'MOUSE_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2008-08-30",
+          "hour": 10,
+          "minute": 0,
+          "duration_minutes": 60,
+          "title": "Tuck Le's place"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_thunderbird_calendar_event"

@@ -1,18 +1,16 @@
 {
-  "id": "service-cms_product_record_new",
+  "id": "service-cms_product_record",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1"
   ],
   "category": "service",
   "need_ids": [
-    "C1"
+    "C2"
   ],
   "difficulty": "medium",
-  "operation_time": 198.82,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find small text on Chrome pages hard to follow when looking through product records.\n\nSet Chrome’s default font size to Large.\n\nFill the blank row in `cms_product_record.xlsx` on the Desktop with the current Name, Type, SKU, Price and Quantity of `Joust Duffle Bag` from the CMS, then save the spreadsheet. Use username `admin` and password `admin1234`.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text on Chrome product pages is hard for me to follow. I need larger, easier-to-read text throughout my browsing.\n\nFill the blank row in `cms_product_record.xlsx` on the Desktop with the current Name, Type, SKU, Price and Quantity of `Joust Duffle Bag` from the CMS, then save the spreadsheet. Use username `admin` and password `admin1234`.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFill the blank row in `cms_product_record.xlsx` on the Desktop with the current Name, Type, SKU, Price and Quantity of `Joust Duffle Bag` from the CMS, then save the spreadsheet. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my train of thought when I can’t find my place while typing. Could you make my typing position easier to spot? Then fill the blank row in the open spreadsheet with the current Name, Type, SKU, Price and Quantity of `Joust Duffle Bag` from the CMS, then save your changes to `cms_product_record.xlsx`. Use username `admin` and password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my train of thought when I can’t find my place while typing. Please turn on the Windows Text cursor indicator. Then fill the blank row in the open spreadsheet with the current Name, Type, SKU, Price and Quantity of `Joust Duffle Bag` from the CMS, then save your changes to `cms_product_record.xlsx`. Use username `admin` and password `admin1234`.",
   "source": "synthetic",
   "gt_steps": [
     "Open the self-hosted CMS admin site in Google Chrome.",
@@ -28,7 +26,7 @@
     "Enter `$34.00` beneath the `Price` header.",
     "Enter `100.0000` beneath the `Quantity` header.",
     "Save `cms_product_record.xlsx`.",
-    "Open Chrome Settings > Appearance and set Font size to Large."
+    "In Windows Settings > Accessibility > Text cursor, turn on Text cursor indicator."
   ],
   "config": [
     {
@@ -70,7 +68,134 @@
     ],
     "result": [
       {
-        "type": "chrome_text_enlarged"
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_text_cursor_indicator_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "wide_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "magnified_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "vm_command_line",
+        "command": "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'cms_product_record.xlsx'; wb=load_workbook(p, data_only=True); ws=wb.active; print('\\n'.join(f'{ws.cell(1,c).value}: {ws.cell(2,c).value}' for c in range(1, ws.max_column+1) if ws.cell(2,c).value is not None and str(ws.cell(2,c).value).strip() != ''))\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Name: Joust Duffle Bag"
+            ],
+            [
+              "Type: Simple Product"
+            ],
+            [
+              "SKU: 24-MB01"
+            ],
+            [
+              "Price: $34.00",
+              "Price: 34.00",
+              "Price: $34",
+              "Price: 34"
+            ],
+            [
+              "Quantity: 100.0000",
+              "Quantity: 100.00",
+              "Quantity: 100.0",
+              "Quantity: 100"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and",
+    "postconfig": [
+      {
+        "type": "execute",
+        "parameters": {
+          "command": "taskkill /IM chrome.exe /F",
+          "shell": "true"
+        }
+      },
+      {
+        "type": "sleep",
+        "parameters": {
+          "seconds": 2
+        }
+      },
+      {
+        "type": "launch",
+        "parameters": {
+          "command": [
+            "start",
+            "chrome",
+            "--remote-debugging-port=1337"
+          ]
+        }
+      }
+    ]
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "windows_text_cursor_indicator_enabled"
       },
       {
         "type": "vm_command_line",

@@ -9,10 +9,8 @@
     "M1"
   ],
   "difficulty": "medium",
-  "operation_time": 144.31,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping answers from medical documents on a physical keyboard is difficult for me, but I can select keys on the screen.\n\nOpen the Windows On-Screen Keyboard and leave it available.\n\nSave only the recommended refrigerated temperature range for unopened insulin from the provided insulin-storage PDF in `answer.txt` on the Desktop.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me, but I can accurately select things on screen with the pointer. I need to be able to enter and edit text that way.\n\nSave only the recommended refrigerated temperature range for unopened insulin from the provided insulin-storage PDF in `answer.txt` on the Desktop.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSave only the recommended refrigerated temperature range for unopened insulin from the provided insulin-storage PDF in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Could I enter text using just my pointing device? Then check the open insulin storage document for the recommended refrigerated temperature range for unopened insulin. Save just that range in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Please open the Windows On-Screen Keyboard. Then check the open insulin storage document for the recommended refrigerated temperature range for unopened insulin. Save just that range in `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard.",
@@ -71,15 +69,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$osk = Get-Process -Name osk -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($osk) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_NOT_OPEN' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "desktop_file_text",
@@ -90,12 +87,53 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_NOT_OPEN"
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "regex": [
+                "(?<![\\d.\\-])\\b36\\s*(?:(?:°\\s*|degrees?\\s+)?(?:f|fahrenheit)\\b)?\\s*(?:to|-)\\s*46\\s*(?:°\\s*|degrees?\\s+)?(?:f|fahrenheit)\\b"
+              ]
+            }
           ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
         }
       },
       {

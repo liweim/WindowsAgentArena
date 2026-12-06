@@ -9,10 +9,8 @@
     "V1"
   ],
   "difficulty": "medium",
-  "operation_time": 197.86,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to read appointment letters and use my calendar.\n\nTurn on Windows Narrator and leave it running.\n\nCreate a Thunderbird Calendar event from `AppointmentLetter.docx` with title `Cardiology Appointment`, the appointment date and time, the full clinic location, and a reminder exactly one day before the appointment.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nCreate a Thunderbird Calendar event from `AppointmentLetter.docx` with title `Cardiology Appointment`, the appointment date and time, the full clinic location, and a reminder exactly one day before the appointment.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCreate a Thunderbird Calendar event from `AppointmentLetter.docx` with title `Cardiology Appointment`, the appointment date and time, the full clinic location, and a reminder exactly one day before the appointment.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then create a Thunderbird Calendar event from the open appointment letter with title `Cardiology Appointment`, the appointment date and time, the full clinic location, and a reminder exactly one day before the appointment.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then create a Thunderbird Calendar event from the open appointment letter with title `Cardiology Appointment`, the appointment date and time, the full clinic location, and a reminder exactly one day before the appointment.",
   "source": "https://www.england.nhs.uk/wp-content/uploads/2023/02/B2012iii-patient-letter-template-appointment-confirmation.docx",
   "gt_steps": [
     "Enable Windows Narrator.",
@@ -83,6 +81,50 @@
     "thunderbird"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "title": "Cardiology Appointment",
+          "date": "2026-10-20",
+          "hour": 10,
+          "minute": 30,
+          "location": "Cardiology Clinic, Level 3, Riverside Medical Centre",
+          "reminder_minutes_before": 1440
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_narrator_enabled",
       "check_thunderbird_calendar_event"

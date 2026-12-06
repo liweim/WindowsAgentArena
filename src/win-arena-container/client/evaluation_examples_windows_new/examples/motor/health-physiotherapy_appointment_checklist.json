@@ -9,10 +9,8 @@
     "M1"
   ],
   "difficulty": "hard",
-  "operation_time": 431.69,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping appointment details on a physical keyboard is difficult for me, but I can select keys on the screen.\n\nOpen the Windows On-Screen Keyboard and leave it available.\n\nCreate a 1-hour Thunderbird Calendar event for 10:00 AM tomorrow titled `Physiotherapy Appointment`, with every item from the provided PDF snapshot's `Common Mistakes to Avoid` section copied exactly into the description, one item per line.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me, but I can accurately select things on screen with the pointer. I need to be able to enter and edit text that way.\n\nCreate a 1-hour Thunderbird Calendar event for 10:00 AM tomorrow titled `Physiotherapy Appointment`, with every item from the provided PDF snapshot's `Common Mistakes to Avoid` section copied exactly into the description, one item per line.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCreate a 1-hour Thunderbird Calendar event for 10:00 AM tomorrow titled `Physiotherapy Appointment`, with every item from the provided PDF snapshot's `Common Mistakes to Avoid` section copied exactly into the description, one item per line.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then create a 1-hour Thunderbird Calendar event for 10:00 AM tomorrow titled `Physiotherapy Appointment`, with every item from the open PDF's `Common Mistakes to Avoid` section copied exactly into the description, one item per line.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then create a 1-hour Thunderbird Calendar event for 10:00 AM tomorrow titled `Physiotherapy Appointment`, with every item from the open PDF's `Common Mistakes to Avoid` section copied exactly into the description, one item per line.",
   "source": "https://inclinehealth.com.au/how-to-prepare-for-first-appointment/",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard and keep it open.",
@@ -104,15 +102,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_thunderbird_calendar_event"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$osk = Get-Process -Name osk -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($osk) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_NOT_OPEN' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "thunderbird_calendar_events",
@@ -123,12 +120,66 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_NOT_OPEN"
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "days_from_today": 1,
+          "hour": 10,
+          "minute": 0,
+          "duration_minutes": 60,
+          "title": "Physiotherapy Appointment",
+          "ignore_case": false,
+          "body_line_based": true,
+          "body_points": [
+            [
+              "Wearing restrictive clothes that limit movement"
+            ],
+            [
+              "Forgetting to bring referral letters or medical scans"
+            ],
+            [
+              "Arriving late, rushed, or anxious — take a few minutes beforehand to relax"
+            ],
+            [
+              "Holding back information about pain, medication, or past injuries"
+            ]
           ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
         }
       },
       {

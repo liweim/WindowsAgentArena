@@ -9,10 +9,8 @@
     "M1"
   ],
   "difficulty": "medium",
-  "operation_time": 207.48,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping catalogue searches and product names on a physical keyboard is hard for me, but I can select keys on the screen.\n\nOpen the Windows On-Screen Keyboard and leave it available.\n\nFind the cheapest polisher in the provided Harbor Freight catalogue and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me, but I can accurately select things on screen with the pointer. I need to be able to enter and edit text that way.\n\nFind the cheapest polisher in the provided Harbor Freight catalogue and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the cheapest polisher in the provided Harbor Freight catalogue and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Could I enter text using just my pointing device? Then find the cheapest polisher in the open Harbor Freight catalogue and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Please open the Windows On-Screen Keyboard. Then find the cheapest polisher in the open Harbor Freight catalogue and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard.",
@@ -72,15 +70,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -Command \"if (Get-Process osk -ErrorAction SilentlyContinue) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_CLOSED' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "is_file_saved_desktop",
@@ -93,12 +90,48 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_CLOSED"
-          ]
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "is_file_saved_desktop",
+        "filename": "answer.txt",
+        "textcontent": "6\" PALM POLISHER\n$19.99",
+        "exact": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
         }
       },
       {

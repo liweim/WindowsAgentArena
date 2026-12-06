@@ -9,10 +9,8 @@
     "V1"
   ],
   "difficulty": "medium",
-  "operation_time": 107.31,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to check product details and use the shopping cart.\n\nTurn on Windows Narrator and leave it running.\n\nFind the Thunder Group 7-quart sauté pan with a lid included on OneStopShop. Add exactly one unit to the shopping cart and leave the cart page open.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nFind the Thunder Group 7-quart sauté pan with a lid included on OneStopShop. Add exactly one unit to the shopping cart and leave the cart page open.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the Thunder Group 7-quart sauté pan with a lid included on OneStopShop. Add exactly one unit to the shopping cart and leave the cart page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. I’d like the text and controls on screen to be read aloud. Then find the Thunder Group 7-quart sauté pan with a lid included on the shopping website. Add exactly one unit to the shopping cart and leave the cart page open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Please turn on Windows Narrator. Then find the Thunder Group 7-quart sauté pan with a lid included on the shopping website. Add exactly one unit to the shopping cart and leave the cart page open.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -68,6 +66,64 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "is_page_contains_items",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "name": "Thunder Group Saute Pan, 7-Quart",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "url": "http://host.docker.internal:7770/checkout/cart/"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_narrator_enabled",
       "is_page_contains_items",

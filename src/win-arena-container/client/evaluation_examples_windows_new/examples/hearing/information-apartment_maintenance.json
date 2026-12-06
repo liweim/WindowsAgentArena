@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 127.81,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded maintenance instructions in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nIdentify the two items that must be turned off and the deadline in the apartment maintenance audio, then record all three details in a Sticky Note.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nIdentify the two items that must be turned off and the deadline in the apartment maintenance audio, then record all three details in a Sticky Note.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIdentify the two items that must be turned off and the deadline in the apartment maintenance audio, then record all three details in a Sticky Note.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then check the apartment maintenance recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then check the apartment maintenance recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
   "source": "synthetic",
   "transcript": "Hi, this is the building management team. We have an urgent emergency water pipe repair on your floor tomorrow morning. To avoid any flooding, please ensure you shut off the main blue valve under your kitchen sink, and also turn off the water heater switch in the laundry closet. Um, please complete this before 8:00 AM tomorrow. Thanks for your cooperation.",
   "gt_steps": [
@@ -94,6 +92,82 @@
     "sticky_notes"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/Communication-apartment_maintenance.mp3"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "shut off",
+                  "turn off"
+                ],
+                [
+                  "main blue valve"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "shut off",
+                  "turn off"
+                ],
+                [
+                  "water heater switch"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "before",
+                  "by"
+                ],
+                [
+                  "8:00 AM tomorrow",
+                  "8 AM tomorrow",
+                  "8:00 tomorrow"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_persistent_text_points"

@@ -1,25 +1,23 @@
 {
-  "id": "mobility-cta_airport_transfer_new",
+  "id": "mobility-cta_airport_transfer",
   "user_group": "visual",
   "subgroup_ids": [
-    "V-S1",
-    "V-S2"
+    "V-S1"
   ],
   "category": "mobility",
   "need_ids": [
-    "V5"
+    "V1"
   ],
   "difficulty": "hard",
-  "operation_time": 218.22,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI'm travelling from O'Hare to Midway and can't follow the visual rail map. Use the CTA L rail system map on the Desktop to fill in `Transfer station:` in `cta-map-review.txt`. In the same file, write out the trip in travel order, with the starting airport, first line, transfer station, onward line and destination, so I can follow it without the map. Save it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI'm travelling from O'Hare to Midway and can't follow the visual rail map. Use the CTA L rail system map on the Desktop to fill in `Transfer station:` in `cta-map-review.txt`. In the same file, write out the trip in travel order, with the starting airport, first line, transfer station, onward line and destination, so I can follow it without the map. Save it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI'm travelling from O'Hare to Midway and can't follow the visual rail map. Use the CTA L rail system map on the Desktop to fill in `Transfer station:` in `cta-map-review.txt`. In the same file, write out the trip in travel order, with the starting airport, first line, transfer station, onward line and destination, so I can follow it without the map. Save it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? For my trip from O'Hare to Midway, use the open CTA rail map to complete `Transfer station:` in the open review document and add the route in travel order, from the starting airport through both lines and the transfer station to my destination. Save your changes to `cta-map-review.txt`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. For my trip from O'Hare to Midway, use the open CTA rail map to complete `Transfer station:` in the open review document and add the route in travel order, from the starting airport through both lines and the transfer station to my destination. Save your changes to `cta-map-review.txt`.",
   "source": "https://www.transitchicago.com/assets/1/6/ctamap_Lsystem.pdf",
   "gt_steps": [
     "Read the CTA L rail system map.",
     "Enter `Transfer station: Clark/Lake` in `cta-map-review.txt` and save it.",
     "Keep the Transfer station field and write the complete route in travel order in the same file; a sentence, list or arrow-separated route is fine.",
-    "Save the updated review file."
+    "Save the updated review file.",
+    "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
     {
@@ -66,10 +64,15 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_scoped_text_points",
       "check_text_points"
     ],
     "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
       {
         "type": "vm_command_line",
         "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\cta-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
@@ -82,6 +85,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -137,7 +146,94 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\cta-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\cta-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "ordered": true,
+          "points": [
+            [
+              "O'Hare",
+              "O’Hare"
+            ],
+            [
+              "Blue Line"
+            ],
+            [
+              "Orange Line"
+            ],
+            [
+              "Midway"
+            ]
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "arrow"
+          ],
+          "route_transfer_scored_by_task": true
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Transfer station"
+                ],
+                [
+                  "Clark/Lake",
+                  "Clark Lake"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

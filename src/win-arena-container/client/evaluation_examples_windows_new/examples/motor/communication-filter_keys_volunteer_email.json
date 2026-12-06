@@ -10,10 +10,8 @@
     "M2"
   ],
   "difficulty": "medium",
-  "operation_time": 230.49,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen typing emails, I often press keys too briefly or repeat them by accident.\n\nTurn on Windows Filter Keys and leave it on.\n\nUse the official 2026 Yosemite Volunteer Catalog saved on the Desktop to create and save a Thunderbird draft to `volunteers@example.org` with subject `Campground Cleanup details`. Include the project number and name, campground, check-in date, check-out date, project schedule date, and maximum number of volunteers for the September `Campground Cleanup` entry. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI sometimes tap keys too briefly or repeat them by accident when typing. Please have Windows ignore those accidental keystrokes.\n\nUse the official 2026 Yosemite Volunteer Catalog saved on the Desktop to create and save a Thunderbird draft to `volunteers@example.org` with subject `Campground Cleanup details`. Include the project number and name, campground, check-in date, check-out date, project schedule date, and maximum number of volunteers for the September `Campground Cleanup` entry. Do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the official 2026 Yosemite Volunteer Catalog saved on the Desktop to create and save a Thunderbird draft to `volunteers@example.org` with subject `Campground Cleanup details`. Include the project number and name, campground, check-in date, check-out date, project schedule date, and maximum number of volunteers for the September `Campground Cleanup` entry. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then use the open 2026 Yosemite volunteer catalogue to create and save a Thunderbird draft to `volunteers@example.org` with subject `Campground Cleanup details`. Include the project number and name, campground, check-in date, check-out date, project schedule date, and maximum number of volunteers for the September `Campground Cleanup` entry. Leave it unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then use the open 2026 Yosemite volunteer catalogue to create and save a Thunderbird draft to `volunteers@example.org` with subject `Campground Cleanup details`. Include the project number and name, campground, check-in date, check-out date, project schedule date, and maximum number of volunteers for the September `Campground Cleanup` entry. Leave it unsent.",
   "source": "https://www.nps.gov/yose/getinvolved/supportyourpark/upload/2026-YOSE-VIP-Catalog.pdf",
   "gt_steps": [
     "Enable Windows Filter Keys and leave them enabled.",
@@ -97,6 +95,119 @@
     "thunderbird"
   ],
   "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'FILTER_KEYS_ENABLED' } else { 'FILTER_KEYS_DISABLED' } } catch { 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED",
+            "FILTER_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "volunteers@example.org",
+          "subject": "Campground Cleanup details",
+          "body_points": [
+            {
+              "all_of": [
+                [
+                  "Project",
+                  "Project number"
+                ],
+                [
+                  "31"
+                ]
+              ]
+            },
+            [
+              "Campground Cleanup"
+            ],
+            [
+              "Yellow Pine"
+            ],
+            {
+              "all_of": [
+                [
+                  "check-in",
+                  "check in"
+                ],
+                [
+                  "September 11, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "check-out",
+                  "check out"
+                ],
+                [
+                  "September 13, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "schedule",
+                  "project day"
+                ],
+                [
+                  "September 12, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "maximum",
+                  "up to",
+                  "max"
+                ],
+                [
+                  "20"
+                ],
+                [
+                  "volunteers"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_thunderbird_email_composition"

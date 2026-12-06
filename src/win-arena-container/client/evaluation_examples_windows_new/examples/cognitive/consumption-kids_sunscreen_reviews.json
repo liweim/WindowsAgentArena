@@ -2,19 +2,21 @@
   "id": "consumption-kids_sunscreen_reviews",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S3"
+    "C-S1",
+    "C-S2"
   ],
   "category": "consumption",
   "need_ids": [
+    "C1",
+    "C2",
     "C3"
   ],
   "difficulty": "medium",
-  "operation_time": 115.86,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of which shopping-list items I’ve already added to the cart and may add them twice.\n\nCheck off each item in `family_trip_shopping.txt` after adding it to the cart, then save the list.\n\nRead the kids-sunscreen item and its requirements in `family_trip_shopping.txt` on the Desktop, use the listed requirements and customer reviews to find the matching product and options on the shopping website, and add exactly one unit to the shopping cart.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the kids-sunscreen item and its requirements in `family_trip_shopping.txt` on the Desktop, use the listed requirements and customer reviews to find the matching product and options on the shopping website, and add exactly one unit to the shopping cart. I lose track of what I've already added, so check off the item in `family_trip_shopping.txt` once it is in the cart, then save the list without changing anything else.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the kids-sunscreen item and its requirements in `family_trip_shopping.txt` on the Desktop, use the listed requirements and customer reviews to find the matching product and options on the shopping website, and add exactly one unit to the shopping cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I compare information across windows. Could you make the active window and menus opaque? Then use the kids-sunscreen requirements in the open shopping list and the customer reviews on the shopping website to choose the matching product and options. Add exactly one to the cart. Then check off the item and save your changes to `family_trip_shopping.txt`, leaving the rest of the list as it is.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I compare information across windows. Please turn off Transparency effects in Windows. Then use the kids-sunscreen requirements in the open shopping list and the customer reviews on the shopping website to choose the matching product and options. Add exactly one to the cart. Then check off the item and save your changes to `family_trip_shopping.txt`, leaving the rest of the list as it is.",
   "source": "synthetic",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, turn off Transparency effects and leave it disabled.",
     "Open `family_trip_shopping.txt` and read the unchecked kids sunscreen item and its requirements.",
     "Select `Mineral Foam` for `Pattern Name` and `SPF 50 - Twin Pack` for `Style` on the `Banana Boat Kids Vanishing Color Sunscreen` product.",
     "Add that product and option combination to the shopping cart.",
@@ -86,11 +88,42 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_include_exclude",
       "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_transparency_effects_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "false"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "high_contrast"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
       {
         "type": "vm_command_line",
         "command": [
@@ -107,6 +140,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -139,7 +178,78 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_transparency_effects_enabled"
+      },
+      {
+        "type": "vm_command_line",
+        "command": [
+          "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-c",
+          "from pathlib import Path; p=Path.home()/'Desktop'/'family_trip_shopping.txt'; lines=p.read_text(encoding='utf-8-sig').splitlines() if p.exists() else []; expected=['Family trip shopping list', '[x] Insect repellent - family-size pump spray, fragrance-free', '[x] Kids sunscreen - SPF 50 mineral formula; foam rather than lotion or spray; enough for both kids in one purchase; reviews should mention that it does not sting or feel sticky', '[x] Travel-size hand sanitizer - unscented, 2 fl oz bottle', '[ ] Bottled water - 24-pack of 16.9 fl oz bottles']; print('CHECKLIST_COMPLETE' if lines==expected else 'CHECKLIST_INCOMPLETE')"
+        ],
+        "shell": false
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "false"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CHECKLIST_COMPLETE"
+          ],
+          "exclude": [
+            "CHECKLIST_INCOMPLETE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B08Q3S3SNF"
+          ],
+          "options": {
+            "B08Q3S3SNF": {
+              "Pattern Name": "Mineral Foam",
+              "Style": "SPF 50 - Twin Pack"
+            }
+          },
+          "quantity_per_item": 1
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

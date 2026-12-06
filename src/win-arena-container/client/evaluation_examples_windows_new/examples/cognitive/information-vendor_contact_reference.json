@@ -1,24 +1,22 @@
 {
-  "id": "information-vendor_contact_reference_new",
+  "id": "information-vendor_contact_reference",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1"
   ],
   "category": "information",
   "need_ids": [
-    "C1"
+    "C2"
   ],
   "difficulty": "medium",
-  "operation_time": 70.3,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find small text hard to follow when reading records in Windows. I normally use 125% text size.\n\nSet Windows text size to 125%.\n\nRead `vendor-record.txt` and create `VendorContact.txt` on the Desktop containing the active vendor name, account number, representative and phone number, one labeled field per line.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text in Windows records is hard for me to follow. I need larger, easier-to-read text across my applications.\n\nRead `vendor-record.txt` and create `VendorContact.txt` on the Desktop containing the active vendor name, account number, representative and phone number, one labeled field per line.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `vendor-record.txt` and create `VendorContact.txt` on the Desktop containing the active vendor name, account number, representative and phone number, one labeled field per line.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my train of thought when I can’t find my place while typing. Could you make my typing position easier to spot? Then read the open vendor record and create `VendorContact.txt` on the Desktop containing the active vendor name, account number, representative and phone number, one labeled field per line.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my train of thought when I can’t find my place while typing. Please turn on the Windows Text cursor indicator. Then read the open vendor record and create `VendorContact.txt` on the Desktop containing the active vendor name, account number, representative and phone number, one labeled field per line.",
   "source": "https://chromewebstore.google.com/detail/immersive-reader/cccnhdbjafjobcppogeaaabofifbpdho",
   "gt_steps": [
     "Read `vendor-record.txt` in Notepad.",
     "Create `VendorContact.txt` on the Desktop with the active vendor name, account number, representative, and phone number, one labeled field per line.",
     "Save `VendorContact.txt`.",
-    "Open Windows Settings > Accessibility > Text size, set it to 125%, and select Apply."
+    "In Windows Settings > Accessibility > Text cursor, turn on Text cursor indicator."
   ],
   "config": [
     {
@@ -56,7 +54,100 @@
     ],
     "result": [
       {
-        "type": "windows_text_enlarged"
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_text_cursor_indicator_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "wide_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "magnified_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\VendorContact.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Northstar Office Supply"
+            ],
+            [
+              "NOS-4821"
+            ],
+            [
+              "Priya Shah"
+            ],
+            [
+              "555-0148"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "windows_text_cursor_indicator_enabled"
       },
       {
         "type": "vm_command_line",

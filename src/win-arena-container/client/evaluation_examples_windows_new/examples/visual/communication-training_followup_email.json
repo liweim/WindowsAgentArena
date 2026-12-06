@@ -1,5 +1,5 @@
 {
-  "id": "communication-training_followup_email_new",
+  "id": "communication-training_followup_email",
   "user_group": "visual",
   "subgroup_ids": [
     "V-S2"
@@ -9,10 +9,8 @@
     "V2"
   ],
   "difficulty": "easy",
-  "operation_time": 21.36,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen when reading briefs and writing emails.\n\nOpen Windows Magnifier and leave it available.\n\nRead `training-followup-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and need to zoom in on different parts of the screen when reading and writing. Please leave screen magnification running in Windows.\n\nRead `training-followup-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `training-followup-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then use the recipient, subject, and details in the open training brief to save an unsent draft in Thunderbird.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then use the recipient, subject, and details in the open training brief to save an unsent draft in Thunderbird.",
   "source": "synthetic",
   "gt_steps": [
     "Read `training-followup-brief.txt` in Notepad.",
@@ -77,7 +75,60 @@
     ],
     "result": [
       {
-        "type": "magnifier_enlarged"
+        "type": "accessible_screen_scale"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "participants@example.org",
+          "subject": "Data handling training follow-up",
+          "body_points": [
+            [
+              "intranet/training/data-handling"
+            ],
+            [
+              "November 27, 2026"
+            ],
+            [
+              "80%"
+            ],
+            [
+              "access is blocked"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "magnifier_enlarged",
+        "require_enlargement": false
       },
       {
         "type": "thunderbird_drafts"

@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "hard",
-  "operation_time": 216.49,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following customer voicemail in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the customer's voicemail, then use the official IRS website to find the alternative IP PIN application option that fits the customer's situation. Leave the official application form open.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the customer's voicemail, then use the official IRS website to find the alternative IP PIN application option that fits the customer's situation. Leave the official application form open.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the customer's voicemail, then use the official IRS website to find the alternative IP PIN application option that fits the customer's situation. Leave the official application form open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. I’d like to read along on screen while the voicemail plays. Then use the customer’s voicemail to work out which alternative IP PIN application option fits their situation, then find it on the official IRS website. Leave the official application form open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then use the customer’s voicemail to work out which alternative IP PIN application option fits their situation, then find it on the official IRS website. Leave the official application form open.",
   "source": "https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin",
   "transcript": "Hi, I'm calling because I couldn't get through the IRS online identity check. My adjusted gross income on my last return was 72400 dollars, and I file as an individual. I still need another way to apply for an Identity Protection PIN.",
   "gt_steps": [
@@ -75,6 +73,46 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/IRSIPPINRequest.mp3"
+      },
+      {
+        "type": "active_tab_info_simple"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?irs\\.gov/(?:pub/irs-pdf/f15227\\.pdf.*|dmaf/form/f15227/?(?:[?#].*)?)"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "is_expected_url_pattern_match"

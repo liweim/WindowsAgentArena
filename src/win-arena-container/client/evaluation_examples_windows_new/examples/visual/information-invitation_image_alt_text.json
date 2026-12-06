@@ -1,24 +1,22 @@
 {
-  "id": "information-invitation_image_alt_text_new",
+  "id": "information-invitation_image_alt_text",
   "user_group": "visual",
   "subgroup_ids": [
-    "V-S1",
-    "V-S2"
+    "V-S1"
   ],
   "category": "information",
   "need_ids": [
-    "V5"
+    "V1",
+    "V3"
   ],
   "difficulty": "medium",
-  "operation_time": 155.49,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI use a screen reader and can’t read the text inside invitation images. I need the event details when I reach the image in the document.\n\nAdd alt text to the invitation image with its event name, purpose, date, time, address and RSVP phone number.\n\nAdd a visible caption directly below the invitation image beginning `Grand opening invitation:` and including the restaurant name, date, time, full address, and RSVP phone number exactly as shown in the invitation. Save the document.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI use a screen reader and can’t read the text inside invitation images. I need the event details when I reach the image in the document. Make sure my screen reader can announce the event name, purpose, date, time, address and RSVP phone number when I reach the invitation image in the saved document.\n\nAdd a visible caption directly below the invitation image beginning `Grand opening invitation:` and including the restaurant name, date, time, full address, and RSVP phone number exactly as shown in the invitation. Save the document.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAdd a visible caption directly below the invitation image beginning `Grand opening invitation:` and including the restaurant name, date, time, full address, and RSVP phone number exactly as shown in the invitation. Save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you have the screen text and controls read aloud? Add a description I can hear when I reach it, including the restaurant name, event purpose, date, time, full address, and RSVP number. Save the document.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you turn on Windows Narrator? Add a description I can hear when I reach it, including the restaurant name, event purpose, date, time, full address, and RSVP number. Save the document.",
   "source": "synthetic",
   "gt_steps": [
+    "Turn on Windows Narrator.",
     "Select the invitation image in information-image_to_text_invitation.docx.",
     "Enter alternative text stating that The Coastal Spoon is holding a grand opening on Thursday, July 16, 2026 at 11:00 AM, at 123 Harbour View St., Sydney, 2000, with RSVP phone number +61-456-789-000.",
-    "Enter the visible caption `Grand opening invitation: The Coastal Spoon, July 16, 2026 at 11:00 AM, 123 Harbour View St., Sydney, 2000, RSVP +61-456-789-000.` directly below the image.",
     "Save the document."
   ],
   "config": [
@@ -45,14 +43,13 @@
   ],
   "evaluator": {
     "func": [
-      "check_docx_image_alt_text",
-      "check_docx_text_points"
+      "exact_match",
+      "check_docx_image_alt_text"
     ],
     "result": [
       {
-        "type": "vm_file",
-        "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_invitation.docx",
-        "dest": "information-image_to_text_invitation.docx"
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
       },
       {
         "type": "vm_file",
@@ -61,6 +58,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -106,6 +109,37 @@
           "image_index": 0,
           "expected_image_count": 1
         }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_docx_image_alt_text"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_invitation.docx",
+        "dest": "information-image_to_text_invitation.docx"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
       },
       {
         "type": "rule",
@@ -113,40 +147,44 @@
           "ignore_case": true,
           "points": [
             [
-              "Grand opening invitation"
+              "the coastal spoon",
+              "coastal spoon"
             ],
             [
-              "The Coastal Spoon",
-              "Coastal Spoon"
+              "grand opening",
+              "grand opening restaurant",
+              "grand opening of the restaurant",
+              "grand opening of our restaurant"
             ],
             [
-              "July 16, 2026",
-              "16 July 2026",
-              "16/07/2026"
+              "July 16, 2026"
             ],
             [
-              "11:00 AM",
-              "11:00AM"
+              "11:00 AM.",
+              "11:00 AM"
             ],
             [
               "123 Harbour View St.",
               "123 Harbour View St",
-              "123 Harbour View Street"
+              "123 Harbour View Street",
+              "123 Harbour View Street."
             ],
             [
               "Sydney"
             ],
             [
-              "2000"
+              "2000",
+              "2000."
             ],
             [
               "+61-456-789-000",
               "+61 456 789 000",
+              "+61 456789000",
               "+61456789000"
             ]
           ],
-          "caption_after_image": 0,
-          "caption_prefix": "Grand opening invitation:"
+          "image_index": 0,
+          "expected_image_count": 1
         }
       }
     ],

@@ -10,10 +10,8 @@
     "M2"
   ],
   "difficulty": "hard",
-  "operation_time": 229.52,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen searching and comparing products, I often press keys too briefly or repeat them by accident.\n\nTurn on Windows Filter Keys and leave it on.\n\nCompare the release dates of `Salomon Men's Predict Soc2 Running` and `Nike Men's Stroke Running Shoe, 6.5 us`. For the more recently released shoe, select Magnet/Black/Quiet Shade, size 12, and add exactly one unit to the shopping cart.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen I type, I sometimes tap keys too briefly or repeat them unintentionally. Please have Windows ignore those accidental keystrokes.\n\nCompare the release dates of `Salomon Men's Predict Soc2 Running` and `Nike Men's Stroke Running Shoe, 6.5 us`. For the more recently released shoe, select Magnet/Black/Quiet Shade, size 12, and add exactly one unit to the shopping cart.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCompare the release dates of `Salomon Men's Predict Soc2 Running` and `Nike Men's Stroke Running Shoe, 6.5 us`. For the more recently released shoe, select Magnet/Black/Quiet Shade, size 12, and add exactly one unit to the shopping cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI sometimes tap keys too quickly or repeat them unintentionally. Could Windows ignore very brief or accidentally repeated key presses? Then compare the release dates of `Salomon Men's Predict Soc2 Running` and `Nike Men's Stroke Running Shoe, 6.5 us`. For the more recently released shoe, select Magnet/Black/Quiet Shade, size 12, and add exactly one unit to the shopping cart.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI sometimes tap keys too quickly or repeat them unintentionally. Please turn on Filter Keys in Windows. Then compare the release dates of `Salomon Men's Predict Soc2 Running` and `Nike Men's Stroke Running Shoe, 6.5 us`. For the more recently released shoe, select Magnet/Black/Quiet Shade, size 12, and add exactly one unit to the shopping cart.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Filter Keys.",
@@ -77,6 +75,63 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$src='using System; using System.Runtime.InteropServices; public class FK { [StructLayout(LayoutKind.Sequential)] public struct FILTERKEYS { public uint cbSize; public uint dwFlags; public uint iWaitMSec; public uint iDelayMSec; public uint iRepeatMSec; public uint iBounceMSec; } [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref FILTERKEYS pvParam, uint fWinIni); }'; Add-Type -TypeDefinition $src; $fk=New-Object FK+FILTERKEYS; $fk.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($fk); $ok=[FK]::SystemParametersInfo(0x0032,$fk.cbSize,[ref]$fk,0); if ($ok -and (($fk.dwFlags -band 0x1) -ne 0)) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "sku": "B08Y2SN6Y4",
+              "quantity": 1
+            }
+          ],
+          "options": {
+            "B08Y2SN6Y4": {
+              "Color": "Magnet/Black/Quiet Shade",
+              "Size": "12"
+            }
+          }
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "is_page_contains_items"

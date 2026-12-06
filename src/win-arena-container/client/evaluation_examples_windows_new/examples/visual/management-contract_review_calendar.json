@@ -1,18 +1,16 @@
 {
-  "id": "management-contract_review_calendar_new",
+  "id": "management-contract_review_calendar",
   "user_group": "visual",
   "subgroup_ids": [
     "V-S2"
   ],
   "category": "management",
   "need_ids": [
-    "V3"
+    "V2"
   ],
   "difficulty": "easy",
-  "operation_time": 87.81,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nLow contrast makes it hard for me to read documents and distinguish calendar controls. I prefer light text on a dark, high-contrast background in Windows.\n\nApply a dark Windows contrast theme.\n\nRead `contract-review-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nLow contrast makes documents and calendar controls difficult for me to read. Please keep Windows in high contrast with light text on a dark background.\n\nRead `contract-review-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `contract-review-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nLow contrast makes text and controls difficult for me to read. Could Windows use high-contrast light text on dark backgrounds? Then add the event described in the open contract review brief to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nLow contrast makes text and controls difficult for me to read. Please choose a dark Windows contrast theme. Then add the event described in the open contract review brief to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
   "source": "synthetic",
   "gt_steps": [
     "Read `contract-review-brief.txt` in Notepad.",
@@ -82,6 +80,60 @@
     "settings"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_dark_contrast_enabled",
+        "accept_custom_palette": true
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-23",
+          "hour": 13,
+          "minute": 30,
+          "duration_minutes": 60,
+          "title": "Supplier contract review",
+          "body_points": [
+            [
+              "renewal clause"
+            ],
+            [
+              "pricing schedule"
+            ],
+            [
+              "SUP-314"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_thunderbird_calendar_event"

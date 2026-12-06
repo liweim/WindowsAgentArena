@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 152.99,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded care instructions in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nIdentify the three forbidden washing and drying actions in the coat-care audio, then record them in a Sticky Note.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nIdentify the three forbidden washing and drying actions in the coat-care audio, then record them in a Sticky Note.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIdentify the three forbidden washing and drying actions in the coat-care audio, then record them in a Sticky Note.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then make a Sticky Note listing the three things the coat-care recording says to avoid when washing or drying the coat.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then make a Sticky Note listing the three things the coat-care recording says to avoid when washing or drying the coat.",
   "source": "synthetic",
   "transcript": "Thank you for purchasing our premium merino wool blend coat. To keep its shape and avoid shrinking, please follow these strict care instructions. First, you must never put it in the washing machine—it's strictly dry clean or gentle hand wash only. Second, do not use standard bleach or harsh detergents, as they destroy the natural fibers. And finally, when drying, never hang it vertically while wet; always lay it flat on a towel in the shade. Hope this helps you enjoy your garment for years to much come!",
   "gt_steps": [
@@ -94,6 +92,96 @@
     "sticky_notes"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/Communication-laundry_tag_investigation.mp3"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "prohibited",
+                  "must not"
+                ],
+                [
+                  "machine wash",
+                  "machine washing",
+                  "washing machine"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "no",
+                  "prohibited",
+                  "must not"
+                ],
+                [
+                  "standard bleach",
+                  "chlorine bleach",
+                  "bleach"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "prohibited",
+                  "must not"
+                ],
+                [
+                  "hang vertically",
+                  "hang it vertically",
+                  "vertical hanging"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_persistent_text_points"

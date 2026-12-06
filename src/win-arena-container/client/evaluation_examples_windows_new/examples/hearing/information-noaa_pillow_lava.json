@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 116.58,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following explanations in Chrome videos unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the opened NOAA video to identify where the pillow lavas were imaged and the age estimate given for the lava flows. Save those two facts in `answer.txt` on the Desktop.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the opened NOAA video to identify where the pillow lavas were imaged and the age estimate given for the lava flows. Save those two facts in `answer.txt` on the Desktop.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the opened NOAA video to identify where the pillow lavas were imaged and the age estimate given for the lava flows. Save those two facts in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. I’d like to read along on screen while the NOAA video plays. Then use the NOAA video to find where the pillow lavas were imaged and the age estimate given for the lava flows. Save those two facts in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please turn on Chrome Live Caption. Then use the NOAA video to find where the pillow lavas were imaged and the age estimate given for the lava flows. Save those two facts in `answer.txt` on the Desktop.",
   "source": "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1702-pillowlava/",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -75,6 +73,66 @@
     "notepad"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "https://oceanexplorer.noaa.gov/wp-content/uploads/2021/04/ex1702-pillowlava.mp4"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Vailulu'u Seamount",
+              "Vailulu’u Seamount",
+              "Vailuluu Seamount"
+            ],
+            [
+              "likely less than five years old",
+              "likely less than 5 years old",
+              "less than five years old",
+              "less than 5 years old",
+              "likely under five years old",
+              "likely under 5 years old",
+              "under five years old",
+              "under 5 years old",
+              "probably less than five years old",
+              "probably less than 5 years old",
+              "probably under five years old",
+              "probably under 5 years old"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_text_points"

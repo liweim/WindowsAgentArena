@@ -9,10 +9,8 @@
     "V1"
   ],
   "difficulty": "medium",
-  "operation_time": 112.26,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to look up and compare information online.\n\nTurn on Windows Narrator and leave it running.\n\nCompare the densities of gold and aluminium using the two Wikipedia pages already open in Chrome, and save `answer.txt` on the Desktop with the denser metal on the first line and its density on the second.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nCompare the densities of gold and aluminium using the two Wikipedia pages already open in Chrome, and save `answer.txt` on the Desktop with the denser metal on the first line and its density on the second.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCompare the densities of gold and aluminium using the two Wikipedia pages already open in Chrome, and save `answer.txt` on the Desktop with the denser metal on the first line and its density on the second.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. I’d like the text and controls on screen to be read aloud. Then compare the density of gold and aluminium using the two Wikipedia pages open in Chrome. In `answer.txt` on the Desktop, put the denser metal on the first line and its density on the second.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then compare the density of gold and aluminium using the two Wikipedia pages open in Chrome. In `answer.txt` on the Desktop, put the denser metal on the first line and its density on the second.",
   "source": [
     "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Gold",
     "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Aluminium"
@@ -65,6 +63,57 @@
     "notepad"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "ordered": true,
+          "line_based": true,
+          "points": [
+            [
+              "Gold"
+            ],
+            {
+              "regex": [
+                "^19\\.3(?:0+)?\\s*g\\s*/\\s*cm(?:\\^?3|³)$"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_narrator_enabled",
       "check_text_points"

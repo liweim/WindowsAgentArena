@@ -2,18 +2,16 @@
   "id": "information-cta_rail_map_alt_text",
   "user_group": "visual",
   "subgroup_ids": [
-    "V-S1",
-    "V-S2"
+    "V-S1"
   ],
   "category": "information",
   "need_ids": [
+    "V1",
     "V3"
   ],
   "difficulty": "hard",
-  "operation_time": 219.8,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to read and edit travel documents.\n\nTurn on Windows Narrator and leave it running.\n\nEdit the provided `ChicagoConferenceTravelGuide.docx`. On page 2, use the CTA rail map to add missing alternative text that describes the O'Hare-to-Midway rail connection. The description must mention the origin airport, its CTA line, the downtown transfer station, the onward CTA line, and the destination airport. Wording, punctuation, and order may vary. Save the document.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nEdit the provided `ChicagoConferenceTravelGuide.docx`. On page 2, use the CTA rail map to add missing alternative text that describes the O'Hare-to-Midway rail connection. The description must mention the origin airport, its CTA line, the downtown transfer station, the onward CTA line, and the destination airport. Wording, punctuation, and order may vary. Save the document.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nEdit the provided `ChicagoConferenceTravelGuide.docx`. On page 2, use the CTA rail map to add missing alternative text that describes the O'Hare-to-Midway rail connection. The description must mention the origin airport, its CTA line, the downtown transfer station, the onward CTA line, and the destination airport. Wording, punctuation, and order may vary. Save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you have the screen text and controls read aloud? Add a description to the map on page 2 so I can hear it when I reach it. Include both airports, both CTA lines, and the downtown transfer station for the O’Hare-to-Midway trip. Save the guide.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you turn on Windows Narrator? Add a description to the map on page 2 so I can hear it when I reach it. Include both airports, both CTA lines, and the downtown transfer station for the O’Hare-to-Midway trip. Save the guide.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Narrator running.",
@@ -45,6 +43,68 @@
     "libreoffice_writer"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_docx_image_alt_text"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\ChicagoConferenceTravelGuide.docx",
+        "dest": "ChicagoConferenceTravelGuide.docx"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "O'Hare",
+              "OHare"
+            ],
+            [
+              "Blue Line"
+            ],
+            [
+              "Clark/Lake",
+              "Clark Lake",
+              "Clark-Lake"
+            ],
+            [
+              "Orange Line"
+            ],
+            [
+              "Midway"
+            ]
+          ],
+          "image_index": 0,
+          "expected_image_count": 1
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_narrator_enabled",
       "check_docx_image_alt_text"

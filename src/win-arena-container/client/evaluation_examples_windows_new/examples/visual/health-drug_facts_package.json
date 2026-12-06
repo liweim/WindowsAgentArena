@@ -1,25 +1,23 @@
 {
-  "id": "health-drug_facts_package_new",
+  "id": "health-drug_facts_package",
   "user_group": "visual",
   "subgroup_ids": [
-    "V-S1",
-    "V-S2"
+    "V-S1"
   ],
   "category": "health",
   "need_ids": [
-    "V5"
+    "V1"
   ],
   "difficulty": "medium",
-  "operation_time": 144.81,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the medicine carton image to answer the NSAID question in `drug-facts-review.txt`. I can’t reliably read the small print, so make the active ingredient information readable in that same file, with each ingredient matched to its amount per caplet and the NSAID clearly identified. Save the file.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the medicine carton image to answer the NSAID question in `drug-facts-review.txt`. I can’t reliably read the small print, so make the active ingredient information readable in that same file, with each ingredient matched to its amount per caplet and the NSAID clearly identified. Save the file.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the medicine carton image to answer the NSAID question in `drug-facts-review.txt`. I can't reliably read the small print, so in the same file also record each active ingredient with its amount per caplet, identify which is the NSAID, and include the warning about other medicines containing acetaminophen and liver damage. Save the file.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud. Then use the open medicine carton image to complete the review document. Answer the NSAID question and include each active ingredient with its amount per caplet, clearly identifying the NSAID. Save your changes to `drug-facts-review.txt`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then use the open medicine carton image to complete the review document. Answer the NSAID question and include each active ingredient with its amount per caplet, clearly identifying the NSAID. Save your changes to `drug-facts-review.txt`.",
   "source": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?name=aceta-ibu-fig2.jpg&setid=b39fb93f-c140-40ab-8247-9559ef6df50a",
   "gt_steps": [
     "Read the Drug Facts carton image.",
     "In `drug-facts-review.txt`, enter `Answer: Ibuprofen`.",
     "Add labeled plain-text active ingredients and amounts per caplet, identifying ibuprofen as the NSAID.",
-    "Save the updated review file."
+    "Save the updated review file.",
+    "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
     {
@@ -66,10 +64,15 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_scoped_text_points",
       "check_text_points"
     ],
     "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
       {
         "type": "vm_command_line",
         "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
@@ -82,6 +85,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -143,7 +152,100 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Acetaminophen"
+                ],
+                [
+                  "250 mg",
+                  "250mg"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "Ibuprofen"
+                ],
+                [
+                  "125 mg",
+                  "125mg"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Answer"
+                ],
+                [
+                  "Ibuprofen"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

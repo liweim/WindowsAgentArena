@@ -1,20 +1,20 @@
 {
-  "id": "information-food_calorie_forum_answer_new",
+  "id": "information-food_calorie_forum_answer",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S2"
+    "C-S1"
   ],
   "category": "information",
   "need_ids": [
+    "C1",
     "C2"
   ],
   "difficulty": "medium",
-  "operation_time": 147.94,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the forum discussion about how manufacturers determine the calories on food packages and read the main answer. Save a Thunderbird draft to `nutrition@example.org` titled `Food calorie calculation`. I tend to forget whether these numbers are exact or estimated, so state the answer directly in the first substantive sentence, using plain English. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease find the forum discussion about how manufacturers determine the calories on food packages and read the main answer. Save a Thunderbird draft to `nutrition@example.org` titled `Food calorie calculation`. I tend to forget the distinction between estimates and exact measurements, so put the answer to that question right at the start in plain English. Don't send the email.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the forum discussion about how manufacturers determine the calories on food packages and read the main answer. Save a Thunderbird draft to `nutrition@example.org` titled `Food calorie calculation` stating the answer. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Could you make the active window and menus opaque? Then find the forum thread about how manufacturers determine the calories on food packages and read the main answer. Save an unsent Thunderbird draft to `nutrition@example.org` with the subject `Food calorie calculation`. State the answer directly in plain English in the first substantive sentence.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Please turn off Transparency effects in Windows. Then find the forum thread about how manufacturers determine the calories on food packages and read the main answer. Save an unsent Thunderbird draft to `nutrition@example.org` with the subject `Food calorie calculation`. State the answer directly in plain English in the first substantive sentence.",
   "source": "synthetic",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, turn off Transparency effects and leave it disabled.",
     "Search for `calorie package` and open the relevant forum discussion.",
     "Read the main answer.",
     "Create the specified Thunderbird draft with a direct opening sentence that gives the answer, then save without sending."
@@ -69,10 +69,41 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_thunderbird_draft_accessibility",
       "check_thunderbird_email_composition"
     ],
     "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_transparency_effects_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "false"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "high_contrast"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
       {
         "type": "thunderbird_drafts"
       },
@@ -81,6 +112,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -148,7 +185,105 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_draft_accessibility",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "windows_transparency_effects_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "false"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "nutrition@example.org",
+          "subject": "Food calorie calculation",
+          "ignore_case": true,
+          "mode": "leading_answer",
+          "points": [
+            {
+              "all_of": [
+                [
+                  "calorie",
+                  "calories",
+                  "caloric",
+                  "energy"
+                ],
+                [
+                  "estimate",
+                  "estimated",
+                  "estimates",
+                  "approximate",
+                  "approximation",
+                  "approximations"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "nutrition@example.org",
+          "subject": "Food calorie calculation",
+          "body_points": [
+            {
+              "all_of": [
+                [
+                  "calorie values",
+                  "calories"
+                ],
+                [
+                  "food packages",
+                  "food package",
+                  "packages"
+                ],
+                [
+                  "estimates",
+                  "estimated",
+                  "approximations",
+                  "approximate"
+                ]
+              ]
+            },
+            [
+              "not exact",
+              "rather than exact"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     },
     "conj": "and"

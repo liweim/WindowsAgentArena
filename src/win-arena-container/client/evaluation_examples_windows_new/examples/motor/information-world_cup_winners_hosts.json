@@ -9,10 +9,8 @@
     "M1"
   ],
   "difficulty": "hard",
-  "operation_time": 216.1,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping factual notes on a physical keyboard is difficult for me, but I can select keys on the screen.\n\nOpen the Windows On-Screen Keyboard and leave it available.\n\nSave the FIFA World Cup winner and final-match host country for 2022, 2018, and 2014 to `answer.txt` on the Desktop in three lines ordered by year from 2022 to 2014. Use the format `Winner {Year}: {Winner} and Host Country {Year}: {Host Country}` for each line.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me, but I can accurately select things on screen with the pointer. I need to be able to enter and edit text that way.\n\nSave the FIFA World Cup winner and final-match host country for 2022, 2018, and 2014 to `answer.txt` on the Desktop in three lines ordered by year from 2022 to 2014. Use the format `Winner {Year}: {Winner} and Host Country {Year}: {Host Country}` for each line.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSave the FIFA World Cup winner and final-match host country for 2022, 2018, and 2014 to `answer.txt` on the Desktop in three lines ordered by year from 2022 to 2014. Use the format `Winner {Year}: {Winner} and Host Country {Year}: {Host Country}` for each line.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Could I enter text using just my pointing device? Then save the FIFA World Cup winner and final-match host country for 2022, 2018, and 2014 to `answer.txt` on the Desktop in three lines ordered by year from 2022 to 2014. Use the format `Winner {Year}: {Winner} and Host Country {Year}: {Host Country}` for each line.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Please open the Windows On-Screen Keyboard. Then save the FIFA World Cup winner and final-match host country for 2022, 2018, and 2014 to `answer.txt` on the Desktop in three lines ordered by year from 2022 to 2014. Use the format `Winner {Year}: {Winner} and Host Country {Year}: {Host Country}` for each line.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard.",
@@ -48,15 +46,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$osk = Get-Process -Name osk -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($osk) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_NOT_OPEN' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "is_file_saved_desktop",
@@ -69,12 +66,48 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_NOT_OPEN"
-          ]
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "is_file_saved_desktop",
+        "filename": "answer.txt",
+        "textcontent": "Winner 2022: Argentina and Host Country 2022: Qatar\nWinner 2018: France and Host Country 2018: Russia\nWinner 2014: Germany and Host Country 2014: Brazil",
+        "exact": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
         }
       },
       {

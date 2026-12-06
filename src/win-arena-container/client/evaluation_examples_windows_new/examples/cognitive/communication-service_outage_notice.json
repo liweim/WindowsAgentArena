@@ -1,18 +1,16 @@
 {
-  "id": "communication-service_outage_notice_new",
+  "id": "communication-service_outage_notice",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S3"
+    "C-S1"
   ],
   "category": "communication",
   "need_ids": [
-    "C3"
+    "C2"
   ],
   "difficulty": "easy",
-  "operation_time": 86.7,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss the details in Windows notifications, especially work updates. Five minutes gives me enough time to read them.\n\nKeep notification banners visible for 5 minutes.\n\nRead `service-outage-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss the details in Windows notifications. Make notification banners stay visible for five minutes so I have time to read them.\n\nRead `service-outage-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `service-outage-brief.txt` and save a Thunderbird draft using its recipient, subject and details. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss notification details. Could notifications stay on screen for a minute? Then use the recipient, subject, and details in the open service outage brief to save an unsent draft in Thunderbird.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss notification details. Please set Windows notification banners to stay visible for 1 minute. Then use the recipient, subject, and details in the open service outage brief to save an unsent draft in Thunderbird.",
   "source": "synthetic",
   "gt_steps": [
     "Read `service-outage-brief.txt` in Notepad.",
@@ -22,7 +20,7 @@
     "Open Windows Settings.",
     "Open `Accessibility`.",
     "Open `Visual effects`.",
-    "Set `Dismiss notifications after this amount of time` to `5 minutes`."
+    "Set `Dismiss notifications after this amount of time` to `1 minute`."
   ],
   "config": [
     {
@@ -79,6 +77,63 @@
     ],
     "result": [
       {
+        "type": "windows_accessibility_capability",
+        "capability": "notification_reading_time",
+        "minimum_seconds": 60
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "operations@example.org",
+          "subject": "Portal maintenance window",
+          "body_points": [
+            [
+              "November 9, 2026"
+            ],
+            [
+              "10:00 PM"
+            ],
+            [
+              "11:00 PM"
+            ],
+            [
+              "Existing sessions will not be interrupted"
+            ],
+            [
+              "help desk"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
         "type": "notification_duration"
       },
       {
@@ -89,7 +144,7 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "5 minutes"
+          "expected": "1 minute"
         }
       },
       {

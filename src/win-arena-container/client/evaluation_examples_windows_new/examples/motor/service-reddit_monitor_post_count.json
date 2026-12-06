@@ -9,10 +9,8 @@
     "M3"
   ],
   "difficulty": "medium",
-  "operation_time": 133.69,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to control a mouse accurately when browsing forums, but I can use the numeric keypad.\n\nTurn on Windows Mouse Keys and leave it on.\n\nFind the total number of posts in Reddit's `monitor` forum and save only that number to `answer.txt` on the Desktop.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble controlling a mouse accurately, but I can use the numeric keypad. Please let me move the Windows pointer with those keys.\n\nFind the total number of posts in Reddit's `monitor` forum and save only that number to `answer.txt` on the Desktop.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the total number of posts in Reddit's `monitor` forum and save only that number to `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to move a mouse precisely. Could I control the pointer with just the keyboard? Then find the total number of posts in Reddit's `monitor` forum and save only that number to `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to move a mouse precisely. Please turn on Mouse Keys in Windows. Then find the total number of posts in Reddit's `monitor` forum and save only that number to `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Accessibility mouse settings.",
@@ -77,6 +75,57 @@
     "notepad"
   ],
   "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_include_exclude"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\MouseKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'MOUSE_KEYS_ENABLED' } else { Write-Output 'MOUSE_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path=Join-Path ([Environment]::GetFolderPath('Desktop')) 'answer.txt'; if (!(Test-Path $path)) { Write-Output 'ANSWER_INCORRECT'; exit }; $text=Get-Content -Raw $path; if ($text -match '^\\s*6\\s*$') { Write-Output 'ANSWER_CORRECT' } else { Write-Output 'ANSWER_INCORRECT' }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "ANSWER_CORRECT"
+          ],
+          "exclude": [
+            "ANSWER_INCORRECT"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_include_exclude"

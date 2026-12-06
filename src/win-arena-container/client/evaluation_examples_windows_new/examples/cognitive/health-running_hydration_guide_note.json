@@ -1,18 +1,16 @@
 {
-  "id": "health-running_hydration_guide_note_new",
+  "id": "health-running_hydration_guide_note",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1"
   ],
   "category": "health",
   "need_ids": [
-    "C1"
+    "C2"
   ],
   "difficulty": "medium",
-  "operation_time": 157.27,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local SELF hydration guide in Edge and save an unsent Thunderbird draft to `race-coordinator@example.org` with the subject `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can use the permitted system for training before race day. Moving windows distract me when I go back to an article while reviewing an email. Turn off Windows Animation effects and leave them off.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local SELF hydration guide in Edge and save an unsent Thunderbird draft to `race-coordinator@example.org` with the subject `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can use the permitted system for training before race day. Moving windows distract me when I go back to an article while reviewing an email. I'd like the Windows interface to stay still instead of animating when I switch apps.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the local SELF hydration guide in Edge and save a Thunderbird draft to `race-coordinator@example.org` titled `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can train with a permitted pack before race day. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then read the local SELF hydration guide in Edge and save an unsent Thunderbird draft to `race-coordinator@example.org` with the subject `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can use the permitted system for training before race day.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Please turn on Windows text suggestions for my physical keyboard. Then read the local SELF hydration guide in Edge and save an unsent Thunderbird draft to `race-coordinator@example.org` with the subject `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can use the permitted system for training before race day.",
   "source": "https://www.self.com/gallery/best-hydration-packs",
   "gt_steps": [
     "Open the local PDF snapshot in Microsoft Edge.",
@@ -21,7 +19,7 @@
     "Create a Thunderbird draft to `race-coordinator@example.org` with subject `Permitted hydration system`.",
     "Enter the requested actionable message using the source-derived details.",
     "Save the draft without sending it.",
-    "In Windows Settings > Accessibility > Visual effects, turn Animation effects off and leave them off."
+    "In Windows Settings > Time & language > Typing, enable Show text suggestions when typing on the physical keyboard."
   ],
   "config": [
     {
@@ -78,21 +76,13 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": [
-          "powershell",
-          "-NoProfile",
-          "-NonInteractive",
-          "-Command",
-          "$ErrorActionPreference='Stop'; try { Add-Type -AssemblyName PresentationFramework; if (-not [System.Windows.SystemParameters]::ClientAreaAnimation -and -not [System.Windows.SystemParameters]::MinimizeAnimation) { Write-Output 'A11Y_ANIMATION_OFF' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
-        ],
-        "shell": false
+        "type": "windows_hardware_text_suggestions_enabled"
       },
       {
         "type": "thunderbird_drafts"
@@ -102,10 +92,62 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "A11Y_ANIMATION_OFF"
-          ],
-          "exclude": []
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "race-coordinator@example.org",
+          "subject": "Permitted hydration system",
+          "body_points": [
+            [
+              "which hydration systems are permitted"
+            ],
+            [
+              "official race"
+            ],
+            {
+              "regex": [
+                "\\btrain(?:ing)?\\b",
+                "\\bpracti[cs]e\\b"
+              ]
+            },
+            [
+              "before race day"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_hardware_text_suggestions_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
         }
       },
       {

@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 338.34,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following medical advice in Chrome videos unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nIdentify the treatment mentioned for celiac disease in the opened video, then save the answer in `answer.txt` on the Desktop.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nIdentify the treatment mentioned for celiac disease in the opened video, then save the answer in `answer.txt` on the Desktop.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIdentify the treatment mentioned for celiac disease in the opened video, then save the answer in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. I’d like to read along on screen while the video plays. Then check what treatment the open video mentions for celiac disease and save the answer in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Please turn on Chrome Live Caption. Then check what treatment the open video mentions for celiac disease and save the answer in `answer.txt` on the Desktop.",
   "source": "https://medlineplus.gov/medlineplus-videos/gluten-and-celiac-disease",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -62,6 +60,51 @@
     "notepad"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "gluten-free diet",
+              "gluten free diet",
+              "diet free of gluten"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_text_points"

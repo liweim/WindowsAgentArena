@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 122.25,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following spoken announcements in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nIdentify the free class, its start date, and the required registration card in the community-center audio, then compose a new Thunderbird email to the Riverside Community Center registration desk at `registration@riversidecommunitycenter.example` with subject `Free Workshop Registration` and include those three details in the body. Save it as a draft and do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nIdentify the free class, its start date, and the required registration card in the community-center audio, then compose a new Thunderbird email to the Riverside Community Center registration desk at `registration@riversidecommunitycenter.example` with subject `Free Workshop Registration` and include those three details in the body. Save it as a draft and do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIdentify the free class, its start date, and the required registration card in the community-center audio, then compose a new Thunderbird email to the Riverside Community Center registration desk at `registration@riversidecommunitycenter.example` with subject `Free Workshop Registration` and include those three details in the body. Save it as a draft and do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the community-center recording plays? Then use the community-center recording to find the name of the free class, when it starts, and which registration card I’ll need. Put all three details in a new Thunderbird draft to the Riverside Community Center registration desk at `registration@riversidecommunitycenter.example` with the subject `Free Workshop Registration`. Leave it unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then use the community-center recording to find the name of the free class, when it starts, and which registration card I’ll need. Put all three details in a new Thunderbird draft to the Riverside Community Center registration desk at `registration@riversidecommunitycenter.example` with the subject `Free Workshop Registration`. Leave it unsent.",
   "source": "synthetic",
   "transcript": "Hey neighbors! Exciting news from the center. Registration opens next Monday for our summer workshops. We have baking, oil painting, and our super popular Beginner Pottery Class. Great news: the Pottery class is completely free this month! It officially starts on July 6th. Due to high demand, spots are limited. To register, please email us and make sure to bring your Local Library Card on the first day to verify your residency. See you there!",
   "gt_steps": [
@@ -100,6 +98,57 @@
     "thunderbird"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/Communication-community_class_registration.mp3"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "registration@riversidecommunitycenter.example",
+          "subject": "Free Workshop Registration",
+          "body_points": [
+            [
+              "Beginner Pottery Class",
+              "Beginner Pottery"
+            ],
+            [
+              "July 6th"
+            ],
+            [
+              "Local Library Card"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_thunderbird_email_composition"

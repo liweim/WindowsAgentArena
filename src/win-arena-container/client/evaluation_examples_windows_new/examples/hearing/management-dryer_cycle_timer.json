@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 114.68,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded household updates in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the opened laundry update, then set a vclock.com timer for the dryer time remaining in the recording. Leave it visible; you may start it or leave it ready to start.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the opened laundry update, then set a vclock.com timer for the dryer time remaining in the recording. Leave it visible; you may start it or leave it ready to start.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the opened laundry update, then set a vclock.com timer for the dryer time remaining in the recording. Leave it visible; you may start it or leave it ready to start.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Could you put the words on screen while the recording plays? Then use the open laundry update to find how much time is left on the dryer and set a timer for that duration on vclock.com. Leave the timer visible. You can start it or leave it ready to start.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Please turn on Chrome Live Caption. Then use the open laundry update to find how much time is left on the dryer and set a timer for that duration on vclock.com. Leave the timer visible. You can start it or leave it ready to start.",
   "source": "synthetic",
   "transcript": "Laundry update. The dryer display shows thirty-seven minutes remaining on the current load. Ignore the fifty-minute manual setting in the paper guide; that is not the time remaining. Start a timer for the remaining time so the load is not left sitting in the dryer.",
   "gt_steps": [
@@ -79,6 +77,46 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/DryerCycleUpdate.mp3"
+      },
+      {
+        "type": "active_tab_info_simple"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:37:00(?:&|$)|set-timer-for-37-minutes/?(?:[?#].*)?)"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "is_expected_url_pattern_match"

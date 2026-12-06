@@ -9,13 +9,11 @@
     "M1"
   ],
   "difficulty": "medium",
-  "operation_time": 121.47,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping referral details on a physical keyboard is difficult for me, but I can select keys on the screen.\n\nOpen the Windows On-Screen Keyboard and leave it available.\n\nUse the National Library of Medicine patient referral form saved on the Desktop to create and save a Thunderbird draft to `accessdesk@example.org` with subject `Northwestern referral details`. Include the Northwestern University clinic manager, clinic name, street address, room number, and phone number shown on the form. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me, but I can accurately select things on screen with the pointer. I need to be able to enter and edit text that way.\n\nUse the National Library of Medicine patient referral form saved on the Desktop to create and save a Thunderbird draft to `accessdesk@example.org` with subject `Northwestern referral details`. Include the Northwestern University clinic manager, clinic name, street address, room number, and phone number shown on the form. Do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the National Library of Medicine patient referral form saved on the Desktop to create and save a Thunderbird draft to `accessdesk@example.org` with subject `Northwestern referral details`. Include the Northwestern University clinic manager, clinic name, street address, room number, and phone number shown on the form. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Please let me enter text using only my pointing device. Then use the open National Library of Medicine patient referral form to create and save a Thunderbird draft to `accessdesk@example.org` with subject `Northwestern referral details`. Include the Northwestern University clinic manager, clinic name, street address, room number, and phone number shown on the form. Leave it unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Please open the Windows On-Screen Keyboard. Then use the open National Library of Medicine patient referral form to create and save a Thunderbird draft to `accessdesk@example.org` with subject `Northwestern referral details`. Include the Northwestern University clinic manager, clinic name, street address, room number, and phone number shown on the form. Leave it unsent.",
   "source": "https://www.nlm.nih.gov/exhibition/forallthepeople/img/1527.pdf",
   "gt_steps": [
-    "Open the Windows On-Screen Keyboard and leave it open.",
+    "Open the Windows On-Screen Keyboard.",
     "Switch to the National Library of Medicine referral form open in Chrome.",
     "Create a new email draft in Thunderbird.",
     "Set To to `accessdesk@example.org`.",
@@ -89,15 +87,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$osk=Get-Process -Name osk -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($osk) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_CLOSED' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "thunderbird_drafts"
@@ -107,12 +104,76 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_CLOSED"
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "accessdesk@example.org",
+          "subject": "Northwestern referral details",
+          "body_points": [
+            [
+              "Mrs. Mary Koga",
+              "Mary Koga"
+            ],
+            [
+              "Montgomery Ward Clinics"
+            ],
+            [
+              "747 Fairbanks Court"
+            ],
+            [
+              "351-A",
+              "351 A"
+            ],
+            {
+              "all_of": [
+                [
+                  "SUperior 7-4500",
+                  "Superior 7-4500",
+                  "7-4500"
+                ],
+                [
+                  "Ext. 217",
+                  "Ext 217",
+                  "extension 217"
+                ]
+              ]
+            }
           ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
         }
       },
       {

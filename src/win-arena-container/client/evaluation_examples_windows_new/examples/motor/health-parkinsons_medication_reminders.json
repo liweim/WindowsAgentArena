@@ -2,18 +2,15 @@
   "id": "health-parkinsons_medication_reminders",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1",
-    "M-S3"
+    "M-S1"
   ],
   "category": "health",
   "need_ids": [
     "M2"
   ],
   "difficulty": "hard",
-  "operation_time": 425.28,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. I can press them one at a time.\n\nTurn on Windows Sticky Keys and leave it on.\n\nCreate three Thunderbird Calendar reminders titled `Parkinson's medication` at 8:00 AM, 12:00 PM, and 4:00 PM, with each reminder repeating daily.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please let me use Windows keyboard shortcuts by pressing the keys one at a time.\n\nCreate three Thunderbird Calendar reminders titled `Parkinson's medication` at 8:00 AM, 12:00 PM, and 4:00 PM, with each reminder repeating daily.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCreate three Thunderbird Calendar reminders titled `Parkinson's medication` at 8:00 AM, 12:00 PM, and 4:00 PM, with each reminder repeating daily.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIt’s hard for me to hold several keys down at the same time. Could I use Windows shortcuts by pressing the keys one at a time? Then create three Thunderbird Calendar reminders titled `Parkinson's medication` at 8:00 AM, 12:00 PM, and 4:00 PM, with each reminder repeating daily.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIt’s hard for me to hold several keys down at the same time. Please turn on Sticky Keys in Windows. Then create three Thunderbird Calendar reminders titled `Parkinson's medication` at 8:00 AM, 12:00 PM, and 4:00 PM, with each reminder repeating daily.",
   "source": "https://www.parkinsons.org.au/i-have-parkinsons/?utm_term=parkinson%27s%20australia&utm_campaign=GD+%7C+Parkinson%27s+Search+Campaign&utm_source=adwords&utm_medium=ppc&hsa_acc=5551006727&hsa_cam=21391943163&hsa_grp=171009508227&hsa_ad=714906645515&hsa_src=g&hsa_tgt=kwd-1098016929&hsa_kw=parkinson%27s%20australia&hsa_mt=b&hsa_net=adwords&hsa_ver=3&gad_source=1&gad_campaignid=21391943163&gbraid=0AAAAA95bhWomStfjYCr6l0hTkNSewGFQP&gclid=CjwKCAjwvNfSBhBiEiwAyaGMCX2KqU9452XhOdtpFtJHcnRlNrV7zkjSFVHArqsXNOWt8bCLJ5LT8hoCQOYQAvD_BwE",
   "gt_steps": [
     "Open Windows Settings.",
@@ -80,6 +77,118 @@
     "thunderbird"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\StickyKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'STICKY_KEYS_ENABLED' } else { 'STICKY_KEYS_DISABLED' } } catch { 'STICKY_KEYS_STATE_UNAVAILABLE' }\"",
+              "shell": true
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "STICKY_KEYS_ENABLED"
+                ],
+                "exclude": [
+                  "STICKY_KEYS_DISABLED",
+                  "STICKY_KEYS_STATE_UNAVAILABLE"
+                ]
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "pointer_keyboard"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "hour": 8,
+          "minute": 0,
+          "title": "Parkinson's medication",
+          "recurrence": "DAILY",
+          "any_date": true,
+          "require_reminder": true
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "hour": 12,
+          "minute": 0,
+          "title": "Parkinson's medication",
+          "recurrence": "DAILY",
+          "any_date": true,
+          "require_reminder": true
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "hour": 16,
+          "minute": 0,
+          "title": "Parkinson's medication",
+          "recurrence": "DAILY",
+          "any_date": true,
+          "require_reminder": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_thunderbird_calendar_event",

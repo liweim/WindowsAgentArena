@@ -1,24 +1,23 @@
 {
-  "id": "management-weekly_planning_reminder_new",
+  "id": "management-weekly_planning_reminder",
   "user_group": "cognitive",
   "subgroup_ids": [
+    "C-S1",
     "C-S3"
   ],
   "category": "management",
   "need_ids": [
+    "C1",
     "C3"
   ],
   "difficulty": "easy",
-  "operation_time": 111.78,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget my weekly planning routine. I want to review my calendar, reminders and email every Monday at 8 AM for half an hour, starting September 21, 2026.\n\nAdd a weekly calendar event with these three tasks and an alert.\n\nComplete the opened `WeeklyPlan.txt` by replacing the three placeholders with `Review calendar`, `Review reminders`, and `Check email` in that order, then save it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget my weekly planning routine. I need a recurring prompt every Monday at 8 AM for a half-hour planning session, starting September 21, 2026, with my three routine tasks available: review my calendar, review reminders and check email.\n\nComplete the opened `WeeklyPlan.txt` by replacing the three placeholders with `Review calendar`, `Review reminders`, and `Check email` in that order, then save it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nComplete the opened `WeeklyPlan.txt` by replacing the three placeholders with `Review calendar`, `Review reminders`, and `Check email` in that order, then save it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Could you make the active window and menus opaque? Then add a weekly half-hour event to Thunderbird Calendar every Monday at 8 AM, starting September 21, 2026. Set an alert and list `Review calendar`, `Review reminders`, and `Check email` in the description.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Please turn off Transparency effects in Windows. Then add a weekly half-hour event to Thunderbird Calendar every Monday at 8 AM, starting September 21, 2026. Set an alert and list `Review calendar`, `Review reminders`, and `Check email` in the description.",
   "source": "synthetic",
   "gt_steps": [
-    "Replace the three placeholders in `WeeklyPlan.txt` with `Review calendar`, `Review reminders`, and `Check email` in that order.",
-    "Save `WeeklyPlan.txt`.",
+    "In Windows Settings > Accessibility > Visual effects, turn off Transparency effects and leave it disabled.",
     "Create the 30-minute event on September 21, 2026 at 8:00 AM with a descriptive weekly-planning title.",
-    "Enter the same three planning items in the event description.",
+    "List `Review calendar`, `Review reminders`, and `Check email` in the event description.",
     "Set an alert for the recurring event before saving it.",
     "Set the event to repeat weekly and save it."
   ],
@@ -47,34 +46,103 @@
           "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
         ]
       }
-    },
-    {
-      "type": "execute",
-      "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\WeeklyPlan.txt') -Value 'Weekly planning agenda','1. [item]','2. [item]','3. [item]'\"",
-        "shell": true
-      }
-    },
-    {
-      "type": "launch",
-      "parameters": {
-        "command": [
-          "notepad.exe",
-          "C:\\Users\\Docker\\Desktop\\WeeklyPlan.txt"
-        ]
-      }
     }
   ],
   "related_apps": [
-    "thunderbird",
-    "notepad"
+    "thunderbird"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_transparency_effects_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "false"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "high_contrast"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-09-21",
+          "hour": 8,
+          "minute": 0,
+          "duration_minutes": 30,
+          "require_reminder": true,
+          "body_points": [
+            [
+              "Review calendar"
+            ],
+            [
+              "Review reminders"
+            ],
+            [
+              "Check email"
+            ]
+          ],
+          "recurrence": "WEEKLY",
+          "title_regex": "(?i)weekly.*plan|plan.*weekly|planning\\s+review"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
       "check_thunderbird_calendar_event",
       "check_text_points"
     ],
     "result": [
+      {
+        "type": "windows_transparency_effects_enabled"
+      },
       {
         "type": "thunderbird_calendar_events",
         "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
@@ -86,6 +154,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "false"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -133,7 +207,8 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
       ]
     },
     "conj": "and"

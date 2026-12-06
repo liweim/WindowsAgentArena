@@ -1,23 +1,22 @@
 {
-  "id": "management-medication_timer_new",
+  "id": "management-medication_timer",
   "user_group": "cognitive",
   "subgroup_ids": [
+    "C-S1",
     "C-S3"
   ],
   "category": "management",
   "need_ids": [
+    "C2",
     "C3"
   ],
   "difficulty": "easy",
-  "operation_time": 65.78,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of waiting times when giving eye drops. I usually use vclock.com for countdowns.\n\nSet up a countdown for the waiting time in the caregiver note and leave it visible.\n\nRead the caregiver note on the Desktop and save `EyeDropPlan.txt` with the two eye-drop actions in order and the waiting interval between them.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of waiting times when giving eye drops. I normally use vclock.com for countdowns. Have a visible countdown ready for the waiting interval in the caregiver note.\n\nRead the caregiver note on the Desktop and save `EyeDropPlan.txt` with the two eye-drop actions in order and the waiting interval between them.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the caregiver note on the Desktop and save `EyeDropPlan.txt` with the two eye-drop actions in order and the waiting interval between them.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then use the caregiver note on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 200%. Then use the caregiver note on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
   "source": "synthetic",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Text size, set text size to 200%, and select Apply.",
     "Open `caregiver_note.txt` on the Desktop.",
-    "Create `EyeDropPlan.txt` with `Give the latanoprost eye drop`, `Wait 5 minutes`, and `Give the artificial tears` in that order.",
-    "Save `EyeDropPlan.txt` on the Desktop.",
     "Open the five-minute timer preset on vclock.com and leave it visible and ready to start."
   ],
   "config": [
@@ -61,12 +60,82 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "is_expected_url_pattern_match",
+      "exact_match",
+      "exact_match"
+    ],
+    "result": [
+      {
+        "type": "accessible_screen_scale",
+        "text_only": true
+      },
+      {
+        "type": "active_tab_info_simple"
+      },
+      {
+        "type": "active_tab_contains_text",
+        "url_contains": "vclock.com",
+        "expected_text": "00:05:00"
+      },
+      {
+        "type": "active_tab_contains_text",
+        "url_contains": "vclock.com",
+        "expected_text": "Start 5 Minute timer"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:05:00(?:&|$)|set-timer-for-5-minutes/?(?:[?#].*)?)"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2,
+        3
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
       "is_expected_url_pattern_match",
       "exact_match",
       "exact_match",
       "check_text_points"
     ],
     "result": [
+      {
+        "type": "windows_text_size"
+      },
       {
         "type": "active_tab_info_simple"
       },
@@ -87,6 +156,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": 200
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -128,12 +203,13 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0,
-        1,
-        2
+        0
       ],
       "task_outcome": [
-        3
+        1,
+        2,
+        3,
+        4
       ]
     },
     "conj": "and"

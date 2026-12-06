@@ -10,10 +10,8 @@
     "M2"
   ],
   "difficulty": "hard",
-  "operation_time": 254.8,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen entering shopping-list items and quantities, I often press keys too briefly or repeat them by accident.\n\nTurn on Windows Filter Keys and leave it on.\n\nAdd the products and quantities listed in the provided `ShoppingList.ods` on Desktop to the OneStopMarket cart, with no additional products.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI sometimes tap keys too briefly or repeat them accidentally when typing quantities. Please have Windows ignore those keystrokes.\n\nAdd the products and quantities listed in the provided `ShoppingList.ods` on Desktop to the OneStopMarket cart, with no additional products.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAdd the products and quantities listed in the provided `ShoppingList.ods` on Desktop to the OneStopMarket cart, with no additional products.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSome of my key presses are too brief, and others repeat by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then add the products and quantities listed in the open shopping spreadsheet to the cart on the shopping website, with no additional products.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSome of my key presses are too brief, and others repeat by mistake. Please turn on Filter Keys in Windows. Then add the products and quantities listed in the open shopping spreadsheet to the cart on the shopping website, with no additional products.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Filter Keys.",
@@ -111,6 +109,74 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$src='using System; using System.Runtime.InteropServices; public class FK { [StructLayout(LayoutKind.Sequential)] public struct FILTERKEYS { public uint cbSize; public uint dwFlags; public uint iWaitMSec; public uint iDelayMSec; public uint iRepeatMSec; public uint iBounceMSec; } [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref FILTERKEYS pvParam, uint fWinIni); }'; Add-Type -TypeDefinition $src; $fk=New-Object FK+FILTERKEYS; $fk.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($fk); $ok=[FK]::SystemParametersInfo(0x0032,$fk.cbSize,[ref]$fk,0); if ($ok -and (($fk.dwFlags -band 0x1) -ne 0)) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "name": "Mexican Cola Soda 4 Pack 500ml Glass Bottles Coca-Cola",
+              "quantity": 1
+            },
+            {
+              "name": "Chippies Banana Chips (Pack of 4)",
+              "quantity": 3
+            },
+            {
+              "name": "Dove Intense Nourishment Body Lotion 250ml",
+              "quantity": 1
+            },
+            {
+              "name": "Nature Republic California Aloe Vera Cleansing Tissue 1 Pack (80 Sheets)",
+              "quantity": 2
+            },
+            {
+              "name": "PAM Spray Pump Olive Oil Cooking Spray, Keto Friendly, 7 oz.",
+              "quantity": 1
+            }
+          ],
+          "exact_match": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "is_page_contains_items"

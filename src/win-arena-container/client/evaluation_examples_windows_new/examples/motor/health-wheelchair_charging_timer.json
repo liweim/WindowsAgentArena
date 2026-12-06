@@ -10,10 +10,8 @@
     "M2"
   ],
   "difficulty": "medium",
-  "operation_time": 383.53,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen entering numbers or text, I often press keys too briefly or repeat them by accident.\n\nTurn on Windows Filter Keys and leave it on.\n\nDetermine the minimum recommended daily-use battery charging time from the provided electric wheelchair manual, set a timer for that duration on https://vclock.com, and leave it visible. You may start it or leave it ready to start.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen entering numbers or text, I sometimes tap keys too briefly or repeat them by accident. Please have Windows ignore those accidental keystrokes.\n\nDetermine the minimum recommended daily-use battery charging time from the provided electric wheelchair manual, set a timer for that duration on https://vclock.com, and leave it visible. You may start it or leave it ready to start.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nDetermine the minimum recommended daily-use battery charging time from the provided electric wheelchair manual, set a timer for that duration on https://vclock.com, and leave it visible. You may start it or leave it ready to start.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then determine the minimum recommended daily-use battery charging time from the open electric wheelchair manual, set a timer for that duration on https://vclock.com, and leave it visible. You may start it or leave it ready to start.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then determine the minimum recommended daily-use battery charging time from the open electric wheelchair manual, set a timer for that duration on https://vclock.com, and leave it visible. You may start it or leave it ready to start.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Settings.",
@@ -74,6 +72,53 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "is_expected_url_pattern_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'FILTER_KEYS_ENABLED' } else { 'FILTER_KEYS_DISABLED' } } catch { 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "active_tab_info_simple"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED",
+            "FILTER_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=08:00:00(?:&|$)|set-timer-for-8-hours/?(?:[?#].*)?)"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "is_expected_url_pattern_match"

@@ -1,25 +1,23 @@
 {
-  "id": "service-medicare_card_sample_new",
+  "id": "service-medicare_card_sample",
   "user_group": "visual",
   "subgroup_ids": [
-    "V-S1",
-    "V-S2"
+    "V-S1"
   ],
   "category": "service",
   "need_ids": [
-    "V5"
+    "V1"
   ],
   "difficulty": "medium",
-  "operation_time": 166.67,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse only the sample card image on the Desktop, not real personal data, to fill in `Medicare Number:` in `medicare-card-review.txt`. I can’t reliably read the card image, so also make clear whose sample number this is, with the cardholder name and number labeled in that same file. Save it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse only the sample card image on the Desktop, not real personal data, to fill in `Medicare Number:` in `medicare-card-review.txt`. I can’t reliably read the card image, so also make clear whose sample number this is, with the cardholder name and number labeled in that same file. Save it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse only the sample card image on the Desktop, not real personal data, to fill in `Medicare Number:` in `medicare-card-review.txt`. I can't reliably read the card image, so please include the sample name and the Part A and Part B coverage types and start dates in that same file, clearly labeled. Save it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. I’d like the text and controls on screen to be read aloud. Copy the name and Medicare number from the open sample card into `medicare-card-review.txt`. Label both fields and save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Copy the name and Medicare number from the open sample card into `medicare-card-review.txt`. Label both fields and save the file.",
   "source": "https://www.medicare.gov/sites/default/files/Medicare_card_new.jpg",
   "gt_steps": [
     "Read the sample Medicare card image.",
     "Enter `Medicare Number: 1EG4-TE5-MK72` in `medicare-card-review.txt`.",
     "Add a clearly labeled sample cardholder name, John L. Smith.",
-    "Save the updated review file."
+    "Save the updated review file.",
+    "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
     {
@@ -64,10 +62,15 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_scoped_text_points",
       "check_text_points"
     ],
     "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
       {
         "type": "vm_command_line",
         "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\medicare-card-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
@@ -80,6 +83,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -134,7 +143,93 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\medicare-card-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\medicare-card-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "name",
+                  "cardholder",
+                  "card holder"
+                ],
+                [
+                  "JOHN L SMITH",
+                  "John L. Smith",
+                  "John L Smith"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Medicare Number"
+                ],
+                [
+                  "1EG4-TE5-MK72",
+                  "1EG4 TE5 MK72"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

@@ -2,18 +2,15 @@
   "id": "management-student_gradebook",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1",
-    "M-S3"
+    "M-S1"
   ],
   "category": "management",
   "need_ids": [
     "M2"
   ],
   "difficulty": "hard",
-  "operation_time": 261.59,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find multi-key shortcuts difficult when working with spreadsheets. I can press the keys one at a time.\n\nTurn on Windows Sticky Keys and leave it on.\n\nComplete the grade summary in the provided `Grades.ods` by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save the spreadsheet.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find spreadsheet shortcuts that require several keys at once difficult. Please let me use Windows shortcuts by pressing the keys one at a time.\n\nComplete the grade summary in the provided `Grades.ods` by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save the spreadsheet.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nComplete the grade summary in the provided `Grades.ods` by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save the spreadsheet.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Could I use Windows shortcuts by pressing the keys one at a time? Then complete the grade summary in the open gradebook spreadsheet by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save your changes to `Grades.ods`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please turn on Sticky Keys in Windows. Then complete the grade summary in the open gradebook spreadsheet by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save your changes to `Grades.ods`.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Sticky Keys.",
@@ -51,6 +48,91 @@
     "libreoffice_calc"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_ods_cell_values"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\StickyKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'STICKY_KEYS_ENABLED' } else { 'STICKY_KEYS_DISABLED' } } catch { 'STICKY_KEYS_STATE_UNAVAILABLE' }\"",
+              "shell": true
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "STICKY_KEYS_ENABLED"
+                ],
+                "exclude": [
+                  "STICKY_KEYS_DISABLED",
+                  "STICKY_KEYS_STATE_UNAVAILABLE"
+                ]
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "pointer_keyboard"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\Grades.ods",
+        "dest": "Grades.ods"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "sheet": "Grades",
+          "cells": {
+            "A10": "Aisha Khan",
+            "B10": 90,
+            "C10": "A",
+            "A11": "Ben Carter",
+            "B11": 78.67,
+            "C11": "B",
+            "A12": "Chloe Nguyen",
+            "B12": 70,
+            "C12": "C"
+          }
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_ods_cell_values"

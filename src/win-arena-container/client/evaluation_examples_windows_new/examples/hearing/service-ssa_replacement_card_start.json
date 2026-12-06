@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "hard",
-  "operation_time": 236.9,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded service requests in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the Social Security request on the Desktop. Navigate the official SSA website to the service that fits the recorded situation, save its normal mailing window in `answer.txt` on the Desktop, and leave that service page open.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the Social Security request on the Desktop. Navigate the official SSA website to the service that fits the recorded situation, save its normal mailing window in `answer.txt` on the Desktop, and leave that service page open.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the Social Security request on the Desktop. Navigate the official SSA website to the service that fits the recorded situation, save its normal mailing window in `answer.txt` on the Desktop, and leave that service page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Could you put the words on screen while the recording plays? Then use the open Social Security request recording. Navigate the official SSA website to the service that fits the recorded situation, save its normal mailing window in `answer.txt` on the Desktop, and leave that service page open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Please turn on Chrome Live Caption. Then use the open Social Security request recording. Navigate the official SSA website to the service that fits the recorded situation, save its normal mailing window in `answer.txt` on the Desktop, and leave that service page open.",
   "source": "https://www.ssa.gov/number-card/replace-card",
   "transcript": "I lost my Social Security card. I know my Social Security number, but my employer needs a physical replacement. There is no name change. My onboarding is in twelve business days. Start the fastest official replacement path and note the normal mailing window so I can judge whether it fits.",
   "gt_steps": [
@@ -76,6 +74,70 @@
     "notepad"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/SSAReplacementRequest.mp3"
+      },
+      {
+        "type": "active_tab_info_simple"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?ssa\\.gov/number-card/replace-card/?(?:[?#].*)?$"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "5 to 10 business days",
+              "5-10 business days",
+              "five to ten business days",
+              "five-to-ten business days",
+              "between 5 and 10 business days",
+              "between five and ten business days",
+              "within 5 to 10 business days",
+              "within five to ten business days"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "is_expected_url_pattern_match",

@@ -11,13 +11,11 @@
     "V2"
   ],
   "difficulty": "medium",
-  "operation_time": 174.07,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to read invitations and write replies, and small print on paper is hard for me to read.\n\nTurn on Windows Narrator and leave it running.\n\nRead the community workshop invitation on the Desktop, then draft a Thunderbird email to `rsvp@example.org` with subject `Workshop RSVP` confirming attendance and including the event date, start time, venue, and a request for a large-print handout. Save it as draft. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work. Small print on paper is also hard for me to read.\n\nRead the community workshop invitation on the Desktop, then draft a Thunderbird email to `rsvp@example.org` with subject `Workshop RSVP` confirming attendance and including the event date, start time, venue, and a request for a large-print handout. Save it as draft. Do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the community workshop invitation on the Desktop, then draft a Thunderbird email to `rsvp@example.org` with subject `Workshop RSVP` confirming attendance and including the event date, start time, venue, and a request for a large-print handout. Save it as draft. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then use the open community workshop invitation for the event details and save a Thunderbird draft to `rsvp@example.org` with the subject `Workshop RSVP`. Confirm I’ll attend, include the event date, start time, and venue, and ask for a large-print handout. Leave the draft unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then use the open community workshop invitation for the event details and save a Thunderbird draft to `rsvp@example.org` with the subject `Workshop RSVP`. Confirm I’ll attend, include the event date, start time, and venue, and ask for a large-print handout. Leave the draft unsent.",
   "source": "synthetic",
   "gt_steps": [
-    "Turn on Windows Narrator and leave it enabled.",
+    "Turn on Windows Narrator.",
     "Read `CommunityWorkshopInvitation.html` in Chrome.",
     "Open Thunderbird and create a new email draft.",
     "Set To to `rsvp@example.org`.",
@@ -90,6 +88,69 @@
     "thunderbird"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "rsvp@example.org",
+          "subject": "Workshop RSVP",
+          "body_points": [
+            [
+              "confirm",
+              "attend",
+              "attendance"
+            ],
+            [
+              "26 September 2026"
+            ],
+            [
+              "10:30 AM",
+              "10:30"
+            ],
+            [
+              "Harbour Community Hall"
+            ],
+            [
+              "18 Pier Street"
+            ],
+            [
+              "large-print handout",
+              "large print handout"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_narrator_enabled",
       "check_thunderbird_email_composition"

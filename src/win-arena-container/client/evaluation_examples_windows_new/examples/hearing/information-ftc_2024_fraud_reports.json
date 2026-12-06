@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "hard",
-  "operation_time": 294.84,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following data demonstrations in Chrome videos unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the opened video to identify the FTC Explore Data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the Desktop.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the opened video to identify the FTC Explore Data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the Desktop.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the opened video to identify the FTC Explore Data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Could you put the words on screen while the FTC video plays? Then use the video to find the FTC Explore Data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Please turn on Chrome Live Caption. Then use the video to find the FTC Explore Data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the Desktop.",
   "source": "https://www.ftc.gov/media/video-0194-explore-data-ftc",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -91,6 +89,56 @@
     "notepad"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/FTC2024FraudReports.mp4"
+      },
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-Command",
+          "$path = Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $path) { ((Get-Content $path -Raw) -replace '[,\\s]', '') }"
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "points": [
+            {
+              "regex": [
+                "^2642652$"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_text_points"

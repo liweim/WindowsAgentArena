@@ -1,5 +1,5 @@
 {
-  "id": "management-compliance_briefing_calendar_new",
+  "id": "management-compliance_briefing_calendar",
   "user_group": "visual",
   "subgroup_ids": [
     "V-S1"
@@ -9,10 +9,8 @@
     "V1"
   ],
   "difficulty": "easy",
-  "operation_time": 36.01,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader to read meeting briefs and use my calendar.\n\nTurn on Windows Narrator and leave it running.\n\nRead `compliance-briefing.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nRead `compliance-briefing.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `compliance-briefing.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud. Then create a Thunderbird Calendar event using the title, date, start time, duration, and details in the open compliance briefing.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then create a Thunderbird Calendar event using the title, date, start time, duration, and details in the open compliance briefing.",
   "source": "synthetic",
   "gt_steps": [
     "Read `compliance-briefing.txt` in Notepad.",
@@ -71,6 +69,61 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-30",
+          "hour": 15,
+          "minute": 0,
+          "duration_minutes": 60,
+          "title": "Records retention briefing",
+          "body_points": [
+            [
+              "Policy RR-12"
+            ],
+            [
+              "Conference Room 5"
+            ],
+            [
+              "retention matrix"
+            ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "check_thunderbird_calendar_event"
     ],
@@ -106,7 +159,8 @@
             [
               "retention matrix"
             ]
-          ]
+          ],
+          "body_include_location": true
         }
       }
     ],

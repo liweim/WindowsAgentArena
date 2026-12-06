@@ -2,19 +2,15 @@
   "id": "information-apple_q3_operating_margin",
   "user_group": "visual",
   "subgroup_ids": [
-    "V-S1",
-    "V-S2"
+    "V-S1"
   ],
   "category": "information",
   "need_ids": [
-    "V1",
-    "V3"
+    "V1"
   ],
   "difficulty": "medium",
-  "operation_time": 137.18,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader when reading financial reports.\n\nTurn on Windows Narrator and leave it running.\n\nFind the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the opened Apple financial report PDF. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nFind the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the opened Apple financial report PDF. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nFind the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the opened Apple financial report PDF. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Then find the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the Apple financial report PDF that’s open. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then find the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the Apple financial report PDF that’s open. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -74,6 +70,47 @@
     "notepad"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "is_file_saved_desktop",
+        "filename": "answer.txt",
+        "textcontent": "31.30%",
+        "exact": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_narrator_enabled",
       "exact_match"

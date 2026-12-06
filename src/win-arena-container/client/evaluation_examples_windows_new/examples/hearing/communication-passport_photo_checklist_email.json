@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 119.41,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded instructions in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the reminder on the Desktop, then create and save a Thunderbird draft to Maya at `maya.chen@example.com` with subject `Passport photo checklist` containing every photo requirement from the recording so she can check her photo before the appointment. Do not send it.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the reminder on the Desktop, then create and save a Thunderbird draft to Maya at `maya.chen@example.com` with subject `Passport photo checklist` containing every photo requirement from the recording so she can check her photo before the appointment. Do not send it.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the reminder on the Desktop, then create and save a Thunderbird draft to Maya at `maya.chen@example.com` with subject `Passport photo checklist` containing every photo requirement from the recording so she can check her photo before the appointment. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. I’d like to read along on screen while the recording plays. Then use the open reminder recording to put together a checklist Maya can use before her passport appointment. Include every photo requirement from the recording in a Thunderbird draft to Maya at `maya.chen@example.com` with the subject `Passport photo checklist`. Leave it unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then use the open reminder recording to put together a checklist Maya can use before her passport appointment. Include every photo requirement from the recording in a Thunderbird draft to Maya at `maya.chen@example.com` with the subject `Passport photo checklist`. Leave it unsent.",
   "source": "https://travel.state.gov/content/travel/en/passports/how-apply/photos.html",
   "transcript": "Passport photo checklist. Submit one color photo taken within the last six months. Face the camera directly without tilting your head. Take off your eyeglasses for the photo. Use a plain white or off-white background without shadows, texture, or lines. Do not change the photo using computer software, phone apps, filters, or artificial intelligence.",
   "gt_steps": [
@@ -106,6 +104,150 @@
     "thunderbird"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/PassportPhotoChecklist.mp3"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "maya.chen@example.com",
+          "subject": "Passport photo checklist",
+          "body_points": [
+            [
+              "one color photo",
+              "one colour photo",
+              "a color photo",
+              "a colour photo",
+              "color photograph",
+              "colour photograph"
+            ],
+            [
+              "taken within the last six months",
+              "taken within the last 6 months",
+              "taken in the last six months",
+              "taken in the last 6 months",
+              "no more than six months old",
+              "no more than 6 months old"
+            ],
+            [
+              "face the camera directly",
+              "directly face the camera",
+              "face directly toward the camera",
+              "look directly at the camera"
+            ],
+            [
+              "without tilting your head",
+              "do not tilt your head",
+              "don't tilt your head",
+              "head not tilted",
+              "keep your head straight"
+            ],
+            [
+              "take off your eyeglasses",
+              "remove your eyeglasses",
+              "take off your glasses",
+              "remove your glasses",
+              "no eyeglasses",
+              "no glasses"
+            ],
+            [
+              "plain white or off-white background",
+              "plain white or off white background",
+              "white or off-white background",
+              "white or off white background",
+              "plain white background",
+              "plain off-white background"
+            ],
+            [
+              "without shadows, texture, or lines",
+              "without shadows, textures, or lines",
+              {
+                "all_of": [
+                  [
+                    "without shadows",
+                    "no shadows",
+                    "shadow-free background",
+                    "background free of shadows"
+                  ],
+                  [
+                    "without texture",
+                    "without textures",
+                    "no texture",
+                    "no textures",
+                    "texture-free background",
+                    "background free of texture",
+                    "background free of textures"
+                  ],
+                  [
+                    "without lines",
+                    "no lines",
+                    "line-free background",
+                    "background free of lines"
+                  ]
+                ]
+              }
+            ],
+            {
+              "all_of": [
+                [
+                  "do not change",
+                  "do not edit",
+                  "don't change",
+                  "don't edit",
+                  "avoid changing",
+                  "keep unedited"
+                ],
+                [
+                  "computer software",
+                  "software"
+                ],
+                [
+                  "phone apps",
+                  "phone applications",
+                  "apps"
+                ],
+                [
+                  "filters",
+                  "filter"
+                ],
+                [
+                  "artificial intelligence",
+                  "AI"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_thunderbird_email_composition"

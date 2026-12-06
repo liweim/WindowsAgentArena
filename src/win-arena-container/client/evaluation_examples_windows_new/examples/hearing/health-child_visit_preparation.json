@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "hard",
-  "operation_time": 212.94,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded appointment advice in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the opened audio and create a complete child-visit preparation checklist in a Sticky Note. Include the recommended clothing, ways to comfort or distract the child, after-vaccination comfort measures, the record to bring, and how long to remain after the appointment.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the opened audio and create a complete child-visit preparation checklist in a Sticky Note. Include the recommended clothing, ways to comfort or distract the child, after-vaccination comfort measures, the record to bring, and how long to remain after the appointment.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the opened audio and create a complete child-visit preparation checklist in a Sticky Note. Include the recommended clothing, ways to comfort or distract the child, after-vaccination comfort measures, the record to bring, and how long to remain after the appointment.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then make a complete child-visit checklist in a Sticky Note using the open recording. Include what the child should wear, ways to comfort or distract them, comfort measures after vaccination, the record to bring, and how long to stay after the appointment.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then make a complete child-visit checklist in a Sticky Note using the open recording. Include what the child should wear, ways to comfort or distract them, comfort measures after vaccination, the record to bring, and how long to stay after the appointment.",
   "source": "https://www.canada.ca/en/health-canada/services/video/making-vaccinations-more-comfortable.html",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -91,6 +89,85 @@
     "sticky_notes"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ChildVisitPreparation.mp3"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "short sleeve shirt"
+            ],
+            [
+              "easy to remove"
+            ],
+            [
+              "holding and talking"
+            ],
+            [
+              "breastfeeding"
+            ],
+            [
+              "favourite toy",
+              "favorite toy"
+            ],
+            [
+              "music"
+            ],
+            [
+              "book",
+              "books"
+            ],
+            [
+              "bandage"
+            ],
+            [
+              "reward"
+            ],
+            [
+              "vaccination record",
+              "vaccine record",
+              "immunization record",
+              "immunisation record"
+            ],
+            [
+              "15 minutes"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "check_persistent_text_points"

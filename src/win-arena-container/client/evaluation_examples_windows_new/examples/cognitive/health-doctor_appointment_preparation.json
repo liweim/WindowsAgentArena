@@ -1,8 +1,8 @@
 {
-  "id": "health-doctor_appointment_preparation_new",
+  "id": "health-doctor_appointment_preparation",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S2",
+    "C-S1",
     "C-S3"
   ],
   "category": "health",
@@ -11,12 +11,11 @@
     "C3"
   ],
   "difficulty": "medium",
-  "operation_time": 135.17,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease create a two-hour event in Thunderbird Calendar called `Doctor appointment` for tomorrow at 9:00 AM. In its description, quote the local appointment-preparation PDF's exact advice on which medicines and related health products to list on paperwork at home. I tend to forget to do the paperwork before a visit, so set a calendar reminder one day before the appointment.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease create a two-hour event in Thunderbird Calendar called `Doctor appointment` for tomorrow at 9:00 AM. In the description, quote the local appointment-preparation PDF's exact advice on which medicines and related health products to list on paperwork at home. I tend to forget to do the paperwork before a visit, so remind me the day before the appointment, while I still have time to check my medicines at home.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease create a two-hour event in Thunderbird Calendar called `Doctor appointment` for tomorrow at 9:00 AM. In the description, quote the local appointment-preparation PDF's exact advice on which medicines and related health products to list on paperwork at home.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when I can’t see where I’m typing. Could you make my typing position easier to spot? Then create a two-hour event in Thunderbird Calendar called `Doctor appointment` for tomorrow at 9:00 AM. In its description, quote the local appointment-preparation PDF's exact advice on which medicines and related health products to list on paperwork at home. Set a calendar reminder one day before the appointment so I have time to check my medicines and complete the paperwork at home.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when I can’t see where I’m typing. Please turn on the Windows Text cursor indicator. Then create a two-hour event in Thunderbird Calendar called `Doctor appointment` for tomorrow at 9:00 AM. In its description, quote the local appointment-preparation PDF's exact advice on which medicines and related health products to list on paperwork at home. Set a calendar reminder one day before the appointment so I have time to check my medicines and complete the paperwork at home.",
   "source": "https://apnews.com/article/3fcde5b5c927734429818bd0ed1c6680",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Text cursor, turn on Text cursor indicator.",
     "Open the local PDF snapshot in Microsoft Edge.",
     "Open the appointment-preparation AP News article in Microsoft Edge.",
     "Open Thunderbird Calendar.",
@@ -87,11 +86,55 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_thunderbird_calendar_event",
       "check_thunderbird_calendar_event"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_text_cursor_indicator_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "wide_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "magnified_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
       {
         "type": "thunderbird_calendar_events",
         "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
@@ -102,6 +145,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -133,7 +182,71 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_text_cursor_indicator_enabled"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "days_from_today": 1,
+          "hour": 9,
+          "minute": 0,
+          "title": "Doctor appointment",
+          "reminder_minutes_before": 1440
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "days_from_today": 1,
+          "hour": 9,
+          "minute": 0,
+          "duration_minutes": 120,
+          "title": "Doctor appointment",
+          "body_points": [
+            [
+              "Include both prescription and over-the-counter medicines, pills or creams — and don’t forget vitamins and supplements."
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

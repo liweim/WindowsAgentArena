@@ -1,34 +1,25 @@
 {
-  "id": "mobility-wmata_a49_morning_plan_new",
+  "id": "mobility-wmata_a49_morning_plan",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S1"
+    "C-S2"
   ],
   "category": "mobility",
   "need_ids": [
-    "C1"
+    "C3"
   ],
   "difficulty": "medium",
-  "operation_time": 251.5,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAt 7:05 AM I’ll be at Glen Carlyn Dr + Vista Dr and need the first eastbound A49 to Metro Center. Use the open WMATA A49 weekday timetable in Edge and save an unsent Thunderbird draft to `colleague@example.org` with the subject `A49 Metro Center arrival plan`, giving the boarding and arrival locations and times as `Board at ... at ...` and `Arrive at ... at ...`. I find it difficult to follow small text when checking stop names and times. Set Windows Accessibility Text size to 125% and leave it applied.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAt 7:05 AM I’ll be at Glen Carlyn Dr + Vista Dr and need the first eastbound A49 to Metro Center. Use the open WMATA A49 weekday timetable in Edge and save an unsent Thunderbird draft to `colleague@example.org` with the subject `A49 Metro Center arrival plan`, giving the boarding and arrival locations and times as `Board at ... at ...` and `Arrive at ... at ...`. I find it difficult to follow small text when checking stop names and times. I need larger text across my applications to review my travel information.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the open WMATA A49 weekday timetable in Edge and save a Thunderbird draft to `colleague@example.org` titled `A49 Metro Center arrival plan`, with the boarding and arrival locations and times as `Board at ... at ...` and `Arrive at ... at ...`. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’ll be at Glen Carlyn Dr + Vista Dr at 7:05 AM on a weekday. Could you check the WMATA A49 timetable PDF that’s open in Chrome and find the first eastbound A49 I can catch to Metro Center? In Thunderbird, save a draft to `colleague@example.org` with the subject `A49 Metro Center arrival plan`. Put the stop names and times on two lines using the formats `Board at ... at ...` and `Arrive at ... at ...`. Leave the draft unsent. I also tend to lose track of the timetable when I switch windows. Could you make the PDF easy to reopen from Chrome’s main window?",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’ll be at Glen Carlyn Dr + Vista Dr at 7:05 AM on a weekday. Could you check the WMATA A49 timetable PDF that’s open in Chrome and find the first eastbound A49 I can catch to Metro Center? In Thunderbird, save a draft to `colleague@example.org` with the subject `A49 Metro Center arrival plan`. Put the stop names and times on two lines using the formats `Board at ... at ...` and `Arrive at ... at ...`. Leave the draft unsent. I also tend to lose track of the timetable when I switch windows. Please add the PDF to Chrome’s bookmarks bar.",
   "source": "https://www.wmata.com/content/dam/wmata-com/Timetables/A49_timetable.pdf",
   "gt_steps": [
     "Read the A49 weekday eastbound timetable.",
     "Create a Thunderbird draft to `colleague@example.org` with subject `A49 Metro Center arrival plan`.",
     "Enter the requested actionable message using the source-derived details.",
     "Save the draft without sending it.",
-    "Open Windows Settings > Accessibility > Text size, set it to 125%, select Apply, and leave it at 125%."
+    "Open the WMATA A49 timetable PDF in Chrome, save it directly in Bookmarks bar, and make the bookmarks bar visible."
   ],
   "config": [
-    {
-      "type": "execute",
-      "parameters": {
-        "command": "reg add \"HKCU\\Software\\Microsoft\\Accessibility\" /v TextScaleFactor /t REG_DWORD /d 100 /f",
-        "shell": true
-      }
-    },
     {
       "type": "upload_file",
       "parameters": {
@@ -44,9 +35,27 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "cmd",
-          "/c",
-          "start msedge file:///C:/Users/Docker/Desktop/WMATA_A49_Timetable.pdf"
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/WMATA_A49_Timetable.pdf"
         ]
       }
     },
@@ -77,9 +86,8 @@
     }
   ],
   "related_apps": [
-    "msedge",
-    "thunderbird",
-    "settings"
+    "chrome",
+    "thunderbird"
   ],
   "evaluator": {
     "func": [
@@ -88,7 +96,10 @@
     ],
     "result": [
       {
-        "type": "windows_text_enlarged"
+        "type": "chrome_reference_links_accessible",
+        "urls": [
+          "file:///C:/Users/Docker/Desktop/WMATA_A49_Timetable.pdf"
+        ]
       },
       {
         "type": "thunderbird_drafts"
@@ -99,6 +110,68 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "colleague@example.org",
+          "subject": "A49 Metro Center arrival plan",
+          "body_points": [
+            [
+              "7:20 AM"
+            ],
+            [
+              "Glen Carlyn Dr"
+            ],
+            [
+              "Vista Dr"
+            ],
+            [
+              "8:29 AM"
+            ],
+            [
+              "Metro Center"
+            ],
+            [
+              "Board at Glen Carlyn Dr"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "is_expected_bookmarks",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "bookmarks",
+        "require_bar_visible": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "type": "bookmark_bar_websites_urls",
+          "urls": [
+            "file:///C:/Users/Docker/Desktop/WMATA_A49_Timetable.pdf"
+          ]
         }
       },
       {

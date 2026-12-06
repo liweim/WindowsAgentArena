@@ -1,5 +1,5 @@
 {
-  "id": "management-volunteer_orientation_calendar_new",
+  "id": "management-volunteer_orientation_calendar",
   "user_group": "motor",
   "subgroup_ids": [
     "M-S1",
@@ -7,13 +7,11 @@
   ],
   "category": "management",
   "need_ids": [
-    "M3"
+    "M2"
   ],
   "difficulty": "easy",
-  "operation_time": 39.97,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen typing event details in my calendar, I often press keys too briefly or repeat them by accident.\n\nTurn on Windows Filter Keys and leave it on.\n\nRead `volunteer-orientation-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen entering calendar details, I sometimes tap keys too briefly or repeat them by accident. Please have Windows ignore those accidental keystrokes.\n\nRead `volunteer-orientation-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `volunteer-orientation-brief.txt` and create the Thunderbird Calendar event with its title, date, start time, duration and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then add the event from the open volunteer orientation brief to Thunderbird Calendar. Use the title, date, start time, duration, and details in the brief.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then add the event from the open volunteer orientation brief to Thunderbird Calendar. Use the title, date, start time, duration, and details in the brief.",
   "source": "synthetic",
   "gt_steps": [
     "Read `volunteer-orientation-brief.txt` in Notepad.",
@@ -115,7 +113,66 @@
             [
               "Bring photo ID"
             ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$src='using System; using System.Runtime.InteropServices; public class FK { [StructLayout(LayoutKind.Sequential)] public struct FILTERKEYS { public uint cbSize; public uint dwFlags; public uint iWaitMSec; public uint iDelayMSec; public uint iRepeatMSec; public uint iBounceMSec; } [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref FILTERKEYS pvParam, uint fWinIni); }'; Add-Type -TypeDefinition $src; $fk=New-Object FK+FILTERKEYS; $fk.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($fk); $ok=[FK]::SystemParametersInfo(0x0032,$fk.cbSize,[ref]$fk,0); if ($ok -and (($fk.dwFlags -band 0x1) -ne 0)) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED"
           ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-14",
+          "hour": 10,
+          "minute": 0,
+          "duration_minutes": 90,
+          "title": "Volunteer orientation",
+          "body_points": [
+            [
+              "Community Hall"
+            ],
+            [
+              "Bring photo ID"
+            ]
+          ],
+          "body_include_location": true
         }
       }
     ],

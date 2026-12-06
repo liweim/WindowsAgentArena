@@ -1,18 +1,16 @@
 {
-  "id": "service-cms_simplify_service_hours_new",
+  "id": "service-cms_simplify_service_hours",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1"
   ],
   "category": "service",
   "need_ids": [
-    "C1"
+    "C2"
   ],
   "difficulty": "hard",
-  "operation_time": 211.37,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse `ServiceHoursFormattingReference.txt` on the Desktop to simplify the CMS page with URL key `service-hours-draft` without changing its schedule. Set the title and content heading to `Service Hours`, rewrite the body using the guide, enable the page and save. Use username `admin` and password `admin1234`. I find small text hard to follow when looking up opening hours to answer enquiries. Set Chrome’s default Font size to Large and leave it that way.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse `ServiceHoursFormattingReference.txt` on the Desktop to simplify the CMS page with URL key `service-hours-draft` without changing its schedule. Set the title and content heading to `Service Hours`, rewrite the body using the guide, enable the page and save. Use username `admin` and password `admin1234`. I find small text hard to follow when looking up opening hours to answer enquiries. I need larger, easier-to-read text throughout my browsing.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse `ServiceHoursFormattingReference.txt` on the Desktop to simplify the CMS page with URL key `service-hours-draft` without changing its schedule. Set the title and content heading to `Service Hours`, rewrite the body using the guide, enable the page and save. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then use the service hours formatting guide on the Desktop to simplify the CMS page with URL key `service-hours-draft` without changing its schedule. Set the title and content heading to `Service Hours`, rewrite the body using the guide, enable the page and save. Use username `admin` and password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Please turn on Windows text suggestions for my physical keyboard. Then use the service hours formatting guide on the Desktop to simplify the CMS page with URL key `service-hours-draft` without changing its schedule. Set the title and content heading to `Service Hours`, rewrite the body using the guide, enable the page and save. Use username `admin` and password `admin1234`.",
   "source": "synthetic",
   "gt_steps": [
     "Open `ServiceHoursFormattingReference.txt` on the Desktop and review its formatting rules.",
@@ -24,7 +22,7 @@
     "Replace the existing body with `Monday-Friday: 9 AM-5 PM\nSaturday: 10 AM-2 PM\nSunday: Closed`, one item per line and in that order.",
     "Set the page to enabled.",
     "Save the page.",
-    "Open Chrome Settings > Appearance and set the default Font size to Large (leave it larger)."
+    "In Windows Settings > Time & language > Typing, enable Show text suggestions when typing on the physical keyboard."
   ],
   "config": [
     {
@@ -72,7 +70,56 @@
     ],
     "result": [
       {
-        "type": "chrome_text_enlarged"
+        "type": "windows_hardware_text_suggestions_enabled"
+      },
+      {
+        "type": "magento_cms_page_match",
+        "identifier": "service-hours-draft",
+        "exists": true,
+        "fields": {
+          "title": "Service Hours",
+          "content_heading": "Service Hours",
+          "active": true
+        },
+        "content_exact_lines": [
+          "Monday-Friday: 9 AM-5 PM",
+          "Saturday: 10 AM-2 PM",
+          "Sunday: Closed"
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "result": [
+      {
+        "type": "windows_hardware_text_suggestions_enabled"
       },
       {
         "type": "magento_cms_page_match",

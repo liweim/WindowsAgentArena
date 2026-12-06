@@ -1,18 +1,16 @@
 {
-  "id": "management-quarterly_review_calendar_new",
+  "id": "management-quarterly_review_calendar",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1"
   ],
   "category": "management",
   "need_ids": [
-    "C1"
+    "C2"
   ],
   "difficulty": "easy",
-  "operation_time": 53.58,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to follow work documents and calendar details in Windows. I normally use 125% text size.\n\nSet Windows text size to 125%.\n\nRead `quarterly-review-brief.txt` and create the Thunderbird Calendar event with the title, date, start time, duration and details in the brief.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes work documents and calendar details hard for me to follow. I need larger, easier-to-read text across my applications.\n\nRead `quarterly-review-brief.txt` and create the Thunderbird Calendar event with the title, date, start time, duration and details in the brief.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead `quarterly-review-brief.txt` and create the Thunderbird Calendar event with the title, date, start time, duration and details in the brief.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place. Could you make the text in my apps larger? Then create a Thunderbird Calendar event using the title, date, start time, duration, and details in the open quarterly review brief.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place. Please set Windows Accessibility Text size to 125%. Then create a Thunderbird Calendar event using the title, date, start time, duration, and details in the open quarterly review brief.",
   "source": "synthetic",
   "gt_steps": [
     "Read `quarterly-review-brief.txt` in Notepad.",
@@ -78,7 +76,8 @@
     ],
     "result": [
       {
-        "type": "windows_text_enlarged"
+        "type": "accessible_screen_scale",
+        "text_only": true
       },
       {
         "type": "thunderbird_calendar_events",
@@ -110,7 +109,62 @@
             [
               "risk register"
             ]
-          ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "windows_text_size"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": 125
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2026-11-18",
+          "hour": 9,
+          "minute": 30,
+          "duration_minutes": 45,
+          "title": "Q4 review",
+          "body_points": [
+            [
+              "Conference Room 2"
+            ],
+            [
+              "forecast"
+            ],
+            [
+              "risk register"
+            ]
+          ],
+          "body_include_location": true
         }
       }
     ],

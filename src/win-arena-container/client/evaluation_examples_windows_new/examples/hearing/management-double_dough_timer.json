@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 743.85,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear spoken recipe instructions in videos and need to read along.\n\nUse the available captions and leave them enabled.\n\nDetermine about how long the pita dough should take to double in size, then use https://vclock.com to create a timer for that duration. Leave the timer visible in the browser.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear the speech in this video. I need to be able to read the words as they are spoken.\n\nDetermine about how long the pita dough should take to double in size, then use https://vclock.com to create a timer for that duration. Leave the timer visible in the browser.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nDetermine about how long the pita dough should take to double in size, then use https://vclock.com to create a timer for that duration. Leave the timer visible in the browser.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. I’d like to read along on screen while the video plays. Then find out roughly how long the pita dough takes to double in size, then set a timer for that duration at https://vclock.com. Leave the timer visible in the browser.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please turn on Chrome Live Caption. Then find out roughly how long the pita dough takes to double in size, then set a timer for that duration at https://vclock.com. Leave the timer visible in the browser.",
   "source": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html",
   "gt_steps": [
     "Turn on an available caption feature for the video.",
@@ -68,8 +66,47 @@
     "conj": "and",
     "result": [
       {
-        "type": "browser_video_captions_enabled",
+        "type": "accessible_media_captions",
         "source_page_url_contains": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html"
+      },
+      {
+        "type": "active_tab_info_simple"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=02:00:00(?:&|$)|set-timer-for-2-hours/?(?:[?#].*)?)"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
       },
       {
         "type": "active_tab_info_simple"

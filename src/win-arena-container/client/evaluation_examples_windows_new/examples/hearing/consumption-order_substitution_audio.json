@@ -10,10 +10,8 @@
     "H4"
   ],
   "difficulty": "medium",
-  "operation_time": 125.94,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded order updates in Chrome without written captions. I hear mainly through one ear, so I need both stereo channels together.\n\nTurn on Windows Mono audio and Chrome Live Caption, and leave both on.\n\nUse the grocery order recording on the Desktop. Create a Sticky Note containing the unavailable item, approved substitute, price limit, and pickup code.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said. I hear mainly through one ear and need all of the sound to reach that ear, without losing anything that plays only on the other side.\n\nUse the grocery order recording on the Desktop. Create a Sticky Note containing the unavailable item, approved substitute, price limit, and pickup code.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the grocery order recording on the Desktop. Create a Sticky Note containing the unavailable item, approved substitute, price limit, and pickup code.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI hear mostly through one ear and have trouble making out the recording. Could you put the words on screen as the recording plays and let me hear everything through either ear? Then use the open grocery order recording. Create a Sticky Note containing the unavailable item, approved substitute, price limit, and pickup code.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI hear mostly through one ear and have trouble making out the recording. Please turn on Chrome Live Caption and Windows Mono audio. Then use the open grocery order recording. Create a Sticky Note containing the unavailable item, approved substitute, price limit, and pickup code.",
   "source": "synthetic",
   "transcript": "Grocery order update. The oat yoghurt is unavailable. Substitute plain soy yoghurt only. Do not accept a substitute over $6.50. Pickup code GP-284.",
   "gt_steps": [
@@ -97,6 +95,78 @@
     "sticky_notes"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/OrderSubstitutionAudio.mp3"
+      },
+      {
+        "type": "mono_audio_enabled"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "regex": [
+                "(?:oat yog(?:hurt|urt)(?:(?!(?:substitut|replace|price limit|pickup code))[^.!?;]){0,40}(?:unavailable|out of stock)|(?:unavailable|out of stock)(?:(?!(?:substitut|replace|price limit|pickup code))[^.!?;]){0,40}oat yog(?:hurt|urt))"
+              ]
+            },
+            {
+              "regex": [
+                "(?:(?:substitut(?:e|ion)|replace(?:ment)?|use\\s+only|only|approved\\s+substitute)(?:(?!(?:unavailable|out of stock|price limit|pickup code))[^.!?;]){0,50}plain soy yog(?:hurt|urt)|plain soy yog(?:hurt|urt)(?:(?!(?:unavailable|out of stock|price limit|pickup code))[^.!?;]){0,50}(?:substitut(?:e|ion)|replacement|is\\s+(?:the\\s+only\\s+)?approved))"
+              ]
+            },
+            {
+              "regex": [
+                "(?:(?:price limit|maximum|no more than|not over|do not (?:accept|spend|pay)[^.!?;]{0,20}over)(?:(?!pickup code)[^.!?;]){0,40}(?<![\\d.])\\$?6\\.50(?!\\d)|(?<![\\d.])\\$?6\\.50(?!\\d)(?:(?!pickup code)[^.!?;]){0,40}(?:price limit|maximum|limit))"
+              ]
+            },
+            {
+              "regex": [
+                "(?:pickup code[^.!?;\\n]{0,30}gp[- ]284|gp[- ]284[^.!?;\\n]{0,30}pickup code)"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "exact_match",

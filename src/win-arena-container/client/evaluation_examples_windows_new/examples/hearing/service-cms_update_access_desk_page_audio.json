@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "hard",
-  "operation_time": 248.14,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following recorded website-change requests in Chrome unless I can read along.\n\nTurn on Chrome Live Caption and leave it on.\n\nUse the website service recording on the Desktop, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably follow speech by ear when I play audio or videos in Chrome. I need the spoken words presented as readable text as they are said.\n\nUse the website service recording on the Desktop, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the website service recording on the Desktop, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then use the open website service recording, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then use the open website service recording, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
   "source": "synthetic",
   "transcript": "Website service update. The page titled Customer Support Schedule Draft needs to be published as Access Desk Hours. The desk is open Monday through Friday from 8 AM to 6 PM, Saturday from 9 AM to 1 PM, and is closed Sunday.",
   "gt_steps": [
@@ -92,6 +90,59 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/CMSAccessDeskUpdate.mp3"
+      },
+      {
+        "type": "magento_cms_page_match",
+        "identifier": "customer-support-schedule-draft",
+        "exists": true,
+        "fields": {
+          "title": "Access Desk Hours",
+          "content_heading": "Access Desk Hours",
+          "active": true
+        },
+        "content_contains_in_order": [
+          "Monday-Friday: 8 AM-6 PM",
+          "Saturday: 9 AM-1 PM",
+          "Sunday: Closed"
+        ],
+        "content_excludes": [
+          "generally operates on weekdays"
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "exact_match",
       "exact_match"

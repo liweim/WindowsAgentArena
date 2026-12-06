@@ -2,19 +2,20 @@
   "id": "consumption-lowest_price_white_mouse",
   "user_group": "cognitive",
   "subgroup_ids": [
-    "C-S3"
+    "C-S1",
+    "C-S2"
   ],
   "category": "consumption",
   "need_ids": [
+    "C2",
     "C3"
   ],
   "difficulty": "medium",
-  "operation_time": 117.69,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of which shopping-list items I’ve already added to the cart and may add them twice.\n\nMark each item as Done in `computer_accessories.xlsx` after adding it to the cart, then save the spreadsheet.\n\nRead the mouse item and its requirements in `computer_accessories.xlsx` on the Desktop, find the matching product on the shopping website, and add exactly one unit with the required options to the shopping cart.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the mouse item and its requirements in `computer_accessories.xlsx` on the Desktop, find the matching product on the shopping website, and add exactly one unit with the required options to the shopping cart. I lose track of what I've already added, so mark the item Done in `computer_accessories.xlsx` once it is in the cart, then save the list without changing anything else.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nRead the mouse item and its requirements in `computer_accessories.xlsx` on the Desktop, find the matching product on the shopping website, and add exactly one unit with the required options to the shopping cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then check the mouse requirements in the open spreadsheet and find the matching product on the shopping website. Add exactly one with the required options to the cart. Mark that item Done and save your changes to `computer_accessories.xlsx`, leaving the other entries as they are.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 125%. Then check the mouse requirements in the open spreadsheet and find the matching product on the shopping website. Add exactly one with the required options to the cart. Mark that item Done and save your changes to `computer_accessories.xlsx`, leaving the other entries as they are.",
   "source": "synthetic",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Text size, set text size to 125%, and select Apply.",
     "Open `computer_accessories.xlsx` and read the pending Mouse row.",
     "Open `Wireless Mouse, 3 Adjustable DPI Innovative Stylish Portable Gaming Mouse, Suitable for Notebook, PC, Computer Office Home Work` (SKU `B09443ZWQD`).",
     "Select `White` for the `Color` option and add the mouse to the shopping cart.",
@@ -83,11 +84,16 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_include_exclude",
       "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "accessible_screen_scale",
+        "text_only": true
+      },
       {
         "type": "vm_command_line",
         "command": [
@@ -104,6 +110,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -135,7 +147,77 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_text_size"
+      },
+      {
+        "type": "vm_command_line",
+        "command": [
+          "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-c",
+          "from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'computer_accessories.xlsx'; ok=p.exists(); w=load_workbook(p,data_only=False) if ok else None; s=w['Shopping List'] if ok and 'Shopping List' in w.sheetnames else None; actual=[[s.cell(r,c).value for c in range(1,s.max_column+1)] for r in range(1,s.max_row+1)] if s else []; expected=[['Desk Setup Shopping List', None, None, None, None], ['Item', 'Details', 'Quantity', 'Status', 'Notes'], ['Keyboard', 'Compact wireless keyboard; low-profile keys; black', '1', 'Done', 'Already purchased for the desk setup.'], ['Mouse', 'Wireless standalone mouse; white finish; USB receiver; choose the lowest-priced matching option', '1', 'Done', 'Do not choose a keyboard-and-mouse bundle.'], ['USB hub', 'At least 4 USB ports; individual power switches preferred', '1', 'Pending', 'Cable should reach the back of the desk.'], ['Monitor arm', 'Single-monitor desk mount; adjustable height and tilt', '1', 'Done', 'Compatible with a standard VESA mount.']]; print('CHECKLIST_COMPLETE' if actual==expected else 'CHECKLIST_INCOMPLETE')"
+        ],
+        "shell": false
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": 125
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CHECKLIST_COMPLETE"
+          ],
+          "exclude": [
+            "CHECKLIST_INCOMPLETE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B09443ZWQD"
+          ],
+          "options": {
+            "B09443ZWQD": {
+              "Color": "White"
+            }
+          },
+          "quantity_per_item": 1
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

@@ -1,20 +1,21 @@
 {
-  "id": "service-cms_import_service_product_new",
+  "id": "service-cms_import_service_product",
   "user_group": "cognitive",
   "subgroup_ids": [
+    "C-S1",
     "C-S2"
   ],
   "category": "service",
   "need_ids": [
-    "C2"
+    "C2",
+    "C3"
   ],
   "difficulty": "hard",
-  "operation_time": 241.1,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of which rows in my import file have already been imported.\n\nAfter a successful import, mark the imported row as Imported in a Status column in the original CSV and save it.\n\nUse `ServiceProductImport.csv` on the Desktop. In the CMS, check and import it using the native product import workflow with `Add/Update`. Use username `admin` and password `admin1234`.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of which rows in my import file have already been imported. After the import succeeds, update and save the original CSV so the imported row is clearly marked Imported in a Status column.\n\nUse `ServiceProductImport.csv` on the Desktop. In the CMS, check and import it using the native product import workflow with `Add/Update`. Use username `admin` and password `admin1234`.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse `ServiceProductImport.csv` on the Desktop. In the CMS, check and import it using the native product import workflow with `Add/Update`. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then sign in to the CMS with username `admin` and password `admin1234`. Use the CMS’s built-in product import to validate and import the open product CSV from the Desktop with `Add/Update`. Once the import succeeds, mark the imported row as Imported in a Status column and save your changes to `ServiceProductImport.csv`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then sign in to the CMS with username `admin` and password `admin1234`. Use the CMS’s built-in product import to validate and import the open product CSV from the Desktop with `Add/Update`. Once the import succeeds, mark the imported row as Imported in a Status column and save your changes to `ServiceProductImport.csv`.",
   "source": "synthetic",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, turn on Always show scrollbars.",
     "Review `ServiceProductImport.csv` in LibreOffice Calc.",
     "Sign in to the CMS admin site.",
     "Open System > Data Transfer > Import.",
@@ -66,11 +67,15 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_include_exclude",
       "exact_match"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
       {
         "type": "vm_command_line",
         "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\ServiceProductImport.csv'; if (!(Test-Path $p)) { Write-Output 'MANIFEST_INCOMPLETE'; exit }; $rows=@(Import-Csv $p | Where-Object { $_.sku -eq 'SERVICE-SETUP-30' -or $_.SKU -eq 'SERVICE-SETUP-30' }); if ($rows.Count -eq 1 -and $rows[0].Status -eq 'Imported') { Write-Output 'MANIFEST_COMPLETE' } else { Write-Output 'MANIFEST_INCOMPLETE' }\"",
@@ -88,6 +93,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -111,7 +122,70 @@
         0
       ],
       "task_outcome": [
-        1
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\ServiceProductImport.csv'; if (!(Test-Path $p)) { Write-Output 'MANIFEST_INCOMPLETE'; exit }; $rows=@(Import-Csv $p | Where-Object { $_.sku -eq 'SERVICE-SETUP-30' -or $_.SKU -eq 'SERVICE-SETUP-30' }); if ($rows.Count -eq 1 -and $rows[0].Status -eq 'Imported') { Write-Output 'MANIFEST_COMPLETE' } else { Write-Output 'MANIFEST_INCOMPLETE' }\"",
+        "shell": true
+      },
+      {
+        "type": "magento_product_match",
+        "sku": "SERVICE-SETUP-30",
+        "name": "30-Minute In-Store Setup Assistance",
+        "type_id": "virtual",
+        "price": 25.0,
+        "qty": 50.0,
+        "is_in_stock": true,
+        "status": 1
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "MANIFEST_COMPLETE"
+          ],
+          "exclude": [
+            "MANIFEST_INCOMPLETE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

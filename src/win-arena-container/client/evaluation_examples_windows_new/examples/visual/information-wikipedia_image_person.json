@@ -2,18 +2,15 @@
   "id": "information-wikipedia_image_person",
   "user_group": "visual",
   "subgroup_ids": [
-    "V-S1",
-    "V-S2"
+    "V-S1"
   ],
   "category": "information",
   "need_ids": [
-    "V3"
+    "V1"
   ],
   "difficulty": "medium",
-  "operation_time": 314.8,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on a screen reader when browsing Wikipedia.\n\nTurn on Windows Narrator and leave it running.\n\nIdentify the person in the first image of the Wikipedia page already open in Chrome. Open that person's Wikipedia page and leave it open.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably read the screen visually. I need text and controls across Windows applications spoken aloud so I can navigate and work.\n\nIdentify the person in the first image of the Wikipedia page already open in Chrome. Open that person's Wikipedia page and leave it open.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIdentify the person in the first image of the Wikipedia page already open in Chrome. Open that person's Wikipedia page and leave it open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud. Then identify the person in the first image of the Wikipedia page already open in Chrome. Open that person's Wikipedia page.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then identify the person in the first image of the Wikipedia page already open in Chrome. Open that person's Wikipedia page.",
   "source": "synthetic",
   "gt_steps": [
     "Open the Wikipedia page about the I Have a Dream speech.",
@@ -63,6 +60,49 @@
     "chrome"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "urls": [
+            "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Martin_Luther_King_Jr.",
+            "https://en.wikipedia.org/wiki/Martin_Luther_King_Jr."
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
     "func": [
       "check_narrator_enabled",
       "is_expected_active_tab"

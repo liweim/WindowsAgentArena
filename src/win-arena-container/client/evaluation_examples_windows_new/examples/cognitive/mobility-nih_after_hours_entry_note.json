@@ -1,5 +1,5 @@
 {
-  "id": "mobility-nih_after_hours_entry_note_new",
+  "id": "mobility-nih_after_hours_entry_note",
   "user_group": "cognitive",
   "subgroup_ids": [
     "C-S1"
@@ -9,10 +9,8 @@
     "C1"
   ],
   "difficulty": "hard",
-  "operation_time": 417.34,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nA patient family will arrive at NIH at 10:30 PM. Use the open NIH Clinical Center Patient Handbook in Edge and save an unsent Thunderbird draft to `security@example.org` with the subject `Confirm 10:30 PM vehicle arrival`, asking security to confirm access for the family at that time and naming the entrance, its abbreviation and road. I get distracted by see-through Windows backgrounds and menus when I check details across several apps. Turn off Windows Transparency effects and leave them off.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nA patient family will arrive at NIH at 10:30 PM. Use the open NIH Clinical Center Patient Handbook in Edge and save an unsent Thunderbird draft to `security@example.org` with the subject `Confirm 10:30 PM vehicle arrival`, asking security to confirm access for the family at that time and naming the entrance, its abbreviation and road. I get distracted by see-through Windows backgrounds and menus when I check details across several apps. Please make those backgrounds solid for me while I review the arrival information.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nUse the open NIH Clinical Center Patient Handbook in Edge and save a Thunderbird draft to `security@example.org` titled `Confirm 10:30 PM vehicle arrival`, asking security to confirm access for the family at that time and naming the entrance, its abbreviation and road. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nA patient’s family will arrive at NIH by car at 10:30 PM. Could you check the NIH Clinical Center Patient Handbook that’s open in Edge to find the entrance they should use? In Thunderbird, save a draft to `security@example.org` with the subject `Confirm 10:30 PM vehicle arrival`. Ask security to confirm that the family can use that entrance at 10:30 PM, and include the entrance name, its abbreviation, and the road it’s on. Leave the draft unsent. When I switch between windows, I get distracted by whatever shows through the active window or menu. Could you make the active window and menus opaque?",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nA patient’s family will arrive at NIH by car at 10:30 PM. Could you check the NIH Clinical Center Patient Handbook that’s open in Edge to find the entrance they should use? In Thunderbird, save a draft to `security@example.org` with the subject `Confirm 10:30 PM vehicle arrival`. Ask security to confirm that the family can use that entrance at 10:30 PM, and include the entrance name, its abbreviation, and the road it’s on. Leave the draft unsent. When I switch between windows, I get distracted by whatever shows through the active window or menu. Please turn off Transparency effects in Windows.",
   "source": "https://www.cc.nih.gov/sites/default/files/internet-files/participate/_pdf/pthandbook.pdf",
   "gt_steps": [
     "Find the Patient Entry section of the NIH Clinical Center Patient Handbook.",
@@ -76,6 +74,99 @@
     "settings"
   ],
   "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": [
+                "powershell",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$ErrorActionPreference='Stop'; try { $v=Get-ItemPropertyValue -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name EnableTransparency; if ($null -ne $v -and [int]$v -eq 0) { Write-Output 'A11Y_TRANSPARENCY_OFF' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+              ],
+              "shell": false
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "A11Y_TRANSPARENCY_OFF"
+                ],
+                "exclude": []
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "high_contrast"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "security@example.org",
+          "subject": "Confirm 10:30 PM vehicle arrival",
+          "body_points": [
+            [
+              "confirm"
+            ],
+            [
+              "CVIF"
+            ],
+            [
+              "patient family"
+            ],
+            [
+              "10:30 PM"
+            ],
+            [
+              "Rockville Pike"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
     "func": [
       "check_include_exclude",
       "check_thunderbird_email_composition"

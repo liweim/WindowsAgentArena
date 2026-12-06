@@ -9,10 +9,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "operation_time": 180.72,
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear spoken travel information in videos and need to read along.\n\nUse the available captions and leave them enabled.\n\nIdentify the scenic place shown there, then open Street View for it in Google Maps.",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear the speech in this video. I need to be able to read the words as they are spoken.\n\nIdentify the scenic place shown there, then open Street View for it in Google Maps.",
-  "no_need_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIdentify the scenic place shown there, then open Street View for it in Google Maps.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. I’d like to read along on screen while the video plays. Then identify the place shown in the video, then open its Street View in Google Maps.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please turn on Chrome Live Caption. Then identify the place shown in the video, then open its Street View in Google Maps.",
   "source": "https://worldheritagejourney.com/unesco-sites-new-south-wales",
   "gt_steps": [
     "Turn on an available caption feature for the video.",
@@ -67,8 +65,49 @@
     "conj": "and",
     "result": [
       {
-        "type": "browser_video_captions_enabled",
+        "type": "accessible_media_captions",
         "source_page_url_contains": "https://worldheritagejourney.com/unesco-sites-new-south-wales"
+      },
+      {
+        "type": "google_maps_state",
+        "mode": "street_view",
+        "required_text": [
+          "Sydney Opera House"
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
       },
       {
         "type": "google_maps_state",
