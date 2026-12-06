@@ -633,5 +633,30 @@ $environmentManifestPath = "C:\winarena-environment.txt"
 & $pythonExecutablePath -m pip freeze | Add-Content -Path $environmentManifestPath -Encoding ASCII
 
 Start-Sleep -Seconds 10
-& (Join-Path $PSScriptRoot "disable-browser-updates.ps1")
+& {
+    # Freeze browser binaries in the benchmark image.
+    # Registry update policy alone is insufficient on non-domain-joined Windows:
+    # https://support.google.com/chrome/a/answer/6350036
+    $ErrorActionPreference = 'Stop'
+    foreach ($policy in @('HKLM:\SOFTWARE\Policies\Google\Update', 'HKLM:\SOFTWARE\Policies\Microsoft\EdgeUpdate')) {
+        New-Item -Path $policy -Force | Out-Null
+        New-ItemProperty -Path $policy -Name UpdateDefault -PropertyType DWord -Value 0 -Force | Out-Null
+        New-ItemProperty -Path $policy -Name AutoUpdateCheckPeriodMinutes -PropertyType DWord -Value 0 -Force | Out-Null
+    }
+    $services = Get-Service | Where-Object {
+        $_.Name -match '^(gupdate|gupdatem|GoogleUpdater.*|edgeupdate|edgeupdatem)$'
+    }
+    foreach ($service in $services) {
+        Stop-Service -Name $service.Name -Force
+        Set-Service -Name $service.Name -StartupType Disabled
+    }
+    Get-ScheduledTask | Where-Object {
+        $_.TaskName -match '^(GoogleUpdate|GoogleUpdater|MicrosoftEdgeUpdate)'
+    } | Disable-ScheduledTask | Out-Null
+    Get-Process -Name GoogleUpdate,GoogleUpdater,MicrosoftEdgeUpdate -ErrorAction SilentlyContinue |
+        Stop-Process -Force
+    Get-CimInstance Win32_Service | Where-Object {
+        $_.Name -match '^(gupdate|gupdatem|GoogleUpdater.*|edgeupdate|edgeupdatem)$'
+    } | Select-Object Name,State,StartMode | Format-Table
+}
 Start-ScheduledTask -TaskName $onLogonTaskName

@@ -100,8 +100,8 @@ configure_magento() {
   local port="$2"
 
   MAGENTO_BASE_HOST="${MAGENTO_BASE_HOST}" \
-    MAGENTO_CONFIG_TIMEOUT="${STARTUP_TIMEOUT}" \
-    "${SCRIPT_DIR}/configure_magento_base_url.sh" "${container_name}" "${port}"
+    wait_for_command "Magento configuration for ${container_name}" \
+    "${SCRIPT_DIR}/magento-base-url.sh" "${container_name}" "${port}"
 }
 
 start_shopping() {

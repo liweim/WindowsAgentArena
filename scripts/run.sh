@@ -840,10 +840,10 @@ PY
             domain=$claimed_domain
             example_id=$claimed_example_id
             if [[ ",${claimed_lanes}," == *",shopping,"* ]]; then
-                "$SCRIPT_DIR/configure_magento_base_url.sh" shopping 7770
+                "$SCRIPT_DIR/magento-base-url.sh" shopping 7770
             fi
             if [[ ",${claimed_lanes}," == *",shopping_admin,"* ]]; then
-                "$SCRIPT_DIR/configure_magento_base_url.sh" shopping_admin 7780
+                "$SCRIPT_DIR/magento-base-url.sh" shopping_admin 7780
             fi
             current_storage="$storage_run_root/storage-${worker_slot}-${index}"
             prepare_task_storage "$current_storage"

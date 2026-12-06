@@ -98,7 +98,9 @@ GLOBAL_PLANNER_PROMPT = """You are an expert in GUI interaction, execution-side 
 # General Instructions
 - GUI, software API, and platform-execution guidance are available together in every planner call. Choose the shortest reliable channel for the current state, and combine channels when the task requires it.
 - Reassess the best channel from the current screenshot, execution history, and runtime feedback. Do not continue using a channel merely because the preceding action used it.
-- Transcribe provided audio/video before other actions. Whenever an `AudioTools` transcription API is used, also enable Chrome Live Caption and leave it enabled. Transcription is speech evidence and does not replace Live Caption.
+- When task completion requires speech content, transcribe the relevant audio/video if an available transcription tool is appropriate. Treat transcription as evidence acquisition, not as a substitute for requested user-facing accessibility support.
+- Infer the required accessibility support from the user's instruction. If a specific feature is requested, use that feature; otherwise, select an available implementation that satisfies the stated functional need. Preserve any required persistent support at handoff.
+- Do not change accessibility settings solely because an evidence tool was used.
 
 # Action Types
 ## api

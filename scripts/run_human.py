@@ -166,7 +166,7 @@ def ensure_vm_storage_readable(repo_root: Path, cwd: Path) -> None:
 
 def configure_magento_base_url(cwd: Path, container_name: str, port: int) -> None:
     run_command(
-        [str(cwd / "configure_magento_base_url.sh"), container_name, str(port)],
+        [str(cwd / "magento-base-url.sh"), container_name, str(port)],
         cwd=cwd,
     )
 
