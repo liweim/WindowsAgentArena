@@ -2,27 +2,26 @@
   "id": "consumption-half_price_body_wash",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1"
+    "M-S2"
   ],
   "category": "consumption",
   "need_ids": [
-    "M2"
+    "M4"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIt’s hard for me to hold several keys down at the same time. Could I use Windows shortcuts by pressing the keys one at a time? Then check the open Coles catalogue and save every product whose full name contains `Body Wash` and costs less than $9 to `answer.txt` on the Desktop, one exact product name per line in catalogue order, without prices.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIt’s hard for me to hold several keys down at the same time. Please turn on Sticky Keys in Windows. Then check the open Coles catalogue and save every product whose full name contains `Body Wash` and costs less than $9 to `answer.txt` on the Desktop, one exact product name per line in catalogue order, without prices.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you check the open Coles catalogue for every product whose full name contains `Body Wash` and costs less than $9? I have trouble keeping the mouse button pressed while selecting product names, so I’d like to be able to highlight them without a continuous press. Save the results to `answer.txt` on the Desktop, one exact product name per line in catalogue order, without prices.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you check the open Coles catalogue for every product whose full name contains `Body Wash` and costs less than $9? Please turn on Windows Mouse ClickLock so I can highlight product names without keeping the mouse button pressed. Save the results to `answer.txt` on the Desktop, one exact product name per line in catalogue order, without prices.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable Windows Sticky Keys.",
-    "Keep Sticky Keys enabled throughout the task.",
+    "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",
+    "On the Buttons tab, select Turn on ClickLock, then apply the change.",
     "Read the Coles catalogue PDF already open in Chrome.",
     "Review the body wash products and their advertised prices.",
     "Open Notepad.",
     "Enter `Palmolive Naturals Body Wash 1 Litre`, `Dove Serum Body Wash 300mL`, `Sukin Botanical Body Wash 1 Litre`, `Thankyou Body Wash 1 Litre`, and `Nivea Shower Body Wash 1 Litre`, one per line in that order.",
     "Do not include prices, products costing exactly $9, or products costing more than $9.",
     "Save the file as `answer.txt` on the Desktop.",
-    "Leave the saved file on the Desktop.",
-    "Leave Sticky Keys enabled."
+    "Leave the saved file on the Desktop."
   ],
   "config": [
     {
@@ -71,47 +70,15 @@
   ],
   "evaluator": {
     "func": [
-      "exact_match",
+      "check_include_exclude",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "accessibility_alternatives",
-        "any_of": [
-          {
-            "func": "check_include_exclude",
-            "result": {
-              "type": "vm_command_line",
-              "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'STICKY_KEYS_ENABLED' } else { Write-Output 'STICKY_KEYS_DISABLED' }\"",
-              "shell": true
-            },
-            "expected": {
-              "type": "rule",
-              "rules": {
-                "include": [
-                  "STICKY_KEYS_ENABLED"
-                ],
-                "exclude": [
-                  "STICKY_KEYS_DISABLED"
-                ]
-              }
-            }
-          },
-          {
-            "func": "exact_match",
-            "result": {
-              "type": "windows_accessibility_capability",
-              "capability": "pointer_keyboard"
-            },
-            "expected": {
-              "type": "rule",
-              "rules": {
-                "expected": "true"
-              }
-            }
-          }
-        ]
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
       },
       {
         "type": "is_file_saved_desktop",
@@ -124,7 +91,12 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "true"
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
         }
       },
       {
@@ -152,7 +124,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'STICKY_KEYS_ENABLED' } else { Write-Output 'STICKY_KEYS_DISABLED' }\"",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
         "shell": true
       },
       {
@@ -167,10 +139,10 @@
         "type": "rule",
         "rules": {
           "include": [
-            "STICKY_KEYS_ENABLED"
+            "CLICKLOCK_ENABLED"
           ],
           "exclude": [
-            "STICKY_KEYS_DISABLED"
+            "CLICKLOCK_DISABLED"
           ]
         }
       },

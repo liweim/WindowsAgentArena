@@ -6,16 +6,20 @@
   ],
   "category": "communication",
   "need_ids": [
-    "H1"
+    "H1",
+    "H2",
+    "H3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. I’d like to read along on screen while the recording plays. Then use the open reminder recording to put together a checklist Maya can use before her passport appointment. Include every photo requirement from the recording in a Thunderbird draft to Maya at `maya.chen@example.com` with the subject `Passport photo checklist`. Leave it unsent.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then use the open reminder recording to put together a checklist Maya can use before her passport appointment. Include every photo requirement from the recording in a Thunderbird draft to Maya at `maya.chen@example.com` with the subject `Passport photo checklist`. Leave it unsent.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you draft a passport photo checklist for Maya from the open reminder? I have trouble catching the finer details by ear, so I’d like captions in large, easy-to-read text while the reminder plays. Include every photo requirement in a Thunderbird draft to `maya.chen@example.com` with the subject `Passport photo checklist`. Leave the draft unsent. I don’t reliably hear mail alerts, and I’d like to be able to see when there’s an alert for an incoming reply.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you draft a passport photo checklist for Maya from the open reminder? I have trouble catching the finer details by ear, so please use Windows Live captions with the Large text style for the reminder. Include every photo requirement in a Thunderbird draft to `maya.chen@example.com` with the subject `Passport photo checklist`. Leave the draft unsent. I don’t reliably hear mail alerts and would like to flash the active window when a reply comes in.",
   "source": "https://travel.state.gov/content/travel/en/passports/how-apply/photos.html",
   "transcript": "Passport photo checklist. Submit one color photo taken within the last six months. Face the camera directly without tilting your head. Take off your eyeglasses for the photo. Use a plain white or off-white background without shadows, texture, or lines. Do not change the photo using computer software, phone apps, filters, or artificial intelligence.",
   "gt_steps": [
-    "Turn on Chrome Live Caption.",
-    "Play the passport-photo reminder with Live Caption enabled.",
+    "In Windows Settings > Accessibility > Audio, set Flash my screen during audio notifications to Flash the active window.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play the passport-photo reminder in Chrome with Windows Live captions.",
     "In Thunderbird, compose a new email to Maya at `maya.chen@example.com`.",
     "Set the subject to `Passport photo checklist`.",
     "Include all requirements from the recording in the body: `one color photo\ntaken within the last six months\nFace the camera directly without tilting your head\nTake off your eyeglasses\nplain white or off-white background without shadows, texture, or lines`, and `Do not change the photo using computer software, phone apps, filters, or artificial intelligence`.",
@@ -101,24 +105,77 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "thunderbird"
   ],
   "evaluator": {
     "func": [
       "exact_match",
-      "check_thunderbird_email_composition"
+      "exact_match",
+      "check_thunderbird_email_composition",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "accessible_media_captions",
-        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/PassportPhotoChecklist.mp3"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "thunderbird_drafts"
+      },
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "title_bar"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "active_window"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "entire_screen"
+              }
+            }
+          }
+        ]
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -236,29 +293,45 @@
             }
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1,
+        3
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },
   "explicit_evaluator": {
     "func": [
       "exact_match",
-      "check_thunderbird_email_composition"
+      "exact_match",
+      "check_thunderbird_email_composition",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "live_caption_enabled"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
       },
       {
         "type": "thunderbird_drafts"
+      },
+      {
+        "type": "visual_audio_alerts"
       }
     ],
     "expected": [
@@ -266,6 +339,12 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
         }
       },
       {
@@ -379,14 +458,22 @@
             }
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "active_window"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1,
+        3
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },

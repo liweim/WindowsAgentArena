@@ -11,13 +11,13 @@
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then add a Thunderbird Calendar event for September 17, 2026, at 8:30 AM and set an alert. Use the open morning care plan to put the three actions for September 17 in the description. List them in time order, one per line, with the timing details.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 200%. Then add a Thunderbird Calendar event for September 17, 2026, at 8:30 AM and set an alert. Use the open morning care plan to put the three actions for September 17 in the description. List them in time order, one per line, with the timing details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then add a Thunderbird Calendar event for September 17, 2027, at 8:30 AM and set an alert. Use the open morning care plan to put the three actions for September 17 in the description. List them in time order, one per line, with the timing details.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 200%. Then add a Thunderbird Calendar event for September 17, 2027, at 8:30 AM and set an alert. Use the open morning care plan to put the three actions for September 17 in the description. List them in time order, one per line, with the timing details.",
   "source": "synthetic",
   "gt_steps": [
     "In Windows Settings > Accessibility > Text size, set text size to 200%, and select Apply.",
     "Read `MorningCarePlan.txt` in Notepad.",
-    "Create the September 17, 2026 8:30 AM morning-care event.",
+    "Create the September 17, 2027 8:30 AM morning-care event.",
     "Copy the three September 17 actions from the plan into the description, one per line in time order, with their timing details.",
     "Set an alert for the morning-care event and save it."
   ],
@@ -98,7 +98,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-17",
+          "date": "2027-09-17",
           "hour": 8,
           "minute": 30,
           "require_reminder": true,
@@ -187,7 +187,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-17",
+          "date": "2027-09-17",
           "hour": 8,
           "minute": 30,
           "require_reminder": true,

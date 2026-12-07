@@ -17,7 +17,7 @@
   "gt_steps": [
     "In Windows Settings > Accessibility > Visual effects, set Dismiss notifications after this amount of time to 5 minutes.",
     "Open `pharmacy_message.txt` on the Desktop.",
-    "Create an all-day event on July 20, 2026 with a descriptive medication-refill title.",
+    "Create an all-day event on July 20, 2027 with a descriptive medication-refill title.",
     "Set a reminder on the due date and save the all-day event."
   ],
   "config": [
@@ -39,7 +39,7 @@
     {
       "type": "execute",
       "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\pharmacy_message.txt') -Value 'Pharmacy message: Please request a refill of latanoprost eye drops by July 20, 2026.'\"",
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\pharmacy_message.txt') -Value 'Pharmacy message: Please request a refill of latanoprost eye drops by July 20, 2027.'\"",
         "shell": true
       }
     },
@@ -89,7 +89,7 @@
           "duration_minutes": 1440,
           "all_day": true,
           "require_reminder": true,
-          "date": "2026-07-20",
+          "date": "2027-07-20",
           "title_regex": "(?i)(?:refill.*(?:medication|prescription|latanoprost|eye\\s*drops)|(?:medication|prescription|latanoprost|eye\\s*drops).*refill)"
         }
       }
@@ -137,7 +137,7 @@
           "duration_minutes": 1440,
           "all_day": true,
           "require_reminder": true,
-          "date": "2026-07-20",
+          "date": "2027-07-20",
           "title_regex": "(?i)(?:refill.*(?:medication|prescription|latanoprost|eye\\s*drops)|(?:medication|prescription|latanoprost|eye\\s*drops).*refill)"
         }
       },

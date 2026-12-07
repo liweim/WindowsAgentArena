@@ -11,8 +11,8 @@
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Could notifications stay on screen for 15 seconds? Then find the existing Privacy Policy in the CMS using username `admin` and password `admin1234`. Add a 30-minute review to Thunderbird Calendar for September 22, 2026 at 9 AM, with the policy’s URL key in the description and a 15-minute alert.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Please set Windows notification banners to stay visible for 15 seconds. Then find the existing Privacy Policy in the CMS using username `admin` and password `admin1234`. Add a 30-minute review to Thunderbird Calendar for September 22, 2026 at 9 AM, with the policy’s URL key in the description and a 15-minute alert.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Could notifications stay on screen for 15 seconds? Then find the existing Privacy Policy in the CMS using username `admin` and password `admin1234`. Add a 30-minute review to Thunderbird Calendar for September 22, 2027 at 9 AM, with the policy’s URL key in the description and a 15-minute alert.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Please set Windows notification banners to stay visible for 15 seconds. Then find the existing Privacy Policy in the CMS using username `admin` and password `admin1234`. Add a 30-minute review to Thunderbird Calendar for September 22, 2027 at 9 AM, with the policy’s URL key in the description and a 15-minute alert.",
   "source": "synthetic",
   "gt_steps": [
     "In Windows Settings > Accessibility > Visual effects, set Dismiss notifications after this amount of time to 15 seconds.",
@@ -20,7 +20,7 @@
     "Open Content > Pages and use the keyword `Privacy Policy` to filter the existing Pages table.",
     "Open the existing page titled `Privacy Policy`.",
     "Open Thunderbird Calendar.",
-    "Create a 30-minute event on September 22, 2026 at 9:00 AM with a descriptive privacy-policy review title.",
+    "Create a 30-minute event on September 22, 2027 at 9:00 AM with a descriptive privacy-policy review title.",
     "Enter `URL key: privacy-policy-cookie-restriction-mode` in the event description.",
     "Set a reminder for 15 mins before the event and save it."
   ],
@@ -91,7 +91,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-22",
+          "date": "2027-09-22",
           "hour": 9,
           "minute": 0,
           "duration_minutes": 30,
@@ -143,7 +143,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-22",
+          "date": "2027-09-22",
           "hour": 9,
           "minute": 0,
           "duration_minutes": 30,

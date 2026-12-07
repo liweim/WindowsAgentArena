@@ -6,14 +6,16 @@
   ],
   "category": "information",
   "need_ids": [
-    "H1"
+    "H1",
+    "H4"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then check the apartment maintenance recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then check the apartment maintenance recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on one ear when I listen to recordings. For the apartment maintenance instructions, could you give me the whole audio through either ear and show the words as the recording plays? Then check the apartment maintenance recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on one ear when I listen to recordings. For the apartment maintenance instructions, turn on Windows Mono audio so I can hear the whole recording through either ear, and use Chrome Live Caption to show the words as it plays. Then check the apartment maintenance recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
   "source": "synthetic",
   "transcript": "Hi, this is the building management team. We have an urgent emergency water pipe repair on your floor tomorrow morning. To avoid any flooding, please ensure you shut off the main blue valve under your kitchen sink, and also turn off the water heater switch in the laundry closet. Um, please complete this before 8:00 AM tomorrow. Thanks for your cooperation.",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, turn on Mono audio.",
     "Turn on Chrome Live Caption.",
     "Play the audio with Live Caption enabled.",
     "Switch to Sticky Notes.",
@@ -89,12 +91,14 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "sticky_notes"
   ],
   "evaluator": {
     "func": [
       "exact_match",
-      "check_persistent_text_points"
+      "check_persistent_text_points",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
@@ -105,6 +109,9 @@
       {
         "type": "sticky_notes_content",
         "individual": true
+      },
+      {
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
@@ -156,11 +163,18 @@
             }
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        2
       ],
       "task_outcome": [
         1
@@ -170,7 +184,8 @@
   "explicit_evaluator": {
     "func": [
       "exact_match",
-      "check_persistent_text_points"
+      "check_persistent_text_points",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
@@ -180,6 +195,9 @@
       {
         "type": "sticky_notes_content",
         "individual": true
+      },
+      {
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
@@ -231,11 +249,18 @@
             }
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        2
       ],
       "task_outcome": [
         1

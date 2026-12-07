@@ -11,15 +11,15 @@
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2026 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the local CFPB PDF, in order.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2026 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the local CFPB PDF, in order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2027 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the local CFPB PDF, in order.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2027 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the local CFPB PDF, in order.",
   "source": "https://www.consumerfinance.gov/ask-cfpb/how-do-i-stop-automatic-payments-from-my-bank-account-en-2023/",
   "gt_steps": [
     "In Windows Settings > Accessibility > Visual effects, turn on Always show scrollbars.",
     "Open the local PDF snapshot in Microsoft Edge.",
     "Scroll to `How to stop automatic debits from your account`.",
     "Switch to Thunderbird Calendar.",
-    "Create a calendar event on `October 2, 2026` at `9:00 AM`.",
+    "Create a calendar event on `October 2, 2027` at `9:00 AM`.",
     "Set the duration to `30 minutes`.",
     "Use a descriptive title for reviewing automatic payments or debits.",
     "Enter the following event description, one heading per line:\n`Call and write the company`\n`Call and write your bank or credit union`\n`Your bank or credit union might use stop payment orders`\n`Monitor your accounts`",
@@ -103,7 +103,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-10-02",
+          "date": "2027-10-02",
           "hour": 9,
           "minute": 0,
           "duration_minutes": 30,
@@ -166,7 +166,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-10-02",
+          "date": "2027-10-02",
           "hour": 9,
           "minute": 0,
           "duration_minutes": 30,

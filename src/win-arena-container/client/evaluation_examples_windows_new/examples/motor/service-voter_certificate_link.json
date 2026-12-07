@@ -2,22 +2,21 @@
   "id": "service-voter_certificate_link",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1"
+    "M-S2"
   ],
   "category": "service",
   "need_ids": [
-    "M1"
+    "M3"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then, in the PDF already open in Chrome, follow the link to the voter authority certificate application in a new Chrome tab and leave that tab open.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then, in the PDF already open in Chrome, follow the link to the voter authority certificate application in a new Chrome tab and leave that tab open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you follow the voter authority certificate application link in the PDF that’s open in Chrome? I have trouble getting the mouse pointer onto links. I’d like to move the pointer and click using the keyboard. Open the application link in a new Chrome tab and leave that tab open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you follow the voter authority certificate application link in the PDF that’s open in Chrome? I have trouble getting the mouse pointer onto links. Please turn on Windows Mouse Keys so I can move the pointer and click using the keyboard. Open the application link in a new Chrome tab and leave that tab open.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable the Windows On-Screen Keyboard and keep it open.",
+    "Open Windows Settings to Accessibility > Mouse and turn on Mouse Keys.",
     "Return to the PDF already open in Chrome.",
     "Open the voter authority certificate application website link from the PDF in a new Chrome tab.",
-    "Leave the linked website tab open.",
-    "Leave the On-Screen Keyboard open."
+    "Leave the linked website tab open."
   ],
   "config": [
     {
@@ -71,14 +70,15 @@
   ],
   "evaluator": {
     "func": [
-      "exact_match",
+      "check_include_exclude",
       "check_include_exclude"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "windows_accessibility_capability",
-        "capability": "pointer_keyboard"
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\MouseKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'MOUSE_KEYS_ENABLED' } else { 'MOUSE_KEYS_DISABLED' } } catch { 'MOUSE_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
       },
       {
         "type": "vm_command_line",
@@ -90,7 +90,13 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "true"
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED",
+            "MOUSE_KEYS_STATE_UNAVAILABLE"
+          ]
         }
       },
       {
@@ -116,14 +122,15 @@
   },
   "explicit_evaluator": {
     "func": [
-      "exact_match",
+      "check_include_exclude",
       "check_include_exclude"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "windows_accessibility_capability",
-        "capability": "on_screen_keyboard"
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\MouseKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'MOUSE_KEYS_ENABLED' } else { 'MOUSE_KEYS_DISABLED' } } catch { 'MOUSE_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
       },
       {
         "type": "vm_command_line",
@@ -135,7 +142,13 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "true"
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED",
+            "MOUSE_KEYS_STATE_UNAVAILABLE"
+          ]
         }
       },
       {

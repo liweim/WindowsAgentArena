@@ -2,6 +2,7 @@ import os
 import json
 import math
 import random
+from collections import Counter
 
 def get_directory_structure(base_dir, filter_out_categories=None):
     directory_structure = {}
@@ -60,6 +61,23 @@ def stratified_random_sample(directory_structure, sample_ratio=0.3, seed=None):
     return sampled_structure, total_sampled_count
 
 
+def count_need_coverage(base_dir, directory_structure):
+    """Count each need once per selected task, including multi-need tasks."""
+    counts = Counter()
+    for group, task_ids in directory_structure.items():
+        for task_id in task_ids:
+            path = os.path.join(base_dir, group, task_id + ".json")
+            with open(path, encoding="utf-8") as task_file:
+                task = json.load(task_file)
+            needs = task["need_ids"]
+            if not isinstance(needs, list) or not needs or len(needs) != len(set(needs)):
+                raise ValueError(f"Expected a nonempty list of distinct need IDs in {path}")
+            if group == "hearing" and "H1" not in needs:
+                raise ValueError(f"Hearing task must include H1: {path}")
+            counts.update(needs)
+    return counts
+
+
 def main(
     base_dir,
     output_file,
@@ -77,12 +95,15 @@ def main(
         )
     elif mode != "all":
         raise ValueError('mode must be either "all" or "sample"')
+
+    need_counts = count_need_coverage(base_dir, directory_structure)
     
     with open(output_file, 'w') as f:
         json.dump(directory_structure, f, indent=4)
     
     # Print the total number of files
     print(f"Total file count: {total_files_count}")
+    print("Need coverage (tasks per need):", dict(sorted(need_counts.items())))
 
 if __name__ == "__main__":
     base_dir = "examples"

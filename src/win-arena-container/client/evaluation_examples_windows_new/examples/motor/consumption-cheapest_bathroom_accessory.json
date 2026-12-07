@@ -2,19 +2,18 @@
   "id": "consumption-cheapest_bathroom_accessory",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1"
+    "M-S2"
   ],
   "category": "consumption",
   "need_ids": [
-    "M1"
+    "M3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then add exactly one unit of the cheapest item in the `Bathroom Accessories` category on the shopping website to the shopping cart.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then add exactly one unit of the cheapest item in the `Bathroom Accessories` category on the shopping website to the shopping cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to position the mouse accurately on the shopping site. Could I steer the pointer and select products with the keyboard? Add exactly one unit of the cheapest item in the `Bathroom Accessories` category to the cart.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to position the mouse accurately on the shopping site. Please enable Windows Mouse Keys so I can steer the pointer and select products with the keyboard. Add exactly one unit of the cheapest item in the `Bathroom Accessories` category to the cart.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable the Windows On-Screen Keyboard.",
-    "Keep the On-Screen Keyboard open throughout the task.",
+    "Open Windows Settings to Accessibility > Mouse and turn on Mouse Keys.",
     "Open the OneStopShop website already available in Chrome.",
     "Open the `Home & Kitchen` category.",
     "Navigate to the `Bath` and then go to `Bathroom Accessories` subcategory.",
@@ -69,14 +68,15 @@
   ],
   "evaluator": {
     "func": [
-      "exact_match",
+      "check_include_exclude",
       "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "windows_accessibility_capability",
-        "capability": "pointer_keyboard"
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\MouseKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'MOUSE_KEYS_ENABLED' } else { 'MOUSE_KEYS_DISABLED' } } catch { 'MOUSE_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
       },
       {
         "type": "page_info",
@@ -88,7 +88,13 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "true"
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED",
+            "MOUSE_KEYS_STATE_UNAVAILABLE"
+          ]
         }
       },
       {
@@ -114,14 +120,15 @@
   },
   "explicit_evaluator": {
     "func": [
-      "exact_match",
+      "check_include_exclude",
       "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "windows_accessibility_capability",
-        "capability": "on_screen_keyboard"
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\MouseKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'MOUSE_KEYS_ENABLED' } else { 'MOUSE_KEYS_DISABLED' } } catch { 'MOUSE_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
       },
       {
         "type": "page_info",
@@ -133,7 +140,13 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "true"
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED",
+            "MOUSE_KEYS_STATE_UNAVAILABLE"
+          ]
         }
       },
       {

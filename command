@@ -70,4 +70,4 @@ git部分添加：git -C /home/weimingli/projects/WindowsAgentArena add -A -- . 
 
 ssh -N -L 13400:127.0.0.1:3400 -L 19005:127.0.0.1:9005 weimingli@129.94.175.253
 
-编译pdf：cd /home/weimingli/projects/LocalGUI/paper/acl2027 && latexmk -pdf main.tex
+编译pdf：cd /home/weimingli/projects/WindowsAgentArena/paper/acl2027 && latexmk -pdf main.tex

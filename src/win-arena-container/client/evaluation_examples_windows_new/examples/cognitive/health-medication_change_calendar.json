@@ -11,14 +11,14 @@
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then use the Desktop medication plan to find the first dose change after the 4:00 PM follow-up on September 25, 2026. Add the change to Thunderbird Calendar with an alert and quote the plan’s exact instructions on what to take and what to stop.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 150%. Then use the Desktop medication plan to find the first dose change after the 4:00 PM follow-up on September 25, 2026. Add the change to Thunderbird Calendar with an alert and quote the plan’s exact instructions on what to take and what to stop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then use the Desktop medication plan to find the first dose change after the 4:00 PM follow-up on September 25, 2027. Add the change to Thunderbird Calendar with an alert and quote the plan’s exact instructions on what to take and what to stop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 150%. Then use the Desktop medication plan to find the first dose change after the 4:00 PM follow-up on September 25, 2027. Add the change to Thunderbird Calendar with an alert and quote the plan’s exact instructions on what to take and what to stop.",
   "source": "synthetic",
   "gt_steps": [
     "In Windows Settings > Accessibility > Text size, set text size to 150%, and select Apply.",
     "Switch to the open `MedicationChange.txt` Notepad window.",
     "Switch to Thunderbird Calendar.",
-    "Create a calendar event on `25 September 2026` at `7:00 PM`.",
+    "Create a calendar event on `25 September 2027` at `7:00 PM`.",
     "Use a descriptive title for the new-dose or medication-change event.",
     "Enter the following event description:\n`Take 20 mg with dinner\nStop the old 10 mg dose when the new dose starts`",
     "Set an alert for the medication-change event before saving it.",
@@ -100,7 +100,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-25",
+          "date": "2027-09-25",
           "hour": 19,
           "minute": 0,
           "body_points": [
@@ -154,7 +154,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-25",
+          "date": "2027-09-25",
           "hour": 19,
           "minute": 0,
           "body_points": [

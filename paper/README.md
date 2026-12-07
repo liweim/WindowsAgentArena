@@ -122,7 +122,7 @@ Each released task stores three accessibility annotation layers directly in JSON
 
 #### Broad user subgroups
 
-The current 162-task release covers 13 of the 14 canonical needs and all nine subgroups. H3 remains part of the taxonomy and has no assigned tasks. Legacy IDs are not accepted in released task metadata.
+The current 162-task release covers all 14 canonical needs and all nine subgroups. Need coverage counts each task once per assigned need. All Hearing tasks include H1. H2 applies when caption presentation needs to be adapted, H3 applies when the task workflow includes an important alert that the user needs to perceive, and H4 applies when the user needs audio adapted to their listening preferences. The H3 screen-flash and H4 mono-audio checks read the final Windows accessibility settings. H4 mono-audio checks apply to recordings with either mono or stereo source tracks. M-S2 includes pointer control with Mouse Keys (M3) and selecting or dragging with ClickLock (M4).
 
 | User group | Subgroup ID | Broad subgroup | Eligible need IDs |
 | --- | --- | --- | --- |
@@ -232,6 +232,8 @@ A good instruction should normally include only:
 4. A specific app or accessibility feature only when using it is part of the task requirement or evaluator.
 
 Keep the instruction goal-oriented and leave routine navigation and intermediate actions for the agent to infer. Do not spell out menu paths, button clicks, window switching, or page-by-page navigation when those actions are not themselves being evaluated. Reproducibility steps belong in `gt_steps`; environment preparation belongs in `config`.
+
+For paired prompts, `explicit_instruction` names the accessibility feature and any required mode or value while preserving the user scenario. Put menu paths and activation steps in `gt_steps`.
 
 Prefer:
 

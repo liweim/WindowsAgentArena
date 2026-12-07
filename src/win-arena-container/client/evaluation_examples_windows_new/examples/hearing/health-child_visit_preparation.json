@@ -6,15 +6,17 @@
   ],
   "category": "health",
   "need_ids": [
-    "H1"
+    "H1",
+    "H2"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then make a complete child-visit checklist in a Sticky Note using the open recording. Include what the child should wear, ways to comfort or distract them, comfort measures after vaccination, the record to bring, and how long to stay after the appointment.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then make a complete child-visit checklist in a Sticky Note using the open recording. Include what the child should wear, ways to comfort or distract them, comfort measures after vaccination, the record to bring, and how long to stay after the appointment.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out the child-visit advice in the open recording. Could I read along in larger captions while it plays? Use it to make a complete checklist in a Sticky Note, covering what the child should wear, ways to comfort or distract them, comfort measures after vaccination, the record to bring, and how long to stay after the appointment.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out the child-visit advice in the open recording. Could you use Windows Live captions with the Large text style so I can read along? Use the recording to make a complete checklist in a Sticky Note, covering what the child should wear, ways to comfort or distract them, comfort measures after vaccination, the record to bring, and how long to stay after the appointment.",
   "source": "https://www.canada.ca/en/health-canada/services/video/making-vaccinations-more-comfortable.html",
   "gt_steps": [
-    "Turn on Chrome Live Caption.",
-    "Play the audio with Live Caption enabled.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play the child-visit recording in Chrome with Windows Live captions.",
     "Switch to Sticky Notes.",
     "Write the phrases in a sticky note: `short sleeve shirt\neasy to remove\nholding and talking\nbreastfeeding\nfavourite toy\nmusic\nbook\nbandage\nreward\nvaccination record\n15 minutes`."
   ],
@@ -86,18 +88,23 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "sticky_notes"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "exact_match",
       "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "accessible_media_captions",
-        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ChildVisitPreparation.mp3"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "sticky_notes_content",
@@ -105,6 +112,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -160,22 +173,27 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },
   "explicit_evaluator": {
     "func": [
       "exact_match",
+      "exact_match",
       "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "live_caption_enabled"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
       },
       {
         "type": "sticky_notes_content",
@@ -187,6 +205,12 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
         }
       },
       {
@@ -238,10 +262,11 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },

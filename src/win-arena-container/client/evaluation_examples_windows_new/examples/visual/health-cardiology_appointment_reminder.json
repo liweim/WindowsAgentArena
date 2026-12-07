@@ -9,8 +9,8 @@
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then create a Thunderbird Calendar event from the open appointment letter with title `Cardiology Appointment`, the appointment date and time, the full clinic location, and a reminder exactly one day before the appointment.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then create a Thunderbird Calendar event from the open appointment letter with title `Cardiology Appointment`, the appointment date and time, the full clinic location, and a reminder exactly one day before the appointment.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then create a Thunderbird Calendar event from the open appointment letter with title `Cardiology Appointment`, the appointment’s month, day, and time from the letter with the year set to 2027, the full clinic location, and a reminder exactly one day before the appointment.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then create a Thunderbird Calendar event from the open appointment letter with title `Cardiology Appointment`, the appointment’s month, day, and time from the letter with the year set to 2027, the full clinic location, and a reminder exactly one day before the appointment.",
   "source": "https://www.england.nhs.uk/wp-content/uploads/2023/02/B2012iii-patient-letter-template-appointment-confirmation.docx",
   "gt_steps": [
     "Enable Windows Narrator.",
@@ -19,7 +19,7 @@
     "Use Narrator to review the appointment letter.",
     "Open Thunderbird Calendar.",
     "Create a new calendar event named Cardiology Appointment.",
-    "Set the event date to 20 October 2026.",
+    "Set the event date to 20 October 2027.",
     "Set the event start time to 10:30 AM.",
     "Set the location to Cardiology Clinic, Level 3, Riverside Medical Centre.",
     "Set a reminder for one day before the appointment.",
@@ -107,7 +107,7 @@
         "type": "rule",
         "rules": {
           "title": "Cardiology Appointment",
-          "date": "2026-10-20",
+          "date": "2027-10-20",
           "hour": 10,
           "minute": 30,
           "location": "Cardiology Clinic, Level 3, Riverside Medical Centre",
@@ -148,7 +148,7 @@
         "type": "rule",
         "rules": {
           "title": "Cardiology Appointment",
-          "date": "2026-10-20",
+          "date": "2027-10-20",
           "hour": 10,
           "minute": 30,
           "location": "Cardiology Clinic, Level 3, Riverside Medical Centre",

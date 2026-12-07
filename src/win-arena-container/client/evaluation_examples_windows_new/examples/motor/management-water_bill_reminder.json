@@ -9,8 +9,8 @@
     "M1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then use the due date in the open water bill to create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, with description `Bill due date: MM/DD/YY` using the bill's date.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then use the due date in the open water bill to create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, with description `Bill due date: MM/DD/YY` using the bill's date.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then use the due date in the open water bill to create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, Use the month and day on the bill with 2027 as the due-date year. Put that due date in the description in the format `Bill due date: MM/DD/YY`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then use the due date in the open water bill to create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, Use the month and day on the bill with 2027 as the due-date year. Put that due date in the description in the format `Bill due date: MM/DD/YY`.",
   "source": "https://www.faypwc.com/managing-your-bill/",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard and keep it open.",
@@ -18,10 +18,10 @@
     "Find the bill payment due date.",
     "Open Thunderbird Calendar.",
     "In the Calendars list, enable the Home calendar if it is disabled.",
-    "Create a calendar event for 10/29/24 at 10:00 AM.",
+    "Create a calendar event for 10/29/27 at 10:00 AM.",
     "Set the event duration to 30 minutes.",
     "Set the title to `Water Bill Payment Reminder`.",
-    "Write `Bill due date: 11/01/24` in the event description.",
+    "Write `Bill due date: 11/01/27` in the event description.",
     "Set an alert before saving the calendar reminder.",
     "Save the calendar event.",
     "Leave the On-Screen Keyboard open."
@@ -133,14 +133,14 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2024-10-29",
+          "date": "2027-10-29",
           "hour": 10,
           "minute": 0,
           "duration_minutes": 30,
           "title": "Water Bill Payment Reminder",
           "body_points": [
             [
-              "Bill due date: 11/01/24"
+              "Bill due date: 11/01/27"
             ]
           ],
           "require_reminder": true
@@ -182,14 +182,14 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2024-10-29",
+          "date": "2027-10-29",
           "hour": 10,
           "minute": 0,
           "duration_minutes": 30,
           "title": "Water Bill Payment Reminder",
           "body_points": [
             [
-              "Bill due date: 11/01/24"
+              "Bill due date: 11/01/27"
             ]
           ],
           "require_reminder": true

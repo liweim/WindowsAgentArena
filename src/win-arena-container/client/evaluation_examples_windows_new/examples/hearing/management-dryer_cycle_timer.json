@@ -6,14 +6,18 @@
   ],
   "category": "management",
   "need_ids": [
-    "H1"
+    "H1",
+    "H3",
+    "H4"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Could you put the words on screen while the recording plays? Then use the open laundry update to find how much time is left on the dryer and set a timer for that duration on vclock.com. Leave the timer visible. You can start it or leave it ready to start.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Please turn on Chrome Live Caption. Then use the open laundry update to find how much time is left on the dryer and set a timer for that duration on vclock.com. Leave the timer visible. You can start it or leave it ready to start.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI do most of my listening with one ear. Can you make the full laundry update audible through either ear and show what’s said in captions while it plays? Then use the open laundry update to find how much time is left on the dryer and set a timer for that duration on vclock.com. I don’t always hear the computer’s notification sounds, so could you give me a visual cue for alerts while I’m using the dryer timer? Leave the timer visible. You can start it or leave it ready to start.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI do most of my listening with one ear. Turn on Windows Mono audio so I can hear the full laundry update through either ear. I’d also like Chrome Live Caption to show what’s said while it plays. Then use the open laundry update to find how much time is left on the dryer and set a timer for that duration on vclock.com. I don’t always hear alerts from my computer, so I’d like to flash the entire screen when the dryer timer goes off. Leave the timer visible. You can start it or leave it ready to start.",
   "source": "synthetic",
   "transcript": "Laundry update. The dryer display shows thirty-seven minutes remaining on the current load. Ignore the fifty-minute manual setting in the paper guide; that is not the time remaining. Start a timer for the remaining time so the load is not left sitting in the dryer.",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, turn on Mono audio.",
+    "In Windows Settings > Accessibility > Audio, set Flash my screen during audio notifications to Flash the entire screen.",
     "Turn on Chrome Live Caption.",
     "Play the laundry update in Chrome.",
     "Open vclock.com and go to Timer.",
@@ -74,12 +78,15 @@
     }
   ],
   "related_apps": [
-    "chrome"
+    "chrome",
+    "settings"
   ],
   "evaluator": {
     "func": [
       "exact_match",
-      "is_expected_url_pattern_match"
+      "is_expected_url_pattern_match",
+      "exact_match",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
@@ -89,6 +96,50 @@
       },
       {
         "type": "active_tab_info_simple"
+      },
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "title_bar"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "active_window"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "entire_screen"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
@@ -105,11 +156,25 @@
             "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:37:00(?:&|$)|set-timer-for-37-minutes/?(?:[?#].*)?)"
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        2,
+        3
       ],
       "task_outcome": [
         1
@@ -119,7 +184,9 @@
   "explicit_evaluator": {
     "func": [
       "exact_match",
-      "is_expected_url_pattern_match"
+      "is_expected_url_pattern_match",
+      "exact_match",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
@@ -128,6 +195,12 @@
       },
       {
         "type": "active_tab_info_simple"
+      },
+      {
+        "type": "visual_audio_alerts"
+      },
+      {
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
@@ -144,11 +217,25 @@
             "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:37:00(?:&|$)|set-timer-for-37-minutes/?(?:[?#].*)?)"
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "entire_screen"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        2,
+        3
       ],
       "task_outcome": [
         1

@@ -279,6 +279,10 @@ def load_metadata(
         for field in ("subgroup_ids", "need_ids", "related_apps", "gt_steps"):
             if not isinstance(task[field], list) or not task[field]:
                 raise ValueError(f"Invalid {field} in {task_path}")
+        if len(task["need_ids"]) != len(set(task["need_ids"])):
+            raise ValueError(f"Duplicate need IDs in {task_path}")
+        if task["user_group"] == "hearing" and "H1" not in task["need_ids"]:
+            raise ValueError(f"Hearing task must include H1: {task_path}")
         for need in task["need_ids"]:
             if need not in needs or needs[need]["group"] != task["user_group"]:
                 raise ValueError(f"Noncanonical or wrong-group need {need}: {task_path}")
@@ -440,7 +444,7 @@ def plot_applications(metadata: pd.DataFrame, output_dir: Path) -> Path:
     bars = ax.barh(
         y,
         [counts[app] for app in ordered],
-        color=CATEGORY_COLORS[1],
+        color=DIFFICULTY_FILL_COLORS[2],
         edgecolor="white",
         linewidth=0.8,
     )
@@ -465,7 +469,7 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
     outer_values = coverage.to_numpy().T.reshape(-1)
     total = int(outer_values.sum())
 
-    center_x = -0.30
+    center_x = 0
     fig, ax = plt.subplots(figsize=(3.35, 2.65), subplot_kw={"aspect": "equal"})
     _, _, outer_count_texts = ax.pie(
         outer_values,
@@ -553,19 +557,17 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ]
     ax.legend(
         handles=legend_handles,
-        title="User group",
-        title_fontsize=6.5,
-        loc="upper right",
-        bbox_to_anchor=(0.995, 0.963),
-        ncol=1,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        ncol=len(legend_handles),
         frameon=False,
         handlelength=1.2,
         columnspacing=1.0,
         fontsize=6.5,
     )
-    ax.set_xlim(-1.38, 1.43)
+    ax.set_xlim(-1.08, 1.08)
     ax.set_ylim(-1.08, 1.08)
-    fig.subplots_adjust(left=0.01, right=0.99, bottom=0.02, top=0.99)
+    fig.subplots_adjust(left=0.01, right=0.99, bottom=0.02, top=0.90)
     return save(fig, output_dir, "group_category_fan.png")
 
 
@@ -575,24 +577,21 @@ def plot_needs(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ordered = sorted(
         documented_needs(), key=lambda need: (group_rank[need[0]], int(need[1:]))
     )
-    fig, ax = plt.subplots(figsize=(4.0, 4.6))
-    y = np.arange(len(ordered))
+    fig, ax = plt.subplots(figsize=(3.4, 2.8))
     bars = ax.barh(
-        y,
+        ordered,
         [counts[need] for need in ordered],
-        color=CATEGORY_COLORS[1],
+        color=DIFFICULTY_FILL_COLORS[0],
         edgecolor="white",
         linewidth=0.7,
     )
-    ax.set_yticks(y, ordered)
     ax.invert_yaxis()
-    ax.set_xlabel("Task assignments (n)")
+    ax.set_xlabel("Tasks (n)")
     ax.set_xlim(0, max(counts.values()) + 6)
-    ax.set_title("Tasks by documented need ID")
     ax.grid(axis="x", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     add_horizontal_labels(ax, bars)
-    fig.tight_layout()
+    fig.tight_layout(pad=0.4)
     return save(fig, output_dir, "tasks_by_need.png")
 
 
@@ -606,7 +605,7 @@ def plot_subgroups(metadata: pd.DataFrame, output_dir: Path) -> Path:
     bars = ax.barh(
         y,
         [counts[subgroup] for subgroup in ordered],
-        color=CATEGORY_COLORS[0],
+        color=DIFFICULTY_FILL_COLORS[1],
         edgecolor="white",
     )
     ax.set_yticks(y, ordered)
@@ -792,16 +791,19 @@ def plot_cross_benchmark_comparison(data: pd.DataFrame, output_dir: Path) -> Pat
     return save(fig, output_dir, "cross_benchmark_comparison.png")
 
 
-def _task_result_dir(method_dir: Path, group: str, task_id: str) -> Path | None:
-    direct = method_dir / group / task_id
-    if (direct / "result.txt").exists():
-        return direct
-    instances = sorted(
-        path
-        for path in (method_dir / group).glob(f"{task_id}_[0-9]*")
-        if (path / "result.txt").exists()
-    )
-    return instances[0] if instances else None
+def _task_result_dir(method_dir: Path, task) -> Path | None:
+    group_dir = method_dir / task["user_group"]
+    task_id = task["id"]
+    candidates = [group_dir / task_id, *sorted(group_dir.glob(f"{task_id}_[0-9]*"))]
+    for candidate in candidates:
+        log_path = candidate / "execution_log.json"
+        if not (candidate / "result.txt").exists() or not log_path.exists():
+            continue
+        recorded = json.loads(log_path.read_text(encoding="utf-8")).get("task_config", {})
+        # An unchanged ID does not establish instruction/evaluator compatibility.
+        if all(recorded.get(key) == task[key] for key in ("id", "instruction", "config", "evaluator")):
+            return candidate
+    return None
 
 
 def _read_result_metrics(
@@ -873,16 +875,8 @@ def load_result_data(
         method_dir = results_dir / dirname
         completed[method] = set()
         for task_id, task in metadata_by_id.iterrows():
-            task_dir = _task_result_dir(method_dir, task["user_group"], task_id)
+            task_dir = _task_result_dir(method_dir, task)
             if task_dir is None:
-                continue
-            log_path = task_dir / "execution_log.json"
-            if not log_path.exists():
-                continue
-            recorded = json.loads(log_path.read_text(encoding="utf-8")).get("task_config", {})
-            # An unchanged ID does not establish instruction/evaluator compatibility.
-            if any(recorded.get(key) != task[key] for key in
-                   ("id", "instruction", "config", "evaluator")):
                 continue
             full, outcome, handoff = _read_result_metrics(task_dir)
             completed[method].add(task_id)
@@ -1253,8 +1247,8 @@ def main() -> None:
         # The benchmark comparison requires measured efficiency, too.
         comparison = LOCAL_LSTC_BENCHMARK_COMPARISON.copy()
         logs = [json.loads((_task_result_dir(
-            args.results_dir / RESULT_METHODS["LocalLSTC"], row.user_group, row.id
-        ) / "execution_log.json").read_text()) for row in metadata.itertuples()]
+            args.results_dir / RESULT_METHODS["LocalLSTC"], row
+        ) / "execution_log.json").read_text()) for row in metadata.to_dict("records")]
         comparison.loc[comparison.benchmark == "Ours", ["sr_50", "steps", "time"]] = [
             results.loc[results.method == "LocalLSTC", "F"].mean() * 100,
             np.mean([log["statistics"]["total_steps"] for log in logs]),

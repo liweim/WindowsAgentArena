@@ -11,12 +11,12 @@
     "C3"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Could you make the active window and menus opaque? Then add a weekly half-hour event to Thunderbird Calendar every Monday at 8 AM, starting September 21, 2026. Set an alert and list `Review calendar`, `Review reminders`, and `Check email` in the description.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Please turn off Transparency effects in Windows. Then add a weekly half-hour event to Thunderbird Calendar every Monday at 8 AM, starting September 21, 2026. Set an alert and list `Review calendar`, `Review reminders`, and `Check email` in the description.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Could you make the active window and menus opaque? Then add a weekly half-hour event to Thunderbird Calendar every Monday at 8 AM, starting September 20, 2027. Set an alert and list `Review calendar`, `Review reminders`, and `Check email` in the description.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Please turn off Transparency effects in Windows. Then add a weekly half-hour event to Thunderbird Calendar every Monday at 8 AM, starting September 20, 2027. Set an alert and list `Review calendar`, `Review reminders`, and `Check email` in the description.",
   "source": "synthetic",
   "gt_steps": [
     "In Windows Settings > Accessibility > Visual effects, turn off Transparency effects and leave it disabled.",
-    "Create the 30-minute event on September 21, 2026 at 8:00 AM with a descriptive weekly-planning title.",
+    "Create the 30-minute event on September 20, 2027 at 8:00 AM with a descriptive weekly-planning title.",
     "List `Review calendar`, `Review reminders`, and `Check email` in the event description.",
     "Set an alert for the recurring event before saving it.",
     "Set the event to repeat weekly and save it."
@@ -102,7 +102,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-21",
+          "date": "2027-09-20",
           "hour": 8,
           "minute": 0,
           "duration_minutes": 30,
@@ -163,7 +163,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-21",
+          "date": "2027-09-20",
           "hour": 8,
           "minute": 0,
           "duration_minutes": 30,

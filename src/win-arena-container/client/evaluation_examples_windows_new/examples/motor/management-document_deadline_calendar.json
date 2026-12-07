@@ -14,7 +14,7 @@
   "source": "synthetic",
   "gt_steps": [
     "Read `document-deadline-brief.txt` in Notepad.",
-    "Create the `Submit insurance documents` event on 2026-11-20 at 16:00 for 30 minutes.",
+    "Create the `Submit insurance documents` event on 2027-11-20 at 16:00 for 30 minutes.",
     "Enter all event details from the booking brief and save the event.",
     "Open Windows settings.",
     "Navigate to Keyboard accessibility settings.",
@@ -25,7 +25,7 @@
     {
       "type": "execute",
       "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\document-deadline-brief.txt') -Value 'Document deadline','Title: Submit insurance documents','Date: November 20, 2026','Start: 4:00 PM','Duration: 30 minutes','Details: Upload claim form and receipts; Reference CLM-5824'\"",
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\document-deadline-brief.txt') -Value 'Document deadline','Title: Submit insurance documents','Date: November 20, 2027','Start: 4:00 PM','Duration: 30 minutes','Details: Upload claim form and receipts; Reference CLM-5824'\"",
         "shell": true
       }
     },
@@ -127,7 +127,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-11-20",
+          "date": "2027-11-20",
           "hour": 16,
           "minute": 0,
           "duration_minutes": 30,
@@ -187,7 +187,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-11-20",
+          "date": "2027-11-20",
           "hour": 16,
           "minute": 0,
           "duration_minutes": 30,

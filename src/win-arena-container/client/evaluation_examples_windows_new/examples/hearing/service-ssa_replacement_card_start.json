@@ -6,16 +6,18 @@
   ],
   "category": "service",
   "need_ids": [
-    "H1"
+    "H1",
+    "H2"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Could you put the words on screen while the recording plays? Then use the open Social Security request recording. Navigate the official SSA website to the service that fits the recorded situation, save its normal mailing window in `answer.txt` on the Desktop, and leave that service page open.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Please turn on Chrome Live Caption. Then use the open Social Security request recording. Navigate the official SSA website to the service that fits the recorded situation, save its normal mailing window in `answer.txt` on the Desktop, and leave that service page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you show what’s said in the open Social Security recording in large captions? I have trouble hearing the request and want to be able to read it as it plays. Use the recording to find the service that fits the situation on the official SSA website. Save its normal mailing window in `answer.txt` on the Desktop and leave the service page open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you use Windows Live captions with the Large text style for the open Social Security recording? I have trouble hearing the request and want to be able to read it as it plays. Use the recording to find the service that fits the situation on the official SSA website. Save its normal mailing window in `answer.txt` on the Desktop and leave the service page open.",
   "source": "https://www.ssa.gov/number-card/replace-card",
   "transcript": "I lost my Social Security card. I know my Social Security number, but my employer needs a physical replacement. There is no name change. My onboarding is in twelve business days. Start the fastest official replacement path and note the normal mailing window so I can judge whether it fits.",
   "gt_steps": [
-    "Turn on Chrome Live Caption.",
-    "Play the Social Security request in Chrome.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play the Social Security request in Chrome with Windows Live captions.",
     "Navigate on SSA.gov to the `https://www.ssa.gov/number-card/replace-card`.",
     "Open Notepad and enter `5 to 10 business days` in `answer.txt`.",
     "Save `answer.txt` on the Desktop.",
@@ -71,10 +73,12 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "notepad"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "exact_match",
       "is_expected_url_pattern_match",
       "check_text_points"
@@ -82,8 +86,11 @@
     "conj": "and",
     "result": [
       {
-        "type": "accessible_media_captions",
-        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/SSAReplacementRequest.mp3"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "active_tab_info_simple"
@@ -94,6 +101,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -129,24 +142,29 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1,
-        2
+        2,
+        3
       ]
     }
   },
   "explicit_evaluator": {
     "func": [
       "exact_match",
+      "exact_match",
       "is_expected_url_pattern_match",
       "check_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "live_caption_enabled"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
       },
       {
         "type": "active_tab_info_simple"
@@ -161,6 +179,12 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
         }
       },
       {
@@ -192,11 +216,12 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1,
-        2
+        2,
+        3
       ]
     }
   },

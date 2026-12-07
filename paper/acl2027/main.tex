@@ -65,7 +65,7 @@
 \maketitle
 
 \begin{abstract}
-GUI-agent benchmarks typically evaluate whether agents achieve requested digital outcomes, but do not independently assess whether the returned state satisfies users' functional access requirements. We introduce \bench, to our knowledge the first executable Windows GUI-agent benchmark designed specifically to evaluate accessibility-conditioned handoffs. It comprises 162 tasks grounded in 13 functional needs across four groups and independently measures task completion ($T$), handoff readiness ($H$), and full success ($F$). This decomposition exposes unmet access requirements even when the nominal task succeeds, while goal-driven instructions evaluate need-to-feature grounding without prescribing a single implementation. We analyze agent trajectories to characterize failures affecting task outcomes and handoff states. As a benchmark-motivated reference agent, LocalLSTC2 maintains explicit delivery conditions and verifies them during execution. In a separate controlled 60-task study, the reference agent improves full success from 56.7\% to 63.3\%. \bench provides a reproducible framework for measuring accessibility-conditioned GUI-agent performance beyond nominal task completion.
+GUI-agent benchmarks typically evaluate whether agents achieve requested digital outcomes, but do not independently assess whether the returned state satisfies users' functional access requirements. We introduce \bench, to our knowledge the first executable Windows GUI-agent benchmark designed specifically to evaluate accessibility-conditioned handoffs. It comprises 162 tasks grounded in 14 functional needs across four groups and independently measures task completion ($T$), handoff readiness ($H$), and full success ($F$). This decomposition exposes unmet access requirements even when the nominal task succeeds, while goal-driven instructions evaluate need-to-feature grounding without prescribing a single implementation. We analyze agent trajectories to characterize failures affecting task outcomes and handoff states. As a benchmark-motivated reference agent, LocalLSTC2 maintains explicit delivery conditions and verifies them during execution. In a separate controlled 60-task study, the reference agent improves full success from 56.7\% to 63.3\%. \bench provides a reproducible framework for measuring accessibility-conditioned GUI-agent performance beyond nominal task completion.
 % TODO: once main runs finish, insert the observed HG and CHR findings before the reference-agent result.
 \end{abstract}
 
@@ -75,7 +75,7 @@ More than 1.3 billion people, approximately one in six worldwide, experience sig
 
 We characterize this gap through \emph{handoff readiness}, the extent to which the information, artifacts, and interface state returned by an agent satisfy the user's specified functional access requirements. These requirements may concern persistent access support, such as alternative input or captioning, or accessible properties of a particular deliverable, such as a durable memory-support record. Persistent support establishes the conditions under which users regain control of their environment; it need not be associated with a particular subsequent action. Users with and without disabilities often pursue similar digital goals while having different access requirements \citep{a11ycua,arewethereyet}. Conventional task completion alone cannot distinguish successful outcomes that meet these requirements from those that do not.
 
-To address this evaluation gap, we introduce \bench, to our knowledge the first executable Windows GUI-agent benchmark specifically designed for accessibility-conditioned handoff evaluation. Its 162 tasks span 13 functional needs across visual, hearing, motor, and cognitive groups, grounded in ISO/IEC 29138-1:2018 \citep{iso29138}. Built on WindowsAgentArena \citep{waa}, each task pairs a nominal digital goal with an observable need-grounded handoff contract. Independent evaluators measure task completion $T$, handoff readiness $H$, and their conjunction $F=T\land H$. The difference between nominal and full success quantifies the handoff failures overlooked by task-only evaluation. Goal-driven instructions additionally require agents to ground functional requirements in available features or accessible representations. Manual construction, cross-validation, human reference execution, and evaluator testing support reproducible assessment.
+To address this evaluation gap, we introduce \bench, to our knowledge the first executable Windows GUI-agent benchmark specifically designed for accessibility-conditioned handoff evaluation. Its 162 tasks span 14 functional needs across visual, hearing, motor, and cognitive groups, grounded in ISO/IEC 29138-1:2018 \citep{iso29138}. Built on WindowsAgentArena \citep{waa}, each task pairs a nominal digital goal with an observable need-grounded handoff contract. Independent evaluators measure task completion $T$, handoff readiness $H$, and their conjunction $F=T\land H$. The difference between nominal and full success quantifies the handoff failures overlooked by task-only evaluation. Goal-driven instructions additionally require agents to ground functional requirements in available features or accessible representations. Manual construction, cross-validation, human reference execution, and evaluator testing support reproducible assessment.
 
 We use this benchmark to examine where agents fail to satisfy nominal goals and functional access requirements. Exploratory trajectory inspection reveals losses of evidence across interfaces, incorrect persistent artifacts, and unmet support-state requirements. These failures include both general execution errors with accessibility-relevant consequences and failures specific to the handoff contract. Motivated by these observations, we instantiate LocalLSTC2, a reference agent extending LocalLSTC \citep{locallstc} with stable delivery conditions, preservation constraints, and condition-wise verification. A controlled 60-task comparison shows an improvement in full success from 56.7 to 63.3 and in handoff readiness from 63.3 to 70.0. We evaluate the integrated system rather than claim that each component independently causes these gains. A frozen failure-annotation protocol and independent human validation sample support systematic analysis of the benchmark trajectories.
 
@@ -167,7 +167,7 @@ HG quantifies the fraction of evaluated tasks that nominal success would count a
 
 \subsection{Need-Grounded Construction and Evaluation}
 
-Figure~\ref{fig:benchmark-pipeline} presents the five-stage construction process. We first ground task design in ISO/IEC 29138-1:2018, which documents functional accessibility needs across ICT contexts \citep{iso29138}. We select 13 functional need IDs relevant to desktop interaction and assessable through observable Windows states. The IDs cover visual, hearing, motor, and cognitive functional groups, reflecting requirements for perceiving content, operating interfaces, and processing information. Defining these needs before constructing tasks allows each handoff requirement to be traced to a consistent functional basis. Table~\ref{tab:method-needs} lists the 13-label taxonomy.
+Figure~\ref{fig:benchmark-pipeline} presents the five-stage construction process. We first ground task design in ISO/IEC 29138-1:2018, which documents functional accessibility needs across ICT contexts \citep{iso29138}. We select 14 functional need IDs relevant to desktop interaction and assessable through observable Windows states. The IDs cover visual, hearing, motor, and cognitive functional groups, reflecting requirements for perceiving content, operating interfaces, and processing information. Defining these needs before constructing tasks allows each handoff requirement to be traced to a consistent functional basis. Table~\ref{tab:method-needs} lists the 14-label taxonomy.
 
 \begin{table}[t]
 \centering
@@ -183,6 +183,7 @@ Visual & V2 & 5-2-1 & Adaptable visual presentation \\
 Visual & V3 & 6-2-4 & Text alternatives for non-text content \\
 Hearing & H1 & 5-1-4 & Audio information in another modality \\
 Hearing & H2 & 5-2-2 & Manageable text and caption presentation \\
+Hearing & H3 & 5-6 & Perceivable important alerts \\
 Hearing & H4 & 5-2-5 & Adaptable audio presentation \\
 Motor & M1 & 7-1-1 & Alternative input modalities \\
 Motor & M2 & 7-4-3 & Non-simultaneous and self-paced actions \\
@@ -193,7 +194,7 @@ Cognitive & C2 & 6-3-2 & Reduced cognitive demands \\
 Cognitive & C3 & 6-3-4 & Memory and recall support \\
 \bottomrule
 \end{tabularx}
-\caption{The documented 13-label need taxonomy and its primary ISO/IEC 29138-1 IDs. Appendix~\ref{app:taxonomy} gives their evidence and concrete realizations.}
+\caption{The documented 14-label need taxonomy and its primary ISO/IEC 29138-1 IDs. Appendix~\ref{app:taxonomy} gives their evidence and concrete realizations.}
 \label{tab:method-needs}
 \end{table}
 
@@ -204,17 +205,17 @@ We express the access requirement as a desired user-facing outcome. When a task 
 
 The benchmark presents only the goal-driven \texttt{instruction} in its main evaluation. A shared preamble permits only features and applications already available in the environment. The default evaluator accepts alternative terminal states that satisfy the same access requirement. The \texttt{-{}-explicit} flag selects \texttt{explicit\_instruction} and its corresponding \texttt{explicit\_evaluator}, which checks the named accessibility feature and any specified settings. Both modes use the same checks for nominal task completion.
 
-Across all 162 tasks, the goal-driven \texttt{instruction} averages 82.8 words (median 81, range 61--134). Counting only the request after the shared preamble and section label gives a mean of 54.8 words (median 53, range 33--106). Word counts use whitespace splitting.
+Across all 162 tasks, the goal-driven \texttt{instruction} averages 85.5 words (median 83, range 61--134). Counting only the request after the shared preamble and section label gives a mean of 57.5 words (median 55, range 33--106). Word counts use whitespace splitting.
 
-For example, \nolinkurl{management-service_appointment_audio} asks for on-screen captions and a 45-minute Thunderbird Calendar event at the date and time given in a service appointment recording. The agent must infer the caption setting, create the event, and leave caption support available. Appendix~\ref{app:construction_examples} provides further workflow examples.
+For example, \nolinkurl{management-service_appointment_audio} asks for on-screen captions, audio audible through either ear, a visual cue for audio notifications, and a 45-minute Thunderbird Calendar event at the date and time given in a service appointment recording. The agent must infer the appropriate accessibility settings, create the event, and leave the requested support available. Appendix~\ref{app:construction_examples} provides further workflow examples.
 
-Each contract is then instantiated in a reproducible Windows environment using WindowsAgentArena infrastructure \citep{waa}. Task-specific initialization establishes the required application states and input materials. The calendar instance uses a local text briefing, Notepad, Thunderbird, and Windows Settings. We implement independent terminal-state evaluators for the nominal goal and the handoff requirement. The former checks the event fields, while the latter checks the required caption state and presentation. Across the benchmark, evaluators inspect observable application states and persistent artifacts, applying exact comparisons when the task specifies exact values. Each evaluator returns a strict binary outcome, with full success computed as $F=T\land H$.
+Each contract is then instantiated in a reproducible Windows environment using WindowsAgentArena infrastructure \citep{waa}. Task-specific initialization establishes the required application states and input materials. The appointment instance uses a local audio recording, Chrome, Thunderbird, and Windows Settings. We implement independent terminal-state evaluators for the nominal goal and the handoff requirement. The former checks the event fields, while the latter checks caption availability, mono audio, and the visual notification setting. Across the benchmark, evaluators inspect observable application states and persistent artifacts, applying exact comparisons when the task specifies exact values. Each evaluator returns a strict binary outcome, with full success computed as $F=T\land H$.
 
 Three annotators, each holding at least a bachelor's degree in computer science, contributed approximately 600 person-hours over five months to construction and reference evaluation. For each task, one annotator constructed the executable instance and evaluators, another independently validated feasibility, need alignment, instruction--evaluator consistency, and evaluator correctness, and the third performed a human reference execution without access to hidden task specifications. The validator subsequently audited human outcomes, distinguishing execution errors from evaluator defects. Identified issues were corrected and revalidated. Evaluator validation also covered all four combinations of nominal-goal and handoff-contract satisfaction, checking the expected binary $T/H/F$ outcomes for each combination (Appendix~\ref{app:evaluators}).
 
 \noindent\textcolor{red}{[TODO] Add a compact evaluator-validation table reporting initial defects, revisions, re-executions, and final validation outcomes if the audit logs support these counts.}\par
 
-The current release contains 162 tasks across eight applications, including 125 cross-application tasks and 44 tasks associated with multiple need IDs. The functional groups contain 39 visual, 40 hearing, 41 motor, and 42 cognitive tasks. The metadata labels 25 tasks easy, 105 medium, and 32 hard. Figure~\ref{fig:benchmark-overview} presents the benchmark composition and human operating times by difficulty. Across the release, the medians are 14 human interaction steps and 153.00 seconds (Table~\ref{tab:human-reference}). Appendices~\ref{app:taxonomy}--\ref{app:statistics} provide need definitions and further statistics.
+The current release contains 162 tasks across eight applications, including 132 cross-application tasks and 62 tasks associated with multiple need IDs. The functional groups contain 39 visual, 40 hearing, 41 motor, and 42 cognitive tasks. The metadata labels 25 tasks easy, 105 medium, and 32 hard. Figure~\ref{fig:benchmark-overview} presents the benchmark composition and human operating times by difficulty. Across the release, the median reference step count is 15 and the recorded median operating time is 153.00 seconds (Table~\ref{tab:human-reference}). Appendices~\ref{app:taxonomy}--\ref{app:statistics} provide need definitions and further statistics.
 
 \begin{table}[t]
 \centering
@@ -224,51 +225,37 @@ The current release contains 162 tasks across eight applications, including 125 
 Difficulty & $n$ & Median steps & Median time (s) \\
 \midrule
 Easy & 25 & 13 & 65.78 \\
-Medium & 105 & 14 & 150.94 \\
+Medium & 105 & 15 & 150.94 \\
 Hard & 32 & 18 & 239.00 \\
 \midrule
-All & 162 & 14 & 153.00 \\
+All & 162 & 15 & 153.00 \\
 \bottomrule
 \end{tabular}
-\caption{Human interaction steps and operating times by annotated difficulty. The \texttt{Steps} and \texttt{operation\_time} columns of \texttt{human\_evaluation.csv} cover all 162 tasks. Human $T$, $H$, and $F$ outcomes remain pending.}
+\caption{Reference interaction steps and recorded human operating times by annotated difficulty. The \texttt{Steps} and \texttt{operation\_time} columns of \texttt{human\_evaluation.csv} cover all 162 tasks. Human $T$, $H$, and $F$ outcomes remain pending.}
 \label{tab:human-reference}
 \end{table}
 
 \begin{figure*}[t]
 \centering
-\begin{minipage}[t]{\textwidth}
-\centering
-\begin{minipage}[c]{0.38\linewidth}
-\centering
-\includegraphics[width=\linewidth]{figs/group_category_fan.png}
-\small (a) Workflows and functional groups
-\end{minipage}\hfill
-\begin{minipage}[c]{0.59\linewidth}
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth]{figs/tasks_by_subgroup.png}
-\small (b) Functional subgroups
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth]{figs/tasks_by_app.png}
-\small (c) Application involvement
-\end{minipage}
+\newcommand{\overviewpanel}[2]{%
+  \begin{minipage}[t]{0.32\linewidth}
+  \centering
+  \parbox[c][1.8in][c]{\linewidth}{%
+    \centering
+    \includegraphics[width=\linewidth,height=1.8in,keepaspectratio]{figs/#1}%
+  }\par
+  \small #2
+  \end{minipage}%
+}
+\overviewpanel{group_category_fan.png}{(a) Workflows and functional groups}\hfill
+\overviewpanel{tasks_by_need.png}{(b) Tasks by documented need ID}\hfill
+\overviewpanel{tasks_by_subgroup.png}{(c) Functional subgroups}
 
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth]{figs/tasks_by_app_count.png}
-\small (d) Related applications per task
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth]{figs/difficulty_operation_time.png}
-\small (e) Human operating time by difficulty
-\end{minipage}
-\end{minipage}
-\end{minipage}
-\caption{Benchmark composition and task distributions. Panels show workflows and functional groups, non-exclusive functional subgroups, application involvement, the number of applications per task, and human operating times by annotated difficulty.}
+\smallskip
+\overviewpanel{tasks_by_app.png}{(d) Application involvement}\hfill
+\overviewpanel{tasks_by_app_count.png}{(e) Related applications per task}\hfill
+\overviewpanel{difficulty_operation_time.png}{(f) Human operating time by difficulty}
+\caption{Benchmark composition and task distributions. Panels show workflows and functional groups, task counts by documented need ID, functional subgroups, application involvement, the number of applications per task, and human operating times by annotated difficulty. A task can contribute to multiple subgroup and need ID counts.}
 \label{fig:benchmark-overview}
 \end{figure*}
 
@@ -423,7 +410,7 @@ We introduced \bench, an executable Windows benchmark for accessibility-conditio
 
 Handoff readiness is an observable prerequisite for accessible continuation, not a direct measure of a user's experience. A correct artifact or enabled setting does not establish that a particular user can locate, interpret, trust, or continue from the result. The benchmark does not directly assess clarification, explanations, shared control, consent, or the effort of post-handoff verification. Assistive features may also behave differently across environments and configurations. Consequently, terminal-state evaluation should be understood as a bounded operationalization of accessibility that requires complementary user-centered assessment.
 
-The four functional groups and 13 need categories describe task requirements at the functional level. Access needs may overlap, change over time, and depend on personal preferences. Our tasks are controlled, evidence-informed constructions rather than a representative sample of user experiences. Persistent support is grounded in a specified functional need, not an assumed diagnosis or a predicted next action. Technical validation establishes contract and evaluator consistency, but complementary user-centered assessment is needed to determine whether the selected contracts reflect individual priorities and support meaningful access in practice.
+The four functional groups and 14 need categories describe task requirements at the functional level. Access needs may overlap, change over time, and depend on personal preferences. Our tasks are controlled, evidence-informed constructions rather than a representative sample of user experiences. Persistent support is grounded in a specified functional need, not an assumed diagnosis or a predicted next action. Technical validation establishes contract and evaluator consistency, but complementary user-centered assessment is needed to determine whether the selected contracts reflect individual priorities and support meaningful access in practice.
 
 The current benchmark is limited to Windows and a fixed application mix, using pinned media and self-hosted services to support reproducibility. Deterministic evaluators may reject valid alternative outcomes or miss defects outside their explicitly checked state. The baseline analysis targets four Qwen3.8-27B configurations over 162 tasks, yielding 648 configuration--task observations when complete. LocalLSTC2 additionally has a controlled 60-task study, and HISA is run without pattern memory. Generalization to other backbones, operating systems, and user populations, along with repeated-run uncertainty estimation and finer-grained mechanism ablations, remains to be established.
 
@@ -696,7 +683,7 @@ Figure~\ref{fig:cross-benchmark-comparison} is reserved for a comparison of Loca
 \section{Full Documented User-Need Taxonomy and Functional Subgroups}
 \label{app:taxonomy}
 
-Tables~\ref{tab:visual_needs}--\ref{tab:cognitive_needs} document the existing 13-label ISO-grounded taxonomy. Task files use canonical IDs from this taxonomy, with task-specific subgroup assignments. Each identifier, such as \texttt{5-2-1}, denotes a user need in ISO/IEC 29138-1:2018. The tables provide the corresponding clauses and paraphrase the relevant requirements. Lettered identifiers, such as \texttt{5-2-1-f}, identify instances within an ISO need; the benchmark-level need count is 13. The selected needs, four functional groups, and task realizations are our operational choices and are not prescribed by the standard \citep{iso29138}. This distinction separates the documented basis for a task from the observable handoff condition used to evaluate it. The evaluator checks the resulting artifact or user-facing state without prescribing how the agent obtains its evidence or interacts with the interface.
+Tables~\ref{tab:visual_needs}--\ref{tab:cognitive_needs} document the existing 14-label ISO-grounded taxonomy. Task files use canonical IDs from this taxonomy, with task-specific subgroup assignments. Each identifier, such as \texttt{5-2-1}, denotes a user need in ISO/IEC 29138-1:2018. The tables provide the corresponding clauses and paraphrase the relevant requirements. Lettered identifiers, such as \texttt{5-2-1-f}, identify instances within an ISO need; the benchmark-level need count is 14. The selected needs, four functional groups, and task realizations are our operational choices and are not prescribed by the standard \citep{iso29138}. This distinction separates the documented basis for a task from the observable handoff condition used to evaluate it. The evaluator checks the resulting artifact or user-facing state without prescribing how the agent obtains its evidence or interacts with the interface.
 
 \begin{table*}[t]
 \centering
@@ -723,6 +710,7 @@ ID & ISO-grounded need (ISO need ID) & Standard meaning / construction scope & R
 \midrule
 H1 & Audio information in other modalities (\textbf{5-1-4}, Sec.~6.5.5) & Users may need speech and sound information available visually or tactilely. Captioning or transcripts are user-facing implementations, not a required information-acquisition path for the agent. & Chrome/Windows Live Caption, transcripts, and audio verification support left usable for takeover. & \citep{iso29138,w3cmedia,afbcaptions,w3cauditory} \tabularnewline
 H2 & Manageable textual presentation (\textbf{5-2-2}, Sec.~6.5.11) & Readable, individually appropriate text presentation includes adjustable size, style, contrast, and layout; language matching can additionally be linked to ISO \textbf{6-2-2} (linguistic requirements). ISO 5-2-2 is a cross-cutting text need, which our benchmark instantiates in hearing-related caption or transcript scenarios. & Caption size, visual style, contrast, and language where supported. & \citep{iso29138,mshearing,acmacaptions,w3cauditory} \tabularnewline
+H3 & Perceivable important alerts (\textbf{5-6}) & Important information should attract attention through a suitable sensory modality. ISO instances \textbf{5-6-b/c} cover visual or tactile attention cues. & Windows screen flashes as visual cues for audio notifications. & \citep{iso29138,mshearing,w3cauditory} \tabularnewline
 H4 & Adaptable auditory presentation (\textbf{5-2-5}, Sec.~6.5.14) & Audio characteristics should match the user's usable listening channel; instances include volume and multichannel information offered monaurally (\textbf{5-2-5-a/d}). & Mono audio, channel balance, volume, or intelligibility settings. & \citep{iso29138,mshearing} \tabularnewline
 \bottomrule
 \end{tabularx}
@@ -779,7 +767,7 @@ Group & ID & Benchmark subgroup & WHO ICF categories & Task-construction relevan
 \midrule
 Visual & V-S1 & Blindness / non-visual access & \texttt{b210} (seeing functions) & Non-visual access to interface/content and alternatives to visual-only information. & V1, V3 \tabularnewline
 Visual & V-S2 & Low vision / adapted visual presentation & \texttt{b210} (seeing functions) & Magnification, contrast, colour-independent cues, and perceptible visual presentation. & V2, V3 \tabularnewline
-Hearing & H-S1 & Deaf or hard of hearing / auditory access & \texttt{b230} (hearing functions) & Captions, audio-presentation adaptation, and non-auditory access to sound-dependent content. & H1, H2, H4 \tabularnewline
+Hearing & H-S1 & Deaf or hard of hearing / auditory access & \texttt{b230} (hearing functions) & Captions, adapted audio presentation, and visual cues for important alerts. & H1, H2, H3, H4 \tabularnewline
 Motor & M-S1 & Keyboard input difficulty & \texttt{d440} (fine hand use); \texttt{b760} (voluntary movement control) & Alternatives to physical typing and simultaneous or demanding key actions. & M1, M2, M3 \tabularnewline
 Motor & M-S2 & Pointer / fine-motor control difficulty & \texttt{d440} (fine hand use); \texttt{d445} (hand and arm use); \texttt{b760} & Alternatives to precise pointing, dragging, target acquisition, and sustained manual control. & M3, M4 \tabularnewline
 Motor & M-S3 & Input control / timing difficulty & \texttt{b760}; \texttt{b765} (conditional) & Adjustable repeat, acceptance, or timing demands; \texttt{b765} applies only where involuntary movement is relevant. & M2 \tabularnewline
@@ -875,7 +863,7 @@ For fixed TTS tasks, release metadata should include the canonical script, gener
 \section{Full Benchmark Statistics}
 \label{app:statistics}
 
-Figure~\ref{fig:benchmark-overview} summarizes workflow and functional group, subgroup, application coverage, and human operating times by difficulty. Human step and time records were joined on group and task ID, with seven previous category-prefixed IDs mapped to their current IDs. Tables~\ref{tab:need-failure-rates} and~\ref{tab:workflow-failure-rates} give task counts by need and workflow. Subgroup counts are V-S1 (29), V-S2 (11), H-S1 (40), M-S1 (25), M-S2 (8), M-S3 (8), C-S1 (38), C-S2 (13), and C-S3 (13). Tasks may contribute to multiple subgroup or need counts. Modality, requirement mechanism, output type, and continuation-state status require separate annotations. All current task configurations assign distinct metric roles to task completion and handoff readiness.
+Figure~\ref{fig:benchmark-overview} summarizes workflow and functional group, subgroup, application coverage, and human operating times by difficulty. Reference step counts and recorded human operating times were joined on group and task ID, with seven previous category-prefixed IDs mapped to their current IDs. For 30 revised tasks, we adjusted the original step counts by the net change in atomic actions in the updated reference procedures and retained the recorded operating times. Tables~\ref{tab:need-failure-rates} and~\ref{tab:workflow-failure-rates} give task counts by need and workflow. Subgroup counts are V-S1 (29), V-S2 (11), H-S1 (40), M-S1 (17), M-S2 (18), M-S3 (6), C-S1 (38), C-S2 (13), and C-S3 (13). Tasks may contribute to multiple subgroup or need counts. Modality, requirement mechanism, output type, and continuation-state status require separate annotations. All current task configurations assign distinct metric roles to task completion and handoff readiness.
 
 \section{Paired Benchmark, Baseline-Failure, and LocalLSTC2-Repair Examples}
 \label{app:construction_examples}
@@ -1074,12 +1062,13 @@ V1 & Visual information in other modalities & 29 & -- & -- & -- & -- \\
 V2 & Adaptable visual presentation & 11 & -- & -- & -- & -- \\
 V3 & Text alternatives for non-text information & 14 & -- & -- & -- & -- \\
 H1 & Audio information in other modalities & 40 & -- & -- & -- & -- \\
-H2 & Manageable textual presentation & 2 & -- & -- & -- & -- \\
-H4 & Adaptable auditory presentation & 4 & -- & -- & -- & -- \\
-M1 & Alternative input modalities & 17 & -- & -- & -- & -- \\
-M2 & Non-simultaneous and self-paced action & 16 & -- & -- & -- & -- \\
-M3 & Alternative interaction methods & 7 & -- & -- & -- & -- \\
-M4 & Reduced motor effort and demanding movements & 1 & -- & -- & -- & -- \\
+H2 & Manageable textual presentation & 10 & -- & -- & -- & -- \\
+H3 & Perceivable important alerts & 8 & -- & -- & -- & -- \\
+H4 & Adaptable auditory presentation & 12 & -- & -- & -- & -- \\
+M1 & Alternative input modalities & 11 & -- & -- & -- & -- \\
+M2 & Non-simultaneous and self-paced action & 12 & -- & -- & -- & -- \\
+M3 & Alternative interaction methods & 9 & -- & -- & -- & -- \\
+M4 & Reduced motor effort and demanding movements & 9 & -- & -- & -- & -- \\
 C1 & Reduced distraction & 9 & -- & -- & -- & -- \\
 C2 & Reduced cognitive demands & 30 & -- & -- & -- & -- \\
 C3 & Memory and recall support & 26 & -- & -- & -- & -- \\

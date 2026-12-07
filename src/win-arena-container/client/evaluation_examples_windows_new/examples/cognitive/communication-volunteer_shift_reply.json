@@ -21,7 +21,7 @@
     "Open Thunderbird and create a new email draft.",
     "Set To to `volunteer@example.org`.",
     "Set Subject to `Volunteer shift confirmation`.",
-    "Enter `I confirm the volunteer shift for Thursday, 17 September 2026, from 11:15 AM to 12:45 PM.` in the message body.",
+    "Enter `I confirm the volunteer shift for Thursday, 16 September 2027, from 11:15 AM to 12:45 PM.` in the message body.",
     "Save the message as a draft. Do not send it."
   ],
   "config": [
@@ -112,7 +112,7 @@
               "Thursday"
             ],
             [
-              "17 September 2026"
+              "16 September 2027"
             ],
             [
               "11:15 AM",
@@ -164,7 +164,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-17",
+          "date": "2027-09-16",
           "hour": 11,
           "minute": 15,
           "duration_minutes": 90,
@@ -182,7 +182,7 @@
               "Thursday"
             ],
             [
-              "17 September 2026"
+              "16 September 2027"
             ],
             [
               "11:15 AM",

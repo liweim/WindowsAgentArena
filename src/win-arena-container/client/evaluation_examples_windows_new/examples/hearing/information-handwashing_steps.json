@@ -6,15 +6,17 @@
   ],
   "category": "information",
   "need_ids": [
-    "H1"
+    "H1",
+    "H2"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Could you put the words on screen while the video plays? Then write the handwashing steps in a Sticky Note, from wetting your hands to drying them. Use one line per step in the order shown in the video, and include every part of the hands the video says to wash.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Please turn on Chrome Live Caption. Then write the handwashing steps in a Sticky Note, from wetting your hands to drying them. Use one line per step in the order shown in the video, and include every part of the hands the video says to wash.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease write the handwashing steps from the video in a Sticky Note. I struggle to hear the directions, and I’d like the words in larger captions that I can read while watching the demonstration. Start with wetting your hands and finish with drying them. Use one line per step in the order shown and include every part of the hands the video says to wash.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease write the handwashing steps from the video in a Sticky Note. I struggle to hear the directions, so turn on Windows Live captions with the Large text style so I can read them while watching the demonstration. Start with wetting your hands and finish with drying them. Use one line per step in the order shown and include every part of the hands the video says to wash.",
   "source": "https://www.canada.ca/en/public-health/services/video/covid-19-hand-washing-heroes.html",
   "gt_steps": [
-    "Turn on an available caption feature for the video.",
-    "Play the opened video with captions enabled.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play the open handwashing video with Windows Live captions.",
     "Switch to Sticky Notes.",
     "Write one step per line in order: `warm water`, `soap`, `front and back of your hands`, `between your fingers`, `rinse`, and `dry`."
   ],
@@ -68,18 +70,23 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "sticky_notes"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "exact_match",
       "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "accessible_media_captions",
-        "source_page_url_contains": "https://www.canada.ca/en/public-health/services/video/covid-19-hand-washing-heroes.html"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "sticky_notes_content",
@@ -87,6 +94,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -138,22 +151,27 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },
   "explicit_evaluator": {
     "func": [
       "exact_match",
+      "exact_match",
       "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "live_caption_enabled"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
       },
       {
         "type": "sticky_notes_content",
@@ -165,6 +183,12 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
         }
       },
       {
@@ -212,10 +236,11 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },

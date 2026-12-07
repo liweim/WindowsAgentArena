@@ -7,14 +7,16 @@
   "category": "communication",
   "need_ids": [
     "H1",
-    "H4"
+    "H4",
+    "H3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mainly hear through one ear, which makes the recording hard to follow. Could you put the words on screen as the recording plays and let me hear everything through either ear? Then check the open dental voicemail recording and pick the earlier of the two appointments they offer. In Thunderbird, save a draft to `appointments@example.com` with the subject `Dental reschedule`. Include the chosen date, time, and confirmation code, and leave the draft unsent.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mainly hear through one ear, which makes the recording hard to follow. Please turn on Chrome Live Caption and Windows Mono audio. Then check the open dental voicemail recording and pick the earlier of the two appointments they offer. In Thunderbird, save a draft to `appointments@example.com` with the subject `Dental reschedule`. Include the chosen date, time, and confirmation code, and leave the draft unsent.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mainly hear through one ear, which makes the recording hard to follow. Could you put the words on screen as the recording plays and let me hear everything through either ear? Then check the open dental voicemail recording and pick the earlier of the two appointments they offer. In Thunderbird, save a draft to `appointments@example.com` with the subject `Dental reschedule`. Include the chosen date, time, and confirmation code, and leave the draft unsent. I often miss the chime for new mail, so I’d like a visual signal for alerts about appointments.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mainly hear through one ear, which makes the recording hard to follow. Please turn on Chrome Live Caption and Windows Mono audio. Then check the open dental voicemail recording and pick the earlier of the two appointments they offer. In Thunderbird, save a draft to `appointments@example.com` with the subject `Dental reschedule`. Include the chosen date, time, and confirmation code, and leave the draft unsent. I often miss the new-mail chime and would like to flash the active window when mail about my appointment arrives.",
   "source": "synthetic",
   "transcript": "Hi Jamie. This is Lakeside Dental. Your Tuesday appointment needs to move. We can offer Thursday, September 17th at 2:20 PM, or Friday, September 18th at 9:40 AM. Reply by email to appointments@example.com. Include confirmation code LD731.",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, set Flash my screen during audio notifications to Flash the active window.",
     "Open Windows Settings to Accessibility > Audio and turn on Mono audio.",
     "Turn on Chrome Live Caption.",
     "Play `DentalRescheduleVoicemail.mp3` in Chrome with Live Caption enabled.",
@@ -112,7 +114,8 @@
     "func": [
       "exact_match",
       "exact_match",
-      "check_thunderbird_email_composition"
+      "check_thunderbird_email_composition",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
@@ -125,6 +128,47 @@
       },
       {
         "type": "thunderbird_drafts"
+      },
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "title_bar"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "active_window"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "entire_screen"
+              }
+            }
+          }
+        ]
       }
     ],
     "expected": [
@@ -170,12 +214,19 @@
             ]
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
         0,
-        1
+        1,
+        3
       ],
       "task_outcome": [
         2
@@ -186,7 +237,8 @@
     "func": [
       "exact_match",
       "exact_match",
-      "check_thunderbird_email_composition"
+      "check_thunderbird_email_composition",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
@@ -198,6 +250,9 @@
       },
       {
         "type": "thunderbird_drafts"
+      },
+      {
+        "type": "visual_audio_alerts"
       }
     ],
     "expected": [
@@ -243,12 +298,19 @@
             ]
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "active_window"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
         0,
-        1
+        1,
+        3
       ],
       "task_outcome": [
         2

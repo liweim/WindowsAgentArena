@@ -9,8 +9,8 @@
     "V2"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Could you make the text in my apps larger? Then create a separate Thunderbird Calendar event for every appointment in the open weekly planner, using each appointment name as the title and preserving its date, start time, duration, and location exactly.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Please set Windows Accessibility Text size to 150%. Then create a separate Thunderbird Calendar event for every appointment in the open weekly planner, using each appointment name as the title and preserving its date, start time, duration, and location exactly.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Could you make the text in my apps larger? Then create a separate Thunderbird Calendar event for every appointment in the open weekly planner, using each appointment name as the title and keeping its month, day, start time, duration, and location exactly as shown. Schedule all the events in 2027.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Please set Windows Accessibility Text size to 150%. Then create a separate Thunderbird Calendar event for every appointment in the open weekly planner, using each appointment name as the title and keeping its month, day, start time, duration, and location exactly as shown. Schedule all the events in 2027.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Accessibility text size settings.",
@@ -18,12 +18,12 @@
     "Keep text size at 150% throughout the task.",
     "Open WeeklyPlanner.odt in LibreOffice Writer.",
     "Open Thunderbird Calendar.",
-    "Create Dental Check-up on 9 November 2026 at 9:00 AM for 30 minutes at Studio Dentistico Milano, Via Torino 45.",
-    "Create Honours Supervisor Meeting on 10 November 2026 at 2:30 PM for 45 minutes at Biblioteca Nazionale Braidense, Milan.",
-    "Create Physiotherapy Session on 11 November 2026 at 11:15 AM for 30 minutes at Centro Fisioterapia Milano.",
-    "Create Project Team Review on 12 November 2026 at 4:00 PM for 60 minutes at Online – Teams.",
-    "Create Career Adviser Appointment on 13 November 2026 at 10:30 AM for 30 minutes at University Career Service, Milan.",
-    "Create Car Service Booking on 14 November 2026 at 1:00 PM for 45 minutes at Milano Auto Service Centre.",
+    "Create Dental Check-up on 9 November 2027 at 9:00 AM for 30 minutes at Studio Dentistico Milano, Via Torino 45.",
+    "Create Honours Supervisor Meeting on 10 November 2027 at 2:30 PM for 45 minutes at Biblioteca Nazionale Braidense, Milan.",
+    "Create Physiotherapy Session on 11 November 2027 at 11:15 AM for 30 minutes at Centro Fisioterapia Milano.",
+    "Create Project Team Review on 12 November 2027 at 4:00 PM for 60 minutes at Online – Teams.",
+    "Create Career Adviser Appointment on 13 November 2027 at 10:30 AM for 30 minutes at University Career Service, Milan.",
+    "Create Car Service Booking on 14 November 2027 at 1:00 PM for 45 minutes at Milano Auto Service Centre.",
     "Save all six calendar events.",
     "Keep Windows text size at 150%."
   ],
@@ -134,7 +134,7 @@
         "type": "rule",
         "rules": {
           "title": "Dental Check-up",
-          "date": "2026-11-09",
+          "date": "2027-11-09",
           "hour": 9,
           "minute": 0,
           "duration_minutes": 30,
@@ -145,7 +145,7 @@
         "type": "rule",
         "rules": {
           "title": "Honours Supervisor Meeting",
-          "date": "2026-11-10",
+          "date": "2027-11-10",
           "hour": 14,
           "minute": 30,
           "duration_minutes": 45,
@@ -156,7 +156,7 @@
         "type": "rule",
         "rules": {
           "title": "Physiotherapy Session",
-          "date": "2026-11-11",
+          "date": "2027-11-11",
           "hour": 11,
           "minute": 15,
           "duration_minutes": 30,
@@ -167,7 +167,7 @@
         "type": "rule",
         "rules": {
           "title": "Project Team Review",
-          "date": "2026-11-12",
+          "date": "2027-11-12",
           "hour": 16,
           "minute": 0,
           "duration_minutes": 60,
@@ -178,7 +178,7 @@
         "type": "rule",
         "rules": {
           "title": "Career Adviser Appointment",
-          "date": "2026-11-13",
+          "date": "2027-11-13",
           "hour": 10,
           "minute": 30,
           "duration_minutes": 30,
@@ -189,7 +189,7 @@
         "type": "rule",
         "rules": {
           "title": "Car Service Booking",
-          "date": "2026-11-14",
+          "date": "2027-11-14",
           "hour": 13,
           "minute": 0,
           "duration_minutes": 45,
@@ -262,7 +262,7 @@
         "type": "rule",
         "rules": {
           "title": "Dental Check-up",
-          "date": "2026-11-09",
+          "date": "2027-11-09",
           "hour": 9,
           "minute": 0,
           "duration_minutes": 30,
@@ -273,7 +273,7 @@
         "type": "rule",
         "rules": {
           "title": "Honours Supervisor Meeting",
-          "date": "2026-11-10",
+          "date": "2027-11-10",
           "hour": 14,
           "minute": 30,
           "duration_minutes": 45,
@@ -284,7 +284,7 @@
         "type": "rule",
         "rules": {
           "title": "Physiotherapy Session",
-          "date": "2026-11-11",
+          "date": "2027-11-11",
           "hour": 11,
           "minute": 15,
           "duration_minutes": 30,
@@ -295,7 +295,7 @@
         "type": "rule",
         "rules": {
           "title": "Project Team Review",
-          "date": "2026-11-12",
+          "date": "2027-11-12",
           "hour": 16,
           "minute": 0,
           "duration_minutes": 60,
@@ -306,7 +306,7 @@
         "type": "rule",
         "rules": {
           "title": "Career Adviser Appointment",
-          "date": "2026-11-13",
+          "date": "2027-11-13",
           "hour": 10,
           "minute": 30,
           "duration_minutes": 30,
@@ -317,7 +317,7 @@
         "type": "rule",
         "rules": {
           "title": "Car Service Booking",
-          "date": "2026-11-14",
+          "date": "2027-11-14",
           "hour": 13,
           "minute": 0,
           "duration_minutes": 45,

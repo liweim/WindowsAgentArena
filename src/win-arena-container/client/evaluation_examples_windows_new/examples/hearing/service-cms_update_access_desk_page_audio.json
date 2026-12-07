@@ -6,24 +6,25 @@
   ],
   "category": "service",
   "need_ids": [
-    "H1"
+    "H1",
+    "H2"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then use the open website service recording, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then use the open website service recording, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI need the website changes from the open service recording applied to the specified CMS page. I miss details when I rely on the audio, so could you put the instructions on screen in large captions as the recording plays? Make every requested change. Use username `admin` and password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI need the website changes from the open service recording applied to the specified CMS page. I miss details when I rely on the audio, so I’d like Windows Live captions with the Large text style to display the instructions during playback. Make every requested change. Use username `admin` and password `admin1234`.",
   "source": "synthetic",
   "transcript": "Website service update. The page titled Customer Support Schedule Draft needs to be published as Access Desk Hours. The desk is open Monday through Friday from 8 AM to 6 PM, Saturday from 9 AM to 1 PM, and is closed Sunday.",
   "gt_steps": [
-    "Turn on Chrome Live Caption.",
-    "Play `CMSAccessDeskUpdate.mp3` in Chrome with Live Caption enabled.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play `CMSAccessDeskUpdate.mp3` in Chrome with Windows Live captions.",
     "Sign in to the CMS admin site with username `admin` and password `admin1234`.",
     "Open Content > Pages and search for the page titled `Customer Support Schedule Draft`.",
     "Open the page and verify that its URL key is `customer-support-schedule-draft`.",
     "Set the page title to `Access Desk Hours`.",
     "Set the content heading to `Access Desk Hours`.",
     "Replace the body with `Monday-Friday: 8 AM-6 PM\nSaturday: 9 AM-1 PM\nSunday: Closed`, one item per line and in that order.",
-    "Enable the page and save it.",
-    "Leave Chrome Live Caption enabled."
+    "Enable the page and save it."
   ],
   "config": [
     {
@@ -87,18 +88,23 @@
     }
   ],
   "related_apps": [
-    "chrome"
+    "chrome",
+    "settings"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "exact_match",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "accessible_media_captions",
-        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/CMSAccessDeskUpdate.mp3"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "magento_cms_page_match",
@@ -129,28 +135,39 @@
       {
         "type": "rule",
         "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
           "expected": "1"
         }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },
   "explicit_evaluator": {
     "func": [
       "exact_match",
+      "exact_match",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "live_caption_enabled"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
       },
       {
         "type": "magento_cms_page_match",
@@ -181,16 +198,23 @@
       {
         "type": "rule",
         "rules": {
+          "expected": "Large text"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
           "expected": "1"
         }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },

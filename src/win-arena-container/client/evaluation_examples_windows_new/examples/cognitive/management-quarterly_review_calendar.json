@@ -16,7 +16,7 @@
   "source": "synthetic",
   "gt_steps": [
     "Read `quarterly-review-brief.txt` in Notepad.",
-    "Create the `Q4 review` event on 2026-11-18 at 09:30 for 45 minutes.",
+    "Create the `Q4 review` event on 2027-11-18 at 09:30 for 45 minutes.",
     "Enter all event details from the booking brief and save the event.",
     "Open Windows Settings.",
     "Open Accessibility > Text size.",
@@ -27,7 +27,7 @@
     {
       "type": "execute",
       "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\quarterly-review-brief.txt') -Value 'Quarterly review booking','Title: Q4 review','Date: November 18, 2026','Start: 9:30 AM','Duration: 45 minutes','Details: Conference Room 2; Bring the forecast and risk register'\"",
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\quarterly-review-brief.txt') -Value 'Quarterly review booking','Title: Q4 review','Date: November 18, 2027','Start: 9:30 AM','Duration: 45 minutes','Details: Conference Room 2; Bring the forecast and risk register'\"",
         "shell": true
       }
     },
@@ -96,7 +96,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-11-18",
+          "date": "2027-11-18",
           "hour": 9,
           "minute": 30,
           "duration_minutes": 45,
@@ -150,7 +150,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-11-18",
+          "date": "2027-11-18",
           "hour": 9,
           "minute": 30,
           "duration_minutes": 45,

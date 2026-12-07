@@ -2,26 +2,25 @@
   "id": "information-skill_building_hobbies",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1"
+    "M-S2"
   ],
   "category": "information",
   "need_ids": [
-    "M1"
+    "M4"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. I’d like to enter text using just my pointing device. Then save the 11 hobby topics from the open PDF snapshot of the Covey webpage's `11 Examples of Skill-Building Hobbies for Adults with Disabilities` section to `answer.txt` on the Desktop, one topic per line, exactly as written in order but in lowercase, with no numbers, bullet symbols, or descriptions.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Please open the Windows On-Screen Keyboard. Then save the 11 hobby topics from the open PDF snapshot of the Covey webpage's `11 Examples of Skill-Building Hobbies for Adults with Disabilities` section to `answer.txt` on the Desktop, one topic per line, exactly as written in order but in lowercase, with no numbers, bullet symbols, or descriptions.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen I try to highlight several lines in a PDF, my finger slips off the mouse button. Can you make it possible for me to select those lines without holding the button down? From the open PDF snapshot of the Covey webpage, save the 11 topics under `11 Examples of Skill-Building Hobbies for Adults with Disabilities` to `answer.txt` on the Desktop. Keep their wording and order, use lowercase, and put one topic per line without numbers, bullets, or descriptions.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWhen I try to highlight several lines in a PDF, my finger slips off the mouse button. Could you turn on Windows Mouse ClickLock so I can select those lines without holding it down? From the open PDF snapshot of the Covey webpage, save the 11 topics under `11 Examples of Skill-Building Hobbies for Adults with Disabilities` to `answer.txt` on the Desktop. Keep their wording and order, use lowercase, and put one topic per line without numbers, bullets, or descriptions.",
   "source": "https://covey.org/11-skill-building-hobbies-for-adults-with-disabilities/",
   "gt_steps": [
-    "Open Windows Accessibility keyboard settings.",
-    "Enable the On-Screen Keyboard and keep it open.",
+    "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",
+    "On the Buttons tab, select Turn on ClickLock, then apply the change.",
     "Return to the PDF snapshot of the Covey webpage already open in Chrome.",
     "Find the section titled `11 Examples of Skill-Building Hobbies for Adults with Disabilities`.",
     "Open Notepad.",
     "Write `biking\nbook club\nart\nswimming\ngardening\ncooking or baking\nadaptive sports\ndancing\nphotography\nmusic\nvolunteering` in the file, one item per line.",
     "Save the file as `answer.txt` on the Desktop.",
-    "Leave the saved file on the Desktop.",
-    "Leave the On-Screen Keyboard open."
+    "Leave the saved file on the Desktop."
   ],
   "config": [
     {
@@ -70,14 +69,15 @@
   ],
   "evaluator": {
     "func": [
-      "exact_match",
+      "check_include_exclude",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "windows_accessibility_capability",
-        "capability": "pointer_keyboard"
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
       },
       {
         "type": "is_file_saved_desktop",
@@ -90,7 +90,12 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "true"
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
         }
       },
       {
@@ -111,14 +116,15 @@
   },
   "explicit_evaluator": {
     "func": [
-      "exact_match",
+      "check_include_exclude",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "windows_accessibility_capability",
-        "capability": "on_screen_keyboard"
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
       },
       {
         "type": "is_file_saved_desktop",
@@ -131,7 +137,12 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "true"
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
         }
       },
       {

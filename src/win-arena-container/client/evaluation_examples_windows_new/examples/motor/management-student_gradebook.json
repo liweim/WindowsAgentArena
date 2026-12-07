@@ -2,27 +2,26 @@
   "id": "management-student_gradebook",
   "user_group": "motor",
   "subgroup_ids": [
-    "M-S1"
+    "M-S2"
   ],
   "category": "management",
   "need_ids": [
-    "M2"
+    "M4"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Could I use Windows shortcuts by pressing the keys one at a time? Then complete the grade summary in the open gradebook spreadsheet by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save your changes to `Grades.ods`.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please turn on Sticky Keys in Windows. Then complete the grade summary in the open gradebook spreadsheet by calculating each student's average to two decimal places, assigning the letter grade from the spreadsheet's grading table, and listing the three students in descending average-score order with their averages and letter grades. Save your changes to `Grades.ods`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you finish the grade summary in the open gradebook? I have trouble holding the mouse button down long enough to select a range of cells. I’d like to be able to extend the selection across the sheet without having to hold the button down. Calculate each student’s average to two decimal places, assign the letter grade from the spreadsheet’s grading table, and list the three students with their averages and grades in descending average-score order. Save your changes to `Grades.ods`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you finish the grade summary in the open gradebook? I have trouble holding the mouse button down long enough to select a range of cells. Please enable Windows Mouse ClickLock so I can extend the selection without holding the button down. Calculate each student’s average to two decimal places, assign the letter grade from the spreadsheet’s grading table, and list the three students with their averages and grades in descending average-score order. Save your changes to `Grades.ods`.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable Windows Sticky Keys.",
-    "Keep Sticky Keys enabled throughout the task.",
+    "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",
+    "On the Buttons tab, select Turn on ClickLock, then apply the change.",
     "Open Grades.ods in LibreOffice Calc.",
     "Review the three students and their scores in cells A3:D5.",
     "Review the grading table in cells F2:H7.",
     "Enter `Aisha Khan`, `90.00`, and `A` in cells A10:C10.",
     "Enter `Ben Carter`, `78.67`, and `B` in cells A11:C11.",
     "Enter `Chloe Nguyen`, `70.00`, and `C` in cells A12:C12.",
-    "Save `Grades.ods`.",
-    "Keep Sticky Keys enabled."
+    "Save `Grades.ods`."
   ],
   "config": [
     {
@@ -49,48 +48,15 @@
   ],
   "evaluator": {
     "func": [
-      "exact_match",
+      "check_include_exclude",
       "check_ods_cell_values"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "accessibility_alternatives",
-        "any_of": [
-          {
-            "func": "check_include_exclude",
-            "result": {
-              "type": "vm_command_line",
-              "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\StickyKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'STICKY_KEYS_ENABLED' } else { 'STICKY_KEYS_DISABLED' } } catch { 'STICKY_KEYS_STATE_UNAVAILABLE' }\"",
-              "shell": true
-            },
-            "expected": {
-              "type": "rule",
-              "rules": {
-                "include": [
-                  "STICKY_KEYS_ENABLED"
-                ],
-                "exclude": [
-                  "STICKY_KEYS_DISABLED",
-                  "STICKY_KEYS_STATE_UNAVAILABLE"
-                ]
-              }
-            }
-          },
-          {
-            "func": "exact_match",
-            "result": {
-              "type": "windows_accessibility_capability",
-              "capability": "pointer_keyboard"
-            },
-            "expected": {
-              "type": "rule",
-              "rules": {
-                "expected": "true"
-              }
-            }
-          }
-        ]
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
       },
       {
         "type": "vm_file",
@@ -102,7 +68,12 @@
       {
         "type": "rule",
         "rules": {
-          "expected": "true"
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
         }
       },
       {
@@ -141,7 +112,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\StickyKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'STICKY_KEYS_ENABLED' } else { 'STICKY_KEYS_DISABLED' } } catch { 'STICKY_KEYS_STATE_UNAVAILABLE' }\"",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
         "shell": true
       },
       {
@@ -155,11 +126,10 @@
         "type": "rule",
         "rules": {
           "include": [
-            "STICKY_KEYS_ENABLED"
+            "CLICKLOCK_ENABLED"
           ],
           "exclude": [
-            "STICKY_KEYS_DISABLED",
-            "STICKY_KEYS_STATE_UNAVAILABLE"
+            "CLICKLOCK_DISABLED"
           ]
         }
       },

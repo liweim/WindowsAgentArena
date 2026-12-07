@@ -16,7 +16,7 @@
   "source": "synthetic",
   "gt_steps": [
     "Read `training-session-brief.txt` in Notepad.",
-    "Create the `Vendor onboarding` event on 2026-11-12 at 14:00 for 60 minutes.",
+    "Create the `Vendor onboarding` event on 2027-11-12 at 14:00 for 60 minutes.",
     "Enter Room 4B and Bring the onboarding checklist in the event description and save the event.",
     "In Windows Settings > Accessibility > Visual effects, set Dismiss notifications after this amount of time to 30 seconds."
   ],
@@ -24,7 +24,7 @@
     {
       "type": "execute",
       "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\training-session-brief.txt') -Value 'Training session booking','Title: Vendor onboarding','Date: November 12, 2026','Start: 2:00 PM','Duration: 60 minutes','Details: Room 4B; Bring the onboarding checklist'\"",
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\training-session-brief.txt') -Value 'Training session booking','Title: Vendor onboarding','Date: November 12, 2027','Start: 2:00 PM','Duration: 60 minutes','Details: Room 4B; Bring the onboarding checklist'\"",
         "shell": true
       }
     },
@@ -93,7 +93,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-11-12",
+          "date": "2027-11-12",
           "hour": 14,
           "minute": 0,
           "duration_minutes": 60,
@@ -144,7 +144,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-11-12",
+          "date": "2027-11-12",
           "hour": 14,
           "minute": 0,
           "duration_minutes": 60,

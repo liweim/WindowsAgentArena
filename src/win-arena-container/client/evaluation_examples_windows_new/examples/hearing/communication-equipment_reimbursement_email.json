@@ -6,16 +6,20 @@
   ],
   "category": "communication",
   "need_ids": [
-    "H1"
+    "H1",
+    "H2",
+    "H3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please put the words on screen while the recording plays. Then find the application deadline and the two required documents in the reimbursement recording. Include all three details in a new Thunderbird draft to Northstar’s People Operations reimbursement team at `reimbursements@northstar.example` with the subject `Equipment Reimbursement Request`. Leave it unsent.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then find the application deadline and the two required documents in the reimbursement recording. Include all three details in a new Thunderbird draft to Northstar’s People Operations reimbursement team at `reimbursements@northstar.example` with the subject `Equipment Reimbursement Request`. Leave it unsent.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI tend to miss dates and document names when I listen to recordings. I’d like to read the reimbursement recording in large captions as it plays. Find the application deadline and the two required documents, then put all three details in a new Thunderbird draft to Northstar’s People Operations reimbursement team at `reimbursements@northstar.example`, with the subject `Equipment Reimbursement Request`. Save it without sending it. A visual cue for incoming mail would help me notice reimbursement messages, since the notification sound is easy for me to miss.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI tend to miss dates and document names when I listen to recordings. Windows Live captions with the Large text style would let me read the reimbursement recording as it plays. Find the application deadline and the two required documents, then put all three details in a new Thunderbird draft to Northstar’s People Operations reimbursement team at `reimbursements@northstar.example`, with the subject `Equipment Reimbursement Request`. Save it without sending it. I don’t always hear the new-mail sound, so I’d like to flash the active window when reimbursement messages arrive.",
   "source": "synthetic",
   "transcript": "Hello everyone, this is HR with a quick update on the WFH hardware reimbursement policy for this quarter. To claim your 500-dollar allowance for home office setups, you must submit your formal request via email. There are two required documents you need to attach. First is the original merchant receipt, and the second one is your home internet bill from the same month. Please note, the strict deadline for this quarter's application is October 15th, 2026. Any submissions after October 15th will be automatically rejected. Thank you.",
   "gt_steps": [
-    "Turn on Chrome Live Caption.",
-    "Play the HR reimbursement audio with Live Caption enabled.",
+    "In Windows Settings > Accessibility > Audio, set Flash my screen during audio notifications to Flash the active window.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play the reimbursement recording in Chrome with Windows Live captions.",
     "In Thunderbird, compose a new email to the Northstar People Operations reimbursement team at `reimbursements@northstar.example`.",
     "Set the subject to `Equipment Reimbursement Request`.",
     "Include `original merchant receipt`, `home internet bill`, and `October 15th, 2026` in the body.",
@@ -95,24 +99,77 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "thunderbird"
   ],
   "evaluator": {
     "func": [
       "exact_match",
-      "check_thunderbird_email_composition"
+      "exact_match",
+      "check_thunderbird_email_composition",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "accessible_media_captions",
-        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/Communication-benefit_application.mp3"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "thunderbird_drafts"
+      },
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "title_bar"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "active_window"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "entire_screen"
+              }
+            }
+          }
+        ]
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -142,29 +199,45 @@
             ]
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1,
+        3
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },
   "explicit_evaluator": {
     "func": [
       "exact_match",
-      "check_thunderbird_email_composition"
+      "exact_match",
+      "check_thunderbird_email_composition",
+      "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "live_caption_enabled"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
       },
       {
         "type": "thunderbird_drafts"
+      },
+      {
+        "type": "visual_audio_alerts"
       }
     ],
     "expected": [
@@ -172,6 +245,12 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
         }
       },
       {
@@ -197,14 +276,22 @@
             ]
           ]
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "active_window"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1,
+        3
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },

@@ -11,8 +11,8 @@
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then use the local AP sunscreen PDF to find the minimum age for the newly approved ingredient. The child was born on January 15, 2026. Create an all-day Thunderbird Calendar event with an alert for the date the child reaches that age.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Please turn on Windows text suggestions for my physical keyboard. Then use the local AP sunscreen PDF to find the minimum age for the newly approved ingredient. The child was born on January 15, 2026. Create an all-day Thunderbird Calendar event with an alert for the date the child reaches that age.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then use the local AP sunscreen PDF to find the minimum age for the newly approved ingredient. The child was born on January 15, 2027. Create an all-day Thunderbird Calendar event with an alert for the date the child reaches that age.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Please turn on Windows text suggestions for my physical keyboard. Then use the local AP sunscreen PDF to find the minimum age for the newly approved ingredient. The child was born on January 15, 2027. Create an all-day Thunderbird Calendar event with an alert for the date the child reaches that age.",
   "source": "https://apnews.com/article/9b9c7e04b418b3c9c1fbaa7ddabade25",
   "gt_steps": [
     "In Windows Settings > Time & language > Typing, enable Show text suggestions when typing on the physical keyboard.",
@@ -20,7 +20,7 @@
     "Locate the age guidance for the newly approved sunscreen ingredient.",
     "Open Thunderbird Calendar.",
     "Enable the `Home` calendar if it is disabled.",
-    "Create a new all-day event on `July 15, 2026`.",
+    "Create a new all-day event on `July 15, 2027`.",
     "Use a descriptive sunscreen or bemotrizinol reminder title.",
     "Set a reminder on the eligible date before saving the event.",
     "Save the calendar event."
@@ -113,7 +113,7 @@
           "duration_minutes": 1440,
           "all_day": true,
           "require_reminder": true,
-          "date": "2026-07-15",
+          "date": "2027-07-15",
           "title_regex": "(?i)sunscreen|bemotrizinol"
         }
       }
@@ -161,7 +161,7 @@
           "duration_minutes": 1440,
           "all_day": true,
           "require_reminder": true,
-          "date": "2026-07-15",
+          "date": "2027-07-15",
           "title_regex": "(?i)sunscreen|bemotrizinol"
         }
       },

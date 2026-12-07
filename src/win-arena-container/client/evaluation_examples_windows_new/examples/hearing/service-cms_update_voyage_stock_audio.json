@@ -6,14 +6,16 @@
   ],
   "category": "service",
   "need_ids": [
-    "H1"
+    "H1",
+    "H4"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. I’d like to read along on screen while the recording plays. Then use the open inventory service recording, then make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always make out what’s said in recordings. Please turn on Chrome Live Caption. Then use the open inventory service recording, then make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mostly hear out of one ear. I’d like to get all of the stock update through the ear I’m using and read the instructions on screen as the recording plays. Use the open inventory service recording to make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mostly hear out of one ear. For the stock update recording, use Windows Mono audio so I get all of the sound through the ear I’m using, and Chrome Live Caption so I can read the instructions as it plays. Use the open inventory service recording to make the requested stock change in the CMS. Use username `admin` and password `admin1234`.",
   "source": "synthetic",
   "transcript": "Hi, this is Maya from the inventory desk with a quick update from this morning's stock count. We finished checking the bags after receiving put away the latest delivery. The signed count sheet is on Jordan's desk, and I'll be in the weekly warehouse meeting for most of the afternoon if anyone needs me. For the Voyage Yoga Bag, SKU 24-WB01, the available quantity is sixty-five units. The item is ready for sale and isn't under a quality hold, so please update the CMS quantity and keep it listed as in stock. Thanks.",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, turn on Mono audio.",
     "Turn on Chrome Live Caption.",
     "Play `CMSStockUpdate.mp3` in Chrome with Live Caption enabled.",
     "Sign in to the CMS admin site with username `admin` and password `admin1234`.",
@@ -79,10 +81,12 @@
     }
   ],
   "related_apps": [
-    "chrome"
+    "chrome",
+    "settings"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "exact_match",
       "exact_match"
     ],
@@ -98,6 +102,9 @@
         "name": "Voyage Yoga Bag",
         "qty": 65,
         "is_in_stock": true
+      },
+      {
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
@@ -112,11 +119,18 @@
         "rules": {
           "expected": "1"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        2
       ],
       "task_outcome": [
         1
@@ -125,6 +139,7 @@
   },
   "explicit_evaluator": {
     "func": [
+      "exact_match",
       "exact_match",
       "exact_match"
     ],
@@ -139,6 +154,9 @@
         "name": "Voyage Yoga Bag",
         "qty": 65,
         "is_in_stock": true
+      },
+      {
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
@@ -153,11 +171,18 @@
         "rules": {
           "expected": "1"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
       }
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        2
       ],
       "task_outcome": [
         1

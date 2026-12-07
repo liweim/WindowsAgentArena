@@ -6,16 +6,18 @@
   ],
   "category": "information",
   "need_ids": [
-    "H1"
+    "H1",
+    "H2"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then make a Sticky Note listing the three things the coat-care recording says to avoid when washing or drying the coat.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then make a Sticky Note listing the three things the coat-care recording says to avoid when washing or drying the coat.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe coat-care recording is hard for me to follow by ear. I’d like the washing and drying advice captioned in larger print as the recording plays. Make a Sticky Note listing the three things it says to avoid when caring for the coat.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe coat-care recording is hard for me to follow by ear. Use Windows Live captions in the Large text style so I can read the washing and drying advice as it plays. Make a Sticky Note listing the three things it says to avoid when caring for the coat.",
   "source": "synthetic",
   "transcript": "Thank you for purchasing our premium merino wool blend coat. To keep its shape and avoid shrinking, please follow these strict care instructions. First, you must never put it in the washing machine—it's strictly dry clean or gentle hand wash only. Second, do not use standard bleach or harsh detergents, as they destroy the natural fibers. And finally, when drying, never hang it vertically while wet; always lay it flat on a towel in the shade. Hope this helps you enjoy your garment for years to much come!",
   "gt_steps": [
-    "Turn on Chrome Live Caption.",
-    "Play the audio with Live Caption enabled.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play the coat-care recording in Chrome with Windows Live captions.",
     "Switch to Sticky Notes.",
     "Close the sign-in prompt if it appears.",
     "Create a sticky note.",
@@ -89,18 +91,23 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "sticky_notes"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "exact_match",
       "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "accessible_media_captions",
-        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/Communication-laundry_tag_investigation.mp3"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
         "type": "sticky_notes_content",
@@ -108,6 +115,12 @@
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -174,22 +187,27 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },
   "explicit_evaluator": {
     "func": [
       "exact_match",
+      "exact_match",
       "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "live_caption_enabled"
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
       },
       {
         "type": "sticky_notes_content",
@@ -201,6 +219,12 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
         }
       },
       {
@@ -263,10 +287,11 @@
     ],
     "metric_roles": {
       "access_requirement": [
-        0
+        0,
+        1
       ],
       "task_outcome": [
-        1
+        2
       ]
     }
   },

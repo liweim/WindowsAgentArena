@@ -14,7 +14,7 @@
   "source": "synthetic",
   "gt_steps": [
     "Read `volunteer-orientation-brief.txt` in Notepad.",
-    "Create the `Volunteer orientation` event on 2026-11-14 at 10:00 for 90 minutes.",
+    "Create the `Volunteer orientation` event on 2027-11-14 at 10:00 for 90 minutes.",
     "Enter all event details from the booking brief and save the event.",
     "Open Windows settings.",
     "Navigate to Keyboard accessibility settings.",
@@ -25,7 +25,7 @@
     {
       "type": "execute",
       "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\volunteer-orientation-brief.txt') -Value 'Volunteer orientation','Title: Volunteer orientation','Date: November 14, 2026','Start: 10:00 AM','Duration: 90 minutes','Details: Community Hall; Bring photo ID'\"",
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\volunteer-orientation-brief.txt') -Value 'Volunteer orientation','Title: Volunteer orientation','Date: November 14, 2027','Start: 10:00 AM','Duration: 90 minutes','Details: Community Hall; Bring photo ID'\"",
         "shell": true
       }
     },
@@ -100,7 +100,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-11-14",
+          "date": "2027-11-14",
           "hour": 10,
           "minute": 0,
           "duration_minutes": 90,
@@ -158,7 +158,7 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-11-14",
+          "date": "2027-11-14",
           "hour": 10,
           "minute": 0,
           "duration_minutes": 90,
