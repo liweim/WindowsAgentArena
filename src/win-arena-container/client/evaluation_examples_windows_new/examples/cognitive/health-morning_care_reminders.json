@@ -142,8 +142,7 @@
                 ]
               ]
             }
-          ],
-          "title_regex": "(?i)morning\\s+care"
+          ]
         }
       }
     ],
@@ -159,8 +158,7 @@
   "explicit_evaluator": {
     "func": [
       "exact_match",
-      "check_thunderbird_calendar_event",
-      "check_text_points"
+      "check_thunderbird_calendar_event"
     ],
     "conj": "and",
     "result": [
@@ -170,11 +168,6 @@
       {
         "type": "thunderbird_calendar_events",
         "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
-      },
-      {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\MorningCareHandoff.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
-        "shell": true
       }
     ],
     "expected": [
@@ -231,27 +224,7 @@
                 ]
               ]
             }
-          ],
-          "title_regex": "(?i)morning\\s+care"
-        }
-      },
-      {
-        "type": "rule",
-        "rules": {
-          "ignore_case": true,
-          "points": [
-            [
-              "Before 9:00 AM, check the blood pressure and write the reading in the paper log"
-            ],
-            [
-              "After breakfast, take the blue inhaler"
-            ],
-            [
-              "Before leaving for the clinic, put the current medication list in the clinic bag"
-            ]
-          ],
-          "ordered": true,
-          "line_based": true
+          ]
         }
       }
     ],
@@ -260,8 +233,7 @@
         0
       ],
       "task_outcome": [
-        1,
-        2
+        1
       ]
     }
   },

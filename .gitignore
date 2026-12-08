@@ -9,6 +9,8 @@ experiments
 paper/acl2027/figs
 OSWorld
 assets
+*.patch
+*.zip
 
 # LaTeX compilation intermediates (keep generated PDFs trackable)
 *.aux

@@ -322,14 +322,20 @@ class DesktopEnv(gym.Env):
                     self.controller.execute_action(action)
                 else:
                     # the set of all possible python commands insides `pyautogui`
-                    self.controller.execute_python_command(action)
+                    info["action_response"] = self.controller.execute_python_command(action)
             elif self.action_space == "code_block":
-                self.controller.execute_python_windows_command(action)
+                info["action_response"] = self.controller.execute_python_windows_command(action)
             else:
                 raise ValueError("Unknown action space: {}".format(self.action_space))
         # wait a little before taking the next observation
         time.sleep(pause)
-        observation = self._get_obs()
+        try:
+            observation = self._get_obs()
+        except Exception as exc:
+            # An observation exception is not evidence that the action failed.
+            logger.warning("Post-action observation unavailable: %s", exc)
+            info["observation_error"] = str(exc)
+            observation = None
 
         return observation, reward, done, info
 
@@ -371,6 +377,7 @@ class DesktopEnv(gym.Env):
             "success_rate": float(success_rate),
             "full_success": float(success_rate),
             "requirement_relation": relation,
+            "observation_issues": list(getattr(self, "_evaluation_observation_issues", [])),
         }
 
     def _evaluation_result(self, success_rate, return_details):
@@ -378,9 +385,18 @@ class DesktopEnv(gym.Env):
             return dict(self.last_evaluation)
         return float(success_rate)
 
+    def _record_evaluation_observation(self, index, config, result):
+        # Diagnostic only: a missing artifact can be a genuine task failure.
+        if result is None or (isinstance(result, str) and result.strip().casefold() == "unavailable"):
+            self._evaluation_observation_issues.append({
+                "metric_index": index, "getter": config.get("type"),
+                "kind": "no_result" if result is None else "unavailable",
+            })
+
     def evaluate(self, return_details=False):
         """Evaluate task success and retain accessibility component scores."""
 
+        self._evaluation_observation_issues = []
         logger.info(
             "Waiting %s seconds for application state to settle before evaluation",
             EVALUATION_SETTLE_SECONDS,
@@ -403,6 +419,7 @@ class DesktopEnv(gym.Env):
                 try:
                     config = self.evaluator["result"][idx]
                     result_state = self.result_getter[idx](self, config)
+                    self._record_evaluation_observation(idx, config, result_state)
                     expected = self.evaluator["expected"][idx]
                     expected_state = self.expected_getter[idx](self, expected) if expected else None
                     value = metric_fn(
@@ -413,9 +430,11 @@ class DesktopEnv(gym.Env):
                     value = float(value) if isinstance(value, (float, int, bool)) else 0.0
                 except FileNotFoundError:
                     logger.error("File not found while evaluating metric %s", idx)
+                    self._evaluation_observation_issues.append({"metric_index": idx, "kind": "file_not_found"})
                     value = 0.0
                 except Exception as exc:
                     logger.error("Error while evaluating metric %s: %s", idx, exc)
+                    self._evaluation_observation_issues.append({"metric_index": idx, "kind": "exception", "detail": str(exc)})
                     value = 0.0
                 primitive_values.append(value)
 
@@ -425,12 +444,15 @@ class DesktopEnv(gym.Env):
 
         try:
             result_state = self.result_getter(self, self.evaluator["result"])
+            self._record_evaluation_observation(0, self.evaluator["result"], result_state)
         except FileNotFoundError:
             logger.error("File not found!")
+            self._evaluation_observation_issues.append({"metric_index": 0, "kind": "file_not_found"})
             self._set_evaluation_breakdown([0.0], 0.0)
             return self._evaluation_result(0.0, return_details)
         except Exception as exc:
             logger.error("An unexpected error occurred: %s", exc)
+            self._evaluation_observation_issues.append({"metric_index": 0, "kind": "exception", "detail": str(exc)})
             self._set_evaluation_breakdown([0.0], 0.0)
             return self._evaluation_result(0.0, return_details)
 

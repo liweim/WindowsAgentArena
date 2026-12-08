@@ -2,6 +2,10 @@ import json
 import socket
 import time
 import os
+import uuid
+import io
+import logging
+from PIL import Image
 from typing import Any, Dict, List, Optional, Union
 from contextlib import AbstractContextManager
 
@@ -155,24 +159,31 @@ class VMController:
             return response.get('return', None) if response else None
         
     def take_screenshot(self) -> Optional[bytes]:
-        """Capture screen to file and return the image data"""
-        filepath = '/tmp/screenshot.png'
-        with QMPConnection(self.host, self.qmp_port) as conn:
-            response = conn._send_command('screendump', {
-                'filename': filepath,
-                'format': "png" if filepath.endswith('.png') else "ppm"
-            })
-            
-            if not response or 'return' not in response:
-                return None
-            
-            try:
+        """Use a unique filename and validate the complete screendump."""
+        filepath = f"/tmp/winarena-screenshot-{uuid.uuid4().hex}.png"
+        try:
+            with QMPConnection(self.host, self.qmp_port) as conn:
+                response = conn._send_command('screendump', {
+                    'filename': filepath, 'format': 'png'
+                })
+                if not response or 'return' not in response:
+                    return None
                 with open(filepath, 'rb') as f:
-                    image_data = f.read()
-                return image_data
-            except (IOError, OSError):
-                return None
-        
+                    data = f.read()
+                with Image.open(io.BytesIO(data)) as image:
+                    image.verify()
+                with Image.open(io.BytesIO(data)) as image:
+                    image.load()
+                return data
+        except (OSError, ValueError, SyntaxError, ConnectionError) as exc:
+            logging.getLogger(__name__).warning("QMP screenshot unavailable: %s", exc)
+            return None
+        finally:
+            try:
+                os.unlink(filepath)
+            except OSError:
+                pass
+
     def get_status(self) -> Optional[Dict[str, Any]]:
         """Get VM status"""
         with QMPConnection(self.host, self.qmp_port) as conn:

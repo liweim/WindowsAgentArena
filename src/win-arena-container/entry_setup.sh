@@ -34,31 +34,41 @@ echo "VM is up and running, and the Windows Arena Server is ready to use!"
 
 if [ -f /shared/on-logon.ps1 ]; then
   echo "Syncing dev WinArena server files into Windows C:\\oem..."
-  python3 - <<'PY'
+  python3 - <<'PY' || exit $?
 import requests
 import time
 
-command = r"""powershell -NoProfile -ExecutionPolicy Bypass -Command "New-Item -ItemType Directory -Path 'C:\oem\server' -Force | Out-Null; Copy-Item -Path '\\host.lan\Data\on-logon.ps1' -Destination 'C:\oem\on-logon.ps1' -Force; (Get-Content 'C:\oem\on-logon.ps1') -replace '^\$scriptFolder\s*=.*', '$scriptFolder = ''C:\oem''' | Set-Content 'C:\oem\on-logon.ps1'; Copy-Item -Path '\\host.lan\Data\server\*' -Destination 'C:\oem\server' -Recurse -Force"""
+base = "http://20.20.20.21:5000"
+script = r"""
+$ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Path 'C:\oem\server' -Force | Out-Null
+Copy-Item -Path '\\host.lan\Data\on-logon.ps1' -Destination 'C:\oem\on-logon.ps1' -Force
+(Get-Content 'C:\oem\on-logon.ps1') -replace '^\$scriptFolder\s*=.*', '$scriptFolder = ''C:\oem''' | Set-Content 'C:\oem\on-logon.ps1'
+# Copy other files first; main.py may trigger Flask's reloader.
+Get-ChildItem -LiteralPath '\\host.lan\Data\server' -File | Where-Object { $_.Name -ne 'main.py' -and $_.Extension -in '.py', '.png', '.txt' } | Copy-Item -Destination 'C:\oem\server' -Recurse -Force
+$source = '\\host.lan\Data\server\main.py'
+$target = 'C:\oem\server\main.py'
+Copy-Item -LiteralPath $source -Destination $target -Force
+# Copy-Item can preserve timestamps; explicitly advance the mtime to wake
+# a running development reloader watching the local copy.
+[System.IO.File]::SetLastWriteTimeUtc($target, [DateTime]::UtcNow)
+"""
+command = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script]
 for attempt in range(1, 6):
     try:
-        response = requests.post(
-            "http://20.20.20.21:5000/execute",
-            json={"shell": True, "command": command},
-            timeout=(10, 120),
-        )
+        response = requests.post(base + "/execute", json={"command": command}, timeout=(10, 120))
         response.raise_for_status()
+        payload = response.json()
+        if payload.get("status") != "success" or payload.get("returncode") != 0:
+            raise SystemExit(f"Failed to sync dev files into C:\\oem: {payload}")
         break
-    except (requests.ConnectionError, requests.Timeout) as exc:
-        # Copying server source can trigger Flask's development reloader.
-        # Repeating this file synchronization is safe after a lost response.
+    except (requests.RequestException, ValueError) as exc:
         if attempt == 5:
             raise SystemExit(f"Dev file sync failed after {attempt} attempts: {exc}")
-        print(f"Windows server connection interrupted during dev file sync ({attempt}/5); retrying in 5 seconds.", flush=True)
+        print(f"Windows server connection interrupted during dev file sync ({attempt}/5); retrying.", flush=True)
         time.sleep(5)
-payload = response.json()
-if payload.get("status") != "success" or payload.get("returncode") != 0:
-    raise SystemExit(f"Failed to sync dev files into C:\\oem: {payload}")
-print("Synced dev WinArena server files into Windows C:\\oem.")
+
+print("Synced dev WinArena server files into Windows C:\\oem.", flush=True)
 PY
 fi
 

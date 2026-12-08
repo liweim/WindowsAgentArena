@@ -432,7 +432,9 @@ class LocalLSTC:
                 criteria: List[str] = []
                 seen = set()
                 for item in payload:
-                    criterion = re.sub(r"\s+", " ", str(item or "").strip())
+                    if not isinstance(item, str):
+                        raise ValueError("each completion criterion must be a string")
+                    criterion = re.sub(r"\s+", " ", item.strip())
                     if not criterion or criterion in seen:
                         continue
                     seen.add(criterion)
@@ -794,7 +796,7 @@ print(json.dumps(result, ensure_ascii=False))
             ]
         )
         should_add_audio = re.search(
-            r"\b(?:recordings?|recorded|videos?|speech|spoken|voice|voicemails?)\b"
+            r"\b(?:audio|recordings?|recorded|videos?|speech|spoken|voice|voicemails?|transcri(?:be|ption))\b"
             r"|\baudio[\s-]+captcha\b|\blive[\s-]+captions?\b"
             r"|录音|视频|语音|音频验证码|实时字幕",
             str(public_instruction or ""),
@@ -1110,10 +1112,10 @@ print(json.dumps(result, ensure_ascii=False))
                 if p_yes >= threshold:
                     selected.append(name)
 
-            # PDF tasks always require text extraction followed by visual page
-            # verification, so neither PDF method may be hidden by JEV.
+            # Retain evidence acquisition tools from the eligible domains.
+            # Audio is task-conditioned by _infer_instruction_api_domains.
             for name, _ in candidates:
-                if name.startswith("PdfTools.") and name not in selected:
+                if name.startswith(("PdfTools.", "AudioTools.")) and name not in selected:
                     selected.append(name)
             self.logger.info(
                 "[jev_api_scores] subgoal=%r threshold=%.4f scores=%s",
@@ -1434,8 +1436,8 @@ print(json.dumps(result, ensure_ascii=False))
             f"{condition_lines}\n\n"
             "Also check whether this latest step changed any previously completed condition. "
             "After the step summary, add one concise sentence that explicitly names every condition "
-            "that was changed and how it changed; if none changed, explicitly say that all previously "
-            "completed conditions remain unchanged."
+            "that was changed and how it changed. Report unobserved conditions as UNKNOWN; "
+            "do not claim they remain satisfied merely because no change was visible."
         )
 
     def _mark_current_step_event(self, field: str) -> None:
@@ -1748,7 +1750,7 @@ print(json.dumps(result, ensure_ascii=False))
         parts = [
             f"Step {log.get('step', '?')}",
             f"tool={log.get('type', '')}",
-            f"result={'success' if log.get('execution_success', False) else 'failure'}",
+            f"execution_result={'success' if log.get('execution_success', False) else 'failure'}",
         ]
         if log.get("subgoal"):
             parts.append(f"subgoal={log.get('subgoal')}")
@@ -1758,9 +1760,11 @@ print(json.dumps(result, ensure_ascii=False))
         if detail:
             parts.append(f"detail={detail}")
         if compact.get("intent"):
-            parts.append(f"intent={compact['intent']}")
+            parts.append(f"planner_intent={compact['intent']}")
         if compact.get("verified"):
-            parts.append(f"verified={compact['verified']}")
+            parts.append(f"model_summary={compact['verified']}")
+        if log.get("raw_tool_output"):
+            parts.append(f"raw_tool_output={self._truncate_raw_evidence(log['raw_tool_output'], 1800)}")
         if self._state_routing_enabled() and compact.get("next_hint"):
             parts.append(f"next_hint={compact['next_hint']}")
         return " | ".join(parts)
@@ -1922,6 +1926,10 @@ print(json.dumps(result, ensure_ascii=False))
                 "Re-locate the target, try a different interaction, or switch tools."
                 + (f"\nContext: {detail}" if detail else "")
             )
+        if event_type == "observation_unavailable":
+            return ("Recovery feedback: the observation failed after dispatch; execution outcome is unknown. "
+                    "Inspect a fresh screenshot and effective state before choosing the next action. "
+                    "Do not blindly replay the previous action or toggle. " + detail)
         if event_type == "tool_execution_failed":
             return (
                 "Recovery feedback: the last tool execution failed.\n"
@@ -2035,10 +2043,20 @@ print(json.dumps(result, ensure_ascii=False))
     ) -> Tuple[bytes, bool, float]:
         timeout = self.explicit_wait_timeout if timeout_seconds is None else max(1.0, float(timeout_seconds))
         start_time = time.time()
-        latest_screenshot = initial_after_screenshot or before_screenshot
+        latest_screenshot = initial_after_screenshot
+        if latest_screenshot:
+            try:
+                with Image.open(io.BytesIO(latest_screenshot)) as image:
+                    image.verify()
+                with Image.open(io.BytesIO(latest_screenshot)) as image:
+                    image.load()
+            except (OSError, ValueError, SyntaxError):
+                latest_screenshot = None
         stable_screenshot = self._wait_for_stable_screenshot(timeout_seconds=timeout, stable_repeats=2)
         if stable_screenshot is not None:
             latest_screenshot = stable_screenshot
+        if latest_screenshot is None:
+            raise RuntimeError("OBSERVATION_UNAVAILABLE: action may already have executed; refresh state before any retry")
         changed_detected = self._screenshots_meaningfully_different(before_screenshot, latest_screenshot)
         return latest_screenshot, changed_detected, time.time() - start_time
 
@@ -2049,9 +2067,16 @@ print(json.dumps(result, ensure_ascii=False))
         timeout = self.screenshot_wait_timeout if timeout_seconds is None else max(0.5, float(timeout_seconds))
         start_time = time.time()
         while True:
-            screenshot = self.env.controller.get_screenshot()
-            if screenshot is not None:
-                return screenshot
+            try:
+                screenshot = self.env.controller.get_screenshot()
+                if screenshot:
+                    with Image.open(io.BytesIO(screenshot)) as image:
+                        image.verify()
+                    with Image.open(io.BytesIO(screenshot)) as image:
+                        image.load()
+                    return screenshot
+            except Exception as exc:
+                self.logger.warning("Screenshot capture/decode failed; retry observation: %s", exc)
             elapsed = time.time() - start_time
             if elapsed >= timeout:
                 return None
@@ -4200,7 +4225,8 @@ print(json.dumps(result, ensure_ascii=False))
                 gui_code = str(execution.get("payload", "") or "").strip()
                 if not gui_code:
                     raise ValueError(f"api gui payload is empty for {call_desc}")
-                obs, *_ = self.env.step(gui_code, self.sleep_after_execution)
+                obs, _, _, info = self.env.step(gui_code, self.sleep_after_execution)
+                self._check_gui_action_response(info)
                 observed_screenshot = obs.get("screenshot") if isinstance(obs, dict) else None
             elif execution_mode == "vm":
                 vm_payload = execution.get("payload") or {}
@@ -4304,6 +4330,7 @@ print(json.dumps(result, ensure_ascii=False))
                 "execution_success": success,
                 "screenshot": screenshot_file,
                 "detail": detail_text,
+                "raw_tool_output": self._truncate_raw_evidence(vm_logs or helper_observation or str(raw_result or "")),
                 "compact": self._build_compact_log_entry(
                     step=step,
                     tool_type=API_TOOL,
@@ -4368,14 +4395,15 @@ print(json.dumps(result, ensure_ascii=False))
                 "execution_success": False,
                 "screenshot": screenshot_file,
                 "detail": call_desc,
-                "execution_status": "error",
+                "execution_status": ("observation_unavailable" if "OBSERVATION_UNAVAILABLE" in str(e) else "error"),
+                "action_outcome_unknown": "OBSERVATION_UNAVAILABLE" in str(e),
                 "compact": self._build_compact_log_entry(
                     step=step,
                     tool_type=API_TOOL,
                     success=False,
                     detail=call_desc,
                     verification=f"Error: {str(e)}",
-                    next_hint="Either fix the API call arguments or switch to bash/gui for the same subgoal."
+                    next_hint=("Refresh state before retrying; the action may already have executed." if "OBSERVATION_UNAVAILABLE" in str(e) else "Either fix the API call arguments or switch to bash/gui for the same subgoal.")
                 ),
                 "step_time": round(step_time, 2),
                 "token_usage": self.step_token_usage,
@@ -4388,10 +4416,23 @@ print(json.dumps(result, ensure_ascii=False))
                 ),
             })
             self.last_recovery_feedback_event = {
-                "type": "tool_execution_failed",
+                "type": ("observation_unavailable" if "OBSERVATION_UNAVAILABLE" in str(e) else "tool_execution_failed"),
                 "detail": str(e),
             }
-            return f"api Call: {call_desc}\nStatus: Failed\nError: {str(e)}"
+            return f"api Call: {call_desc}\nStatus: {'Unknown (observation unavailable)' if 'OBSERVATION_UNAVAILABLE' in str(e) else 'Failed'}\nError: {str(e)}"
+
+    @staticmethod
+    def _check_gui_action_response(info):
+        # Adapters without a command response retain their existing behavior.
+        if not isinstance(info, dict) or "action_response" not in info:
+            return
+        response = info["action_response"]
+        if not isinstance(response, dict):
+            raise RuntimeError("OBSERVATION_UNAVAILABLE: action dispatch returned no acknowledgement; refresh state before any retry")
+        code = response.get("returncode", response.get("return_code", 0))
+        if response.get("status") != "success" or code != 0:
+            detail = response.get("error") or response.get("message") or str(response)
+            raise RuntimeError(f"GUI command reported error (may have partially executed): {detail}")
 
     def _gui_action(self, code: str) -> str:
         """Execute gui_action tool, grounding and executing multiple pyautogui statements sequentially."""
@@ -4403,6 +4444,8 @@ print(json.dumps(result, ensure_ascii=False))
 
         try:
             before_screenshot = self.env.controller.get_screenshot()
+            if before_screenshot is None:
+                raise RuntimeError("Pre-action screenshot unavailable; no GUI action dispatched")
             statements = self._parse_pyautogui_code(code)
             chunks = self._chunk_pyautogui_statements(statements)
             grounded_chunk_count = sum(1 for chunk in chunks if self._chunk_requires_grounding(chunk))
@@ -4450,7 +4493,8 @@ print(json.dumps(result, ensure_ascii=False))
                     len(chunks),
                     final_chunk_code,
                 )
-                obs, *_ = self.env.step(final_chunk_code, self.sleep_after_execution)
+                obs, _, _, info = self.env.step(final_chunk_code, self.sleep_after_execution)
+                self._check_gui_action_response(info)
                 observed_screenshot = obs.get("screenshot") if isinstance(obs, dict) else None
                 after_screenshot, chunk_changed, wait_elapsed = self._wait_for_environment_change(
                     current_screenshot,
@@ -4544,14 +4588,15 @@ print(json.dumps(result, ensure_ascii=False))
                 "execution_success": False,
                 "screenshot": screenshot_file,
                 "detail": str(code),
-                "execution_status": "error",
+                "execution_status": ("observation_unavailable" if "OBSERVATION_UNAVAILABLE" in str(e) else "error"),
+                "action_outcome_unknown": "OBSERVATION_UNAVAILABLE" in str(e),
                 "compact": self._build_compact_log_entry(
                     step=step,
                     tool_type="gui_action",
                     success=False,
                     detail=code,
                     verification=f"Error: {str(e)}",
-                    next_hint="Switch target or tool instead of repeating the same GUI interaction."
+                    next_hint=("Refresh state before retrying; the action may already have executed." if "OBSERVATION_UNAVAILABLE" in str(e) else "Switch target or tool instead of repeating the same GUI interaction.")
                 ),
                 "step_time": round(step_time, 2),
                 "token_usage": self.step_token_usage,
@@ -4564,14 +4609,14 @@ print(json.dumps(result, ensure_ascii=False))
                 ),
             })
             self.last_recovery_feedback_event = {
-                "type": "tool_execution_failed",
+                "type": ("observation_unavailable" if "OBSERVATION_UNAVAILABLE" in str(e) else "tool_execution_failed"),
                 "detail": str(e),
             }
 
             if "Connection error" in str(e):
                 raise SystemExit(f"GUI action execution connection error: {e}") from e
 
-            return f"GUI Action Code: {code}\nStatus: Failed\nError: {str(e)}"
+            return f"GUI Action Code: {code}\nStatus: {'Unknown (observation unavailable)' if 'OBSERVATION_UNAVAILABLE' in str(e) else 'Failed'}\nError: {str(e)}"
 
     def _step_abstraction(self, before_screenshot: Optional[bytes], after_screenshot: Optional[bytes],
             action_description: str, recovery_hint: str = "", wo_roi: bool = False,
@@ -4908,6 +4953,7 @@ except subprocess.TimeoutExpired as e:
                 "execution_success": exitcode == 0 and status == "success",
                 "screenshot": screenshot_file,
                 "detail": code,
+                "raw_tool_output": self._truncate_raw_evidence(logs),
                 "compact": self._build_compact_log_entry(
                     step=step,
                     tool_type="bash_execution",
@@ -4971,7 +5017,8 @@ except subprocess.TimeoutExpired as e:
                 "execution_success": False,
                 "screenshot": screenshot_file,
                 "detail": code,
-                "execution_status": "error",
+                "execution_status": ("observation_unavailable" if "OBSERVATION_UNAVAILABLE" in str(e) else "error"),
+                "action_outcome_unknown": "OBSERVATION_UNAVAILABLE" in str(e),
                 "compact": self._build_compact_log_entry(
                     step=step,
                     tool_type="bash_execution",
@@ -4990,12 +5037,12 @@ except subprocess.TimeoutExpired as e:
                 ),
             })
             self.last_recovery_feedback_event = {
-                "type": "tool_execution_failed",
+                "type": ("observation_unavailable" if "OBSERVATION_UNAVAILABLE" in str(e) else "tool_execution_failed"),
                 "detail": str(e),
             }
 
             # Return execution result text for planner observations.
-            return f"Bash Command: {code}\nStatus: Failed\nError: {str(e)}"
+            return f"Bash Command: {code}\nStatus: {'Unknown (observation unavailable)' if 'OBSERVATION_UNAVAILABLE' in str(e) else 'Failed'}\nError: {str(e)}"
 
     def _wait(self, seconds_input: Any = "") -> str:
         """Wait until the environment changes or timeout is reached."""
@@ -5109,7 +5156,8 @@ except subprocess.TimeoutExpired as e:
                 "execution_success": False,
                 "screenshot": screenshot_file if 'screenshot_file' in locals() else "",
                 "detail": "event-driven wait failed",
-                "execution_status": "error",
+                "execution_status": ("observation_unavailable" if "OBSERVATION_UNAVAILABLE" in str(e) else "error"),
+                "action_outcome_unknown": "OBSERVATION_UNAVAILABLE" in str(e),
                 "compact": self._build_compact_log_entry(
                     step=step,
                     tool_type="wait",
@@ -5122,12 +5170,12 @@ except subprocess.TimeoutExpired as e:
                 "token_usage": self.step_token_usage
             })
             self.last_recovery_feedback_event = {
-                "type": "tool_execution_failed",
+                "type": ("observation_unavailable" if "OBSERVATION_UNAVAILABLE" in str(e) else "tool_execution_failed"),
                 "detail": str(e),
             }
 
             # Return execution result text for planner observations.
-            return f"Wait: event-driven\nStatus: Failed\nError: {str(e)}"
+            return f"Wait: event-driven\nStatus: {'Unknown (observation unavailable)' if 'OBSERVATION_UNAVAILABLE' in str(e) else 'Failed'}\nError: {str(e)}"
 
 
     def _evaluate_and_save(self, task_config: dict,

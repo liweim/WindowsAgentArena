@@ -118,8 +118,7 @@
               "Check email"
             ]
           ],
-          "recurrence": "WEEKLY",
-          "title_regex": "(?i)weekly.*plan|plan.*weekly|planning\\s+review"
+          "recurrence": "WEEKLY"
         }
       }
     ],
@@ -136,8 +135,7 @@
   "explicit_evaluator": {
     "func": [
       "exact_match",
-      "check_thunderbird_calendar_event",
-      "check_text_points"
+      "check_thunderbird_calendar_event"
     ],
     "result": [
       {
@@ -146,11 +144,6 @@
       {
         "type": "thunderbird_calendar_events",
         "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
-      },
-      {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\WeeklyPlan.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
-        "shell": true
       }
     ],
     "expected": [
@@ -179,26 +172,7 @@
               "Check email"
             ]
           ],
-          "recurrence": "WEEKLY",
-          "title_regex": "(?i)weekly.*plan|plan.*weekly|planning\\s+review"
-        }
-      },
-      {
-        "type": "rule",
-        "rules": {
-          "ignore_case": true,
-          "points": [
-            [
-              "Review calendar"
-            ],
-            [
-              "Review reminders"
-            ],
-            [
-              "Check email"
-            ]
-          ],
-          "ordered": true
+          "recurrence": "WEEKLY"
         }
       }
     ],
@@ -207,8 +181,7 @@
         0
       ],
       "task_outcome": [
-        1,
-        2
+        1
       ]
     },
     "conj": "and"

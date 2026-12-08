@@ -57,8 +57,11 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "C:\\Windows\\System32\\mspaint.exe",
-          "C:\\Users\\Docker\\Desktop\\DeliveryConfirmation.jpg"
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Start-Process 'C:\\Users\\Docker\\Desktop\\DeliveryConfirmation.jpg'"
         ]
       }
     },

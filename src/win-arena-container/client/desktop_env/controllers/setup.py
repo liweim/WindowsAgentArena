@@ -577,6 +577,7 @@ class SetupController:
         until: Dict[str, Any] = until or {}
         terminates: bool = False
         nb_failings = 0
+        results = None
 
         payload = json.dumps({"command": command, "shell": shell})
         headers = {"Content-Type": "application/json"}
@@ -616,6 +617,7 @@ class SetupController:
             terminates = terminates or nb_failings >= 5
             if not terminates:
                 time.sleep(0.3)
+        return results
 
     def _prepare_thunderbird_profile_setup(
             self,
@@ -629,6 +631,7 @@ class SetupController:
             "$legacyRoot = Join-Path $profileRoot '.thunderbird'; "
             "if (Test-Path $legacyRoot) { Remove-Item $legacyRoot -Recurse -Force }; "
             f"tar.exe -xzf '{archive_path}' -C $profileRoot; "
+            "if ($LASTEXITCODE -ne 0) { throw 'Thunderbird profile extraction failed' }; "
             f"$prefs = 'C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\{profile_name}\\prefs.js'; "
             "$content = Get-Content -Path $prefs -Raw; "
             "$content = $content -replace 'user_pref\\(\\\"mail\\.identity\\.id1\\.draft_folder\\\", \\\"[^\\\"]*\\\"\\);', "
@@ -638,7 +641,7 @@ class SetupController:
             "Set-Content -Path $prefs -Value $content -Encoding ASCII; "
             f"New-Item -ItemType File -Path 'C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\{profile_name}\\Mail\\Local Folders\\Drafts' -Force | Out-Null"
         )
-        self._execute_setup([
+        result = self._execute_setup([
             "powershell",
             "-NoProfile",
             "-ExecutionPolicy",
@@ -646,6 +649,8 @@ class SetupController:
             "-Command",
             command,
         ])
+        if not isinstance(result, dict) or result.get("returncode") != 0:
+            raise RuntimeError(f"Thunderbird profile setup failed: {result}")
 
     def _command_setup(self, command: List[str], **kwargs):
         self._execute_setup(command, **kwargs)

@@ -38,10 +38,8 @@ Set-ItemProperty -Path $windowsUpdatePolicy -Name "NoAutoUpdate" -Type DWord -Va
 Stop-Service -Name wuauserv -Force -ErrorAction SilentlyContinue
 Set-Service -Name wuauserv -StartupType Disabled -ErrorAction SilentlyContinue
 
-# Prevent Microsoft Store applications from changing version in a saved image.
-$windowsStorePolicy = "HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore"
-New-Item -Path $windowsStorePolicy -Force | Out-Null
-Set-ItemProperty -Path $windowsStorePolicy -Name "AutoDownload" -Type DWord -Value 2
+# Prevent Microsoft Store applications (including Photos) from changing version.
+& (Join-Path $scriptFolder 'disable-store-auto-updates.ps1')
 
 # Load the tools config json listing mirrors and aliases used for installing tools
 $toolsConfigJsonPath = Join-Path $scriptFolder -ChildPath "tools_config.json"

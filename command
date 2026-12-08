@@ -13,7 +13,7 @@ bash run_win.sh
 conda activate winarena
 cd /home/weimingli/projects/WindowsAgentArena/scripts
 python run_human.py \
-    --example /home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows_new/examples/visual/management-weekly_planner_calendar.json \
+    --example /home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows_new/examples/cognitive/health-morning_care_reminders.json \
     --container-name winarena-human \
     --browser-port 9016 \
     --rdp-port 3400
@@ -71,3 +71,5 @@ git部分添加：git -C /home/weimingli/projects/WindowsAgentArena add -A -- . 
 ssh -N -L 13400:127.0.0.1:3400 -L 19005:127.0.0.1:9005 weimingli@129.94.175.253
 
 编译pdf：cd /home/weimingli/projects/WindowsAgentArena/paper/acl2027 && latexmk -pdf main.tex
+
+打包轨迹：zip -r results.zip results_new/locallstc_qwen3.8-27b -x "*.png"

@@ -1,4 +1,7 @@
 import json
+import io
+import time
+from PIL import Image
 import logging
 import random
 import uuid
@@ -66,15 +69,22 @@ class PythonController:
 
 
     def get_screenshot(self):
-        """
-        Gets a screenshot from the server. With the cursor.
-        """
-        response = requests.get(self.http_server + "/screenshot", timeout=(5, 30))
-        if response.status_code == 200:
-            return response.content
-        else:
-            logger.error("Failed to get screenshot. Status code: %d", response.status_code)
-            return None
+        """Retry read-only capture, never the action that preceded it."""
+        for attempt in range(3):
+            try:
+                response = requests.get(self.http_server + "/screenshot", timeout=(5, 15))
+                response.raise_for_status()
+                data = response.content
+                with Image.open(io.BytesIO(data)) as image:
+                    image.verify()
+                with Image.open(io.BytesIO(data)) as image:
+                    image.load()
+                return data
+            except (requests.RequestException, OSError, ValueError, SyntaxError) as exc:
+                logger.warning("Screenshot capture failed (%d/3): %s", attempt + 1, exc)
+                if attempt < 2:
+                    time.sleep(0.25 * (attempt + 1))
+        return None
 
     def get_terminal_output(self):
         """ Gets the terminal output from the server. None -> no terminal output or unexpected error.
@@ -87,15 +97,29 @@ class PythonController:
             return None
         
     def get_obs_winagent(self):
+        for attempt in range(3):
+            try:
+                observation = self._get_obs_winagent_once()
+                if observation is not None:
+                    return observation
+            except (requests.RequestException, OSError, ValueError, SyntaxError, KeyError, TypeError) as exc:
+                logger.warning("Window observation failed (%d/3): %s", attempt + 1, exc)
+            if attempt < 2:
+                time.sleep(0.25 * (attempt + 1))
+        return None
+
+    def _get_obs_winagent_once(self):
         """ Gets the observations for the agent from the server. None -> no observations or unexpected error.
         """
         import base64
         import io
         from PIL import Image
-        response = requests.get(self.http_server + "/obs_winagent")
+        response = requests.get(self.http_server + "/obs_winagent", timeout=(5, 30))
         if response.status_code == 200:
             image_str = response.json()["image"]
-            image = Image.open(io.BytesIO(base64.b64decode(image_str)))
+            with Image.open(io.BytesIO(base64.b64decode(image_str))) as decoded:
+                decoded.load()
+                image = decoded.copy()
             window_title = response.json()["window_title"]
             rect = response.json()["rect"]
             window_names_str = response.json()["window_names_str"]

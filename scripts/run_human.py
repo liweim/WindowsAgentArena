@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 
 import argparse
+import fcntl
+import json
 import os
 import subprocess
 import sys
 import time
+from contextlib import ExitStack
 from pathlib import Path
+
+from task_magento_services import MAGENTO_PORTS, task_magento_services
 
 
 def parse_args() -> argparse.Namespace:
@@ -166,7 +171,7 @@ def ensure_vm_storage_readable(repo_root: Path, cwd: Path) -> None:
 
 def configure_magento_base_url(cwd: Path, container_name: str, port: int) -> None:
     run_command(
-        [str(cwd / "magento-base-url.sh"), container_name, str(port)],
+        ["bash", str(cwd / "magento-base-url.sh"), container_name, str(port)],
         cwd=cwd,
     )
 
@@ -260,11 +265,15 @@ def main() -> int:
         print(str(exc), file=sys.stderr)
         return 1
 
+    manifest_path = client_root / "evaluation_examples_windows" / "task_service_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    magento_services = task_magento_services(example_abs, manifest)
     cleanup_needed = args.keep_container.lower() != "true"
 
     launcher: subprocess.Popen[str] | None = None
     launcher_log = script_dir / ".run_human_launcher.log"
 
+    lane_locks = ExitStack()
     try:
         subprocess.run(
             ["docker", "rm", "-f", args.container_name],
@@ -299,8 +308,18 @@ def main() -> int:
         start_vm(args.container_name, script_dir)
         print("Waiting for Windows VM to become ready...", flush=True)
         ensure_vm_ready(args.container_name, script_dir)
-        configure_magento_base_url(script_dir, "shopping", 7770)
-        configure_magento_base_url(script_dir, "shopping_admin", 7780)
+        if magento_services:
+            lane_dir = Path(os.environ.get("WAA_SERVICE_LANE_DIR") or
+                            f"/tmp/windows-agent-arena-service-lanes-{os.getuid()}")
+            lane_dir.mkdir(parents=True, exist_ok=True)
+            # Same lock files and acquisition order as run.sh; hold through
+            # every human evaluation and container cleanup.
+            for service in magento_services:
+                lock = lane_locks.enter_context((lane_dir / f"{service}.lock").open("a"))
+                print(f"Waiting for global service lane: {service}", flush=True)
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            for service in magento_services:
+                configure_magento_base_url(script_dir, service, MAGENTO_PORTS[service])
         configure_self_hosted_services(args.container_name, script_dir)
         configure_captcha_service_host(args.container_name, script_dir, args.captcha_port)
         print(f"Windows VM is ready. Connect via RDP at localhost:{args.rdp_port}.", flush=True)
@@ -322,22 +341,25 @@ def main() -> int:
         exec_cmd = [part for part in exec_cmd if part]
         run_command(exec_cmd, cwd=script_dir)
     finally:
-        if cleanup_needed:
-            subprocess.run(
-                ["docker", "rm", "-f", args.container_name],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                check=False,
-            )
-        if launcher is not None:
-            try:
-                launcher.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                launcher.terminate()
+        try:
+            if cleanup_needed:
+                subprocess.run(
+                    ["docker", "rm", "-f", args.container_name],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                )
+            if launcher is not None:
                 try:
-                    launcher.wait(timeout=5)
+                    launcher.wait(timeout=10)
                 except subprocess.TimeoutExpired:
-                    launcher.kill()
+                    launcher.terminate()
+                    try:
+                        launcher.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        launcher.kill()
+        finally:
+            lane_locks.close()
 
     return 0
 

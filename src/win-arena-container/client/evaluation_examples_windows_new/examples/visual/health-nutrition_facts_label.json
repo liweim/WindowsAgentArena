@@ -36,9 +36,11 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "cmd",
-          "/c",
-          "start msedge file:///C:\\Users\\Docker\\Desktop\\NutritionFacts.jpg"
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Start-Process 'C:\\Users\\Docker\\Desktop\\NutritionFacts.jpg'"
         ]
       }
     },

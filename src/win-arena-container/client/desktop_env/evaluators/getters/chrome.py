@@ -477,11 +477,21 @@ def get_bookmarks(env, config: Dict[str, str]):
     else:
         raise Exception('Unsupported operating system')
 
+    if not preference_file_path:
+        return {}
     content = env.controller.get_file(preference_file_path)
     if not content:
-        return []
-    data = json.loads(content)
-    bookmarks = data.get('roots', {})
+        logger.warning("Bookmarks file unavailable: %s", preference_file_path)
+        return {}
+    try:
+        data = json.loads(content)
+        bookmarks = data.get('roots', {}) if isinstance(data, dict) else {}
+        if not isinstance(bookmarks, dict):
+            logger.warning("Unexpected bookmark roots type: %s", type(bookmarks).__name__)
+            return {}
+    except (TypeError, ValueError) as exc:
+        logger.warning("Unable to decode bookmarks: %s", exc)
+        return {}
     if config.get("require_bar_visible", False):
         try:
             preferences_path = os.path.join(os.path.dirname(preference_file_path), 'Preferences')
@@ -491,7 +501,7 @@ def get_bookmarks(env, config: Dict[str, str]):
             preferences = json.loads(env.controller.get_file(preferences_path))
             if preferences.get('bookmark_bar', {}).get('show_on_all_tabs') is not True:
                 return {}
-        except (TypeError, ValueError, OSError) as exc:
+        except (TypeError, ValueError, OSError, AttributeError) as exc:
             logger.warning("Unable to verify bookmark bar visibility: %s", exc)
             return {}
     return bookmarks
@@ -1083,8 +1093,11 @@ def get_google_maps_state(env, config: Dict[str, Any]):
         return 'false';
     }"""
 
+    matched_tab = False
+    inspected_tab = False
     with sync_playwright() as p:
         try:
+            _wait_for_cdp_ready(remote_debugging_url)
             browser = p.chromium.connect_over_cdp(remote_debugging_url)
         except Exception as e:
             logger.error("Failed to connect to Chrome for Google Maps state check: %s", e)
@@ -1093,18 +1106,26 @@ def get_google_maps_state(env, config: Dict[str, Any]):
         for context in browser.contexts:
             for page in context.pages:
                 if "google." in page.url and "/maps" in page.url:
+                    matched_tab = True
                     try:
                         page.wait_for_load_state("domcontentloaded", timeout=int(config.get("timeout", 30000)))
-                        if page.evaluate(
+                        result = page.evaluate(
                             script,
                             {"mode": mode, "requiredText": required_text, "travelModes": travel_modes},
-                        ) == "true":
+                        )
+                        inspected_tab = True
+                        if result == "true":
                             return "true"
                     except Exception as e:
                         logger.warning("Failed to check Google Maps state on %s: %s", page.url, e)
-                        return "false"
+                        continue
 
-    logger.warning("No open Google Maps tab found")
+    if not matched_tab:
+        logger.warning("No open Google Maps tab found")
+    elif not inspected_tab:
+        logger.warning("Google Maps tabs found but state unavailable")
+    else:
+        logger.info("Google Maps tabs inspected; required state not satisfied")
     return "false"
 
 

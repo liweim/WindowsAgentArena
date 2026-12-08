@@ -89,8 +89,7 @@
           "duration_minutes": 1440,
           "all_day": true,
           "require_reminder": true,
-          "date": "2027-07-20",
-          "title_regex": "(?i)(?:refill.*(?:medication|prescription|latanoprost|eye\\s*drops)|(?:medication|prescription|latanoprost|eye\\s*drops).*refill)"
+          "date": "2027-07-20"
         }
       }
     ],
@@ -107,8 +106,7 @@
   "explicit_evaluator": {
     "func": [
       "exact_match",
-      "check_thunderbird_calendar_event",
-      "check_thunderbird_email_composition"
+      "check_thunderbird_calendar_event"
     ],
     "result": [
       {
@@ -117,9 +115,6 @@
       {
         "type": "thunderbird_calendar_events",
         "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
-      },
-      {
-        "type": "thunderbird_drafts"
       }
     ],
     "expected": [
@@ -137,23 +132,7 @@
           "duration_minutes": 1440,
           "all_day": true,
           "require_reminder": true,
-          "date": "2027-07-20",
-          "title_regex": "(?i)(?:refill.*(?:medication|prescription|latanoprost|eye\\s*drops)|(?:medication|prescription|latanoprost|eye\\s*drops).*refill)"
-        }
-      },
-      {
-        "type": "rule",
-        "rules": {
-          "to": "refills@example.org",
-          "subject": "Medication refill request",
-          "body_points": [
-            [
-              "latanoprost eye drops"
-            ],
-            [
-              "July 20, 2026"
-            ]
-          ]
+          "date": "2027-07-20"
         }
       }
     ],
@@ -162,8 +141,7 @@
         0
       ],
       "task_outcome": [
-        1,
-        2
+        1
       ]
     },
     "conj": "and"

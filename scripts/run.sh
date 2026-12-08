@@ -447,7 +447,7 @@ summarize_batch() {
 }
 
 run_isolated_tasks() {
-    local source_json_path manifest_path service_manifest_path storage_run_root result_host_dir
+    local source_json_path manifest_path service_manifest_path task_config_root storage_run_root result_host_dir
     local original_json_name original_storage_mount_path original_clean_results
     local line domain example_id current_storage next_storage
     local index next_index copy_pid task_status overall_status golden_signature current_golden_signature
@@ -501,18 +501,26 @@ PY
         result_host_dir="$client_mount_path/${result_dir#./}"
     fi
 
+    task_config_root=$(dirname -- "$source_json_path")
     storage_run_root=$(mktemp -d "$SCRIPT_DIR/../src/win-arena-container/vm/task-storage.${container_name}.XXXXXX")
     cp -- "$source_json_path" "$storage_run_root/batch.json"
     source_json_path="$storage_run_root/batch.json"
     manifest_path="$storage_run_root/tasks.tsv"
-    python3 - "$source_json_path" "$manifest_path" "$service_manifest_path" "$result_host_dir" "${LOCALLSTC_EXTRA_ARGS:-}" "${MM_AGENTS_EXTRA_ARGS:-}" "$clean_results" <<'PY'
+    python3 - "$source_json_path" "$manifest_path" "$service_manifest_path" "$result_host_dir" "${LOCALLSTC_EXTRA_ARGS:-}" "${MM_AGENTS_EXTRA_ARGS:-}" "$clean_results" "$task_config_root" "$diff_lvl" "$SCRIPT_DIR" <<'PY'
 import json
 import os
 import shlex
 import shutil
 import sys
+from pathlib import Path
 
-source_path, manifest_path, service_manifest_path, result_dir, legacy_args, method_args, clean_results = sys.argv[1:]
+source_path, manifest_path, service_manifest_path, result_dir, legacy_args, method_args, clean_results, task_config_root, diff_lvl, script_dir = sys.argv[1:]
+sys.path.insert(0, script_dir)
+from task_magento_services import MAGENTO_PORTS, task_magento_services
+
+if diff_lvl not in {"normal", "hard"}:
+    raise ValueError(f"Unknown task difficulty: {diff_lvl}")
+examples_dir = Path(task_config_root) / ("examples" if diff_lvl == "normal" else "examples_noctxt")
 extra_argv = shlex.split(legacy_args) + shlex.split(method_args)
 rerun = "--rerun" in extra_argv or clean_results == "true"
 rerun_fail = "--rerun_fail" in extra_argv or "--rerun-fail" in extra_argv
@@ -559,7 +567,7 @@ with open(source_path, "r", encoding="utf-8") as source_file:
     tasks = json.load(source_file)
 with open(service_manifest_path, "r", encoding="utf-8") as service_manifest_file:
     service_manifest = json.load(service_manifest_file)
-exclusive_services = {"shopping", "shopping_admin"}
+exclusive_services = set(MAGENTO_PORTS)
 task_services = {}
 for service, example_ids in service_manifest.items():
     for example_id in example_ids:
@@ -576,16 +584,18 @@ with open(manifest_path, "w", encoding="utf-8") as manifest_file:
             if should_run(domain, example_id):
                 scheduled_task_count += 1
                 scheduled_by_domain[domain] = scheduled_by_domain.get(domain, 0) + 1
+                task_path = examples_dir / domain / f"{example_id}.json"
+                magento_lanes = task_magento_services(task_path, service_manifest)
                 if result_dir:
                     result_path = os.path.join(result_dir, domain, example_id, "result.txt")
                     if os.path.exists(result_path):
                         os.remove(result_path)
                         removed_result_count += 1
-                services_for_task = task_services.get(example_id, [])
-                lanes = ",".join(
-                    service for service in services_for_task
-                    if service in exclusive_services
-                ) or "-"
+                services_for_task = [
+                    service for service in task_services.get(example_id, [])
+                    if service not in exclusive_services
+                ] + magento_lanes
+                lanes = ",".join(magento_lanes) or "-"
                 services = ",".join(services_for_task) or "-"
                 manifest_file.write(f"{domain}\t{example_id}\t{lanes}\t{services}\n")
 print(
@@ -797,8 +807,8 @@ PY
         }
 
         cleanup_worker() {
-            release_task_lanes
             docker rm -f "$container_name" >/dev/null 2>&1 || true
+            release_task_lanes
         }
         trap cleanup_worker EXIT
         trap 'exit 130' INT
@@ -839,12 +849,6 @@ PY
             index=$claimed_index
             domain=$claimed_domain
             example_id=$claimed_example_id
-            if [[ ",${claimed_lanes}," == *",shopping,"* ]]; then
-                "$SCRIPT_DIR/magento-base-url.sh" shopping 7770
-            fi
-            if [[ ",${claimed_lanes}," == *",shopping_admin,"* ]]; then
-                "$SCRIPT_DIR/magento-base-url.sh" shopping_admin 7780
-            fi
             current_storage="$storage_run_root/storage-${worker_slot}-${index}"
             prepare_task_storage "$current_storage"
             task_json_mount_path="$storage_run_root/task-$index.json"
@@ -852,6 +856,14 @@ PY
             vm_storage_mount_path="$current_storage"
 
             echo "Worker $worker_slot: running isolated task $((index + 1))/${#task_entries[@]}: $domain/$example_id (services=$claimed_services, lanes=$claimed_lanes)"
+            # claim_next_task already holds the matching global service lanes.
+            # Reset only the selected task's Magento instances before VM/task setup.
+            if [[ ",${claimed_lanes}," == *",shopping,"* ]]; then
+                bash "$SCRIPT_DIR/magento-base-url.sh" shopping 7770
+            fi
+            if [[ ",${claimed_lanes}," == *",shopping_admin,"* ]]; then
+                bash "$SCRIPT_DIR/magento-base-url.sh" shopping_admin 7780
+            fi
             task_status=0
             invoke_docker_container || task_status=$?
 

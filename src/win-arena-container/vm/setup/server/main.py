@@ -341,39 +341,37 @@ def launch_app():
 
 @app.route('/screenshot', methods=['GET'])
 def capture_screen_with_cursor():
-    # DEPRECATED: if you want to capture the cursor, use the vm_controller.py screen capture function instead
+    """Encode each request independently; never serve a file another request is writing."""
+    from io import BytesIO
+    import tempfile
 
-    file_path = os.path.join(os.path.dirname(__file__), "screenshots", "screenshot.png")
     user_platform = platform.system()
-
-    # Ensure the screenshots directory exists
-    os.makedirs(os.path.dirname(file_path), exist_ok=True)
-
-    # fixme: This is a temporary fix for the cursor not being captured on Windows and Linux
     if user_platform == "Windows":
-        cursor_path = os.path.join(os.path.dirname(__file__), "cursor.png")
         screenshot = pyautogui.screenshot()
         cursor_x, cursor_y = pyautogui.position()
-        cursor = Image.open(cursor_path)
-        # make the cursor smaller
-        cursor = cursor.resize((int(cursor.width / 1.5), int(cursor.height / 1.5)))
+        cursor_path = os.path.join(os.path.dirname(__file__), "cursor.png")
+        with Image.open(cursor_path) as source:
+            cursor = source.convert("RGBA")
+            cursor = cursor.resize((int(cursor.width / 1.5), int(cursor.height / 1.5)))
         screenshot.paste(cursor, (cursor_x, cursor_y), cursor)
-        screenshot.save(file_path)
     elif user_platform == "Linux":
-        cursor_obj = Xcursor()
-        imgarray = cursor_obj.getCursorImageArrayFast()
-        cursor_img = Image.fromarray(imgarray)
+        cursor_img = Image.fromarray(Xcursor().getCursorImageArrayFast())
         screenshot = pyautogui.screenshot()
         cursor_x, cursor_y = pyautogui.position()
         screenshot.paste(cursor_img, (cursor_x, cursor_y), cursor_img)
-        screenshot.save(file_path)
-    elif user_platform == "Darwin":  # (Mac OS)
-        # Use the screencapture utility to capture the screen with the cursor
-        subprocess.run(["screencapture", "-C", file_path])
+    elif user_platform == "Darwin":
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "screenshot.png")
+            subprocess.run(["screencapture", "-C", path], check=True)
+            with Image.open(path) as image:
+                screenshot = image.copy()
     else:
-        logger.warning(f"The platform you're using ({user_platform}) is not currently supported")
+        return jsonify({"status": "error", "message": "Unsupported screenshot platform"}), 501
 
-    return send_file(file_path, mimetype='image/png')
+    buffer = BytesIO()
+    screenshot.save(buffer, format="PNG")
+    buffer.seek(0)
+    return send_file(buffer, mimetype="image/png", max_age=0)
 
 
 def _has_active_terminal(desktop: Accessible) -> bool:

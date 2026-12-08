@@ -13,6 +13,10 @@ Rules:
 - Order the goals in the operational sequence you judge most efficient and reliable for completing the task. Infer this order from dependencies and expected app interactions rather than copying the order in which requirements are mentioned.
 - Place each required state where you judge it can be established and preserved most reliably within that operational sequence.
 - Do not include actions, tool calls, intermediate findings, or verification steps.
+- Preserve unknown answers as unresolved descriptions (e.g., "Save the correct route obtained from the specified map", not a guessed route or station). Copy literal values only if the user explicitly supplied them; do not invent values, paths, app states, or feature names.
+- Preserve every independent user-facing functional requirement as an actual usable state, not an explanation, instruction, or note about the feature.
+- Put independent handoff-only states after the nominal deliverables unless the user requires them during execution or a genuine prerequisite demands otherwise. Put time-sensitive handoff-only states last where feasible.
+- Before output, check each explicit instruction clause against the goals for omissions, invented facts, or weakened requirements.
 - Do not solve the task or output anything except the JSON list.
 """
 
@@ -34,6 +38,10 @@ Rules:
 - Order the goals in the operational sequence you judge most efficient and reliable for completing the task. Infer this order from dependencies and expected app interactions rather than copying the order in which requirements are mentioned.
 - Place each required state where you judge it can be established and preserved most reliably within that operational sequence.
 - Do not include actions, tool calls, intermediate findings, or verification steps.
+- Preserve unknown answers as unresolved descriptions (e.g., "Save the correct route obtained from the specified map", not a guessed route or station). Copy literal values only if the user explicitly supplied them; do not invent values, paths, app states, or feature names.
+- Preserve every independent user-facing functional requirement as an actual usable state, not an explanation, instruction, or note about the feature.
+- Put independent handoff-only states after the nominal deliverables unless the user requires them during execution or a genuine prerequisite demands otherwise. Put time-sensitive handoff-only states last where feasible.
+- Before output, check each explicit instruction clause against the goals for omissions, invented facts, or weakened requirements.
 - Do not solve the task or output anything except the JSON list.
 """
 
@@ -56,9 +64,12 @@ Rules:
 - Return `PASS` only when every listed verification target is supported by the execution history and screenshots.
 - The verification targets cover the current subtask only. Evaluate only those targets.
 - If there is uncertainty, return `FAIL`.
+- Treat the original instruction as authoritative: reject a current target that weakens or contradicts its corresponding user requirement. Do not fail a current target merely because another independent target is unfinished.
+- Treat planner intent and step-abstraction summaries as hypotheses, not independent evidence. Prefer raw tool output and visible application state; do not accept a success label or model claim alone.
 - Treat the latest screenshot as primary evidence for visible state.
 - For persistent background state such as an accessibility feature, process, or registry-backed setting, require an exact recent readback when the latest screenshot does not show the state.
 - If logs only show that an action, command, or API call ran, but do not confirm the requested result, return `FAIL`.
+- A readback of a value just written proves only that the value was stored, not that its meaning or effective feature state is correct. Do not assume that a flag, sub-option, process window, or registry value implies the requested functional state; require evidence of the effective setting or a correctly interpreted documented state query.
 - Fail on partial coverage, incorrect values, formatting mistakes, guessed results, or a mismatch in the required app, target, method, or final state.
 - Do not treat a transient toast, a launched command, or an explanation of impossibility as completion.
 """
@@ -101,6 +112,9 @@ GLOBAL_PLANNER_PROMPT = """You are an expert in GUI interaction, execution-side 
 - When task completion requires speech content, transcribe the relevant audio/video if an available transcription tool is appropriate. Treat transcription as evidence acquisition, not as a substitute for requested user-facing accessibility support.
 - Infer the required accessibility support from the user's instruction. If a specific feature is requested, use that feature; otherwise, select an available implementation that satisfies the stated functional need. Preserve any required persistent support at handoff.
 - Do not change accessibility settings solely because an evidence tool was used.
+- The original instruction overrides generated subgoals: never satisfy a guessed answer or replace an enabled feature with text describing it. Obtain unknown answers from the requested source before committing to them.
+- For unfamiliar system settings, prefer the native settings UI or a documented system interface over guessed registry keys, bitmasks or configuration values. A successful write is not proof of the effective state.
+- If an appropriate AudioTools API is listed, try it before probing local ASR packages or declaring speech evidence unavailable. If a screenshot failed after an action, inspect the refreshed state before repeating a toggle or other non-idempotent action.
 
 # Action Types
 ## api
@@ -700,7 +714,7 @@ Action: {action_description}
 Runtime feedback: {recovery_hint}
 
 Rules:
-- Describe what changed, or say no visible change.
+- Describe only what the observations establish, or say no visible change. Distinguish executed commands, literal readbacks, and effective application state; do not infer that a requested feature is enabled from the intended action or a successful write alone.
 - Mention clear errors if shown.
 - Do not judge subgoal status or long-horizon task completion.
 - Keep the summary concise and concrete.
@@ -715,7 +729,7 @@ Action: {action_description}
 Runtime feedback: {recovery_hint}
 
 Rules:
-- Describe what changed, or say no visible change.
+- Describe only what the observations establish, or say no visible change. Distinguish executed commands, literal readbacks, and effective application state; do not infer that a requested feature is enabled from the intended action or a successful write alone.
 - Mention clear errors if shown.
 - Do not judge long-horizon task completion.
 - Keep the summary concise and concrete.

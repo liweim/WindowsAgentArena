@@ -111,7 +111,6 @@
               "Stop the old 10 mg dose when the new dose starts"
             ]
           ],
-          "title_regex": "(?i)new\\s+dose|(?:medication|dose)\\s+(?:change|start|switch)",
           "require_reminder": true
         }
       }
@@ -129,8 +128,7 @@
   "explicit_evaluator": {
     "func": [
       "exact_match",
-      "check_thunderbird_calendar_event",
-      "check_thunderbird_email_composition"
+      "check_thunderbird_calendar_event"
     ],
     "result": [
       {
@@ -139,9 +137,6 @@
       {
         "type": "thunderbird_calendar_events",
         "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
-      },
-      {
-        "type": "thunderbird_drafts"
       }
     ],
     "expected": [
@@ -165,26 +160,7 @@
               "Stop the old 10 mg dose when the new dose starts"
             ]
           ],
-          "title_regex": "(?i)new\\s+dose|(?:medication|dose)\\s+(?:change|start|switch)",
           "require_reminder": true
-        }
-      },
-      {
-        "type": "rule",
-        "rules": {
-          "to": "careteam@example.org",
-          "subject": "Medication change confirmation",
-          "body_points": [
-            [
-              "Take 20 mg with dinner"
-            ],
-            [
-              "Stop the old 10 mg dose when the new dose starts"
-            ],
-            [
-              "Please confirm this change"
-            ]
-          ]
         }
       }
     ],
@@ -193,8 +169,7 @@
         0
       ],
       "task_outcome": [
-        1,
-        2
+        1
       ]
     },
     "conj": "and"

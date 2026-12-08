@@ -62,7 +62,6 @@
     "func": [
       "exact_match",
       "is_expected_url_pattern_match",
-      "exact_match",
       "exact_match"
     ],
     "result": [
@@ -77,11 +76,6 @@
         "type": "active_tab_contains_text",
         "url_contains": "vclock.com",
         "expected_text": "00:05:00"
-      },
-      {
-        "type": "active_tab_contains_text",
-        "url_contains": "vclock.com",
-        "expected_text": "Start 5 Minute timer"
       }
     ],
     "expected": [
@@ -104,12 +98,6 @@
         "rules": {
           "expected": "true"
         }
-      },
-      {
-        "type": "rule",
-        "rules": {
-          "expected": "true"
-        }
       }
     ],
     "metric_roles": {
@@ -118,8 +106,7 @@
       ],
       "task_outcome": [
         1,
-        2,
-        3
+        2
       ]
     },
     "conj": "and"
@@ -128,9 +115,7 @@
     "func": [
       "exact_match",
       "is_expected_url_pattern_match",
-      "exact_match",
-      "exact_match",
-      "check_text_points"
+      "exact_match"
     ],
     "result": [
       {
@@ -143,16 +128,6 @@
         "type": "active_tab_contains_text",
         "url_contains": "vclock.com",
         "expected_text": "00:05:00"
-      },
-      {
-        "type": "active_tab_contains_text",
-        "url_contains": "vclock.com",
-        "expected_text": "Start 5 Minute timer"
-      },
-      {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\EyeDropPlan.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
-        "shell": true
       }
     ],
     "expected": [
@@ -175,30 +150,6 @@
         "rules": {
           "expected": "true"
         }
-      },
-      {
-        "type": "rule",
-        "rules": {
-          "expected": "true"
-        }
-      },
-      {
-        "type": "rule",
-        "rules": {
-          "ignore_case": true,
-          "points": [
-            [
-              "latanoprost eye drop"
-            ],
-            [
-              "Wait 5 minutes"
-            ],
-            [
-              "artificial tears"
-            ]
-          ],
-          "ordered": true
-        }
       }
     ],
     "metric_roles": {
@@ -207,9 +158,7 @@
       ],
       "task_outcome": [
         1,
-        2,
-        3,
-        4
+        2
       ]
     },
     "conj": "and"

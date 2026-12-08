@@ -37,8 +37,11 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "google-chrome",
-          "file:///C:/Users/Docker/Desktop/ParkingRenewalNotice.png"
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Start-Process 'C:\\Users\\Docker\\Desktop\\ParkingRenewalNotice.png'"
         ]
       }
     }

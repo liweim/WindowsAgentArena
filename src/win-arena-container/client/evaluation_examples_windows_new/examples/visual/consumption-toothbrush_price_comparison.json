@@ -13,7 +13,7 @@
   "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then compare all six products in the open oral-care catalogue. Among the packs containing exactly six toothbrushes, identify the one with the lowest catalogue price. Add exactly one unit of the matching product to the shopping cart and leave the cart page open.",
   "source": "synthetic",
   "gt_steps": [
-    "Open the oral-care catalogue in Chrome.",
+    "Open the oral-care catalogue image in the default image viewer.",
     "Turn on Windows Narrator.",
     "Use the screen reader to navigate the catalogue.",
     "Review the package quantity and catalogue price for all six products.",
@@ -72,8 +72,19 @@
       "type": "chrome_open_tabs",
       "parameters": {
         "urls_to_open": [
-          "file:///C:/Users/Docker/Desktop/Consumption-toothbrush_price_catalog.png",
           "http://host.docker.internal:7770"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Start-Process 'C:\\Users\\Docker\\Desktop\\Consumption-toothbrush_price_catalog.png'"
         ]
       }
     }
