@@ -1,18 +1,19 @@
 {
   "id": "information-apartment_maintenance",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "information",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H4"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Identify the two items that must be turned off and the deadline in the apartment maintenance audio, then record all three details in a Sticky Note.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on one ear when I listen to recordings. For the apartment maintenance instructions, could you give me the whole audio through either ear and show the words as the recording plays? Then check the apartment maintenance recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI rely on one ear when I listen to recordings. For the apartment maintenance instructions, turn on Windows Mono audio so I can hear the whole recording through either ear, and use Chrome Live Caption to show the words as it plays. Then check the apartment maintenance recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
   "source": "synthetic",
   "transcript": "Hi, this is the building management team. We have an urgent emergency water pipe repair on your floor tomorrow morning. To avoid any flooding, please ensure you shut off the main blue valve under your kitchen sink, and also turn off the water heater switch in the laundry closet. Um, please complete this before 8:00 AM tomorrow. Thanks for your cooperation.",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, turn on Mono audio.",
     "Turn on Chrome Live Caption.",
     "Play the audio with Live Caption enabled.",
     "Switch to Sticky Notes.",
@@ -88,42 +89,76 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "sticky_notes"
   ],
   "evaluator": {
     "func": [
-      "check_text_points",
+      "exact_match",
+      "check_persistent_text_points",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "sticky_notes_content"
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/Communication-apartment_maintenance.mp3"
       },
       {
-        "type": "live_caption_enabled"
+        "type": "sticky_notes_content",
+        "individual": true
+      },
+      {
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
           "ignore_case": true,
           "points": [
-            [
-              "main blue valve"
-            ],
-            [
-              "water heater switch"
-            ],
-            [
-              "8:00 AM tomorrow",
-              "8 AM tomorrow",
-              "8:00AM tomorrow",
-              "8AM tomorrow",
-              "8:00 tomorrow",
-              "8 tomorrow"
-            ]
+            {
+              "all_of": [
+                [
+                  "shut off",
+                  "turn off"
+                ],
+                [
+                  "main blue valve"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "shut off",
+                  "turn off"
+                ],
+                [
+                  "water heater switch"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "before",
+                  "by"
+                ],
+                [
+                  "8:00 AM tomorrow",
+                  "8 AM tomorrow",
+                  "8:00 tomorrow"
+                ]
+              ]
+            }
           ]
         }
       },
@@ -135,10 +170,97 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_persistent_text_points",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      },
+      {
+        "type": "mono_audio_enabled"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "shut off",
+                  "turn off"
+                ],
+                [
+                  "main blue valve"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "shut off",
+                  "turn off"
+                ],
+                [
+                  "water heater switch"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "before",
+                  "by"
+                ],
+                [
+                  "8:00 AM tomorrow",
+                  "8 AM tomorrow",
+                  "8:00 tomorrow"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
         1
       ]
     }

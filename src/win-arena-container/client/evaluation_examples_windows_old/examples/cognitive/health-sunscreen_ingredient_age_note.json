@@ -1,0 +1,123 @@
+{
+  "id": "health-sunscreen_ingredient_age_note",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2",
+    "C-S3"
+  ],
+  "category": "health",
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Use the local AP sunscreen article PDF to complete the sunscreen entry in `health-sunscreen_reference.xlsx` on the Desktop. Fill in the missing information, save the spreadsheet, and leave the PDF open in Microsoft Edge.",
+  "source": "https://apnews.com/article/9b9c7e04b418b3c9c1fbaa7ddabade25",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Open `health-sunscreen_reference.xlsx` from the Desktop in LibreOffice Calc.",
+    "Enter `bemotrizinol` in the Ingredient field.",
+    "Enter `6 months and older` in the Minimum age field.",
+    "Enter `Parsol Shield` in the Initial U.S. brand field.",
+    "Enter `both ultraviolet A and B rays` in the UV protection field.",
+    "Save the spreadsheet."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/sunscreen_ingredient_guidance.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\SunscreenIngredientGuidance.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-sunscreen_reference.xlsx",
+            "path": "C:\\Users\\Docker\\Desktop\\health-sunscreen_reference.xlsx"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\health-sunscreen_reference.xlsx"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/SunscreenIngredientGuidance.pdf"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "libreoffice_calc"
+  ],
+  "evaluator": {
+    "func": [
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'health-sunscreen_reference.xlsx'; ws=load_workbook(p, data_only=True).active; print('Ingredient: '+str(ws['B2'].value)); print('Minimum age: '+str(ws['C2'].value)); print('Initial U.S. brand: '+str(ws['D2'].value)); print('UV protection: '+str(ws['E2'].value))\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Ingredient: bemotrizinol"
+            ],
+            [
+              "Minimum age: 6 months and older",
+              "Minimum age: six months and older",
+              "Minimum age: 6 months or older",
+              "Minimum age: six months or older",
+              "Minimum age: 6 months+",
+              "Minimum age: 6 months",
+              "Minimum age: six months"
+            ],
+            [
+              "Initial U.S. brand: Parsol Shield"
+            ],
+            [
+              "UV protection: both ultraviolet A and B rays",
+              "UV protection: UVA and UVB",
+              "UV protection: UVA & UVB",
+              "UV protection: ultraviolet A and ultraviolet B"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,16 +1,14 @@
 {
   "id": "consumption-wireless_mouse_search_result",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1",
-    "M-S3"
-  ],
   "category": "consumption",
+  "source_modalities": ["text"],
   "need_ids": [
     "M2"
   ],
   "difficulty": "easy",
-  "instruction": "I have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. Add exactly one unit of the first OneStopShop search result for `wireless mouse` to the shopping cart and choose the black one for the colour.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIt’s hard for me to hold several keys down at the same time. Could I use Windows shortcuts by pressing the keys one at a time? Then add exactly one unit of the first search result for `wireless mouse` on the shopping website to the shopping cart and choose the black one for the colour.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nIt’s hard for me to hold several keys down at the same time. Please turn on Sticky Keys in Windows. Then add exactly one unit of the first search result for `wireless mouse` on the shopping website to the shopping cart and choose the black one for the colour.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Sticky Keys.",
@@ -68,6 +66,89 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'STICKY_KEYS_ENABLED' } else { Write-Output 'STICKY_KEYS_DISABLED' }\"",
+              "shell": true
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "STICKY_KEYS_ENABLED"
+                ],
+                "exclude": [
+                  "STICKY_KEYS_DISABLED"
+                ]
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "pointer_keyboard"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "sku": "B08FMSC383",
+              "quantity": 1
+            }
+          ],
+          "options": {
+            "B08FMSC383": {
+              "Color": "Black"
+            }
+          }
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_include_exclude",
       "is_page_contains_items"
     ],
@@ -112,7 +193,15 @@
           }
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

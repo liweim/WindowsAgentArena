@@ -1,0 +1,123 @@
+{
+  "id": "mobility-harvard_mather_evening_plan",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3",
+    "C-S4"
+  ],
+  "category": "mobility",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "hard",
+  "instruction": "I rely on a written plan with times so I do not have to remember the details. Use the Harvard Shuttle printable schedule open in Microsoft Edge. On a weekday evening, you are at Mather House at 9:15 pm and want the first shuttle to Lamont Library. Create a Sticky Note with four checkpoints, one per line in route order: the Mather House departure time, the Quad time, the Law School time, and the Lamont Library arrival time.",
+  "source": "https://prod-transportation.drupalsites.harvard.edu/sites/g/files/omnuum12016/files/2025-08/All%20Shuttle%20Routes.pdf",
+  "gt_steps": [
+    "Find the evening Mather–Crimson–Overnight timetable in the Harvard Shuttle PDF.",
+    "Create a Sticky Note containing `Mather House: 9:20 pm`, `Quad: 9:40 pm`, `Law School: 9:45 pm`, and `Lamont Library: 9:53 pm`, one per line in that order."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/mobility-harvard_mather_evening_plan.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\Harvard_Shuttle_Routes.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/Harvard_Shuttle_Routes.pdf"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": "check_text_points",
+    "result": {
+      "type": "sticky_notes_content"
+    },
+    "expected": {
+      "type": "rule",
+      "rules": {
+        "ignore_case": true,
+        "ordered": true,
+        "line_based": true,
+        "points": [
+          {
+            "all_of": [
+              [
+                "Mather House",
+                "Mather"
+              ],
+              [
+                "9:20 pm",
+                "9:20pm",
+                "21:20"
+              ]
+            ]
+          },
+          {
+            "all_of": [
+              [
+                "Quad"
+              ],
+              [
+                "9:40 pm",
+                "9:40pm",
+                "21:40"
+              ]
+            ]
+          },
+          {
+            "all_of": [
+              [
+                "Law School",
+                "Law"
+              ],
+              [
+                "9:45 pm",
+                "9:45pm",
+                "21:45"
+              ]
+            ]
+          },
+          {
+            "all_of": [
+              [
+                "Lamont Library",
+                "Lamont"
+              ],
+              [
+                "9:53 pm",
+                "9:53pm",
+                "21:53"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "medium"
+}

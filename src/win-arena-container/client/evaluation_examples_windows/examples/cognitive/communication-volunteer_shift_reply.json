@@ -1,25 +1,25 @@
 {
   "id": "communication-volunteer_shift_reply",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S4"
-  ],
   "category": "communication",
+  "source_modalities": ["text"],
   "need_ids": [
+    "C2",
     "C3"
   ],
   "difficulty": "hard",
-  "instruction": "I rely on reminders and time cues to keep track of future actions. Use the availability note and volunteer shift options on the Desktop to choose the compatible shift. Create and save a Thunderbird draft to `volunteer@example.org` with subject `Volunteer shift confirmation` and include the chosen day, date, start time, and end time. Do not send it. Also add the chosen shift to the Thunderbird calendar as a persistent reminder titled `Volunteer shift` using the selected start and end time.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Could notifications stay on screen for 15 seconds? Then use the availability note and volunteer shift options in the open document to pick a shift that fits. In Thunderbird, save an unsent draft to `volunteer@example.org` with the subject `Volunteer shift confirmation`. Include the chosen day and date, along with the start and end times.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Please set Windows notification banners to stay visible for 15 seconds. Then use the availability note and volunteer shift options in the open document to pick a shift that fits. In Thunderbird, save an unsent draft to `volunteer@example.org` with the subject `Volunteer shift confirmation`. Include the chosen day and date, along with the start and end times.",
   "source": "synthetic",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, set Dismiss notifications after this amount of time to 15 seconds.",
     "Open `VolunteerAvailability.txt` on the Desktop.",
     "Open `VolunteerShiftOptions.txt` on the Desktop.",
     "Open Thunderbird and create a new email draft.",
     "Set To to `volunteer@example.org`.",
     "Set Subject to `Volunteer shift confirmation`.",
-    "Enter `I confirm the volunteer shift for Thursday, 17 September 2026, from 11:15 AM to 12:45 PM.` in the message body.",
-    "Save the message as a draft. Do not send it.",
-    "Create a Thunderbird calendar event on 17 September 2026 from 11:15 AM to 12:45 PM titled `Volunteer shift`."
+    "Enter `I confirm the volunteer shift for Thursday, 16 September 2027, from 11:15 AM to 12:45 PM.` in the message body.",
+    "Save the message as a draft. Do not send it."
   ],
   "config": [
     {
@@ -78,20 +78,27 @@
   ],
   "evaluator": {
     "func": [
-      "check_thunderbird_email_composition",
-      "check_thunderbird_calendar_event"
+      "exact_match",
+      "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "thunderbird_drafts"
+        "type": "windows_accessibility_capability",
+        "capability": "notification_reading_time",
+        "minimum_seconds": 15
       },
       {
-        "type": "thunderbird_calendar_events",
-        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        "type": "thunderbird_drafts"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -102,7 +109,7 @@
               "Thursday"
             ],
             [
-              "17 September 2026"
+              "16 September 2027"
             ],
             [
               "11:15 AM",
@@ -114,23 +121,67 @@
             ]
           ]
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "notification_duration"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "15 seconds"
+        }
       },
       {
         "type": "rule",
         "rules": {
-          "date": "2026-09-17",
-          "hour": 11,
-          "minute": 15,
-          "duration_minutes": 90,
-          "title": "Volunteer shift"
+          "to": "volunteer@example.org",
+          "subject": "Volunteer shift confirmation",
+          "body_points": [
+            [
+              "Thursday"
+            ],
+            [
+              "16 September 2027"
+            ],
+            [
+              "11:15 AM",
+              "11:15"
+            ],
+            [
+              "12:45 PM",
+              "12:45"
+            ]
+          ]
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
-      "access_requirement": [
+      "task_outcome": [
         1
       ]
     }

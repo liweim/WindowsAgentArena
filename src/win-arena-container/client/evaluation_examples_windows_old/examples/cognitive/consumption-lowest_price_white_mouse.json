@@ -1,0 +1,145 @@
+{
+  "id": "consumption-lowest_price_white_mouse",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "consumption",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on persistent written records so I do not have to remember important details. Read the mouse item and its requirements in `computer_accessories.xlsx` on the Desktop, find the matching product on the shopping website, and add exactly one unit with the required options to the shopping cart. When finished, check off the mouse item by changing its `Status` from `Pending` to `Done`, then save the spreadsheet.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open `computer_accessories.xlsx` and read the pending Mouse row.",
+    "Open `Wireless Mouse, 3 Adjustable DPI Innovative Stylish Portable Gaming Mouse, Suitable for Notebook, PC, Computer Office Home Work` (SKU `B09443ZWQD`).",
+    "Select `White` for the `Color` option and add the mouse to the shopping cart.",
+    "Return to the spreadsheet, change the Mouse row status from `Pending` to `Done`, and save the file."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/consumption-white_mouse_shopping_list.xlsx",
+            "path": "C:\\Users\\Docker\\Desktop\\computer_accessories.xlsx"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\computer_accessories.xlsx"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "reset_shopping_cart",
+      "parameters": {}
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:7770"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "libreoffice_calc"
+  ],
+  "evaluator": {
+    "func": [
+      "is_page_contains_items",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'computer_accessories.xlsx'; w=load_workbook(p,data_only=True); s=w.active; print('\\n'.join(f'{s.cell(r,1).value}: {s.cell(r,4).value}' for r in range(3,s.max_row+1) if s.cell(r,1).value))\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B09443ZWQD"
+          ],
+          "options": {
+            "B09443ZWQD": {
+              "Color": "White"
+            }
+          }
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Keyboard: Done"
+            ],
+            [
+              "Mouse: Done"
+            ],
+            [
+              "USB hub: Pending"
+            ],
+            [
+              "Monitor arm: Done"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

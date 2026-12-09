@@ -1,27 +1,24 @@
 {
   "id": "information-singapore_real_gdp_comparison",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1",
-    "M-S3"
-  ],
   "category": "information",
+  "source_modalities": ["text"],
   "need_ids": [
-    "M2"
+    "M4"
   ],
   "difficulty": "hard",
-  "instruction": "Brief or repeated keystrokes are difficult for me to control. Turn on Windows Filter Keys and leave it enabled for me. Using the provided 2024 and 2025 Economic Survey of Singapore reports, determine the difference between Singapore's Real GDP growth percentages for the two years, expressed in percentage points. Save your answer in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’m comparing the open Economic Survey of Singapore reports for 2024 and 2025. I’d like to highlight figures and text in the reports, but I find it hard to keep the mouse button down while making a selection. Can you set up the mouse so I can select without holding the button? Find the difference between Singapore’s Real GDP growth percentages for those two years, expressed in percentage points, and save it in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’m comparing the open Economic Survey of Singapore reports for 2024 and 2025. I find it hard to keep the mouse button down while highlighting figures and text. Please turn on Windows Mouse ClickLock so I can make those selections without holding the button. Find the difference between Singapore’s Real GDP growth percentages for those two years, expressed in percentage points, and save it in `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable Windows Filter Keys.",
-    "Keep Filter Keys enabled throughout the task.",
+    "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",
+    "On the Buttons tab, select Turn on ClickLock, then apply the change.",
     "Review the provided Economic Survey of Singapore 2024 report.",
     "Find Singapore's Real GDP growth percentage for 2024.",
     "Review the provided Economic Survey of Singapore 2025 report.",
     "Find Singapore's Real GDP growth percentage for 2025.",
     "Open Notepad and write `0.6 percentage points`.",
-    "Save the file as `answer.txt` on the Desktop.",
-    "Leave Filter Keys enabled."
+    "Save the file as `answer.txt` on the Desktop."
   ],
   "config": [
     {
@@ -82,7 +79,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' } } catch { Write-Output 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
         "shell": true
       },
       {
@@ -95,11 +92,10 @@
         "type": "rule",
         "rules": {
           "include": [
-            "FILTER_KEYS_ENABLED"
+            "CLICKLOCK_ENABLED"
           ],
           "exclude": [
-            "FILTER_KEYS_DISABLED",
-            "FILTER_KEYS_STATE_UNAVAILABLE"
+            "CLICKLOCK_DISABLED"
           ]
         }
       },
@@ -110,13 +106,73 @@
           "points": [
             {
               "regex": [
-                "0\\.6\\s+percentage\\s+points?"
+                "(?<![\\d.])0\\.6(?![\\d.])\\s+percentage\\s+points?"
               ]
             }
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "regex": [
+                "(?<![\\d.])0\\.6(?![\\d.])\\s+percentage\\s+points?"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

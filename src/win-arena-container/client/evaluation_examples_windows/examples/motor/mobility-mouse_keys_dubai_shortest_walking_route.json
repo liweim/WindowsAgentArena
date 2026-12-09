@@ -1,15 +1,14 @@
 {
   "id": "mobility-mouse_keys_dubai_shortest_walking_route",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S2"
-  ],
   "category": "mobility",
+  "source_modalities": ["text"],
   "need_ids": [
     "M3"
   ],
   "difficulty": "medium",
-  "instruction": "Precise mouse control is difficult for me. Turn on Windows Mouse Keys and leave it enabled for me. Using the provided walking-route directory, compare all listed routes from Dubai Mall, Downtown Dubai, Dubai, United Arab Emirates. Among the destinations with a walking route of less than 6 km, choose the one with the shortest walking time. Open that destination's walking directions and leave them visible.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to move a mouse precisely. Could I control the pointer with just the keyboard? Then use the open walking-route directory to compare all listed routes from Dubai Mall, Downtown Dubai, Dubai, United Arab Emirates. Among the destinations with a walking route of less than 6 km, choose the one with the shortest walking time. Open that destination's walking directions and leave them visible.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to move a mouse precisely. Please turn on Mouse Keys in Windows. Then use the open walking-route directory to compare all listed routes from Dubai Mall, Downtown Dubai, Dubai, United Arab Emirates. Among the destinations with a walking route of less than 6 km, choose the one with the shortest walking time. Open that destination's walking directions and leave them visible.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Settings.",
@@ -83,7 +82,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\MouseKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'MOUSE_KEYS_ENABLED' } else { Write-Output 'MOUSE_KEYS_DISABLED' }\"",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\MouseKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'MOUSE_KEYS_ENABLED' } else { 'MOUSE_KEYS_DISABLED' } } catch { 'MOUSE_KEYS_STATE_UNAVAILABLE' }\"",
         "shell": true
       },
       {
@@ -100,7 +99,8 @@
             "MOUSE_KEYS_ENABLED"
           ],
           "exclude": [
-            "MOUSE_KEYS_DISABLED"
+            "MOUSE_KEYS_DISABLED",
+            "MOUSE_KEYS_STATE_UNAVAILABLE"
           ]
         }
       },
@@ -121,7 +121,73 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_page_visible_text"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\MouseKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'MOUSE_KEYS_ENABLED' } else { 'MOUSE_KEYS_DISABLED' } } catch { 'MOUSE_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "page_info",
+        "url": "file:///C:/Users/Docker/Desktop/DubaiWalkingRoutes.html",
+        "load_state": "load"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "MOUSE_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "MOUSE_KEYS_DISABLED",
+            "MOUSE_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "include": [
+            "Walking directions",
+            "Dubai Mall, Downtown Dubai",
+            "Museum of the Future",
+            "Distance: 3.1 km",
+            "Walking time: 42 minutes"
+          ],
+          "exclude": [
+            "Dubai Frame",
+            "Jumeirah Mosque"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

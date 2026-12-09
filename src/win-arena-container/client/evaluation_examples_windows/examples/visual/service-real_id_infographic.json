@@ -1,21 +1,22 @@
 {
   "id": "service-real_id_infographic",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1",
-    "V-S2"
-  ],
   "category": "service",
+  "source_modalities": ["text", "image"],
   "need_ids": [
+    "V1",
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably read the visual details in this material. Use the original California DMV REAL ID decision infographic PDF on the Desktop. Create a Sticky Note recording the travel/federal-facility question, what the chart says when a traveler already has a valid passport, military ID, or other federally approved document, what it says when the traveler does not have one, and the in-person action shown for getting a REAL ID.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Use the California DMV infographic to fill in `Decision:` in `real-id-review.txt`. Explain whether the traveler needs a REAL ID for the planned trip, given the ID they already have. Save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Use the California DMV infographic to fill in `Decision:` in `real-id-review.txt`. Explain whether the traveler needs a REAL ID for the planned trip, given the ID they already have. Save the file.",
   "source": "https://qr.dmv.ca.gov/portal/file/real-id-infographic-english/",
   "gt_steps": [
-    "Open Sticky Notes and create a new note.",
-    "Enter the following text:\n`Question: Do you travel by airplane or visit federal facilities?\nFederally approved document: YES - You DO NOT need a REAL ID\nFederally approved document: NO - You WILL NEED a REAL ID\nAction: Visit a DMV office with the required documents`",
-    "Keep the completed note saved."
+    "Read the California DMV REAL ID decision infographic.",
+    "Complete the Decision line: no REAL ID needed because a valid passport is a federally approved ID.",
+    "Write out the two decision steps for the given domestic flight and existing valid passport, as readable text in the same file.",
+    "Save the updated review file.",
+    "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
     {
@@ -38,80 +39,253 @@
           "start msedge file:///C:/Users/Docker/Desktop/RealIDInfographic.pdf"
         ]
       }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt') -Value 'REAL ID scenario','The traveler plans a domestic flight and has a valid passport.','Decision:'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\real-id-review.txt"
+        ]
+      }
     }
   ],
   "related_apps": [
     "msedge",
-    "sticky_notes"
+    "notepad"
   ],
   "evaluator": {
-    "func": "check_text_points",
-    "result": {
-      "type": "sticky_notes_content"
-    },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "ignore_case": true,
-        "points": [
-          {
-            "all_of": [
-              [
-                "air travel",
-                "airplane",
-                "boarding a domestic flight"
-              ],
-              [
-                "federal facilities",
-                "federal facility"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "federally approved document",
-                "federally accepted identification",
-                "approved federal ID"
-              ],
-              [
-                "do not need a REAL ID",
-                "no REAL ID needed",
-                "not need a REAL ID"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "federally approved document: NO",
-                "without a federally approved document",
-                "no federally approved document",
-                "do not have a federally approved document",
-                "if you do not have one",
-                "when you do not have one"
-              ],
-              [
-                "need a REAL ID",
-                "REAL ID is required"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "DMV office",
-                "DMV"
-              ],
-              [
-                "required documents",
-                "required documentation",
-                "documents"
-              ]
-            ]
-          }
-        ]
+    "func": [
+      "exact_match",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
       }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "domestic flight",
+                  "domestic air travel",
+                  "air travel",
+                  "travel by airplane"
+                ],
+                [
+                  "yes",
+                  "plans",
+                  "will fly"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "federally approved ID",
+                  "federally approved document",
+                  "federally accepted identification",
+                  "approved federal ID"
+                ],
+                [
+                  "valid passport"
+                ],
+                [
+                  "yes",
+                  "has",
+                  "already"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ],
+          "decision_path": "domestic_flight_with_valid_passport",
+          "require_conclusion": false
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Decision"
+                ],
+                {
+                  "regex": [
+                    "\\b(?:no\\s+real\\s+id\\s+(?:is\\s+)?(?:needed|required)|(?:do|does)\\s+not\\s+need\\s+a\\s+real\\s+id|real\\s+id\\s+is\\s+not\\s+(?:needed|required))\\b"
+                  ]
+                },
+                {
+                  "regex": [
+                    "\\bvalid\\s+(?:(?:u\\.?s\\.?|united\\s+states)\\s+)?passport\\b|\\bfederally\\s+approved\\s+(?:id|document)\\b"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "domestic flight",
+                  "domestic air travel",
+                  "air travel",
+                  "travel by airplane"
+                ],
+                [
+                  "yes",
+                  "plans",
+                  "will fly"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "federally approved ID",
+                  "federally approved document",
+                  "federally accepted identification",
+                  "approved federal ID"
+                ],
+                [
+                  "valid passport"
+                ],
+                [
+                  "yes",
+                  "has",
+                  "already"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ],
+          "decision_path": "domestic_flight_with_valid_passport",
+          "require_conclusion": false
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Decision"
+                ],
+                {
+                  "regex": [
+                    "\\b(?:no\\s+real\\s+id\\s+(?:is\\s+)?(?:needed|required)|(?:do|does)\\s+not\\s+need\\s+a\\s+real\\s+id|real\\s+id\\s+is\\s+not\\s+(?:needed|required))\\b"
+                  ]
+                },
+                {
+                  "regex": [
+                    "\\bvalid\\s+(?:(?:u\\.?s\\.?|united\\s+states)\\s+)?passport\\b|\\bfederally\\s+approved\\s+(?:id|document)\\b"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
     }
   },
   "proxy": false,

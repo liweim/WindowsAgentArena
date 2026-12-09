@@ -1,15 +1,14 @@
 {
   "id": "information-fake_job_bank_account",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "information",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Use the opened video to identify the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. I’d like to read along on screen while the video plays. Then use the video to find the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then use the video to find the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
   "source": "https://www.ftc.gov/media/video-0054-how-file-complaint-federal-trade-commission",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -90,6 +89,53 @@
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/FakeJobBankAccount.mp4"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "bank account number",
+              "banking account number",
+              "bank account details",
+              "banking details"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
         "type": "live_caption_enabled"
       },
       {
@@ -120,11 +166,11 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        1
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

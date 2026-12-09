@@ -1,21 +1,22 @@
 {
   "id": "health-drug_facts_package",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1",
-    "V-S2"
-  ],
   "category": "health",
+  "source_modalities": ["text", "image"],
   "need_ids": [
+    "V1",
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably read the visual details in this material. Use the original Drug Facts carton image opened on the Microsoft Edge to create a Sticky Note containing both active ingredients with their amounts and the acetaminophen warning shown on the carton.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud. Then use the open medicine carton image to complete the review document. Answer the NSAID question and include each active ingredient with its amount per caplet, clearly identifying the NSAID. Save your changes to `drug-facts-review.txt`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then use the open medicine carton image to complete the review document. Answer the NSAID question and include each active ingredient with its amount per caplet, clearly identifying the NSAID. Save your changes to `drug-facts-review.txt`.",
   "source": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?name=aceta-ibu-fig2.jpg&setid=b39fb93f-c140-40ab-8247-9559ef6df50a",
   "gt_steps": [
-    "Open Sticky Notes and create a new note.",
-    "Enter the following text:\n`Acetaminophen: 250 mg\nIbuprofen: 125 mg (NSAID)\nWarning: Do not use with other medicines containing acetaminophen; can cause liver damage.`",
-    "Keep the completed note saved."
+    "Read the Drug Facts carton image.",
+    "In `drug-facts-review.txt`, enter `Answer: Ibuprofen`.",
+    "Add labeled plain-text active ingredients and amounts per caplet, identifying ibuprofen as the NSAID.",
+    "Save the updated review file.",
+    "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
     {
@@ -33,75 +34,220 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "cmd",
-          "/c",
-          "start msedge file:///C:\\Users\\Docker\\Desktop\\DrugFactsPackage.jpg"
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Start-Process 'C:\\Users\\Docker\\Desktop\\DrugFactsPackage.jpg'"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt') -Value 'Drug Facts lookup','Question: Which active ingredient is identified as an NSAID?','Answer:'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\drug-facts-review.txt"
         ]
       }
     }
   ],
   "related_apps": [
     "msedge",
-    "sticky_notes"
+    "notepad"
   ],
   "evaluator": {
-    "func": "check_text_points",
-    "result": {
-      "type": "sticky_notes_content"
-    },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "ignore_case": true,
-        "points": [
-          {
-            "all_of": [
-              [
-                "Acetaminophen"
-              ],
-              [
-                "250 mg",
-                "250mg"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "Ibuprofen"
-              ],
-              [
-                "125 mg",
-                "125mg"
-              ]
-            ]
-          },
-          [
-            "NSAID"
-          ],
-          {
-            "all_of": [
-              [
-                "do not use",
-                "avoid using",
-                "do not take"
-              ],
-              [
-                "other medicines",
-                "other medications",
-                "other drugs"
-              ],
-              [
-                "acetaminophen"
-              ]
-            ]
-          },
-          [
-            "liver damage",
-            "liver injury"
-          ]
-        ]
+    "func": [
+      "exact_match",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
       }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Acetaminophen"
+                ],
+                [
+                  "250 mg",
+                  "250mg"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "Ibuprofen"
+                ],
+                [
+                  "125 mg",
+                  "125mg"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Answer"
+                ],
+                [
+                  "Ibuprofen"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\drug-facts-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Acetaminophen"
+                ],
+                [
+                  "250 mg",
+                  "250mg"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "Ibuprofen"
+                ],
+                [
+                  "125 mg",
+                  "125mg"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Answer"
+                ],
+                [
+                  "Ibuprofen"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
     }
   },
   "proxy": false,

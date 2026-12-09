@@ -1,0 +1,148 @@
+{
+  "id": "health-prescription_refill_reminder",
+  "user_group": "cognitive",
+  "category": "health",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and reminders often disappear before I finish. Could notifications stay on screen for five minutes? Then check the pharmacy message on the Desktop for the refill deadline. Add an all-day event to Thunderbird Calendar on that date and set an alert.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and reminders often disappear before I finish. Please set Windows notification banners to stay visible for 5 minutes. Then check the pharmacy message on the Desktop for the refill deadline. Add an all-day event to Thunderbird Calendar on that date and set an alert.",
+  "source": "synthetic",
+  "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, set Dismiss notifications after this amount of time to 5 minutes.",
+    "Open `pharmacy_message.txt` on the Desktop.",
+    "Create an all-day event on July 20, 2027 with a descriptive medication-refill title.",
+    "Set a reminder on the due date and save the all-day event."
+  ],
+  "config": [
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\pharmacy_message.txt') -Value 'Pharmacy message: Please request a refill of latanoprost eye drops by July 20, 2027.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "notification_reading_time",
+        "minimum_seconds": 300
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "hour": 0,
+          "minute": 0,
+          "duration_minutes": 1440,
+          "all_day": true,
+          "require_reminder": true,
+          "date": "2027-07-20"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "notification_duration"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "5 minutes"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "hour": 0,
+          "minute": 0,
+          "duration_minutes": 1440,
+          "all_day": true,
+          "require_reminder": true,
+          "date": "2027-07-20"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

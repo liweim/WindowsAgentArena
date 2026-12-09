@@ -62,6 +62,7 @@ CATEGORIES = (
     "health",
 )
 DIFFICULTIES = ("easy", "medium", "hard")
+SOURCE_MODALITIES = ("text", "image", "audio", "video")
 
 # Shared visual language from benchmark_pipeline.pdf and method.pdf: navy text,
 # pastel purple-to-teal fills, stronger matching outlines, and coral only for
@@ -192,48 +193,40 @@ def configure_style() -> None:
         }
     )
 
-
-def plot_benchmark_pipeline(metadata: pd.DataFrame, output_dir: Path) -> Path:
-    """Render the construction overview from the current release metadata."""
-    from matplotlib.patches import FancyBboxPatch
-
-    panels = (
-        ("01  Need grounding", "14 needs · Four functional groups",
-         "Document functional needs\nDefine an observable\nuser-facing outcome"),
-        ("02  Goal-driven request", f"{len(metadata)} tasks · {len(CATEGORIES)} workflows",
-         '“Automatic captions for\naudio across Windows apps”\nAgent infers the feature'),
-        ("03  Executable instance",
-         f"{len(set(metadata.related_apps.explode()))} apps · {metadata.related_apps.map(len).gt(1).sum()} cross-app tasks",
-         "Initialize the Windows state\nCreate the requested event\nPreserve caption support"),
-        ("04  Independent checks", "Task T · Handoff H · Full F",
-         "Check event fields (T)\nCheck caption state (H)\nFull success: T AND H"),
-        ("05  Human validation", "Review · Execute · Audit",
-         "Validate need-to-feature fit\nRecord actions and duration\nRe-execute revised tasks"),
-    )
-    fig, ax = plt.subplots(figsize=(14, 2.45))
-    ax.set(xlim=(0, 5), ylim=(0, 1))
-    ax.axis("off")
-    for i, (title, subtitle, body) in enumerate(panels):
-        ax.add_patch(FancyBboxPatch(
-            (i + .04, .09), .90, .82, boxstyle="round,pad=0.015",
-            facecolor="white", edgecolor=FRAMEWORK_ACCENTS[i], linewidth=1.3))
-        ax.add_patch(FancyBboxPatch(
-            (i + .04, .64), .90, .27, boxstyle="round,pad=0.015",
-            facecolor=FRAMEWORK_FILLS[i], edgecolor=FRAMEWORK_ACCENTS[i]))
-        ax.text(i + .49, .82, title, ha="center", va="center", weight="bold", fontsize=11)
-        ax.text(i + .49, .70, subtitle, ha="center", va="center", fontsize=8)
-        ax.text(i + .49, .37, body, ha="center", va="center", linespacing=1.8, fontsize=10)
-        if i < 4:
-            ax.annotate("", xy=(i + 1.03, .49), xytext=(i + .96, .49),
-                        arrowprops=dict(arrowstyle="->", color=TEXT_COLOR))
-    fig.tight_layout(pad=.2)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output_dir / "benchmark_pipeline_preview.png", bbox_inches="tight")
-    return save(fig, output_dir, "benchmark_pipeline.pdf")
-
-
 def documented_needs() -> dict:
     return json.loads((REPO_ROOT / "paper/documented_user_need_taxonomy.json").read_text())["taxonomy"]
+
+
+def validate_source_modalities(modalities: object, source: str) -> None:
+    """Validate manually assigned source-information modalities (multi-label)."""
+    if (
+        not isinstance(modalities, list)
+        or not modalities
+        or len(modalities) != len(set(modalities))
+        or any(not isinstance(m, str) or m not in SOURCE_MODALITIES for m in modalities)
+    ):
+        raise ValueError(
+            f"Invalid source_modalities for {source}: expected a nonempty list "
+            f"of unique values from {SOURCE_MODALITIES}"
+        )
+
+
+def attach_modality_annotations(metadata: pd.DataFrame, json_path: Path) -> pd.DataFrame:
+    """Optionally load task-ID -> modalities from a separate annotation JSON file."""
+    annotations = json.loads(json_path.read_text(encoding="utf-8"))
+    if not isinstance(annotations, dict):
+        raise ValueError(f"Expected a task-ID-to-modalities JSON object: {json_path}")
+    unknown = set(annotations) - set(metadata["id"])
+    if unknown:
+        raise ValueError(f"Unknown IDs in {json_path}: {sorted(unknown)}")
+    for task_id, modalities in annotations.items():
+        validate_source_modalities(modalities, f"{json_path}:{task_id}")
+    updated = metadata.copy()
+    updated["source_modalities"] = [
+        annotations.get(task_id, existing)
+        for task_id, existing in zip(updated["id"], updated["source_modalities"])
+    ]
+    return updated
 
 
 def load_metadata(
@@ -243,7 +236,6 @@ def load_metadata(
     required = {
         "id",
         "user_group",
-        "subgroup_ids",
         "category",
         "need_ids",
         "difficulty",
@@ -255,7 +247,6 @@ def load_metadata(
     }
     records: list[dict[str, object]] = []
     needs = documented_needs()
-    subgroups = json.loads((REPO_ROOT / "paper/documented_user_subgroup_taxonomy.json").read_text())
     task_paths = sorted(examples_dir.glob("*/*.json"))
     if not task_paths:
         raise ValueError(f"No task JSON files found under {examples_dir}")
@@ -276,7 +267,7 @@ def load_metadata(
             raise ValueError(f"Unknown category in {task_path}")
         if task["difficulty"] not in DIFFICULTIES:
             raise ValueError(f"Unknown difficulty in {task_path}")
-        for field in ("subgroup_ids", "need_ids", "related_apps", "gt_steps"):
+        for field in ("need_ids", "related_apps", "gt_steps"):
             if not isinstance(task[field], list) or not task[field]:
                 raise ValueError(f"Invalid {field} in {task_path}")
         if len(task["need_ids"]) != len(set(task["need_ids"])):
@@ -286,11 +277,16 @@ def load_metadata(
         for need in task["need_ids"]:
             if need not in needs or needs[need]["group"] != task["user_group"]:
                 raise ValueError(f"Noncanonical or wrong-group need {need}: {task_path}")
-        eligible = set().union(*(set(subgroups["need_id_to_subgroup_ids"][n])
-                                 for n in task["need_ids"]))
-        if not set(task["subgroup_ids"]) <= eligible:
-            raise ValueError(f"Subgroups incompatible with need IDs: {task_path}")
-        records.append({**task, "operation_time": task.get("operation_time")})
+        # This annotation is optional so existing benchmark metadata continues
+        # to work. Missing labels are never inferred from user_group or task text.
+        modalities = task.get("source_modalities")
+        if modalities is not None:
+            validate_source_modalities(modalities, str(task_path))
+        records.append({
+            **task,
+            "source_modalities": modalities,
+            "operation_time": task.get("operation_time"),
+        })
 
     metadata = pd.DataFrame.from_records(records)
 
@@ -400,7 +396,6 @@ def plot_user_groups(metadata: pd.DataFrame, output_dir: Path) -> Path:
     )
     ax.set_ylabel("Tasks (n)")
     ax.set_ylim(0, max(counts) + 8)
-    ax.set_title("Tasks by functional group")
     ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     add_vertical_labels(ax, bars)
@@ -421,7 +416,6 @@ def plot_categories(metadata: pd.DataFrame, output_dir: Path) -> Path:
     )
     ax.set_ylabel("Tasks (n)")
     ax.set_ylim(0, max(counts) + 5)
-    ax.set_title("Tasks by workflow category")
     ax.tick_params(axis="x", rotation=45)
     for tick in ax.get_xticklabels():
         tick.set_ha("right")
@@ -444,7 +438,7 @@ def plot_applications(metadata: pd.DataFrame, output_dir: Path) -> Path:
     bars = ax.barh(
         y,
         [counts[app] for app in ordered],
-        color=DIFFICULTY_FILL_COLORS[2],
+        color=DIFFICULTY_FILL_COLORS[1],
         edgecolor="white",
         linewidth=0.8,
     )
@@ -452,11 +446,15 @@ def plot_applications(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.invert_yaxis()
     ax.set_xlabel("Tasks involving application (n)")
     ax.set_xlim(0, max(counts.values()) + 18)
-    ax.set_title("Application coverage")
     ax.grid(axis="x", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     add_horizontal_labels(ax, bars, pad=1.0)
-    fig.tight_layout()
+    fig.subplots_adjust(
+        left=0.20,
+        right=0.97,
+        bottom=0.23,
+        top=0.96,
+    )
     return save(fig, output_dir, "tasks_by_app.png")
 
 
@@ -595,29 +593,63 @@ def plot_needs(metadata: pd.DataFrame, output_dir: Path) -> Path:
     return save(fig, output_dir, "tasks_by_need.png")
 
 
-def plot_subgroups(metadata: pd.DataFrame, output_dir: Path) -> Path:
+def plot_modalities(metadata: pd.DataFrame, output_dir: Path) -> Path:
+    """Count manually annotated source modalities (tasks may count more than once)."""
+    if metadata["source_modalities"].map(lambda value: not isinstance(value, list)).any():
+        raise ValueError("Cannot plot source modalities before every task is annotated")
     counts = Counter(
-        subgroup for subgroups in metadata["subgroup_ids"] for subgroup in subgroups
+        modality
+        for modalities in metadata["source_modalities"]
+        for modality in modalities
     )
-    ordered = sorted(counts, key=lambda subgroup: (subgroup[0], int(subgroup.split("S")[-1])))
+    values = [counts[modality] for modality in SOURCE_MODALITIES]
+    fig, ax = plt.subplots(figsize=(3.3, 2.35))
+    x = np.arange(len(SOURCE_MODALITIES))
+    bars = ax.bar(
+        x,
+        values,
+        color=DIFFICULTY_FILL_COLORS[2],
+        edgecolor="white",
+        linewidth=0.8,
+        width=0.65,
+    )
+    ax.set_xticks(x, [modality.title() for modality in SOURCE_MODALITIES])
+    ax.set_ylabel("Tasks (n)")
+    ax.set_ylim(0, max(values) + 18)
+    ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
+    ax.set_axisbelow(True)
+    add_vertical_labels(ax, bars)
+    fig.subplots_adjust(
+        left=0.20,
+        right=0.97,
+        bottom=0.23,
+        top=0.96,
+    )
+    return save(fig, output_dir, "tasks_by_modality.png")
+
+
+def plot_need_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
+    """Fully grounded fallback when source modalities are not yet annotated."""
+    counts = metadata["need_ids"].map(len).value_counts().sort_index()
     fig, ax = plt.subplots(figsize=(3.4, 3.0))
-    y = np.arange(len(ordered))
-    bars = ax.barh(
-        y,
-        [counts[subgroup] for subgroup in ordered],
+    x = np.arange(len(counts))
+    bars = ax.bar(
+        x,
+        counts.to_numpy(),
         color=DIFFICULTY_FILL_COLORS[1],
         edgecolor="white",
+        linewidth=0.8,
+        width=0.65,
     )
-    ax.set_yticks(y, ordered)
-    ax.invert_yaxis()
-    ax.set_xlabel("Task assignments (n)")
-    ax.set_xlim(0, max(counts.values()) + 8)
-    ax.set_title("Tasks by functional subgroup")
-    ax.grid(axis="x", color=GRID_COLOR, linewidth=0.6)
+    ax.set_xticks(x, [str(n) for n in counts.index])
+    ax.set_xlabel("Documented needs per task (n)")
+    ax.set_ylabel("Tasks (n)")
+    ax.set_ylim(0, max(counts) + 12)
+    ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
-    add_horizontal_labels(ax, bars)
+    add_vertical_labels(ax, bars)
     fig.tight_layout()
-    return save(fig, output_dir, "tasks_by_subgroup.png")
+    return save(fig, output_dir, "tasks_by_need_count.png")
 
 
 def plot_difficulty(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -633,7 +665,6 @@ def plot_difficulty(metadata: pd.DataFrame, output_dir: Path) -> Path:
     )
     ax.set_ylabel("Tasks (n)")
     ax.set_ylim(0, max(counts) + 12)
-    ax.set_title("Tasks by annotated difficulty")
     ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     add_vertical_labels(ax, bars)
@@ -661,7 +692,6 @@ def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_ylabel("Cumulative proportion")
     ax.set_xlim(left=0)
     ax.set_ylim(0, 1.02)
-    ax.set_title("Recorded operating-time distribution")
     ax.grid(color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="lower right")
@@ -690,7 +720,7 @@ def plot_measurement_by_difficulty(
         metadata.loc[metadata["difficulty"] == difficulty, field].dropna().to_numpy()
         for difficulty in DIFFICULTIES
     ]
-    fig, ax = plt.subplots(figsize=(3.4, 2.75))
+    fig, ax = plt.subplots(figsize=(3.3, 2.35))
     box = ax.boxplot(
         observations,
         labels=[name.title() for name in DIFFICULTIES],
@@ -721,10 +751,14 @@ def plot_measurement_by_difficulty(
             zorder=2,
         )
     ax.set_ylabel(ylabel)
-    ax.set_title(title)
     ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
-    fig.tight_layout()
+    fig.subplots_adjust(
+        left=0.20,
+        right=0.97,
+        bottom=0.23,
+        top=0.96,
+    )
     return save(fig, output_dir, filename)
 
 
@@ -742,7 +776,6 @@ def plot_app_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_xlabel("Related applications per task (n)")
     ax.set_ylabel("Tasks (n)")
     ax.set_ylim(0, max(app_counts.values) + 12)
-    ax.set_title("Single- and cross-application tasks")
     ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     add_vertical_labels(ax, bars)
@@ -993,7 +1026,6 @@ def plot_complexity_analysis(
         elif label_kind == "apps":
             labels = [f"{name} app" if name == "1" else f"{name} apps" for name in order]
         ax.set_xticks(x, labels)
-        ax.set_title(f"({chr(ord('a') + index)}) {title}", fontsize=8.5, fontweight="bold", pad=2)
         ax.set_ylim(0, 100)
         ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
         ax.set_axisbelow(True)
@@ -1032,7 +1064,6 @@ def plot_handoff_gap(
         )
     axes[0].set_xticks(x, methods, rotation=18, ha="right")
     axes[0].set_ylabel("Mean evaluator score (%)")
-    axes[0].set_title("(a) Task and handoff outcomes")
     axes[0].set_ylim(0, 100)
     axes[0].legend(frameon=False, ncol=3)
 
@@ -1068,10 +1099,6 @@ def plot_handoff_gap(
     axes[1].set_ylabel("Runs (%)")
     distinct_n = distinct["task_id"].nunique()
     denominator_text = " / ".join(str(value) for value in conditional_denominators)
-    axes[1].set_title(
-        f"(b) Distinct-component tasks (D={distinct_n})\n"
-        f"$T=1$ denominators: {denominator_text}"
-    )
     axes[1].set_ylim(0, 100)
     axes[1].legend(frameon=False)
     for ax in axes:
@@ -1115,7 +1142,6 @@ def plot_need_analysis(
     )
     ax.set_xticks(np.arange(len(need_table.columns)), need_table.columns)
     ax.set_yticks(np.arange(len(need_table.index)), need_table.index)
-    ax.set_title("Documented need ID")
     for row in range(need_table.shape[0]):
         for column in range(need_table.shape[1]):
             value = need_table.iloc[row, column]
@@ -1163,6 +1189,13 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="Human measurements CSV (defaults to paper/human_evaluation.csv for the current release)",
     )
+    parser.add_argument(
+        "--modality-annotations",
+        type=Path,
+        help=("Optional JSON mapping each task ID to a nonempty list of source "
+              "modalities: text, image, audio, video. Inline task JSON "
+              "source_modalities fields are also supported."),
+    )
     return parser.parse_args()
 
 
@@ -1170,6 +1203,16 @@ def main() -> None:
     args = parse_args()
     configure_style()
     metadata = load_metadata(args.examples_dir)
+    if args.modality_annotations is not None:
+        metadata = attach_modality_annotations(metadata, args.modality_annotations)
+    annotated = metadata["source_modalities"].map(lambda value: isinstance(value, list))
+    panel_c_plotter = plot_modalities if annotated.all() else plot_need_count
+    if not annotated.all():
+        print(
+            f"Source modalities missing for {int((~annotated).sum())}/{len(metadata)} "
+            "tasks. Plotting observed need counts as the sixth overview panel; "
+            "no modality counts are inferred."
+        )
     human_csv = args.human_evaluation
     if human_csv is None and args.examples_dir.resolve() == DEFAULT_EXAMPLES_DIR:
         if DEFAULT_HUMAN_EVALUATION.is_file():
@@ -1177,13 +1220,12 @@ def main() -> None:
     if human_csv is not None:
         metadata = attach_human_evaluation(metadata, human_csv)
     plotters = (
-        plot_benchmark_pipeline,
         plot_user_groups,
         plot_categories,
         plot_applications,
         plot_group_category,
         plot_needs,
-        plot_subgroups,
+        panel_c_plotter,
         plot_difficulty,
         plot_app_count,
     )
@@ -1204,10 +1246,21 @@ def main() -> None:
         "multiple_need_tasks": int(metadata["need_ids"].map(len).gt(1).sum()),
         "instruction_length": instruction_length_stats(metadata["instruction"]),
         "need_counts": {need: need_counts[need] for need in sorted(documented_needs())},
-        "subgroup_counts": dict(sorted(Counter(metadata["subgroup_ids"].explode()).items())),
+        "source_modalities_annotated_tasks": int(annotated.sum()),
+        "overview_panel_c": (
+            "tasks_by_modality.png" if annotated.all() else "tasks_by_need_count.png"
+        ),
         "tasks_with_recorded_operation_time": int(metadata["operation_time"].notna().sum()),
         "reference_steps_source": "Task JSON gt_steps; not observed human interaction counts",
     }
+    if annotated.all():
+        modality_counts = Counter(
+            modality for modalities in metadata["source_modalities"]
+            for modality in modalities
+        )
+        manifest["source_modality_counts"] = {
+            modality: modality_counts[modality] for modality in SOURCE_MODALITIES
+        }
     if human_csv is not None:
         manifest["human_evaluation"] = {
             "source": str(human_csv.resolve()),

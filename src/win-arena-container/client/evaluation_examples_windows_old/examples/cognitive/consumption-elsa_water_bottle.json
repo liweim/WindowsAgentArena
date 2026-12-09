@@ -1,0 +1,141 @@
+{
+  "id": "consumption-elsa_water_bottle",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "consumption",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on persistent written records so I do not have to remember important details. Read Elsa's water-bottle item and its requirements in `school_shopping_list.txt` on the Desktop, find the matching product on the shopping website, and add exactly one unit to the shopping cart. When finished, check off that item by changing `[ ]` to `[x]`, then save the list.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open `school_shopping_list.txt` and find Elsa's unchecked water-bottle item and its listed requirements.",
+    "Add `Disney Frozen 2 Elsa 24 oz. Tritan Water Bottle` (SKU `B09LMSGJW6`) to the shopping cart.",
+    "Return to the list, change Elsa's water-bottle item from `[ ]` to `[x]`, and save it."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/consumption-elsa_water_bottle_shopping_list.txt",
+            "path": "C:\\Users\\Docker\\Desktop\\school_shopping_list.txt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\school_shopping_list.txt"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "reset_shopping_cart",
+      "parameters": {}
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:7770"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "is_page_contains_items",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "school_shopping_list.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B09LMSGJW6"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "[x] Water bottle for Elsa - Frozen 2 design featuring Elsa; 24 oz; durable Tritan; leak-resistant lid"
+            ],
+            [
+              "[x] Pencil case - navy blue, two zip compartments, washable fabric"
+            ],
+            [
+              "[x] Lunch box - insulated with an easy-clean lining; fits in a standard school backpack"
+            ],
+            [
+              "[ ] Replacement name labels - waterproof, dishwasher-safe, 40-count pack"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

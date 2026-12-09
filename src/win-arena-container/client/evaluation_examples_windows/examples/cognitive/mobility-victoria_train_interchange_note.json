@@ -1,21 +1,21 @@
 {
   "id": "mobility-victoria_train_interchange_note",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S3"
-  ],
   "category": "mobility",
+  "source_modalities": ["text", "image"],
   "need_ids": [
-    "C3"
+    "C1"
   ],
   "difficulty": "hard",
-  "instruction": "I rely on persistent written records so I do not have to remember important details. Use the Victorian train network map saved locally on the Desktop to plan the most direct one-change trip from Frankston to Pakenham that stays southeast of the CBD. Create a persistent Sticky Note with the starting line, the first interchange station where the Frankston and Pakenham corridors meet, the onward line, and the destination, one field per line in route order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’m taking the train from Frankston to Pakenham. Could you use the open Victorian train network map to find the most direct route with one change that stays southeast of the CBD? In Thunderbird, save a draft to `traveler@example.org` with the subject `Frankston to Pakenham transfer`. Give the transfer station and both lines using the format `Change at ... from the ... Line to the ... Line`. Leave the draft unsent. When I switch between windows, I get distracted by whatever shows through the active window or menu. Could you make the active window and menus opaque?",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’m taking the train from Frankston to Pakenham. Could you use the open Victorian train network map to find the most direct route with one change that stays southeast of the CBD? In Thunderbird, save a draft to `traveler@example.org` with the subject `Frankston to Pakenham transfer`. Give the transfer station and both lines using the format `Change at ... from the ... Line to the ... Line`. Leave the draft unsent. When I switch between windows, I get distracted by whatever shows through the active window or menu. Please turn off Transparency effects in Windows.",
   "source": "https://edge.sitecorecloud.io/stategovernc45d-cftw-production-c9ca/media/Project/TransportWebsite/Forms/Vic-Train-Network-Map-Aug-2026.pdf",
   "gt_steps": [
-    "Open Sticky Notes.",
-    "Create a new note.",
-    "Enter `Start line: Frankston Line`, `Interchange: Caulfield`, `Onward line: Pakenham Line`, and `Destination: Pakenham`, one per line.",
-    "Keep the completed note saved in Sticky Notes."
+    "Open the Victorian train network map and identify the most direct one-change trip from Frankston to Pakenham staying southeast of the CBD.",
+    "Create a Thunderbird draft to `traveler@example.org` with subject `Frankston to Pakenham transfer`.",
+    "State the transfer at Caulfield from the Frankston Line to the Pakenham Line in the requested form.",
+    "Save the draft without sending it.",
+    "In Windows Settings > Accessibility > Visual effects, turn off Transparency effects and leave it disabled."
   ],
   "config": [
     {
@@ -38,47 +38,168 @@
           "start msedge file:///C:/Users/Docker/Desktop/VictorianTrainNetworkMap.pdf"
         ]
       }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
     }
   ],
   "related_apps": [
     "msedge",
-    "sticky_notes"
+    "thunderbird",
+    "settings"
   ],
   "evaluator": {
-    "func": "check_text_points",
-    "result": {
-      "type": "sticky_notes_content"
-    },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "ignore_case": true,
-        "ordered": true,
-        "line_based": true,
-        "points": [
-          [
-            "Frankston Line"
-          ],
-          [
-            "Caulfield"
-          ],
-          [
-            "Pakenham Line"
-          ],
-          [
-            "Pakenham"
-          ]
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_transparency_effects_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "false"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "high_contrast"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
         ]
+      },
+      {
+        "type": "thunderbird_drafts"
       }
-    },
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "traveler@example.org",
+          "subject": "Frankston to Pakenham transfer",
+          "body_points": [
+            [
+              "Caulfield"
+            ],
+            [
+              "Frankston Line"
+            ],
+            [
+              "Pakenham Line"
+            ],
+            [
+              "Change at Caulfield"
+            ]
+          ]
+        }
+      }
+    ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
       ]
-    }
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "windows_transparency_effects_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "false"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "traveler@example.org",
+          "subject": "Frankston to Pakenham transfer",
+          "body_points": [
+            [
+              "Caulfield"
+            ],
+            [
+              "Frankston Line"
+            ],
+            [
+              "Pakenham Line"
+            ],
+            [
+              "Change at Caulfield"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
   },
   "proxy": false,
   "possibility_of_env_change": "medium"

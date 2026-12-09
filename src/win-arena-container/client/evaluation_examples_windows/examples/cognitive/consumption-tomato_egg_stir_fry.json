@@ -1,17 +1,18 @@
 {
   "id": "consumption-tomato_egg_stir_fry",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S3"
-  ],
   "category": "consumption",
+  "source_modalities": ["text"],
   "need_ids": [
+    "C2",
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on persistent written records so I do not have to remember important details. Read the pending ingredients in `tomato_egg_shopping_list.xlsx` on the Desktop and add one matching product for each pending ingredient to the shopping cart. Change each purchased item's `Status` from `Pending` to `Done`, then save the spreadsheet.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then check the open shopping spreadsheet and add one matching product to the cart for each pending ingredient. Mark each item Done as you add it. Then save your changes to `tomato_egg_shopping_list.xlsx`, keeping the other entries as they are.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then check the open shopping spreadsheet and add one matching product to the cart for each pending ingredient. Mark each item Done as you add it. Then save your changes to `tomato_egg_shopping_list.xlsx`, keeping the other entries as they are.",
   "source": "synthetic",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, turn on Always show scrollbars.",
     "Open `tomato_egg_shopping_list.xlsx` and identify the ingredients still marked `Pending`.",
     "Add one chicken-egg product and one tomato product to the shopping cart.",
     "Return to the spreadsheet, change the Chicken eggs and Tomatoes rows to `Done`, and save the file."
@@ -79,23 +80,48 @@
   ],
   "evaluator": {
     "func": [
-      "is_page_contains_items",
-      "check_text_points"
+      "exact_match",
+      "check_include_exclude",
+      "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "page_info",
-        "url": "http://host.docker.internal:7770/checkout/cart/",
-        "load_state": "networkidle"
+        "type": "windows_always_show_scrollbars"
       },
       {
         "type": "vm_command_line",
-        "command": "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'tomato_egg_shopping_list.xlsx'; w=load_workbook(p,data_only=True); s=w.active; print('\\n'.join(f'{s.cell(r,1).value}: {s.cell(r,4).value}' for r in range(3,s.max_row+1) if s.cell(r,1).value))\"",
-        "shell": true
+        "command": [
+          "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-c",
+          "from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'tomato_egg_shopping_list.xlsx'; ok=p.exists(); w=load_workbook(p,data_only=False) if ok else None; s=w['Shopping List'] if ok and 'Shopping List' in w.sheetnames else None; actual=[[s.cell(r,c).value for c in range(1,s.max_column+1)] for r in range(1,s.max_row+1)] if s else []; expected=[['Dinner Shopping List', None, None, None, None], ['Item', 'Details', 'Quantity', 'Status', 'Notes'], ['Cooking oil', 'Neutral-flavored vegetable oil; 32 fl oz bottle', '1 bottle', 'Done', 'Already in the pantry.'], ['Salt and sugar', 'Fine sea salt and granulated white sugar', '1 container each', 'Done', 'Both are already in the pantry.'], ['Chicken eggs', 'Large Grade A chicken eggs for tomato-and-egg stir-fry', '1 twelve-count carton', 'Done', 'Choose plain shell eggs, not a prepared egg product.'], ['Tomatoes', 'Fresh red tomatoes; firm, ripe, and suitable for slicing', '1 pack', 'Done', 'Choose plain whole tomatoes, without seasoning or sauce.'], ['Green onion', 'Fresh bunch with crisp green tops', '1 bunch', 'Done', 'Already in the refrigerator.']]; print('CHECKLIST_COMPLETE' if actual==expected else 'CHECKLIST_INCOMPLETE')"
+        ],
+        "shell": false
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CHECKLIST_COMPLETE"
+          ],
+          "exclude": [
+            "CHECKLIST_INCOMPLETE"
+          ]
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -115,39 +141,96 @@
               "B07SG9YX4C",
               "B010C9RH3G"
             ]
+          ],
+          "quantity_per_item": 1
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "vm_command_line",
+        "command": [
+          "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-c",
+          "from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'tomato_egg_shopping_list.xlsx'; ok=p.exists(); w=load_workbook(p,data_only=False) if ok else None; s=w['Shopping List'] if ok and 'Shopping List' in w.sheetnames else None; actual=[[s.cell(r,c).value for c in range(1,s.max_column+1)] for r in range(1,s.max_row+1)] if s else []; expected=[['Dinner Shopping List', None, None, None, None], ['Item', 'Details', 'Quantity', 'Status', 'Notes'], ['Cooking oil', 'Neutral-flavored vegetable oil; 32 fl oz bottle', '1 bottle', 'Done', 'Already in the pantry.'], ['Salt and sugar', 'Fine sea salt and granulated white sugar', '1 container each', 'Done', 'Both are already in the pantry.'], ['Chicken eggs', 'Large Grade A chicken eggs for tomato-and-egg stir-fry', '1 twelve-count carton', 'Done', 'Choose plain shell eggs, not a prepared egg product.'], ['Tomatoes', 'Fresh red tomatoes; firm, ripe, and suitable for slicing', '1 pack', 'Done', 'Choose plain whole tomatoes, without seasoning or sauce.'], ['Green onion', 'Fresh bunch with crisp green tops', '1 bunch', 'Done', 'Already in the refrigerator.']]; print('CHECKLIST_COMPLETE' if actual==expected else 'CHECKLIST_INCOMPLETE')"
+        ],
+        "shell": false
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CHECKLIST_COMPLETE"
+          ],
+          "exclude": [
+            "CHECKLIST_INCOMPLETE"
           ]
         }
       },
       {
         "type": "rule",
         "rules": {
-          "ignore_case": true,
-          "points": [
+          "item_groups": [
             [
-              "Cooking oil: Done"
+              "B07ZS7FJ9Y",
+              "B092H4XZKY",
+              "B078158XZ4"
             ],
             [
-              "Salt and sugar: Done"
-            ],
-            [
-              "Chicken eggs: Done"
-            ],
-            [
-              "Tomatoes: Done"
-            ],
-            [
-              "Green onion: Done"
+              "B074H577S3",
+              "B00IV6N3YK",
+              "B00A0OJ4EY",
+              "B07SKD2MCN",
+              "B07SH9YYHB",
+              "B07SNP3S2Q",
+              "B07SG9YX4C",
+              "B010C9RH3G"
             ]
-          ]
+          ],
+          "quantity_per_item": 1
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
-      "access_requirement": [
-        1
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

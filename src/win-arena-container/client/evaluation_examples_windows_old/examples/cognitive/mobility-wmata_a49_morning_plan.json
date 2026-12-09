@@ -1,0 +1,133 @@
+{
+  "id": "mobility-wmata_a49_morning_plan",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3",
+    "C-S4"
+  ],
+  "category": "mobility",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on a written plan with times so I do not have to remember the details. Use the WMATA A49 weekday timetable open in Microsoft Edge. You are at Glen Carlyn Dr + Vista Dr at 7:05 am and need the first eastbound bus toward Metro Center. Create `answer.txt` on the Desktop with four lines in route order. Each line must contain the stop name and its time: Glen Carlyn Dr + Vista Dr, Columbia Pike + George Mason Dr, 18 St + C St NW, and Metro Center.",
+  "source": "https://www.wmata.com/content/dam/wmata-com/Timetables/A49_timetable.pdf",
+  "gt_steps": [
+    "Read the A49 weekday eastbound timetable.",
+    "Open Notepad and enter `Glen Carlyn Dr + Vista Dr: 7:20 am`, `Columbia Pike + George Mason Dr: 7:35 am`, `18 St + C St NW: 8:07 am`, and `Metro Center: 8:29 am`, one per line.",
+    "Save the file as `answer.txt` on the Desktop."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/mobility-wmata_a49_morning_plan.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\WMATA_A49_Timetable.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/WMATA_A49_Timetable.pdf"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": "check_text_points",
+    "result": {
+      "type": "desktop_file_text",
+      "filename": "answer.txt"
+    },
+    "expected": {
+      "type": "rule",
+      "rules": {
+        "ignore_case": true,
+        "ordered": true,
+        "line_based": true,
+        "points": [
+          {
+            "all_of": [
+              [
+                "Glen Carlyn",
+                "Vista Dr",
+                "Vista Drive"
+              ],
+              [
+                "7:20 am",
+                "7:20am",
+                "07:20",
+                "7:20"
+              ]
+            ]
+          },
+          {
+            "all_of": [
+              [
+                "George Mason",
+                "Columbia Pike"
+              ],
+              [
+                "7:35 am",
+                "7:35am",
+                "07:35",
+                "7:35"
+              ]
+            ]
+          },
+          {
+            "all_of": [
+              [
+                "18 St",
+                "18th St",
+                "C St NW"
+              ],
+              [
+                "8:07 am",
+                "8:07am",
+                "08:07",
+                "8:07"
+              ]
+            ]
+          },
+          {
+            "all_of": [
+              [
+                "Metro Center",
+                "13 St",
+                "G St NW"
+              ],
+              [
+                "8:29 am",
+                "8:29am",
+                "08:29",
+                "8:29"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "medium"
+}

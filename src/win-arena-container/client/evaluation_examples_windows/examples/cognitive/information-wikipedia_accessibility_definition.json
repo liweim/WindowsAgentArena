@@ -1,23 +1,20 @@
 {
   "id": "information-wikipedia_accessibility_definition",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S3"
-  ],
   "category": "information",
+  "source_modalities": ["text"],
   "need_ids": [
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on persistent written records so I do not have to remember important details. Build the reference note in the open `accessibility_definition_paper.docx` document: find the sentence in the local Wikipedia `Accessibility` article that defines accessibility as a design concept, replace `[add definition here]` with that sentence only, and save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget where I found web pages. Could you make the article easy to reopen from Chrome’s main window? Then find the sentence in the local Wikipedia `Accessibility` article defining accessibility as a design concept. Replace `[add definition here]` in the open document with that sentence only, and save your changes to `accessibility_definition_paper.docx`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI forget where I found web pages. Please add the article to Chrome’s bookmarks bar. Then find the sentence in the local Wikipedia `Accessibility` article defining accessibility as a design concept. Replace `[add definition here]` in the open document with that sentence only, and save your changes to `accessibility_definition_paper.docx`.",
   "source": "synthetic",
   "gt_steps": [
-    "Open the local Kiwix Wikipedia site in Google Chrome.",
-    "Search for the `Accessibility` article.",
-    "Locate the sentence that defines accessibility as a design concept.",
-    "Switch to the open `accessibility_definition_paper.docx` document in LibreOffice Writer.",
-    "Replace `[add definition here]` with `accessibility is the design of products, devices, services, vehicles, or environments so as to be usable by people with disabilities`.",
-    "Save `accessibility_definition_paper.docx`."
+    "Open the local Wikipedia `Accessibility` article in Google Chrome.",
+    "Replace `[add definition here]` in `accessibility_definition_paper.docx` with `accessibility is the design of products, devices, services, vehicles, or environments so as to be usable by people with disabilities`.",
+    "Save `accessibility_definition_paper.docx`.",
+    "Open the local Wikipedia Accessibility article in Chrome, save it directly in Bookmarks bar, and make the bookmarks bar visible."
   ],
   "config": [
     {
@@ -41,9 +38,27 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "cmd",
-          "/c",
-          "start chrome http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/User:The_other_Kiwix_guy/Landing"
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/User:The_other_Kiwix_guy/Landing"
         ]
       }
     }
@@ -89,29 +104,131 @@
         }
       }
     ],
-    "func": "compare_docx_files",
-    "result": {
-      "type": "vm_file",
-      "path": "C:\\Users\\Docker\\Desktop\\accessibility_definition_paper.docx",
-      "dest": "accessibility_definition_paper.docx"
-    },
-    "expected": {
-      "type": "vm_file",
-      "path": "C:\\Users\\Docker\\AppData\\Local\\Temp\\accessibility_definition_paper_gold.docx",
-      "dest": "information-wikipedia_accessibility_definition_gold.docx"
-    },
-    "options": {
-      "ignore_case": true,
-      "ignore_repeated_punctuation": true
-    },
+    "func": [
+      "exact_match",
+      "compare_docx_files"
+    ],
+    "result": [
+      {
+        "type": "chrome_reference_links_accessible",
+        "urls": [
+          "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Accessibility"
+        ]
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\accessibility_definition_paper.docx",
+        "dest": "accessibility_definition_paper.docx"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\AppData\\Local\\Temp\\accessibility_definition_paper_gold.docx",
+        "dest": "information-wikipedia_accessibility_definition_gold.docx"
+      }
+    ],
+    "options": [
+      {},
+      {}
+    ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
       ]
-    }
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "postconfig": [
+      {
+        "type": "activate_window",
+        "parameters": {
+          "window_name": "accessibility_definition_paper.docx — LibreOffice Writer",
+          "strict": true
+        }
+      },
+      {
+        "type": "sleep",
+        "parameters": {
+          "seconds": 0.5
+        }
+      },
+      {
+        "type": "execute",
+        "parameters": {
+          "command": [
+            "python",
+            "-c",
+            "import pyautogui; import time; pyautogui.hotkey('ctrl', 's'); time.sleep(0.5); "
+          ]
+        }
+      },
+      {
+        "type": "upload_file",
+        "parameters": {
+          "files": [
+            {
+              "local_path": "../assets/information-wikipedia_accessibility_definition_gold.docx",
+              "path": "C:\\Users\\Docker\\AppData\\Local\\Temp\\accessibility_definition_paper_gold.docx"
+            }
+          ]
+        }
+      }
+    ],
+    "func": [
+      "is_expected_bookmarks",
+      "compare_docx_files"
+    ],
+    "result": [
+      {
+        "type": "bookmarks",
+        "require_bar_visible": true
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\accessibility_definition_paper.docx",
+        "dest": "accessibility_definition_paper.docx"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "type": "bookmark_bar_websites_urls",
+          "urls": [
+            "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Accessibility"
+          ]
+        }
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\AppData\\Local\\Temp\\accessibility_definition_paper_gold.docx",
+        "dest": "information-wikipedia_accessibility_definition_gold.docx"
+      }
+    ],
+    "options": [
+      {},
+      {}
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
   },
   "proxy": false,
   "possibility_of_env_change": "low"

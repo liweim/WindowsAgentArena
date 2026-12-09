@@ -1,15 +1,14 @@
 {
   "id": "consumption-ginger_ale",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "consumption",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Identify the exact item in the audio shopping reminder, then find it on the shopping website and add it to the cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the words in this recording. Please put the words on screen while the shopping reminder plays. Then check the reminder for the exact item, then find it on the shopping website and add it to the cart.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the words in this recording. Please turn on Chrome Live Caption. Then check the reminder for the exact item, then find it on the shopping website and add it to the cart.",
   "source": "synthetic",
   "transcript": "Hey Mary, could you do me one grocery favor before the cookout tonight? I already grabbed the limes, mint, and snacks, but I forgot the mixer for the mocktails. Please order Q Mixers ginger ale from the online store, and make sure it is the twenty-four bottle pack. Thanks, that is the one everyone liked last time.",
   "gt_steps": [
@@ -71,21 +70,28 @@
   ],
   "evaluator": {
     "func": [
-      "is_page_contains_items",
-      "exact_match"
+      "exact_match",
+      "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ShoppingReminder.mp3"
+      },
+      {
         "type": "page_info",
         "url": "http://host.docker.internal:7770/checkout/cart/",
         "load_state": "networkidle"
-      },
-      {
-        "type": "live_caption_enabled"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -93,19 +99,54 @@
             "B071KC37VD"
           ]
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
       },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
       {
         "type": "rule",
         "rules": {
           "expected": "true"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B071KC37VD"
+          ]
+        }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
-      "access_requirement": [
+      "task_outcome": [
         1
       ]
     }

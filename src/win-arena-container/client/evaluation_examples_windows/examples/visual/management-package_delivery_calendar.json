@@ -1,16 +1,15 @@
 {
   "id": "management-package_delivery_calendar",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1",
-    "V-S2"
-  ],
   "category": "management",
+  "source_modalities": ["text", "image"],
   "need_ids": [
+    "V1",
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on a screen reader to follow the content and continue working afterward. Turn on Windows Narrator and leave it available for me. Using `DeliveryConfirmation.jpg`, create a Thunderbird Calendar all-day event on the expected delivery date titled `Package Delivery - ` followed by the tracking number, with the same tracking number in the event description.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then use the open delivery confirmation image to create a Thunderbird Calendar all-day event on the expected delivery month and day in 2027 titled `Package Delivery - ` followed by the tracking number, with the same tracking number in the event description.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then use the open delivery confirmation image to create a Thunderbird Calendar all-day event on the expected delivery month and day in 2027 titled `Package Delivery - ` followed by the tracking number, with the same tracking number in the event description.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Narrator.",
@@ -20,7 +19,7 @@
     "Open Thunderbird Calendar.",
     "Create a new all-day calendar event.",
     "Set the event title to Package Delivery - HXAU-4827-1936.",
-    "Set the event date to 5 November 2026.",
+    "Set the event date to 5 November 2027.",
     "Add HXAU-4827-1936 to the event description.",
     "Save the calendar event.",
     "Keep Narrator enabled."
@@ -56,8 +55,11 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "C:\\Windows\\System32\\mspaint.exe",
-          "C:\\Users\\Docker\\Desktop\\DeliveryConfirmation.jpg"
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Start-Process 'C:\\Users\\Docker\\Desktop\\DeliveryConfirmation.jpg'"
         ]
       }
     },
@@ -83,15 +85,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_thunderbird_calendar_event"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"if (Get-Process Narrator -ErrorAction SilentlyContinue) { Write-Output 'NARRATOR_OPEN' } else { Write-Output 'NARRATOR_CLOSED' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
       },
       {
         "type": "thunderbird_calendar_events",
@@ -102,19 +103,14 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "NARRATOR_OPEN"
-          ],
-          "exclude": [
-            "NARRATOR_CLOSED"
-          ]
+          "expected": "true"
         }
       },
       {
         "type": "rule",
         "rules": {
           "title": "Package Delivery - HXAU-4827-1936",
-          "date": "2026-11-05",
+          "date": "2027-11-05",
           "hour": 0,
           "minute": 0,
           "all_day": true,
@@ -125,7 +121,60 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "title": "Package Delivery - HXAU-4827-1936",
+          "date": "2027-11-05",
+          "hour": 0,
+          "minute": 0,
+          "all_day": true,
+          "body_points": [
+            [
+              "HXAU-4827-1936"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

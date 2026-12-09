@@ -1,15 +1,14 @@
 {
   "id": "health-anaphylaxis_medicine",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "health",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Identify the medicine needed for anaphylaxis in the opened video, then save the answer in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please put the words on screen while the video plays. Then use the open video to find out which medicine is needed for anaphylaxis. Save the answer in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then use the open video to find out which medicine is needed for anaphylaxis. Save the answer in `answer.txt` on the Desktop.",
   "source": "https://medlineplus.gov/medlineplus-videos/histamine-the-stuff-allergies-are-made-of",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -66,6 +65,50 @@
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "epinephrine",
+              "adrenaline"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
         "type": "live_caption_enabled"
       },
       {
@@ -94,11 +137,11 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        1
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

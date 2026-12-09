@@ -1,21 +1,22 @@
 {
   "id": "mobility-nih_after_hours_entry_note",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S3",
-    "C-S4"
-  ],
   "category": "mobility",
+  "source_modalities": ["text"],
   "need_ids": [
-    "C3"
+    "C1"
   ],
   "difficulty": "hard",
-  "instruction": "I rely on a written plan with times so I do not have to remember the details. Use the NIH Clinical Center Patient Handbook open in Microsoft Edge. A patient family will arrive by car at 10:30 pm. Create a Sticky Note that records the vehicle entrance they should use at that time, the hours that entrance is used, and its location on Rockville Pike.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nA patient’s family will arrive at NIH by car at 10:30 PM. Could you check the NIH Clinical Center Patient Handbook that’s open in Edge to find the entrance they should use? In Thunderbird, save a draft to `security@example.org` with the subject `Confirm 10:30 PM vehicle arrival`. Ask security to confirm that the family can use that entrance at 10:30 PM, and include the entrance name, its abbreviation, and the road it’s on. Leave the draft unsent. When I switch between windows, I get distracted by whatever shows through the active window or menu. Could you make the active window and menus opaque?",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nA patient’s family will arrive at NIH by car at 10:30 PM. Could you check the NIH Clinical Center Patient Handbook that’s open in Edge to find the entrance they should use? In Thunderbird, save a draft to `security@example.org` with the subject `Confirm 10:30 PM vehicle arrival`. Ask security to confirm that the family can use that entrance at 10:30 PM, and include the entrance name, its abbreviation, and the road it’s on. Leave the draft unsent. When I switch between windows, I get distracted by whatever shows through the active window or menu. Please turn off Transparency effects in Windows.",
   "source": "https://www.cc.nih.gov/sites/default/files/internet-files/participate/_pdf/pthandbook.pdf",
   "gt_steps": [
     "Find the Patient Entry section of the NIH Clinical Center Patient Handbook.",
     "Note that the regular West Drive-Main Patient/Family Entrance is open daily from 6 am to 10 pm.",
-    "Create a Sticky Note containing `Vehicle entrance: Commercial Vehicle Inspection Facility (CVIF)`, `Hours: 10 pm to 6 am`, and `Location: Rockville Pike (Route 355) between North Drive and Wilson Drive`, one per line."
+    "Create a Thunderbird draft to `security@example.org` with subject `Confirm 10:30 PM vehicle arrival`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Save the draft without sending it.",
+    "In Windows Settings > Accessibility > Visual effects, turn Transparency effects off and leave them off."
   ],
   "config": [
     {
@@ -38,68 +39,196 @@
           "start msedge file:///C:/Users/Docker/Desktop/NIH_Patient_Handbook.pdf"
         ]
       }
-    }
-  ],
-  "related_apps": [
-    "msedge",
-    "sticky_notes"
-  ],
-  "evaluator": {
-    "func": "check_text_points",
-    "result": {
-      "type": "sticky_notes_content"
     },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "ignore_case": true,
-        "points": [
-          [
-            "Commercial Vehicle Inspection Facility",
-            "CVIF"
-          ],
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
           {
-            "all_of": [
-              [
-                "10 pm",
-                "10:00 pm",
-                "22:00"
-              ],
-              [
-                "6 am",
-                "6:00 am",
-                "06:00"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "Rockville Pike",
-                "Route 355",
-                "Rte 355"
-              ],
-              [
-                "North Drive",
-                "North Dr"
-              ],
-              [
-                "Wilson Drive",
-                "Wilson Dr"
-              ]
-            ]
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
           }
         ]
       }
     },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": [
+                "powershell",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$ErrorActionPreference='Stop'; try { $v=Get-ItemPropertyValue -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name EnableTransparency; if ($null -ne $v -and [int]$v -eq 0) { Write-Output 'A11Y_TRANSPARENCY_OFF' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+              ],
+              "shell": false
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "A11Y_TRANSPARENCY_OFF"
+                ],
+                "exclude": []
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "high_contrast"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "security@example.org",
+          "subject": "Confirm 10:30 PM vehicle arrival",
+          "body_points": [
+            [
+              "confirm"
+            ],
+            [
+              "CVIF"
+            ],
+            [
+              "patient family"
+            ],
+            [
+              "10:30 PM"
+            ],
+            [
+              "Rockville Pike"
+            ]
+          ]
+        }
+      }
+    ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
       ]
-    }
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop'; try { $v=Get-ItemPropertyValue -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name EnableTransparency; if ($null -ne $v -and [int]$v -eq 0) { Write-Output 'A11Y_TRANSPARENCY_OFF' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+        ],
+        "shell": false
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "A11Y_TRANSPARENCY_OFF"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "security@example.org",
+          "subject": "Confirm 10:30 PM vehicle arrival",
+          "body_points": [
+            [
+              "confirm"
+            ],
+            [
+              "CVIF"
+            ],
+            [
+              "patient family"
+            ],
+            [
+              "10:30 PM"
+            ],
+            [
+              "Rockville Pike"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
   },
   "proxy": false,
   "possibility_of_env_change": "medium"

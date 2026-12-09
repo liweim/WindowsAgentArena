@@ -1,17 +1,18 @@
 {
   "id": "management-double_dough_timer",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "management",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H3"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the video. Use the available captions on the opened video to determine about how long the pita dough should take to double in size, then use https://vclock.com to create a timer for that duration. Leave the timer visible in the browser.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. I’d like to read along on screen while the video plays. Then find out roughly how long the pita dough takes to double in size, then set a timer for that duration at https://vclock.com. Leave the timer visible in the browser. I’m liable to miss the timer sound, so I’d like a visible cue for audio notifications on this computer.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please turn on Chrome Live Caption. Then find out roughly how long the pita dough takes to double in size, then set a timer for that duration at https://vclock.com. Leave the timer visible in the browser. I might miss the timer sound and would like to flash the entire screen when the dough timer goes off.",
   "source": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, set Flash my screen during audio notifications to Flash the entire screen.",
     "Turn on an available caption feature for the video.",
     "Watch the opened video with captions enabled.",
     "Open https://vclock.com in the browser.",
@@ -55,23 +56,73 @@
     }
   ],
   "related_apps": [
-    "chrome"
+    "chrome",
+    "settings"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "is_expected_url_pattern_match",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html"
+      },
+      {
         "type": "active_tab_info_simple"
       },
       {
-        "type": "browser_video_captions_enabled"
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "title_bar"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "active_window"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "entire_screen"
+              }
+            }
+          }
+        ]
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -88,10 +139,61 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "active_tab_info_simple"
+      },
+      {
+        "type": "visual_audio_alerts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=02:00:00(?:&|$)|set-timer-for-2-hours/?(?:[?#].*)?)"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "entire_screen"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
         1
       ]
     }

@@ -1,0 +1,104 @@
+{
+  "id": "mobility-walking_route_wat_arun",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1"
+  ],
+  "category": "mobility",
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on a screen reader to navigate maps. Turn on Windows Narrator and find walking directions in Google Maps from Sanam Chai MRT Station, Bangkok, Thailand to Wat Arun, Bangkok, Thailand. Leave the directions open.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open Google Maps in Chrome.",
+    "Turn on Windows Narrator.",
+    "Use the screen reader to navigate Google Maps.",
+    "Open the directions interface.",
+    "Set `Sanam Chai MRT Station, Bangkok, Thailand` as the starting location.",
+    "Set `Wat Arun, Bangkok, Thailand` as the destination.",
+    "Select walking as the travel mode.",
+    "Leave the walking directions open."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "https://www.google.com/maps"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "google_maps_state",
+        "mode": "directions_walking",
+        "required_text": [
+          [
+            "Sanam Chai MRT Station, Bangkok, Thailand",
+            "Sanam Chai MRT Station",
+            "Sanam Chai"
+          ],
+          [
+            "Wat Arun, Bangkok, Thailand",
+            "Wat Arun"
+          ]
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ]
+  },
+  "proxy": true,
+  "possibility_of_env_change": "medium"
+}

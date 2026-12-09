@@ -1,0 +1,185 @@
+{
+  "id": "communication-clinic_confirmation_email",
+  "user_group": "motor",
+  "category": "communication",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "M1"
+  ],
+  "difficulty": "easy",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Could I enter text using just my pointing device? Then draft the email in Thunderbird using the recipient, subject, and details from the open clinic confirmation brief. Save it without sending it.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then draft the email in Thunderbird using the recipient, subject, and details from the open clinic confirmation brief. Save it without sending it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `clinic-confirmation-brief.txt` in Notepad.",
+    "Create a Thunderbird draft to `clinic@example.org` with subject `Imaging appointment confirmation`.",
+    "Enter all required details from the communication brief in the message body.",
+    "Save the draft without sending it.",
+    "Open Windows settings.",
+    "Navigate to Keyboard accessibility settings.",
+    "Turn on the On-Screen Keyboard.",
+    "Keep the On-Screen Keyboard open."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\clinic-confirmation-brief.txt') -Value 'Clinic confirmation','To: clinic@example.org','Subject: Imaging appointment confirmation','Patient reference: IMG-3902','Appointment: November 16, 2026 at 8:15 AM','Location: East Wing Imaging','Ask whether fasting is required.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\clinic-confirmation-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "clinic@example.org",
+          "subject": "Imaging appointment confirmation",
+          "body_points": [
+            [
+              "IMG-3902"
+            ],
+            [
+              "November 16, 2026"
+            ],
+            [
+              "8:15 AM"
+            ],
+            [
+              "East Wing Imaging"
+            ],
+            [
+              "fasting"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "clinic@example.org",
+          "subject": "Imaging appointment confirmation",
+          "body_points": [
+            [
+              "IMG-3902"
+            ],
+            [
+              "November 16, 2026"
+            ],
+            [
+              "8:15 AM"
+            ],
+            [
+              "East Wing Imaging"
+            ],
+            [
+              "fasting"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

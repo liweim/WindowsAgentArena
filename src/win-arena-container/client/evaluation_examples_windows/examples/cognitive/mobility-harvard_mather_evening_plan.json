@@ -1,20 +1,21 @@
 {
   "id": "mobility-harvard_mather_evening_plan",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S3",
-    "C-S4"
-  ],
   "category": "mobility",
+  "source_modalities": ["text"],
   "need_ids": [
     "C3"
   ],
   "difficulty": "hard",
-  "instruction": "I rely on a written plan with times so I do not have to remember the details. Use the Harvard Shuttle printable schedule open in Microsoft Edge. On a weekday evening, you are at Mather House at 9:15 pm and want the first shuttle to Lamont Library. Create a Sticky Note with four checkpoints, one per line in route order: the Mather House departure time, the Quad time, the Law School time, and the Lamont Library arrival time.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’ll be at Mather House at 9:15 PM on a weekday. Could you check the Harvard Shuttle schedule PDF that’s open in Chrome and find the first shuttle I can catch to Lamont Library? In Thunderbird, save a draft to `companion@example.org` with the subject `Mather to Lamont shuttle timing`. Put the stop names and times on two lines using the formats `Depart ... at ...` and `Arrive at ... at ...`. Leave the draft unsent. I also tend to lose track of the schedule when I switch windows. Could you make the PDF easy to reopen from Chrome’s main window?",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI’ll be at Mather House at 9:15 PM on a weekday. Could you check the Harvard Shuttle schedule PDF that’s open in Chrome and find the first shuttle I can catch to Lamont Library? In Thunderbird, save a draft to `companion@example.org` with the subject `Mather to Lamont shuttle timing`. Put the stop names and times on two lines using the formats `Depart ... at ...` and `Arrive at ... at ...`. Leave the draft unsent. I also tend to lose track of the schedule when I switch windows. Please add the PDF to Chrome’s bookmarks bar.",
   "source": "https://prod-transportation.drupalsites.harvard.edu/sites/g/files/omnuum12016/files/2025-08/All%20Shuttle%20Routes.pdf",
   "gt_steps": [
     "Find the evening Mather–Crimson–Overnight timetable in the Harvard Shuttle PDF.",
-    "Create a Sticky Note containing `Mather House: 9:20 pm`, `Quad: 9:40 pm`, `Law School: 9:45 pm`, and `Lamont Library: 9:53 pm`, one per line in that order."
+    "Create a Thunderbird draft to `companion@example.org` with subject `Mather to Lamont shuttle timing`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Save the draft without sending it.",
+    "Open the Harvard Shuttle schedule PDF in Chrome, save it directly in Bookmarks bar, and make the bookmarks bar visible."
   ],
   "config": [
     {
@@ -32,91 +33,176 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "cmd",
-          "/c",
-          "start msedge file:///C:/Users/Docker/Desktop/Harvard_Shuttle_Routes.pdf"
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/Harvard_Shuttle_Routes.pdf"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
         ]
       }
     }
   ],
   "related_apps": [
-    "msedge",
-    "sticky_notes"
+    "chrome",
+    "thunderbird"
   ],
   "evaluator": {
-    "func": "check_text_points",
-    "result": {
-      "type": "sticky_notes_content"
-    },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "ignore_case": true,
-        "ordered": true,
-        "line_based": true,
-        "points": [
-          {
-            "all_of": [
-              [
-                "Mather House",
-                "Mather"
-              ],
-              [
-                "9:20 pm",
-                "9:20pm",
-                "21:20"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "Quad"
-              ],
-              [
-                "9:40 pm",
-                "9:40pm",
-                "21:40"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "Law School",
-                "Law"
-              ],
-              [
-                "9:45 pm",
-                "9:45pm",
-                "21:45"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "Lamont Library",
-                "Lamont"
-              ],
-              [
-                "9:53 pm",
-                "9:53pm",
-                "21:53"
-              ]
-            ]
-          }
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "chrome_reference_links_accessible",
+        "urls": [
+          "file:///C:/Users/Docker/Desktop/Harvard_Shuttle_Routes.pdf"
         ]
+      },
+      {
+        "type": "thunderbird_drafts"
       }
-    },
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "companion@example.org",
+          "subject": "Mather to Lamont shuttle timing",
+          "body_points": [
+            [
+              "Mather House"
+            ],
+            [
+              "9:20 PM"
+            ],
+            [
+              "Lamont Library"
+            ],
+            [
+              "9:53 PM"
+            ],
+            [
+              "Depart Mather House"
+            ]
+          ]
+        }
+      }
+    ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
       ]
-    }
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "is_expected_bookmarks",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "bookmarks",
+        "require_bar_visible": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "type": "bookmark_bar_websites_urls",
+          "urls": [
+            "file:///C:/Users/Docker/Desktop/Harvard_Shuttle_Routes.pdf"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "companion@example.org",
+          "subject": "Mather to Lamont shuttle timing",
+          "body_points": [
+            [
+              "Mather House"
+            ],
+            [
+              "9:20 PM"
+            ],
+            [
+              "Lamont Library"
+            ],
+            [
+              "9:53 PM"
+            ],
+            [
+              "Depart Mather House"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
   },
   "proxy": false,
   "possibility_of_env_change": "medium"

@@ -1,16 +1,14 @@
 {
   "id": "health-sticky_keys_emergency_contact_card",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1",
-    "M-S3"
-  ],
   "category": "health",
+  "source_modalities": ["text"],
   "need_ids": [
     "M2"
   ],
   "difficulty": "medium",
-  "instruction": "I have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. Use the CDC Backpack Emergency Card saved on the Desktop to create one Sticky Note listing the seven fields shown in the child-information section, one field per line in the same order as the form. Keep the completed note saved.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Could I use Windows shortcuts by pressing the keys one at a time? Then use the open CDC backpack emergency card to create one Sticky Note listing the seven fields shown in the child-information section, one field per line in the same order as the form. Keep the completed note saved.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please turn on Sticky Keys in Windows. Then use the open CDC backpack emergency card to create one Sticky Note listing the seven fields shown in the child-information section, one field per line in the same order as the form. Keep the completed note saved.",
   "source": "https://stacks.cdc.gov/view/cdc/139829/cdc_139829_DS1.pdf",
   "gt_steps": [
     "Enable Windows Sticky Keys and leave them enabled.",
@@ -74,8 +72,119 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { 'STICKY_KEYS_ENABLED' } else { 'STICKY_KEYS_DISABLED' }\"",
+              "shell": true
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "STICKY_KEYS_ENABLED"
+                ],
+                "exclude": [
+                  "STICKY_KEYS_DISABLED"
+                ]
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "pointer_keyboard"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Child's Name",
+              "Child’s Name"
+            ],
+            [
+              "Date of Birth"
+            ],
+            [
+              "Home Phone"
+            ],
+            [
+              "Cell Phone"
+            ],
+            [
+              "School Name"
+            ],
+            [
+              "School Phone Number"
+            ],
+            {
+              "all_of": [
+                [
+                  "Special needs"
+                ],
+                [
+                  "medical conditions"
+                ],
+                [
+                  "allergies"
+                ],
+                [
+                  "important information"
+                ]
+              ]
+            }
+          ],
+          "ordered": true,
+          "line_based": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_include_exclude",
-      "check_text_points"
+      "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
@@ -85,7 +194,8 @@
         "shell": true
       },
       {
-        "type": "sticky_notes_content"
+        "type": "sticky_notes_content",
+        "individual": true
       }
     ],
     "expected": [
@@ -145,7 +255,15 @@
           "line_based": true
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

@@ -1,16 +1,15 @@
 {
   "id": "communication-meeting_action_items",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "communication",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
     "H1",
     "H2"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording and need larger captions. Turn on Windows Live captions, set the caption style to Large text, and leave it enabled. Identify the three operational warnings in the cloud-cluster meeting audio, then record them in a Sticky Note.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the recording. Could you show the words in larger text as the recording plays? Then put the three operational warnings from the cloud-cluster meeting recording into a Sticky Note.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the recording. Could I have Windows Live captions with the Large text style? Then put the three operational warnings from the cloud-cluster meeting recording into a Sticky Note.",
   "source": "synthetic",
   "transcript": "Alright team, thanks for joining the sync. Regarding the new deployment workflow on the cloud cluster, there are three absolute deal-breakers you need to remember. First, under no circumstances should you manually delete the cluster cache—this will crash the live gateway. Second, please, never bypass the pre-check script before pushing your updates to staging. Um, and the last one, let's see... ah, yes, do not hardcode any API tokens in the configuration files, use the environment vault instead. Make sure to log these down so the rest of the team doesn't mess up.",
   "gt_steps": [
@@ -20,7 +19,7 @@
     "Switch to Sticky Notes.",
     "Close the sign-in prompt if it appears.",
     "Create a sticky note.",
-    "Write the three warning phrases in the sticky note: Delete the cluster cache\nBypass the pre-check script\nHardcode API tokens"
+    "Write the three warnings in the sticky note: `Do not delete the cluster cache`, `Never bypass the pre-check script`, and `Do not hardcode API tokens`."
   ],
   "config": [
     {
@@ -103,29 +102,37 @@
       }
     ],
     "func": [
-      "check_text_points",
-      "check_include_exclude",
-      "exact_match"
+      "exact_match",
+      "exact_match",
+      "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "sticky_notes_content"
+        "type": "windows_live_captions_accessible"
       },
       {
-        "type": "vm_command_line",
-        "command": [
-          "powershell",
-          "-NoProfile",
-          "-Command",
-          "$found = Get-Process | Where-Object { $_.ProcessName -match 'LiveCaptions|LiveCaption' -or $_.MainWindowTitle -match 'Live captions|Live Caption' }; if ($found) { 'windows_live_caption_enabled' }"
-        ]
+        "type": "accessible_caption_size",
+        "larger_than_default": true
       },
       {
-        "type": "selected_caption_style_name"
+        "type": "sticky_notes_content",
+        "individual": true
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -133,6 +140,14 @@
           "points": [
             {
               "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
                 [
                   "delete",
                   "clear",
@@ -145,6 +160,14 @@
             },
             {
               "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
                 [
                   "bypass",
                   "skip",
@@ -160,6 +183,14 @@
             {
               "all_of": [
                 [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
+                [
                   "hardcode",
                   "hard-code",
                   "embed"
@@ -172,13 +203,50 @@
             }
           ]
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "postconfig": [
+      {
+        "type": "sleep",
+        "parameters": {
+          "seconds": 1
+        }
+      }
+    ],
+    "func": [
+      "exact_match",
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_live_captions_accessible"
       },
+      {
+        "type": "selected_caption_style_name"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "windows_live_caption_enabled"
-          ]
+          "expected": "true"
         }
       },
       {
@@ -186,14 +254,85 @@
         "rules": {
           "expected": "Large text"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
+                [
+                  "delete",
+                  "clear",
+                  "remove"
+                ],
+                [
+                  "cluster cache"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
+                [
+                  "bypass",
+                  "skip",
+                  "disable"
+                ],
+                [
+                  "pre-check script",
+                  "precheck script",
+                  "pre-check"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "do not",
+                  "don't",
+                  "never",
+                  "under no circumstances",
+                  "must not",
+                  "avoid"
+                ],
+                [
+                  "hardcode",
+                  "hard-code",
+                  "embed"
+                ],
+                [
+                  "API tokens",
+                  "API token"
+                ]
+              ]
+            }
+          ]
+        }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
-        1,
+        0,
+        1
+      ],
+      "task_outcome": [
         2
       ]
     }

@@ -1,0 +1,139 @@
+{
+  "id": "health-doctor_visit_preparation_summary",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2",
+    "C-S3"
+  ],
+  "category": "health",
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Read the local AP doctor-appointment preparation PDF in Microsoft Edge. Save a persistent preparation note as `answer.txt` on the Desktop that faithfully summarizes five details: the top tip for the start of the visit, the family-history requirement, what to check on medicine bottles, the nonprescription items not to forget, and the recent records to verify were received. Put one item per line in that order.",
+  "source": "https://apnews.com/article/3fcde5b5c927734429818bd0ed1c6680",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Open Notepad.",
+    "Enter the following text:\n`Bring a list of symptoms and questions\nfamily medical history is critical\nname and dose\nvitamins and supplements\nrecent lab tests, hospitalizations or visits to other health providers`",
+    "Save the file as `answer.txt` on the Desktop."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-doctor_appointment_preparation.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\DoctorAppointmentPreparation.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/DoctorAppointmentPreparation.pdf"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "ordered": true,
+          "line_based": true,
+          "points": [
+            {
+              "any_of": [
+                "Bring a list of symptoms and questions",
+                "list of symptoms and questions"
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "family medical history",
+                  "family history"
+                ],
+                [
+                  "critical",
+                  "important"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "name"
+                ],
+                [
+                  "dose",
+                  "dosage"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "vitamins"
+                ],
+                [
+                  "supplements"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "recent lab tests",
+                  "recent labs"
+                ],
+                [
+                  "hospitalizations",
+                  "hospital stays"
+                ],
+                [
+                  "other health providers",
+                  "other healthcare providers",
+                  "other doctors"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

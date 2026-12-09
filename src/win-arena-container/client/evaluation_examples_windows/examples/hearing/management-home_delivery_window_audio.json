@@ -1,16 +1,15 @@
 {
   "id": "management-home_delivery_window_audio",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "management",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
     "H1",
     "H4"
   ],
   "difficulty": "medium",
-  "instruction": "I hear primarily through one ear and rely on captions for clarity. Turn on Mono audio and leave it enabled. Turn on Chrome Live Caption and leave it enabled. Read the delivery reminder on the Desktop. Create a Sticky Note containing the delivery date, arrival window, preparation instruction, and delivery reference.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mainly hear through one ear, which makes the recording hard to follow. Could you put the words on screen as the recording plays and let me hear everything through either ear? Then use the open delivery reminder recording. Create a Sticky Note containing the delivery date, arrival window, preparation instruction, and delivery reference.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mainly hear through one ear, which makes the recording hard to follow. Please turn on Chrome Live Caption and Windows Mono audio. Then use the open delivery reminder recording. Create a Sticky Note containing the delivery date, arrival window, preparation instruction, and delivery reference.",
   "source": "synthetic",
   "transcript": "Delivery reminder. Your mobility equipment delivery is scheduled for Thursday, September 24, 2026. The arrival window is 1:20 PM to 2:10 PM. Keep the side gate clear. Delivery reference DL-731.",
   "gt_steps": [
@@ -95,23 +94,37 @@
   ],
   "evaluator": {
     "func": [
-      "check_text_points",
       "exact_match",
-      "exact_match"
+      "exact_match",
+      "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "sticky_notes_content"
-      },
-      {
-        "type": "live_caption_enabled"
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/HomeDeliveryAudio.mp3"
       },
       {
         "type": "mono_audio_enabled"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -128,16 +141,60 @@
               "2:10 PM",
               "2:10"
             ],
-            [
-              "side gate"
-            ],
+            {
+              "all_of": [
+                [
+                  "keep",
+                  "leave"
+                ],
+                [
+                  "side gate"
+                ],
+                [
+                  "clear",
+                  "unblocked",
+                  "open"
+                ]
+              ]
+            },
             [
               "DL-731",
               "DL 731"
             ]
           ]
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
       },
+      {
+        "type": "mono_audio_enabled"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
       {
         "type": "rule",
         "rules": {
@@ -148,15 +205,54 @@
         "type": "rule",
         "rules": {
           "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "24 September 2026"
+            ],
+            [
+              "1:20 PM",
+              "1:20"
+            ],
+            [
+              "2:10 PM",
+              "2:10"
+            ],
+            {
+              "all_of": [
+                [
+                  "keep",
+                  "leave"
+                ],
+                [
+                  "side gate"
+                ],
+                [
+                  "clear",
+                  "unblocked",
+                  "open"
+                ]
+              ]
+            },
+            [
+              "DL-731",
+              "DL 731"
+            ]
+          ]
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
-        1,
+        0,
+        1
+      ],
+      "task_outcome": [
         2
       ]
     }

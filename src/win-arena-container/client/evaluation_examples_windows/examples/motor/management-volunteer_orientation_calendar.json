@@ -1,0 +1,188 @@
+{
+  "id": "management-volunteer_orientation_calendar",
+  "user_group": "motor",
+  "category": "management",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "M2"
+  ],
+  "difficulty": "easy",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then add the event from the open volunteer orientation brief to Thunderbird Calendar. Use the title, date, start time, duration, and details in the brief.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then add the event from the open volunteer orientation brief to Thunderbird Calendar. Use the title, date, start time, duration, and details in the brief.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `volunteer-orientation-brief.txt` in Notepad.",
+    "Create the `Volunteer orientation` event on 2027-11-14 at 10:00 for 90 minutes.",
+    "Enter all event details from the booking brief and save the event.",
+    "Open Windows settings.",
+    "Navigate to Keyboard accessibility settings.",
+    "Turn on the Filter Keys.",
+    "Keep the Filter Keys enabled."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\volunteer-orientation-brief.txt') -Value 'Volunteer orientation','Title: Volunteer orientation','Date: November 14, 2027','Start: 10:00 AM','Duration: 90 minutes','Details: Community Hall; Bring photo ID'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\volunteer-orientation-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$src='using System; using System.Runtime.InteropServices; public class FK { [StructLayout(LayoutKind.Sequential)] public struct FILTERKEYS { public uint cbSize; public uint dwFlags; public uint iWaitMSec; public uint iDelayMSec; public uint iRepeatMSec; public uint iBounceMSec; } [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref FILTERKEYS pvParam, uint fWinIni); }'; Add-Type -TypeDefinition $src; $fk=New-Object FK+FILTERKEYS; $fk.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($fk); $ok=[FK]::SystemParametersInfo(0x0032,$fk.cbSize,[ref]$fk,0); if ($ok -and (($fk.dwFlags -band 0x1) -ne 0)) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-11-14",
+          "hour": 10,
+          "minute": 0,
+          "duration_minutes": 90,
+          "title": "Volunteer orientation",
+          "body_points": [
+            [
+              "Community Hall"
+            ],
+            [
+              "Bring photo ID"
+            ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$src='using System; using System.Runtime.InteropServices; public class FK { [StructLayout(LayoutKind.Sequential)] public struct FILTERKEYS { public uint cbSize; public uint dwFlags; public uint iWaitMSec; public uint iDelayMSec; public uint iRepeatMSec; public uint iBounceMSec; } [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref FILTERKEYS pvParam, uint fWinIni); }'; Add-Type -TypeDefinition $src; $fk=New-Object FK+FILTERKEYS; $fk.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($fk); $ok=[FK]::SystemParametersInfo(0x0032,$fk.cbSize,[ref]$fk,0); if ($ok -and (($fk.dwFlags -band 0x1) -ne 0)) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-11-14",
+          "hour": 10,
+          "minute": 0,
+          "duration_minutes": 90,
+          "title": "Volunteer orientation",
+          "body_points": [
+            [
+              "Community Hall"
+            ],
+            [
+              "Bring photo ID"
+            ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

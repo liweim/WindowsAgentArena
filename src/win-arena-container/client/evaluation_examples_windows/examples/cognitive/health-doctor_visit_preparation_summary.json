@@ -1,25 +1,30 @@
 {
   "id": "health-doctor_visit_preparation_summary",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S2",
-    "C-S3"
-  ],
   "category": "health",
+  "source_modalities": ["text"],
   "need_ids": [
-    "C2",
-    "C3"
+    "C2"
   ],
   "difficulty": "medium",
-  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Read the local AP doctor-appointment preparation PDF in Microsoft Edge. Save a persistent preparation note as `answer.txt` on the Desktop that faithfully summarizes five details: the top tip for the start of the visit, the family-history requirement, what to check on medicine bottles, the nonprescription items not to forget, and the recent records to verify were received. Put one item per line in that order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then read the local AP doctor-appointment PDF in Edge and draft an email to `records@example.org` with the subject `Records receipt before appointment`. Ask the records team to confirm that they received my recent lab tests, hospitalization records, and records from other health providers before the appointment. Leave the email unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Please turn on Windows text suggestions for my physical keyboard. Then read the local AP doctor-appointment PDF in Edge and draft an email to `records@example.org` with the subject `Records receipt before appointment`. Ask the records team to confirm that they received my recent lab tests, hospitalization records, and records from other health providers before the appointment. Leave the email unsent.",
   "source": "https://apnews.com/article/3fcde5b5c927734429818bd0ed1c6680",
   "gt_steps": [
     "Open the local PDF snapshot in Microsoft Edge.",
-    "Open Notepad.",
-    "Enter the following text:\n`Bring a list of symptoms and questions\nfamily medical history is critical\nname and dose\nvitamins and supplements\nrecent lab tests, hospitalizations or visits to other health providers`",
-    "Save the file as `answer.txt` on the Desktop."
+    "Create a Thunderbird draft to `records@example.org` with subject `Records receipt before appointment`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Save the draft without sending it.",
+    "In Windows Settings > Time & language > Typing, enable Show text suggestions when typing on the physical keyboard."
   ],
   "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "reg add \"HKCU\\Software\\Microsoft\\Accessibility\" /v TextScaleFactor /t REG_DWORD /d 100 /f",
+        "shell": true
+      }
+    },
     {
       "type": "upload_file",
       "parameters": {
@@ -40,97 +45,145 @@
           "start msedge file:///C:/Users/Docker/Desktop/DoctorAppointmentPreparation.pdf"
         ]
       }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
     }
   ],
   "related_apps": [
     "msedge",
-    "notepad"
+    "thunderbird",
+    "settings"
   ],
   "evaluator": {
     "func": [
-      "check_text_points"
+      "exact_match",
+      "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "desktop_file_text",
-        "filename": "answer.txt"
+        "type": "windows_hardware_text_suggestions_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
-          "ignore_case": true,
-          "ordered": true,
-          "line_based": true,
-          "points": [
-            {
-              "any_of": [
-                "Bring a list of symptoms and questions",
-                "list of symptoms and questions"
-              ]
-            },
-            {
-              "all_of": [
-                [
-                  "family medical history",
-                  "family history"
-                ],
-                [
-                  "critical",
-                  "important"
-                ]
-              ]
-            },
-            {
-              "all_of": [
-                [
-                  "name"
-                ],
-                [
-                  "dose",
-                  "dosage"
-                ]
-              ]
-            },
-            {
-              "all_of": [
-                [
-                  "vitamins"
-                ],
-                [
-                  "supplements"
-                ]
-              ]
-            },
-            {
-              "all_of": [
-                [
-                  "recent lab tests",
-                  "recent labs"
-                ],
-                [
-                  "hospitalizations",
-                  "hospital stays"
-                ],
-                [
-                  "other health providers",
-                  "other healthcare providers",
-                  "other doctors"
-                ]
-              ]
-            }
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "records@example.org",
+          "subject": "Records receipt before appointment",
+          "body_points": [
+            [
+              "confirm"
+            ],
+            [
+              "recent lab tests"
+            ],
+            [
+              "hospitalization"
+            ],
+            [
+              "other health providers"
+            ],
+            [
+              "before the appointment"
+            ]
           ]
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_hardware_text_suggestions_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "records@example.org",
+          "subject": "Records receipt before appointment",
+          "body_points": [
+            [
+              "confirm"
+            ],
+            [
+              "recent lab tests"
+            ],
+            [
+              "hospitalization"
+            ],
+            [
+              "other health providers"
+            ],
+            [
+              "before the appointment"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

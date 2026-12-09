@@ -1,15 +1,14 @@
 {
   "id": "service-passport_application_post_office",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1"
-  ],
   "category": "service",
+  "source_modalities": ["text"],
   "need_ids": [
     "M1"
   ],
   "difficulty": "medium",
-  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Using the comments on the Reddit post titled `Passport Application Locations?`, determine whether passport registration or application can be completed through a post office and save only `Yes` or `No` in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. I’d like to enter text using just my pointing device. Then check the comments on the Reddit post `Passport Application Locations?` to see whether passport registration or application can be done through a post office. Save only `Yes` or `No` in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Please open the Windows On-Screen Keyboard. Then check the comments on the Reddit post `Passport Application Locations?` to see whether passport registration or application can be done through a post office. Save only `Yes` or `No` in `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Accessibility keyboard settings.",
@@ -74,15 +73,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"if (Get-Process osk -ErrorAction SilentlyContinue) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_CLOSED' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "desktop_file_text",
@@ -93,12 +91,7 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_CLOSED"
-          ]
+          "expected": "true"
         }
       },
       {
@@ -114,7 +107,61 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "regex": [
+                "^yes$"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

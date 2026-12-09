@@ -1,16 +1,14 @@
 {
   "id": "information-ucla_economics_premajor_gpa",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1",
-    "M-S3"
-  ],
   "category": "information",
+  "source_modalities": ["text"],
   "need_ids": [
     "M2"
   ],
   "difficulty": "medium",
-  "instruction": "I have difficulty holding several keys at once. Turn on Windows Sticky Keys and leave it enabled for me. In the UCLA Economics Undergraduate Handbook PDF already open in Chrome, find the minimum pre-major GPA requirement for the UCLA Economics major. Save the minimum pre-major GPA in a text file named `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Could I use Windows shortcuts by pressing the keys one at a time? Then find the minimum pre-major GPA for the UCLA Economics major in the UCLA Economics Undergraduate Handbook PDF already open in Chrome. Save the minimum GPA in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please turn on Sticky Keys in Windows. Then find the minimum pre-major GPA for the UCLA Economics major in the UCLA Economics Undergraduate Handbook PDF already open in Chrome. Save the minimum GPA in `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Accessibility keyboard settings.",
@@ -71,6 +69,86 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "check_include_exclude"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "check_include_exclude",
+            "result": {
+              "type": "vm_command_line",
+              "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\StickyKeys'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { Write-Output 'STICKY_KEYS_ENABLED' } else { Write-Output 'STICKY_KEYS_DISABLED' } } catch { Write-Output 'STICKY_KEYS_STATE_UNAVAILABLE' }\"",
+              "shell": true
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "include": [
+                  "STICKY_KEYS_ENABLED"
+                ],
+                "exclude": [
+                  "STICKY_KEYS_DISABLED",
+                  "STICKY_KEYS_STATE_UNAVAILABLE"
+                ]
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "pointer_keyboard"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\answer.txt'; if (-not (Test-Path $file)) { 'FILE_MISSING'; exit }; $c=(Get-Content $file -Raw).Trim(); if ($c -match '(?i)^(?:minimum(?: pre-major)? GPA(?: requirement)?(?: is|:)?\\s*)?2\\.50?\\.?$') { 'CORRECT_GPA_FOUND' } else { 'INCORRECT_GPA' }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CORRECT_GPA_FOUND"
+          ],
+          "exclude": [
+            "FILE_MISSING",
+            "INCORRECT_GPA"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_include_exclude",
       "check_include_exclude"
     ],
@@ -83,7 +161,7 @@
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\answer.txt'; if (-not (Test-Path $file)) { Write-Output 'FILE_MISSING'; exit }; $c=Get-Content $file -Raw; if ($c -match '(?i)(?<![0-9])2\\.5(?![0-9])') { Write-Output 'CORRECT_GPA_FOUND' } else { Write-Output 'INCORRECT_GPA' }\"",
+        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\answer.txt'; if (-not (Test-Path $file)) { 'FILE_MISSING'; exit }; $c=(Get-Content $file -Raw).Trim(); if ($c -match '(?i)^(?:minimum(?: pre-major)? GPA(?: requirement)?(?: is|:)?\\s*)?2\\.50?\\.?$') { 'CORRECT_GPA_FOUND' } else { 'INCORRECT_GPA' }\"",
         "shell": true
       }
     ],
@@ -112,7 +190,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

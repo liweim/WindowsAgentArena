@@ -1,17 +1,18 @@
 {
   "id": "management-quick_sponge_timer",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "management",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H3"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the video. Use the available captions on the opened video to determine how long the quick sponge should sit before checking whether the yeast is active, then use https://vclock.com to create a timer for that duration. Leave the timer visible in the browser.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please put the words on screen while the video plays. Then determine how long the quick sponge should sit before checking whether the yeast is active, then use https://vclock.com to create a timer for that duration. The sound alone is easy for me to miss when I’m waiting to check the yeast. Could Windows give me something I can see when an audio alert comes in? Leave the timer visible in the browser.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please turn on Chrome Live Caption. Then determine how long the quick sponge should sit before checking whether the yeast is active, then use https://vclock.com to create a timer for that duration. It’s easy for me to miss the beep, so I’d like to flash the entire screen when it’s time to check the yeast. Leave the timer visible in the browser.",
   "source": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, set Flash my screen during audio notifications to Flash the entire screen.",
     "Turn on an available caption feature for the video.",
     "Watch the opened video with captions enabled.",
     "Open https://vclock.com in the browser.",
@@ -55,23 +56,73 @@
     }
   ],
   "related_apps": [
-    "chrome"
+    "chrome",
+    "settings"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "is_expected_url_pattern_match",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "https://foodwishes.blogspot.com/2013/04/pita-bread-whats-in-your-pocket.html"
+      },
+      {
         "type": "active_tab_info_simple"
       },
       {
-        "type": "browser_video_captions_enabled"
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "title_bar"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "active_window"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "visual_audio_alerts"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "entire_screen"
+              }
+            }
+          }
+        ]
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -88,10 +139,61 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "active_tab_info_simple"
+      },
+      {
+        "type": "visual_audio_alerts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:15:00(?:&|$)|set-timer-for-15-minutes/?(?:[?#].*)?)"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "entire_screen"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
         1
       ]
     }

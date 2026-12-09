@@ -1,0 +1,132 @@
+{
+  "id": "management-package_delivery_calendar",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1",
+    "V-S2"
+  ],
+  "category": "management",
+  "need_ids": [
+    "V3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on a screen reader to follow the content and continue working afterward. Turn on Windows Narrator and leave it available for me. Using `DeliveryConfirmation.jpg`, create a Thunderbird Calendar all-day event on the expected delivery date titled `Package Delivery - ` followed by the tracking number, with the same tracking number in the event description.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Enable Windows Narrator.",
+    "Keep Narrator enabled throughout the task.",
+    "Open DeliveryConfirmation.jpg.",
+    "Review the delivery confirmation image.",
+    "Open Thunderbird Calendar.",
+    "Create a new all-day calendar event.",
+    "Set the event title to Package Delivery - HXAU-4827-1936.",
+    "Set the event date to 5 November 2026.",
+    "Add HXAU-4827-1936 to the event description.",
+    "Save the calendar event.",
+    "Keep Narrator enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-package_delivery_calendar.jpg",
+            "path": "C:\\Users\\Docker\\Desktop\\DeliveryConfirmation.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "C:\\Windows\\System32\\mspaint.exe",
+          "C:\\Users\\Docker\\Desktop\\DeliveryConfirmation.jpg"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 3
+      }
+    }
+  ],
+  "related_apps": [
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"if (Get-Process Narrator -ErrorAction SilentlyContinue) { Write-Output 'NARRATOR_OPEN' } else { Write-Output 'NARRATOR_CLOSED' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "NARRATOR_OPEN"
+          ],
+          "exclude": [
+            "NARRATOR_CLOSED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "title": "Package Delivery - HXAU-4827-1936",
+          "date": "2026-11-05",
+          "hour": 0,
+          "minute": 0,
+          "all_day": true,
+          "body_points": [
+            [
+              "HXAU-4827-1936"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

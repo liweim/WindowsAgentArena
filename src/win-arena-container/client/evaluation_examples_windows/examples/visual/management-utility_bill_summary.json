@@ -1,15 +1,14 @@
 {
   "id": "management-utility_bill_summary",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1"
-  ],
   "category": "management",
+  "source_modalities": ["text"],
   "need_ids": [
     "V1"
   ],
   "difficulty": "hard",
-  "instruction": "I rely on a screen reader to follow the content and continue working afterward. Turn on Windows Narrator and leave it available for me. Populate the provided `BillSummary.odt` with the provider, due date, and total amount due from each of the three provided utility bills in the following order (electricity, water, gas), then save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please have the on-screen text and controls read aloud. Then fill in the open summary document with the provider, due date, and total amount due for each of the three utility bills open in Chrome. List the electricity bill first, then water, then gas. Save your changes to `BillSummary.odt`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then fill in the open summary document with the provider, due date, and total amount due for each of the three utility bills open in Chrome. List the electricity bill first, then water, then gas. Save your changes to `BillSummary.odt`.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Narrator.",
@@ -96,6 +95,56 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "check_odt_cell_values"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\BillSummary.odt",
+        "dest": "BillSummary.odt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "cells": {
+            "B4": "BluePeak Utilities",
+            "C4": "18 August 2026",
+            "D4": 184.65,
+            "B5": "ClearFlow Water Services",
+            "C5": "2 September 2026",
+            "D5": 96.4,
+            "B6": "GreenFlame Energy",
+            "C6": "7 September 2026",
+            "D6": 128.75
+          }
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "check_odt_cell_values"
     ],
@@ -124,14 +173,22 @@
             "D4": 184.65,
             "B5": "ClearFlow Water Services",
             "C5": "2 September 2026",
-            "D5": 96.40,
+            "D5": 96.4,
             "B6": "GreenFlame Energy",
             "C6": "7 September 2026",
             "D6": 128.75
           }
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

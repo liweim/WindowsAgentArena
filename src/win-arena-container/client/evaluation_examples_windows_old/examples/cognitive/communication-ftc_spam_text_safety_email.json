@@ -1,0 +1,118 @@
+{
+  "id": "communication-ftc_spam_text_safety_email",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "C2"
+  ],
+  "difficulty": "medium",
+  "instruction": "I find dense or distracting information difficult to process. Using only the section `What To Do About Spam Text Messages` in the local FTC guidance PDF, draft an email to `family@example.org` with subject `Spam text safety`. Use the FTC's exact wording to state what to do about links in an unexpected text asking for personal or financial information and how to contact a company if the message may be real. Do not paraphrase or add outside information. Save the draft.",
+  "source": "https://consumer.ftc.gov/articles/how-recognize-and-report-spam-text-messages",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Open the FTC guidance in Microsoft Edge.",
+    "Read the section `What To Do About Spam Text Messages`.",
+    "Open Thunderbird and create a new email draft.",
+    "Set the recipient to `family@example.org`.",
+    "Set the subject to `Spam text safety`.",
+    "Enter the following message body: don't click on any links\ncontact the company using a phone number or website you know is real\nNot the information in the text message",
+    "Save the draft without sending it."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/communication-ftc_spam_text_safety_email.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\FTCSpamTextGuidance.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/FTCSpamTextGuidance.pdf"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "to": "family@example.org",
+          "subject": "Spam text safety",
+          "body_points": [
+            [
+              "don't click on any links",
+              "dont click on any links"
+            ],
+            [
+              "contact the company using a phone number or website you know is real"
+            ],
+            [
+              "not the information in the text message"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

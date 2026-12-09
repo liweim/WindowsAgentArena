@@ -1,15 +1,14 @@
 {
   "id": "information-ftc_washington_q4_fraud",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "information",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
     "H1"
   ],
   "difficulty": "hard",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Use the opened video to identify the FTC Explore Data address, then determine Washington, D.C.'s top fraud-report category for the fourth quarter of 2024 and save only that category in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. I’d like to read along on screen while the FTC video plays. Then use the video to find the FTC Explore Data address, then determine Washington, D.C.'s top fraud-report category for the fourth quarter of 2024 and save only that category in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then use the video to find the FTC Explore Data address, then determine Washington, D.C.'s top fraud-report category for the fourth quarter of 2024 and save only that category in `answer.txt` on the Desktop.",
   "source": "https://www.ftc.gov/media/video-0194-explore-data-ftc",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -90,7 +89,58 @@
   "evaluator": {
     "func": [
       "exact_match",
-      "check_include_exclude"
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/FTCExploreData.mp4"
+      },
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-Command",
+          "$path = Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $path) { (Get-Content $path -Raw).ToLowerInvariant() }"
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "regex": [
+                "^identity theft$"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points"
     ],
     "conj": "and",
     "result": [
@@ -118,19 +168,22 @@
         "type": "rule",
         "rules": {
           "ignore_case": true,
-          "include": [
-            "Identity Theft"
-          ],
-          "exclude": []
+          "points": [
+            {
+              "regex": [
+                "^identity theft$"
+              ]
+            }
+          ]
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        1
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

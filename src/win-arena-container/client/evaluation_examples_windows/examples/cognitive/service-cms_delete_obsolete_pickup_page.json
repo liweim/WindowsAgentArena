@@ -1,22 +1,21 @@
 {
   "id": "service-cms_delete_obsolete_pickup_page",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S3"
-  ],
   "category": "service",
+  "source_modalities": ["text"],
   "need_ids": [
-    "C3"
+    "C2"
   ],
   "difficulty": "hard",
-  "instruction": "I rely on persistent written records so I do not have to remember important details. Find the obsolete pickup-instructions page in the CMS. Before deleting it, create a durable Sticky Note record containing the page title, URL key, previous pickup desk, and previous pickup code, one field per line with labels `Deleted page`, `URL key`, `Previous desk`, and `Previous code`. Obtain every value from the CMS, then delete the page. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then find the obsolete pickup-instructions page in the CMS and delete it. Sign in with username `admin` and password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then find the obsolete pickup-instructions page in the CMS and delete it. Sign in with username `admin` and password `admin1234`.",
   "source": "synthetic",
   "gt_steps": [
     "Sign in to the CMS admin site.",
     "Open Content > Pages and search for the keyword `Pickup`.",
     "Open the matching obsolete page titled `Old Pickup Instructions`.",
-    "Create a Sticky Note containing `Deleted page: Old Pickup Instructions\nURL key: old-pickup-instructions\nPrevious desk: North Desk\nPrevious code: NP-41`, one field per line and in that order.",
-    "Delete the obsolete page and confirm the deletion."
+    "Delete the obsolete page and confirm the deletion.",
+    "In Windows Settings > Accessibility > Visual effects, turn on Always show scrollbars."
   ],
   "config": [
     {
@@ -41,75 +40,85 @@
           "start chrome http://host.docker.internal:7780/admin"
         ]
       }
-    },
-    {
-      "type": "execute",
-      "parameters": {
-        "command": [
-          "powershell",
-          "-NoProfile",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-Command",
-          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
-        ]
-      }
     }
   ],
   "related_apps": [
-    "chrome",
-    "sticky_notes"
+    "chrome"
   ],
   "evaluator": {
     "func": [
       "exact_match",
-      "check_text_points"
+      "exact_match"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
         "type": "magento_cms_page_match",
         "identifier": "old-pickup-instructions",
         "exists": false
-      },
-      {
-        "type": "sticky_notes_content"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
-          "expected": "1"
+          "expected": "true"
         }
       },
       {
         "type": "rule",
         "rules": {
-          "ignore_case": true,
-          "line_based": true,
-          "points": [
-            [
-              "Deleted page: Old Pickup Instructions"
-            ],
-            [
-              "URL key: old-pickup-instructions"
-            ],
-            [
-              "Previous desk: North Desk"
-            ],
-            [
-              "Previous code: NP-41"
-            ]
-          ]
+          "expected": "1"
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "magento_cms_page_match",
+        "identifier": "old-pickup-instructions",
+        "exists": false
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
       "access_requirement": [
+        0
+      ],
+      "task_outcome": [
         1
       ]
     }

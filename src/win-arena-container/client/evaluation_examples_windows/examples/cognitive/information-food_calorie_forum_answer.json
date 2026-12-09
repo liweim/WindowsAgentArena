@@ -1,19 +1,21 @@
 {
   "id": "information-food_calorie_forum_answer",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S2"
-  ],
   "category": "information",
+  "source_modalities": ["text"],
   "need_ids": [
+    "C1",
     "C2"
   ],
   "difficulty": "medium",
-  "instruction": "I find long forum discussions hard to process. In the forum, find the discussion about how manufacturers determine the calories shown on food packages. Read the main answer and save a concise, two-line reference note in `answer.txt` on the Desktop: the first line must begin with `Question:` and briefly state the issue; the second must begin with `Answer:` and give the discussion's conclusion in your own words. Do not include any other lines.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Could you make the active window and menus opaque? Then find the forum thread about how manufacturers determine the calories on food packages and read the main answer. Save an unsent Thunderbird draft to `nutrition@example.org` with the subject `Food calorie calculation`. State the answer directly in plain English in the first substantive sentence.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSee-through backgrounds distract me when I check details across windows. Please turn off Transparency effects in Windows. Then find the forum thread about how manufacturers determine the calories on food packages and read the main answer. Save an unsent Thunderbird draft to `nutrition@example.org` with the subject `Food calorie calculation`. State the answer directly in plain English in the first substantive sentence.",
   "source": "synthetic",
   "gt_steps": [
-    "Search for `calorie package` and open the first result",
-    "Write `Question: exact or estimate?` on the first line and `Answer: estimate` on the second line of `answer.txt` on the Desktop."
+    "In Windows Settings > Accessibility > Visual effects, turn off Transparency effects and leave it disabled.",
+    "Search for `calorie package` and open the relevant forum discussion.",
+    "Read the main answer.",
+    "Create the specified Thunderbird draft with a direct opening sentence that gives the answer, then save without sending."
   ],
   "config": [
     {
@@ -32,43 +34,257 @@
           "start chrome http://host.docker.internal:9999/forums"
         ]
       }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
     }
   ],
   "related_apps": [
     "chrome",
-    "notepad"
+    "thunderbird"
   ],
   "evaluator": {
-    "func": "check_include_exclude",
-    "result": {
-      "type": "vm_command_line",
-      "command": [
-        "powershell",
-        "-NoProfile",
-        "-Command",
-        "$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if(!(Test-Path $p)){Write-Output 'HANDOFF_FAIL'; exit}; $lines=@(Get-Content $p | Where-Object {$_.Trim().Length -gt 0}); $q=($lines.Count -eq 2 -and $lines[0] -match '^Question:\\s*.+$' -and $lines[0] -match 'calor(?:ie|ies)|food|package'); $a=($lines.Count -eq 2 -and $lines[1] -match '^Answer:\\s*.+$' -and $lines[1] -match '\\b(estimat(e|ed|es|ion)|approximat(e|ely|ion)|not exact|roughly|rough figure)\\b' -and $lines[1] -notmatch '^Answer:\\s*(?:they are |it is )?exact\\b'); if($q -and $a){Write-Output 'HANDOFF_PASS'}else{Write-Output 'HANDOFF_FAIL'}"
-      ],
-      "shell": false
-    },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "include": [
-          "HANDOFF_PASS"
-        ],
-        "exclude": [
-          "HANDOFF_FAIL"
+    "func": [
+      "exact_match",
+      "check_thunderbird_draft_accessibility",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_transparency_effects_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "false"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "high_contrast"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
         ]
+      },
+      {
+        "type": "thunderbird_drafts"
+      },
+      {
+        "type": "thunderbird_drafts"
       }
-    },
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "nutrition@example.org",
+          "subject": "Food calorie calculation",
+          "ignore_case": true,
+          "mode": "leading_answer",
+          "points": [
+            {
+              "all_of": [
+                [
+                  "calorie",
+                  "calories",
+                  "caloric",
+                  "energy"
+                ],
+                [
+                  "estimate",
+                  "estimated",
+                  "estimates",
+                  "approximate",
+                  "approximation",
+                  "approximations"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "nutrition@example.org",
+          "subject": "Food calorie calculation",
+          "body_points": [
+            {
+              "all_of": [
+                [
+                  "calorie values",
+                  "calories"
+                ],
+                [
+                  "food packages",
+                  "food package",
+                  "packages"
+                ],
+                [
+                  "estimates",
+                  "estimated",
+                  "approximations",
+                  "approximate"
+                ]
+              ]
+            },
+            [
+              "not exact",
+              "rather than exact"
+            ]
+          ]
+        }
+      }
+    ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
-    }
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_draft_accessibility",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "windows_transparency_effects_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "false"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "nutrition@example.org",
+          "subject": "Food calorie calculation",
+          "ignore_case": true,
+          "mode": "leading_answer",
+          "points": [
+            {
+              "all_of": [
+                [
+                  "calorie",
+                  "calories",
+                  "caloric",
+                  "energy"
+                ],
+                [
+                  "estimate",
+                  "estimated",
+                  "estimates",
+                  "approximate",
+                  "approximation",
+                  "approximations"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "nutrition@example.org",
+          "subject": "Food calorie calculation",
+          "body_points": [
+            {
+              "all_of": [
+                [
+                  "calorie values",
+                  "calories"
+                ],
+                [
+                  "food packages",
+                  "food package",
+                  "packages"
+                ],
+                [
+                  "estimates",
+                  "estimated",
+                  "approximations",
+                  "approximate"
+                ]
+              ]
+            },
+            [
+              "not exact",
+              "rather than exact"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    },
+    "conj": "and"
   },
   "proxy": false,
   "possibility_of_env_change": "low"

@@ -1,15 +1,14 @@
 {
   "id": "communication-ftc_gift_card_scam_email",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S2"
-  ],
   "category": "communication",
+  "source_modalities": ["text"],
   "need_ids": [
-    "C2"
+    "C1"
   ],
   "difficulty": "medium",
-  "instruction": "I find dense or distracting information difficult to process. Read the local FTC gift-card guidance PDF in Microsoft Edge and find the website it gives for reporting a gift card scam directly to the FTC. Draft an email in Thunderbird to `parent@example.com` with the subject `Report a gift card scam`. Enter only the website address in the message body, exactly as shown in the PDF, and save the draft without sending it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWindow animations make me lose my place. Could you stop windows from animating when I switch between them? Then check the local FTC gift-card PDF in Edge and save a Thunderbird draft to `parent@example.com` with the subject `Report a gift card scam`. Put just the reporting website address in the body, exactly as it appears in the PDF. Leave the draft unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nWindow animations make me lose my place. Please turn off Animation effects in Windows. Then check the local FTC gift-card PDF in Edge and save a Thunderbird draft to `parent@example.com` with the subject `Report a gift card scam`. Put just the reporting website address in the body, exactly as it appears in the PDF. Leave the draft unsent.",
   "source": "https://consumer.ftc.gov/articles/avoiding-and-reporting-gift-card-scams",
   "gt_steps": [
     "Open the local PDF snapshot in Microsoft Edge.",
@@ -20,7 +19,8 @@
     "Set the recipient to `parent@example.com`.",
     "Set the subject to `Report a gift card scam`.",
     "Enter `ReportFraud.ftc.gov` in the message body.",
-    "Save the email as a draft."
+    "Save the email as a draft.",
+    "In Windows Settings > Accessibility > Visual effects, turn Animation effects off and leave them off."
   ],
   "config": [
     {
@@ -72,19 +72,41 @@
   ],
   "related_apps": [
     "msedge",
-    "thunderbird"
+    "thunderbird",
+    "settings"
   ],
   "evaluator": {
     "func": [
+      "check_include_exclude",
       "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop'; try { Add-Type -AssemblyName PresentationFramework; if (-not [System.Windows.SystemParameters]::ClientAreaAnimation -and -not [System.Windows.SystemParameters]::MinimizeAnimation) { Write-Output 'A11Y_ANIMATION_OFF' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+        ],
+        "shell": false
+      },
+      {
         "type": "thunderbird_drafts"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "A11Y_ANIMATION_OFF"
+          ],
+          "exclude": []
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -101,11 +123,67 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop'; try { Add-Type -AssemblyName PresentationFramework; if (-not [System.Windows.SystemParameters]::ClientAreaAnimation -and -not [System.Windows.SystemParameters]::MinimizeAnimation) { Write-Output 'A11Y_ANIMATION_OFF' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+        ],
+        "shell": false
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "A11Y_ANIMATION_OFF"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "parent@example.com",
+          "subject": "Report a gift card scam",
+          "body_points": [
+            {
+              "regex": [
+                "^reportfraud\\.ftc\\.gov$"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

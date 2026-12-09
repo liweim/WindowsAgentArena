@@ -1,0 +1,181 @@
+{
+  "id": "management-budget_review_calendar",
+  "user_group": "visual",
+  "category": "management",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "V2"
+  ],
+  "difficulty": "easy",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Could you make the text in my apps larger? Then add the event described in the open budget review brief to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Please set Windows Accessibility Text size to 140%. Then add the event described in the open budget review brief to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `budget-review-brief.txt` in Notepad.",
+    "Create the `Department budget review` event on 2027-11-25 at 11:00 for 45 minutes.",
+    "Enter all event details from the booking brief and save the event.",
+    "Open Windows Setting.",
+    "Navigate to Accessibility Setting.",
+    "Choose Text Size tab.",
+    "Change it to 140% and apply."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\budget-review-brief.txt') -Value 'Budget review','Title: Department budget review','Date: November 25, 2027','Start: 11:00 AM','Duration: 45 minutes','Details: Review travel variance and equipment forecast; Room 6C'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\budget-review-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "accessible_screen_scale",
+        "text_only": true
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-11-25",
+          "hour": 11,
+          "minute": 0,
+          "duration_minutes": 45,
+          "title": "Department budget review",
+          "body_points": [
+            [
+              "travel variance"
+            ],
+            [
+              "equipment forecast"
+            ],
+            [
+              "Room 6C"
+            ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "windows_text_size"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": 140
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-11-25",
+          "hour": 11,
+          "minute": 0,
+          "duration_minutes": 45,
+          "title": "Department budget review",
+          "body_points": [
+            [
+              "travel variance"
+            ],
+            [
+              "equipment forecast"
+            ],
+            [
+              "Room 6C"
+            ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

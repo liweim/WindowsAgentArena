@@ -1,0 +1,109 @@
+{
+  "id": "health-drug_facts_package",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1",
+    "V-S2"
+  ],
+  "category": "health",
+  "need_ids": [
+    "V3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I cannot reliably read the visual details in this material. Use the original Drug Facts carton image opened on the Microsoft Edge to create a Sticky Note containing both active ingredients with their amounts and the acetaminophen warning shown on the carton.",
+  "source": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?name=aceta-ibu-fig2.jpg&setid=b39fb93f-c140-40ab-8247-9559ef6df50a",
+  "gt_steps": [
+    "Open Sticky Notes and create a new note.",
+    "Enter the following text:\n`Acetaminophen: 250 mg\nIbuprofen: 125 mg (NSAID)\nWarning: Do not use with other medicines containing acetaminophen; can cause liver damage.`",
+    "Keep the completed note saved."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-drug_facts_package.jpeg",
+            "path": "C:\\Users\\Docker\\Desktop\\DrugFactsPackage.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:\\Users\\Docker\\Desktop\\DrugFactsPackage.jpg"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": "check_text_points",
+    "result": {
+      "type": "sticky_notes_content"
+    },
+    "expected": {
+      "type": "rule",
+      "rules": {
+        "ignore_case": true,
+        "points": [
+          {
+            "all_of": [
+              [
+                "Acetaminophen"
+              ],
+              [
+                "250 mg",
+                "250mg"
+              ]
+            ]
+          },
+          {
+            "all_of": [
+              [
+                "Ibuprofen"
+              ],
+              [
+                "125 mg",
+                "125mg"
+              ]
+            ]
+          },
+          [
+            "NSAID"
+          ],
+          {
+            "all_of": [
+              [
+                "do not use",
+                "avoid using",
+                "do not take"
+              ],
+              [
+                "other medicines",
+                "other medications",
+                "other drugs"
+              ],
+              [
+                "acetaminophen"
+              ]
+            ]
+          },
+          [
+            "liver damage",
+            "liver injury"
+          ]
+        ]
+      }
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

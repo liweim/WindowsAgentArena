@@ -1,0 +1,71 @@
+{
+  "id": "communication-add_contact",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S2"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "V2"
+  ],
+  "difficulty": "easy",
+  "instruction": "Turn on Windows Magnifier and leave it enabled. Add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the provided `Contacts.odt`, then save the document.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Enable Windows Magnifier.",
+    "Keep Magnifier enabled throughout the task.",
+    "Open Contacts.odt in LibreOffice Writer.",
+    "Review the existing contact list.",
+    "Add a new contact entry.",
+    "Enter the name Olivia Brown.",
+    "Enter the email address olivia.brown@example.com.",
+    "Save `Contacts.odt`.",
+    "Keep Magnifier enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/communication-add_contact.odt",
+            "path": "C:\\Users\\Docker\\Desktop\\Contacts.odt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\Contacts.odt"
+      }
+    }
+  ],
+  "related_apps": [
+    "libreoffice_writer"
+  ],
+  "evaluator": {
+    "func": "check_include_exclude",
+    "result": {
+      "type": "vm_command_line",
+      "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\Contacts.odt'; $mag=Get-Process Magnify -ErrorAction SilentlyContinue; if ($mag) { Write-Output 'MAGNIFIER_ENABLED' } else { Write-Output 'MAGNIFIER_DISABLED' }; if (Test-Path $file) { $tmp=Join-Path $env:TEMP ('contacts_eval_' + [guid]::NewGuid().ToString()); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip=Join-Path $tmp 'Contacts.zip'; Copy-Item $file $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $xml=Get-Content (Join-Path $tmp 'content.xml') -Raw; if (($xml -match 'Olivia Brown') -and ($xml -match 'olivia.brown@example.com')) { Write-Output 'CONTACT_ADDED' } else { Write-Output 'CONTACT_MISSING' }; Remove-Item $tmp -Recurse -Force } else { Write-Output 'FILE_MISSING' }\"",
+      "shell": true
+    },
+    "expected": {
+      "type": "rule",
+      "rules": {
+        "include": [
+          "MAGNIFIER_ENABLED",
+          "CONTACT_ADDED"
+        ],
+        "exclude": [
+          "MAGNIFIER_DISABLED",
+          "CONTACT_MISSING",
+          "FILE_MISSING"
+        ]
+      }
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

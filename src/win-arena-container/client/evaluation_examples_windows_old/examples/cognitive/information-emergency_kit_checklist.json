@@ -1,0 +1,104 @@
+{
+  "id": "information-emergency_kit_checklist",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2",
+    "C-S3"
+  ],
+  "category": "information",
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Read the local Ready.gov emergency-kit PDF in Microsoft Edge and create a Sticky Note containing the first three basic emergency supplies exactly as listed there.",
+  "source": "https://www.ready.gov/kit",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Open the Ready.gov emergency kit page in Microsoft Edge.",
+    "Locate the `Basic Disaster Supplies Kit` list.",
+    "Open Sticky Notes.",
+    "Create a new note.",
+    "Enter `Water (one gallon per person per day for several days, for drinking and sanitation)\nFood (at least a several-day supply of non-perishable food)\nBattery-powered or hand crank radio and a NOAA Weather Radio with tone alert` in the note, one item per line."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-emergency_kit_checklist.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\EmergencyKitChecklist.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/EmergencyKitChecklist.pdf"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": [
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "sticky_notes_content"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Water (one gallon per person per day for several days, for drinking and sanitation)"
+            ],
+            [
+              "Food (at least a several-day supply of non-perishable food)"
+            ],
+            [
+              "Battery-powered or hand crank radio and a NOAA Weather Radio with tone alert"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

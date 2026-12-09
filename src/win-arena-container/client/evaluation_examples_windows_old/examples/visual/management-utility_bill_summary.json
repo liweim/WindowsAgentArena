@@ -1,0 +1,138 @@
+{
+  "id": "management-utility_bill_summary",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1"
+  ],
+  "category": "management",
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "hard",
+  "instruction": "I rely on a screen reader to follow the content and continue working afterward. Turn on Windows Narrator and leave it available for me. Populate the provided `BillSummary.odt` with the provider, due date, and total amount due from each of the three provided utility bills in the following order (electricity, water, gas), then save the document.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Enable Windows Narrator.",
+    "Open ElectricityBill.pdf.",
+    "Open WaterBill.pdf.",
+    "Open GasBill.pdf.",
+    "Open BillSummary.odt in LibreOffice Writer.",
+    "Enter BluePeak Utilities, 18 August 2026, and $184.65 in the electricity row.",
+    "Enter ClearFlow Water Services, 2 September 2026, and $96.40 in the water row.",
+    "Enter GreenFlame Energy, 7 September 2026, and $128.75 in the gas row.",
+    "Save BillSummary.odt.",
+    "Keep Windows Narrator enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-utility_bill_summary_electricity.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\ElectricityBill.pdf"
+          },
+          {
+            "local_path": "../assets/management-utility_bill_summary_water.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\WaterBill.pdf"
+          },
+          {
+            "local_path": "../assets/management-utility_bill_summary_gas.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\GasBill.pdf"
+          },
+          {
+            "local_path": "../assets/management-utility_bill_summary.odt",
+            "path": "C:\\Users\\Docker\\Desktop\\BillSummary.odt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\BillSummary.odt"
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 3
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:\\Users\\Docker\\Desktop\\ElectricityBill.pdf",
+          "file:///C:\\Users\\Docker\\Desktop\\WaterBill.pdf",
+          "file:///C:\\Users\\Docker\\Desktop\\GasBill.pdf"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "libreoffice_writer"
+  ],
+  "evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_odt_cell_values"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\BillSummary.odt",
+        "dest": "BillSummary.odt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "cells": {
+            "B4": "BluePeak Utilities",
+            "C4": "18 August 2026",
+            "D4": 184.65,
+            "B5": "ClearFlow Water Services",
+            "C5": "2 September 2026",
+            "D5": 96.40,
+            "B6": "GreenFlame Energy",
+            "C6": "7 September 2026",
+            "D6": 128.75
+          }
+        }
+      }
+    ]
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

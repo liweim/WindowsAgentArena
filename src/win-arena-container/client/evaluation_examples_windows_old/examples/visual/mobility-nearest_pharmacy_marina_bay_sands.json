@@ -1,0 +1,110 @@
+{
+  "id": "mobility-nearest_pharmacy_marina_bay_sands",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1"
+  ],
+  "category": "mobility",
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and choose the pharmacy with the shortest displayed walking distance from Marina Bay Sands, Singapore in the provided walking-distance directory, breaking a tie by the shorter walking time. Open that pharmacy's place details and leave them open.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Turn on Windows Narrator.",
+    "Open the provided walking-distance directory in Chrome.",
+    "Review the pharmacies listed for Marina Bay Sands, Singapore.",
+    "Compare all eight results by walking distance, then by walking time for tied distances.",
+    "Open the Guardian Health & Beauty + Pharmacy Marina Bay Sands (Click & Collect) place details.",
+    "Leave the place details open."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/mobility-nearest_pharmacy_marina_bay_sands.html",
+            "path": "C:\\Users\\Docker\\Desktop\\MarinaBayPharmacyDirectory.html"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/MarinaBayPharmacyDirectory.html"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_page_visible_text"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "page_info",
+        "url": "file:///C:/Users/Docker/Desktop/MarinaBayPharmacyDirectory.html",
+        "load_state": "load"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "include": [
+            "Pharmacy place details",
+            "Guardian Health & Beauty + Pharmacy Marina Bay Sands (Click & Collect)",
+            "2 Bayfront Ave, B2-49",
+            "Walking distance from Marina Bay Sands: 0.4 km",
+            "Walking time: 6 minutes"
+          ]
+        }
+      }
+    ]
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

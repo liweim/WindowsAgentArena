@@ -28,8 +28,8 @@ nohup setsid env \
     --a11y-backend uia \
     --clean-results false \
     --num-workers 2 \
-    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_jev_api_2 \
-    --json-name evaluation_examples_windows/test_all.json \
+    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_jev_api \
+    --json-name evaluation_examples_windows/test_small.json \
     --remove-container true \
     --wo-jev-api \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &

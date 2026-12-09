@@ -1,0 +1,199 @@
+{
+  "id": "communication-website_review_email",
+  "user_group": "visual",
+  "category": "communication",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "V2"
+  ],
+  "difficulty": "easy",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the page open in Chrome is too small for me. Could you make the page easier to read by zooming in? Then use the brief open in Notepad to put together a Thunderbird draft. Use the recipient, subject, and details in the brief, and leave the draft unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the page open in Chrome is too small for me. Please set the open page to 150% using Chrome’s page zoom. Then use the brief open in Notepad to put together a Thunderbird draft. Use the recipient, subject, and details in the brief, and leave the draft unsent.",
+  "source": "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit",
+  "gt_steps": [
+    "Read `website-review-brief.txt` in Notepad.",
+    "Create a Thunderbird draft to `webteam@example.org` with subject `Checkout review findings`.",
+    "Enter all required details from the communication brief in the message body.",
+    "Save the draft without sending it.",
+    "Open Google Chrome.",
+    "Navigate to https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit.",
+    "Wait for the webpage to load.",
+    "Open the Chrome zoom controls.",
+    "Increase the page zoom level to 150%.",
+    "Leave the webpage open with the zoom indicator showing 150%."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\website-review-brief.txt') -Value 'Website review handoff','To: webteam@example.org','Subject: Checkout review findings','Page: /checkout/confirmation','Issue: confirmation number is missing after payment','Priority: High','Request a fix before the November 17 release.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\website-review-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "accessible_page_scale",
+        "target_url": "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "webteam@example.org",
+          "subject": "Checkout review findings",
+          "body_points": [
+            [
+              "/checkout/confirmation"
+            ],
+            [
+              "confirmation number is missing"
+            ],
+            [
+              "Priority: High"
+            ],
+            [
+              "November 17"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "result": [
+      {
+        "type": "chrome_page_zoom_from_preferences",
+        "target_url": "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "150%"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "webteam@example.org",
+          "subject": "Checkout review findings",
+          "body_points": [
+            [
+              "/checkout/confirmation"
+            ],
+            [
+              "confirmation number is missing"
+            ],
+            [
+              "Priority: High"
+            ],
+            [
+              "November 17"
+            ]
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

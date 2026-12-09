@@ -1,0 +1,77 @@
+{
+  "id": "information-cat_image_alt_text",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1",
+    "V-S2"
+  ],
+  "category": "information",
+  "need_ids": [
+    "V2",
+    "V3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I want this document to remain accessible to readers who cannot see its images. Add descriptive alternative text to the image in the provided `information-image_to_text_cat.docx` file so it describes the image, then save the document.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Select the image in information-image_to_text_cat.docx.",
+    "Enter alternative text describing a cat sitting on the hood of a red car in the image description field.",
+    "Save `information-image_to_text_cat.docx`."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-cat_image_alt_text.docx",
+            "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_cat.docx"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_cat.docx"
+      }
+    }
+  ],
+  "related_apps": [
+    "libreoffice_writer"
+  ],
+  "evaluator": {
+    "func": "check_docx_image_alt_text",
+    "result": {
+      "type": "vm_file",
+      "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_cat.docx",
+      "dest": "information-image_to_text_cat.docx"
+    },
+    "expected": {
+      "type": "rule",
+      "rules": {
+        "ignore_case": true,
+        "points": [
+          [
+            "cat",
+            "the cat"
+          ],
+          [
+            "red"
+          ],
+          [
+            "car",
+            "the car",
+            "hood of the car"
+          ],
+          [
+            "sit",
+            "sitting"
+          ]
+        ]
+      }
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

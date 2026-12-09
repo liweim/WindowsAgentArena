@@ -1,26 +1,21 @@
 {
   "id": "health-sunscreen_ingredient_age_note",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S2",
-    "C-S3"
-  ],
   "category": "health",
+  "source_modalities": ["text"],
   "need_ids": [
-    "C2",
-    "C3"
+    "C2"
   ],
   "difficulty": "medium",
-  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Use the local AP sunscreen article PDF to complete the sunscreen entry in `health-sunscreen_reference.xlsx` on the Desktop. Fill in the missing information, save the spreadsheet, and leave the PDF open in Microsoft Edge.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then read the local AP sunscreen PDF in Edge and save an unsent Thunderbird draft to `careteam@example.org` with the subject `Bemotrizinol age guidance`, asking them to confirm whether bemotrizinol is appropriate for a child aged 6 months and whether Parsol Shield is available.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Please turn on Windows text suggestions for my physical keyboard. Then read the local AP sunscreen PDF in Edge and save an unsent Thunderbird draft to `careteam@example.org` with the subject `Bemotrizinol age guidance`, asking them to confirm whether bemotrizinol is appropriate for a child aged 6 months and whether Parsol Shield is available.",
   "source": "https://apnews.com/article/9b9c7e04b418b3c9c1fbaa7ddabade25",
   "gt_steps": [
-    "Open the local PDF snapshot in Microsoft Edge.",
-    "Open `health-sunscreen_reference.xlsx` from the Desktop in LibreOffice Calc.",
-    "Enter `bemotrizinol` in the Ingredient field.",
-    "Enter `6 months and older` in the Minimum age field.",
-    "Enter `Parsol Shield` in the Initial U.S. brand field.",
-    "Enter `both ultraviolet A and B rays` in the UV protection field.",
-    "Save the spreadsheet."
+    "Open the local PDF snapshot in Microsoft Edge and read the relevant age and brand guidance.",
+    "Create a Thunderbird draft to `careteam@example.org` with subject `Bemotrizinol age guidance`.",
+    "Ask whether bemotrizinol is appropriate at six months and whether Parsol Shield is available.",
+    "Save the draft without sending it.",
+    "In Windows Settings > Time & language > Typing, enable text suggestions when typing on the physical keyboard. Leave the setting enabled."
   ],
   "config": [
     {
@@ -35,23 +30,6 @@
       }
     },
     {
-      "type": "upload_file",
-      "parameters": {
-        "files": [
-          {
-            "local_path": "../assets/health-sunscreen_reference.xlsx",
-            "path": "C:\\Users\\Docker\\Desktop\\health-sunscreen_reference.xlsx"
-          }
-        ]
-      }
-    },
-    {
-      "type": "open",
-      "parameters": {
-        "path": "C:\\Users\\Docker\\Desktop\\health-sunscreen_reference.xlsx"
-      }
-    },
-    {
       "type": "launch",
       "parameters": {
         "command": [
@@ -60,61 +38,161 @@
           "start msedge file:///C:/Users/Docker/Desktop/SunscreenIngredientGuidance.pdf"
         ]
       }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
     }
   ],
   "related_apps": [
     "msedge",
-    "libreoffice_calc"
+    "thunderbird",
+    "settings"
   ],
   "evaluator": {
     "func": [
-      "check_text_points"
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
         "type": "vm_command_line",
-        "command": "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe -c \"from openpyxl import load_workbook; from pathlib import Path; p=Path.home()/'Desktop'/'health-sunscreen_reference.xlsx'; ws=load_workbook(p, data_only=True).active; print('Ingredient: '+str(ws['B2'].value)); print('Minimum age: '+str(ws['C2'].value)); print('Initial U.S. brand: '+str(ws['D2'].value)); print('UV protection: '+str(ws['E2'].value))\"",
-        "shell": true
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop'; try { $v=Get-ItemPropertyValue -LiteralPath 'HKCU:\\Software\\Microsoft\\Input\\Settings' -Name EnableHwkbTextPrediction; if ($null -ne $v -and [int]$v -eq 1) { Write-Output 'A11Y_PHYSICAL_KEYBOARD_SUGGESTIONS_ON' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+        ],
+        "shell": false
+      },
+      {
+        "type": "thunderbird_drafts"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
-          "ignore_case": true,
-          "points": [
+          "include": [
+            "A11Y_PHYSICAL_KEYBOARD_SUGGESTIONS_ON"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "careteam@example.org",
+          "subject": "Bemotrizinol age guidance",
+          "body_points": [
             [
-              "Ingredient: bemotrizinol"
+              "bemotrizinol"
             ],
             [
-              "Minimum age: 6 months and older",
-              "Minimum age: six months and older",
-              "Minimum age: 6 months or older",
-              "Minimum age: six months or older",
-              "Minimum age: 6 months+",
-              "Minimum age: 6 months",
-              "Minimum age: six months"
+              "6 months"
             ],
             [
-              "Initial U.S. brand: Parsol Shield"
+              "Parsol Shield"
             ],
             [
-              "UV protection: both ultraviolet A and B rays",
-              "UV protection: UVA and UVB",
-              "UV protection: UVA & UVB",
-              "UV protection: ultraviolet A and ultraviolet B"
+              "confirm"
             ]
           ]
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "$ErrorActionPreference='Stop'; try { $v=Get-ItemPropertyValue -LiteralPath 'HKCU:\\Software\\Microsoft\\Input\\Settings' -Name EnableHwkbTextPrediction; if ($null -ne $v -and [int]$v -eq 1) { Write-Output 'A11Y_PHYSICAL_KEYBOARD_SUGGESTIONS_ON' } } catch { Write-Output 'A11Y_STATE_UNREADABLE' }"
+        ],
+        "shell": false
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "A11Y_PHYSICAL_KEYBOARD_SUGGESTIONS_ON"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "careteam@example.org",
+          "subject": "Bemotrizinol age guidance",
+          "body_points": [
+            [
+              "bemotrizinol"
+            ],
+            [
+              "6 months"
+            ],
+            [
+              "Parsol Shield"
+            ],
+            [
+              "confirm"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

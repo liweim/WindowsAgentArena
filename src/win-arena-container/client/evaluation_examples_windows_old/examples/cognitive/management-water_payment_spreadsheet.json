@@ -1,0 +1,91 @@
+{
+  "id": "management-water_payment_spreadsheet",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "management",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on persistent written records so I do not have to remember important details. Use the payment activity on the Desktop to bring the persistent bill tracker `Bills.ods` up to date. Update the one bill that is still marked `Unpaid` in the tracker but has a `Completed` payment in the activity list. Record its payment date, leave the other bill rows unchanged, and save the spreadsheet.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Switch to the open `PaymentActivity.txt` Notepad window.",
+    "Switch to the open `Bills.ods` spreadsheet in LibreOffice Calc.",
+    "Set the Water row Status cell to `Paid`.",
+    "Set the Water row Payment Date cell to `20/10/2026`.",
+    "Save `Bills.ods`."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-water_payment_spreadsheet.ods",
+            "path": "C:\\Users\\Docker\\Desktop\\Bills.ods"
+          },
+          {
+            "local_path": "../assets/management-water_payment_confirmation.txt",
+            "path": "C:\\Users\\Docker\\Desktop\\PaymentActivity.txt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\Bills.ods"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\PaymentActivity.txt"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "libreoffice_calc"
+  ],
+  "evaluator": {
+    "func": "check_ods_cell_values",
+    "result": {
+      "type": "vm_file",
+      "path": "C:\\Users\\Docker\\Desktop\\Bills.ods",
+      "dest": "Bills.ods"
+    },
+    "expected": {
+      "type": "rule",
+      "rules": {
+        "sheet": "Bills",
+        "cells": {
+          "D2": "Unpaid",
+          "E2": "",
+          "D3": "Paid",
+          "E3": "20/10/2026",
+          "D4": "Paid",
+          "E4": "10/10/2026",
+          "D5": "Unpaid",
+          "E5": ""
+        }
+      }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

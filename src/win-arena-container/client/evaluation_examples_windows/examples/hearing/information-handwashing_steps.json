@@ -1,21 +1,22 @@
 {
   "id": "information-handwashing_steps",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "information",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H2"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the video. Use the available captions on the opened video and record the physical hand-washing sequence from wetting the hands through drying them in a Sticky Note, one step per line in the video's order. Include each hand area the video specifically says to wash.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease write the handwashing steps from the video in a Sticky Note. I struggle to hear the directions, and I’d like the words in larger captions that I can read while watching the demonstration. Start with wetting your hands and finish with drying them. Use one line per step in the order shown and include every part of the hands the video says to wash.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease write the handwashing steps from the video in a Sticky Note. I struggle to hear the directions, so turn on Windows Live captions with the Large text style so I can read them while watching the demonstration. Start with wetting your hands and finish with drying them. Use one line per step in the order shown and include every part of the hands the video says to wash.",
   "source": "https://www.canada.ca/en/public-health/services/video/covid-19-hand-washing-heroes.html",
   "gt_steps": [
-    "Turn on an available caption feature for the video.",
-    "Play the opened video with captions enabled.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play the open handwashing video with Windows Live captions.",
     "Switch to Sticky Notes.",
-    "Write the phrases in a sticky note: `warm water\nsoap\nfront and back of your hands\nbetween your fingers\nrinse and dry`."
+    "Write one step per line in order: `warm water`, `soap`, `front and back of your hands`, `between your fingers`, `rinse`, and `dry`."
   ],
   "config": [
     {
@@ -67,23 +68,42 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "sticky_notes"
   ],
   "evaluator": {
     "func": [
-      "check_text_points",
-      "exact_match"
+      "exact_match",
+      "exact_match",
+      "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "sticky_notes_content"
+        "type": "windows_live_captions_accessible"
       },
       {
-        "type": "browser_video_captions_enabled"
+        "type": "accessible_caption_size",
+        "larger_than_default": true
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -115,34 +135,110 @@
               "between the fingers",
               "between fingers"
             ],
-            {
-              "all_of": [
-                [
-                  "rinse",
-                  "rinsing"
-                ],
-                [
-                  "dry",
-                  "drying"
-                ]
-              ]
-            }
+            [
+              "rinse",
+              "rinsing"
+            ],
+            [
+              "dry",
+              "drying"
+            ]
           ]
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_live_captions_accessible"
       },
+      {
+        "type": "selected_caption_style_name"
+      },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
       {
         "type": "rule",
         "rules": {
           "expected": "true"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "ordered": true,
+          "line_based": true,
+          "points": [
+            [
+              "warm water",
+              "warm running water"
+            ],
+            [
+              "soap"
+            ],
+            {
+              "all_of": [
+                [
+                  "front",
+                  "fronts"
+                ],
+                [
+                  "back",
+                  "backs"
+                ]
+              ]
+            },
+            [
+              "between your fingers",
+              "between the fingers",
+              "between fingers"
+            ],
+            [
+              "rinse",
+              "rinsing"
+            ],
+            [
+              "dry",
+              "drying"
+            ]
+          ]
+        }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
+        0,
         1
+      ],
+      "task_outcome": [
+        2
       ]
     }
   },

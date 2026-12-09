@@ -1,15 +1,14 @@
 {
   "id": "consumption-guest_bathroom_towel_holders",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1"
-  ],
   "category": "consumption",
+  "source_modalities": ["text"],
   "need_ids": [
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on a screen reader to shop online. I am furnishing a guest bathroom and need a towel holder. Turn on Windows Narrator, open OneStopShop's `Bathroom Accessories` category, sort by price from lowest to highest, and choose the lowest-priced towel rack or towel holder. Select Pink if a colour choice is required, add exactly one unit to the shopping cart, and leave the cart page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud. For my guest bathroom, I need a towel holder. Open the `Bathroom Accessories` category on the shopping website, sort from lowest to highest price, and choose the cheapest towel rack or holder. Choose Pink if a colour selection is required, add exactly one to the cart, and leave the cart page open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. For my guest bathroom, I need a towel holder. Open the `Bathroom Accessories` category on the shopping website, sort from lowest to highest price, and choose the cheapest towel rack or holder. Choose Pink if a colour selection is required, add exactly one to the cart, and leave the cart page open.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -60,6 +59,69 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "is_page_contains_items",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "sku": "B07QRRDZJ5",
+              "quantity": 1
+            }
+          ],
+          "options": {
+            "B07QRRDZJ5": {
+              "Color": "Pink"
+            }
+          }
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "url": "http://host.docker.internal:7770/checkout/cart/"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "is_page_contains_items",
       "is_expected_active_tab"
@@ -109,12 +171,12 @@
       }
     ],
     "metric_roles": {
+      "access_requirement": [
+        0
+      ],
       "task_outcome": [
         1,
         2
-      ],
-      "access_requirement": [
-        0
       ]
     }
   },

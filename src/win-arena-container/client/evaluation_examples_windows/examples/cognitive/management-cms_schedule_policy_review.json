@@ -1,0 +1,163 @@
+{
+  "id": "management-cms_schedule_policy_review",
+  "user_group": "cognitive",
+  "category": "management",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Could notifications stay on screen for 15 seconds? Then find the existing Privacy Policy in the CMS using username `admin` and password `admin1234`. Add a 30-minute review to Thunderbird Calendar for September 22, 2027 at 9 AM, with the policy’s URL key in the description and a 15-minute alert.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Please set Windows notification banners to stay visible for 15 seconds. Then find the existing Privacy Policy in the CMS using username `admin` and password `admin1234`. Add a 30-minute review to Thunderbird Calendar for September 22, 2027 at 9 AM, with the policy’s URL key in the description and a 15-minute alert.",
+  "source": "synthetic",
+  "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, set Dismiss notifications after this amount of time to 15 seconds.",
+    "Sign in to the CMS admin site.",
+    "Open Content > Pages and use the keyword `Privacy Policy` to filter the existing Pages table.",
+    "Open the existing page titled `Privacy Policy`.",
+    "Open Thunderbird Calendar.",
+    "Create a 30-minute event on September 22, 2027 at 9:00 AM with a descriptive privacy-policy review title.",
+    "Enter `URL key: privacy-policy-cookie-restriction-mode` in the event description.",
+    "Set a reminder for 15 mins before the event and save it."
+  ],
+  "config": [
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start chrome http://host.docker.internal:7780/admin"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "notification_reading_time",
+        "minimum_seconds": 15
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-09-22",
+          "hour": 9,
+          "minute": 0,
+          "duration_minutes": 30,
+          "body_points": [
+            [
+              "URL key: privacy-policy-cookie-restriction-mode"
+            ]
+          ],
+          "reminder_minutes_before": 15
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "notification_duration"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "15 seconds"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-09-22",
+          "hour": 9,
+          "minute": 0,
+          "duration_minutes": 30,
+          "body_points": [
+            [
+              "URL key: privacy-policy-cookie-restriction-mode"
+            ]
+          ],
+          "reminder_minutes_before": 15
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

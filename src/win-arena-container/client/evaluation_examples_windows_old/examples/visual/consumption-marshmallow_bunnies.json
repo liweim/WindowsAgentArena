@@ -1,0 +1,129 @@
+{
+  "id": "consumption-marshmallow_bunnies",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1"
+  ],
+  "category": "consumption",
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and compare all listed products in the provided Easter treat catalogue PDF. Find the Melster Candies product that is chocolatey covered, bunny shaped, supplied in a five-piece box, and has a net weight of 1.87 oz. Add exactly one matching unit to the shopping cart and leave the cart page open.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open the Easter treat catalogue PDF in Chrome.",
+    "Turn on Windows Narrator.",
+    "Use the screen reader to compare the brand, coating, shape, package count, and net weight of all six products.",
+    "Identify the only product satisfying every requirement.",
+    "Switch to the shopping website.",
+    "Search for Melster Candies Chocolatey Covered Chocolate Flavored Marshmallow Bunnies, 5-piece box, 1.87 oz.",
+    "Open the correct product page.",
+    "Add exactly one unit to the shopping cart.",
+    "Open the shopping cart.",
+    "Leave the shopping cart page open."
+  ],
+  "config": [
+    {
+      "type": "reset_shopping_cart",
+      "parameters": {}
+    },
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/consumption-marshmallow_bunnies.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\ShoppingReminder.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:7770",
+          "file:///C:/Users/Docker/Desktop/ShoppingReminder.pdf"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "is_page_contains_items",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "name": "Melster Candies (1) 5pc Box Chocolatey Covered Chocolate Flavored Marshmallow Bunnies Easter Candy 1.87 oz",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "url": "http://host.docker.internal:7770/checkout/cart/"
+        }
+      }
+    ]
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

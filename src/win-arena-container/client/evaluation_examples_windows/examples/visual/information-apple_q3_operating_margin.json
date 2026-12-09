@@ -1,17 +1,15 @@
 {
   "id": "information-apple_q3_operating_margin",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1",
-    "V-S2"
-  ],
   "category": "information",
+  "source_modalities": ["text", "image"],
   "need_ids": [
     "V1",
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and find the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the opened Apple financial report PDF. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Then find the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the Apple financial report PDF that’s open. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then find the Q3 2025 Operating Margin in the Margin and Efficiency Analysis chart of the Apple financial report PDF that’s open. Save the exact percentage in `answer.txt` on the Desktop and leave the report open.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -72,6 +70,47 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "is_file_saved_desktop",
+        "filename": "answer.txt",
+        "textcontent": "31.30%",
+        "exact": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "exact_match"
     ],
@@ -98,7 +137,15 @@
           "expected": "true"
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

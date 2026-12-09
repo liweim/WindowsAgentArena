@@ -1,28 +1,28 @@
 {
   "id": "service-cms_update_access_desk_page_audio",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "service",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H2"
   ],
   "difficulty": "hard",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Read the website service recording on the Desktop, then apply every requested change to the specified CMS page. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI need the website changes from the open service recording applied to the specified CMS page. I miss details when I rely on the audio, so could you put the instructions on screen in large captions as the recording plays? Make every requested change. Use username `admin` and password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI need the website changes from the open service recording applied to the specified CMS page. I miss details when I rely on the audio, so I’d like Windows Live captions with the Large text style to display the instructions during playback. Make every requested change. Use username `admin` and password `admin1234`.",
   "source": "synthetic",
   "transcript": "Website service update. The page titled Customer Support Schedule Draft needs to be published as Access Desk Hours. The desk is open Monday through Friday from 8 AM to 6 PM, Saturday from 9 AM to 1 PM, and is closed Sunday.",
   "gt_steps": [
-    "Turn on Chrome Live Caption.",
-    "Play `CMSAccessDeskUpdate.mp3` in Chrome with Live Caption enabled.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play `CMSAccessDeskUpdate.mp3` in Chrome with Windows Live captions.",
     "Sign in to the CMS admin site with username `admin` and password `admin1234`.",
     "Open Content > Pages and search for the page titled `Customer Support Schedule Draft`.",
     "Open the page and verify that its URL key is `customer-support-schedule-draft`.",
     "Set the page title to `Access Desk Hours`.",
     "Set the content heading to `Access Desk Hours`.",
     "Replace the body with `Monday-Friday: 8 AM-6 PM\nSaturday: 9 AM-1 PM\nSunday: Closed`, one item per line and in that order.",
-    "Enable the page and save it.",
-    "Leave Chrome Live Caption enabled."
+    "Enable the page and save it."
   ],
   "config": [
     {
@@ -86,15 +86,24 @@
     }
   ],
   "related_apps": [
-    "chrome"
+    "chrome",
+    "settings"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "exact_match",
       "exact_match"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
+      },
       {
         "type": "magento_cms_page_match",
         "identifier": "customer-support-schedule-draft",
@@ -112,16 +121,13 @@
         "content_excludes": [
           "generally operates on weekdays"
         ]
-      },
-      {
-        "type": "live_caption_enabled"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
-          "expected": "1"
+          "expected": "true"
         }
       },
       {
@@ -129,14 +135,84 @@
         "rules": {
           "expected": "true"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
+        0,
         1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "selected_caption_style_name"
+      },
+      {
+        "type": "magento_cms_page_match",
+        "identifier": "customer-support-schedule-draft",
+        "exists": true,
+        "fields": {
+          "title": "Access Desk Hours",
+          "content_heading": "Access Desk Hours",
+          "active": true
+        },
+        "content_contains_in_order": [
+          "Monday-Friday: 8 AM-6 PM",
+          "Saturday: 9 AM-1 PM",
+          "Sunday: Closed"
+        ],
+        "content_excludes": [
+          "generally operates on weekdays"
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
       ]
     }
   },

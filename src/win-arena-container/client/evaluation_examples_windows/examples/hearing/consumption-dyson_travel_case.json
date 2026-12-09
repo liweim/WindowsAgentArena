@@ -1,18 +1,19 @@
 {
   "id": "consumption-dyson_travel_case",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "consumption",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H4"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Identify the exact item in the audio shopping reminder, then find it on the shopping website and add it to the cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI want to follow the exact product name in the shopping recording, but my hearing is much better on one side. I’d like to read along on screen and hear the whole recording through the ear I’m using. Then check the reminder for the exact item, then find it on the shopping website and add it to the cart.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI want to follow the exact product name in the shopping recording, but my hearing is much better on one side. Use Chrome Live Caption so I can read along, and turn on Windows Mono audio so I can hear the whole recording through the ear I’m using. Then check the reminder for the exact item, then find it on the shopping website and add it to the cart.",
   "source": "synthetic",
   "transcript": "Nina, I found the missing charger, but the Dyson Corrale is still rolling around loose in my suitcase. Could you order a travel case for it from the shopping site? It is the black multifunction box that fits the straightener, the cord, and the heat mat. Please add that one to the cart before I forget again.",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, turn on Mono audio.",
     "Switch to the audio shopping reminder tab.",
     "Turn on Chrome Live Caption.",
     "Play the audio with Live Caption enabled.",
@@ -73,25 +74,37 @@
     }
   ],
   "related_apps": [
-    "chrome"
+    "chrome",
+    "settings"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "is_page_contains_items",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ShoppingReminder.mp3"
+      },
+      {
         "type": "page_info",
         "url": "http://host.docker.internal:7770/checkout/cart/",
         "load_state": "networkidle"
       },
       {
-        "type": "live_caption_enabled"
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -108,10 +121,63 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_page_contains_items",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "mono_audio_enabled"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B08F9JS6JF"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
         1
       ]
     }

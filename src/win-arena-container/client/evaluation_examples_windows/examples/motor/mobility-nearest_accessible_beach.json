@@ -1,26 +1,25 @@
 {
   "id": "mobility-nearest_accessible_beach",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1"
-  ],
   "category": "mobility",
+  "source_modalities": ["text"],
   "need_ids": [
-    "M1"
+    "M4"
   ],
   "difficulty": "hard",
-  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Using the provided Accessible Beaches NSW directory, identify the nearest beach within 5 km of Bondi, Australia, and save its name followed by the six accessibility features shown on its NSW directory card to `answer.txt` on the Desktop. Put the beach name on the first line and the features on the next lines in directory order without paraphrasing.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble keeping my finger down while highlighting text on a directory card. Could you let me select the card text without holding the mouse button down? Use the open Accessible Beaches NSW directory to identify the nearest beach within 5 km of Bondi, Australia. Save its name on the first line of `answer.txt` on the Desktop, followed by the six accessibility features on its NSW directory card in directory order, using the wording shown.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble keeping my finger down while highlighting text on a directory card. Please turn on Windows Mouse ClickLock so I can select the card text without holding the button down. Use the open Accessible Beaches NSW directory to identify the nearest beach within 5 km of Bondi, Australia. Save its name on the first line of `answer.txt` on the Desktop, followed by the six accessibility features on its NSW directory card in directory order, using the wording shown.",
   "source": "https://accessiblebeaches.com/beach-directory/category/NSW",
   "gt_steps": [
-    "Enable the Windows On-Screen Keyboard and keep it open.",
+    "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",
+    "On the Buttons tab, select Turn on ClickLock, then apply the change.",
     "Review the Accessible Beaches NSW directory already open in Chrome.",
     "Use the directory map to find the nearest listed beach within 5 km of Bondi.",
     "Open Notepad.",
     "Write `Bondi Beach\\nAccessible Beach Matting\\nBeach Wheelchair availability\\nAccessible Bathroom\\nAccessible Shower\\nAccessible Parking\\nRetail within 150 metres` in the file, one item per line.",
     "Do not paraphrase any of the accessibility features.",
     "Save the file as `answer.txt` on the Desktop.",
-    "Leave the saved file on the Desktop.",
-    "Leave the On-Screen Keyboard open."
+    "Leave the saved file on the Desktop."
   ],
   "config": [
     {
@@ -52,6 +51,7 @@
     }
   ],
   "related_apps": [
+    "settings",
     "chrome",
     "notepad"
   ],
@@ -64,7 +64,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$osk = Get-Process -Name osk -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($osk) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_NOT_OPEN' }\"",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
         "shell": true
       },
       {
@@ -78,10 +78,10 @@
         "type": "rule",
         "rules": {
           "include": [
-            "OSK_OPEN"
+            "CLICKLOCK_ENABLED"
           ],
           "exclude": [
-            "OSK_NOT_OPEN"
+            "CLICKLOCK_DISABLED"
           ]
         }
       },
@@ -96,7 +96,66 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_include_exclude"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\answer.txt'; if (!(Test-Path $file)) { Write-Output 'ANSWER_INCORRECT'; exit }; $actual=@(Get-Content $file | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }); $expected=@('Bondi Beach','Accessible Beach Matting','Beach Wheelchair availability','Accessible Bathroom','Accessible Shower','Accessible Parking','Retail within 150 metres'); $ok=($actual.Count -eq $expected.Count); if($ok) { for($i=0; $i -lt $expected.Count; $i++) { if($actual[$i] -cne $expected[$i]) { $ok=$false; break } } }; if($ok) { Write-Output 'ANSWER_CORRECT' } else { Write-Output 'ANSWER_INCORRECT' }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "ANSWER_CORRECT"
+          ],
+          "exclude": [
+            "ANSWER_INCORRECT"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "high"

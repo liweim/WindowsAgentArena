@@ -1,16 +1,14 @@
 {
   "id": "management-monthly_expenses_total",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1",
-    "M-S3"
-  ],
   "category": "management",
+  "source_modalities": ["text"],
   "need_ids": [
     "M2"
   ],
   "difficulty": "medium",
-  "instruction": "Brief or repeated keystrokes are difficult for me to control. Turn on Windows Filter Keys and leave it enabled for me. In the provided `MonthlyBills.ods`, use a formula in cell B12 to calculate the total amount due for all bills with status `Unpaid`, then save the spreadsheet.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then enter a formula in cell B12 of the open monthly bills spreadsheet that totals the amounts due for all bills marked `Unpaid`. Save your changes to `MonthlyBills.ods`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then enter a formula in cell B12 of the open monthly bills spreadsheet that totals the amounts due for all bills marked `Unpaid`. Save your changes to `MonthlyBills.ods`.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Filter Keys.",
@@ -54,7 +52,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'FILTER_KEYS_ENABLED' } else { 'FILTER_KEYS_DISABLED' } } catch { 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
         "shell": true
       },
       {
@@ -71,7 +69,8 @@
             "FILTER_KEYS_ENABLED"
           ],
           "exclude": [
-            "FILTER_KEYS_DISABLED"
+            "FILTER_KEYS_DISABLED",
+            "FILTER_KEYS_STATE_UNAVAILABLE"
           ]
         }
       },
@@ -84,10 +83,81 @@
           },
           "formulas": {
             "B12": true
+          },
+          "formula_regex": {
+            "B12": [
+              "(?is)(?:^(?=.*(?:SUMIFS?|SUMPRODUCT|IF\\s*\\())(?=.*Unpaid)(?=.*D\\$?2(?![0-9]).*D\\$?1[01](?![0-9]))(?=.*B\\$?2(?![0-9]).*B\\$?1[01](?![0-9])).*$|^(?=.*B\\$?2(?![0-9]))(?=.*B\\$?4(?![0-9]))(?=.*B\\$?5(?![0-9]))(?=.*B\\$?7(?![0-9]))(?=.*B\\$?9(?![0-9]))(?!.*B\\$?(?:3|6|8|10)(?![0-9])).*$)"
+            ]
           }
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_ods_cell_values"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'FILTER_KEYS_ENABLED' } else { 'FILTER_KEYS_DISABLED' } } catch { 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\MonthlyBills.ods",
+        "dest": "MonthlyBills.ods"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED",
+            "FILTER_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "sheet": "Monthly Bills",
+          "cells": {
+            "B12": 648.49
+          },
+          "formulas": {
+            "B12": true
+          },
+          "formula_regex": {
+            "B12": [
+              "(?is)(?:^(?=.*(?:SUMIFS?|SUMPRODUCT|IF\\s*\\())(?=.*Unpaid)(?=.*D\\$?2(?![0-9]).*D\\$?1[01](?![0-9]))(?=.*B\\$?2(?![0-9]).*B\\$?1[01](?![0-9])).*$|^(?=.*B\\$?2(?![0-9]))(?=.*B\\$?4(?![0-9]))(?=.*B\\$?5(?![0-9]))(?=.*B\\$?7(?![0-9]))(?=.*B\\$?9(?![0-9]))(?!.*B\\$?(?:3|6|8|10)(?![0-9])).*$)"
+            ]
+          }
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

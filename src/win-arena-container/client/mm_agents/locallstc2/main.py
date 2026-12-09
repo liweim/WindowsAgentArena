@@ -1548,7 +1548,7 @@ print(json.dumps(result, ensure_ascii=False))
         self._dump_prompt_entry(stage="final_verification", payload={"messages": messages})
         response = self.state_manager_llm(
             messages,
-            enable_thinking=False,
+            enable_thinking=self.enable_thinking,
             thinking_token_budget=self.thinking_token_budget,
             preserve_thinking=self.preserve_thinking,
         )

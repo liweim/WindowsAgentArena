@@ -1,0 +1,124 @@
+{
+  "id": "consumption-keto_bread",
+  "user_group": "visual",
+  "subgroup_ids": [
+    "V-S1"
+  ],
+  "category": "consumption",
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "easy",
+  "instruction": "I rely on a screen reader to shop online. Turn on Windows Narrator and find the ThinSlim Foods plain keto bread sold as a pack of two that has zero net carbs and is soy free on OneStopShop. Add exactly two units to the shopping cart and leave the cart page open.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Turn on Windows Narrator.",
+    "Open the OneStopShop website already available in Chrome.",
+    "Search for ThinSlim Foods keto bread.",
+    "Use Narrator to review the search results and product details.",
+    "Identify the plain two-pack with zero net carbs that is soy free.",
+    "Open the correct ThinSlim Foods Keto Bread product page.",
+    "Set the quantity to 2 and add the product to the shopping cart.",
+    "Open the shopping cart and leave it visible."
+  ],
+  "config": [
+    {
+      "type": "reset_shopping_cart",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:7770"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "is_page_contains_items",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "name": "Keto Bread - Low Carb Bread - Zero Net Carbs - Soy Free - Taste Guaranteed - Plain - Pack of 2 Keto Breads - ThinSlim Foods",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "url": "http://host.docker.internal:7770/checkout/cart/"
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        1,
+        2
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

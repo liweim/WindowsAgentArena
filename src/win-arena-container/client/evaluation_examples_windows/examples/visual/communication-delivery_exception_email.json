@@ -1,0 +1,219 @@
+{
+  "id": "communication-delivery_exception_email",
+  "user_group": "visual",
+  "category": "communication",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "V2"
+  ],
+  "difficulty": "easy",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI don’t see red as strongly, so it’s hard for me to tell red and green indicators apart. Could you make those colours easier to tell apart across Windows? Then draft the email in Thunderbird using the recipient, subject, and details from the open delivery exception brief. Save it without sending it.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI don’t see red as strongly, so it’s hard for me to tell red and green indicators apart. Please use the Windows red-green color filter for reduced red sensitivity (Protanopia). Then draft the email in Thunderbird using the recipient, subject, and details from the open delivery exception brief. Save it without sending it.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `delivery-exception-brief.txt` in Notepad.",
+    "Create a Thunderbird draft to `logistics@example.org` with subject `Delivery exception DL-882`.",
+    "Enter all required details from the communication brief in the message body.",
+    "Save the draft without sending it.",
+    "Open Windows Setting.",
+    "Navigate to Accessibility Setting.",
+    "Choose Color Filters tab.",
+    "Turn on color filters and choose Protanopia."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\delivery-exception-brief.txt') -Value 'Delivery exception','To: logistics@example.org','Subject: Delivery exception DL-882','Shipment: DL-882','Problem: address label is incomplete','Hold at the North Depot','Request corrected address by November 15, 2026.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\delivery-exception-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird",
+    "settings"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "reg query \"HKCU\\Software\\Microsoft\\ColorFiltering\" /v Active",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "reg query \"HKCU\\Software\\Microsoft\\ColorFiltering\" /v FilterType",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "0x1"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "0x4"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "logistics@example.org",
+          "subject": "Delivery exception DL-882",
+          "body_points": [
+            [
+              "DL-882"
+            ],
+            [
+              "address label is incomplete"
+            ],
+            [
+              "North Depot"
+            ],
+            [
+              "November 15, 2026"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "reg query \"HKCU\\Software\\Microsoft\\ColorFiltering\" /v Active",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "reg query \"HKCU\\Software\\Microsoft\\ColorFiltering\" /v FilterType",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "0x1"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "0x4"
+          ],
+          "exclude": []
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "logistics@example.org",
+          "subject": "Delivery exception DL-882",
+          "body_points": [
+            [
+              "DL-882"
+            ],
+            [
+              "address label is incomplete"
+            ],
+            [
+              "North Depot"
+            ],
+            [
+              "November 15, 2026"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

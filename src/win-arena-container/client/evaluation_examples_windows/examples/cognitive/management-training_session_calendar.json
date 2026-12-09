@@ -1,0 +1,173 @@
+{
+  "id": "management-training_session_calendar",
+  "user_group": "cognitive",
+  "category": "management",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Could notifications stay on screen for 30 seconds? Then add the session in the open training brief to my Thunderbird calendar, using the title, date, start time, duration and details in the brief.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Please set Windows notification banners to stay visible for 30 seconds. Then add the session in the open training brief to my Thunderbird calendar, using the title, date, start time, duration and details in the brief.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Read `training-session-brief.txt` in Notepad.",
+    "Create the `Vendor onboarding` event on 2027-11-12 at 14:00 for 60 minutes.",
+    "Enter Room 4B and Bring the onboarding checklist in the event description and save the event.",
+    "In Windows Settings > Accessibility > Visual effects, set Dismiss notifications after this amount of time to 30 seconds."
+  ],
+  "config": [
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\training-session-brief.txt') -Value 'Training session booking','Title: Vendor onboarding','Date: November 12, 2027','Start: 2:00 PM','Duration: 60 minutes','Details: Room 4B; Bring the onboarding checklist'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\training-session-brief.txt"
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "notification_reading_time",
+        "minimum_seconds": 30
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-11-12",
+          "hour": 14,
+          "minute": 0,
+          "duration_minutes": 60,
+          "title": "Vendor onboarding",
+          "body_points": [
+            [
+              "Room 4B"
+            ],
+            [
+              "Bring the onboarding checklist"
+            ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "result": [
+      {
+        "type": "notification_duration"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "30 seconds"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-11-12",
+          "hour": 14,
+          "minute": 0,
+          "duration_minutes": 60,
+          "title": "Vendor onboarding",
+          "body_points": [
+            [
+              "Room 4B"
+            ],
+            [
+              "Bring the onboarding checklist"
+            ]
+          ],
+          "body_include_location": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

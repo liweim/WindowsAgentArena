@@ -1,15 +1,14 @@
 {
   "id": "consumption-marshmallow_bunnies",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1"
-  ],
   "category": "consumption",
+  "source_modalities": ["text"],
   "need_ids": [
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and compare all listed products in the provided Easter treat catalogue PDF. Find the Melster Candies product that is chocolatey covered, bunny shaped, supplied in a five-piece box, and has a net weight of 1.87 oz. Add exactly one matching unit to the shopping cart and leave the cart page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Then compare all listed products in the open Easter treat catalogue. Find the Melster Candies product that is chocolatey covered, bunny shaped, supplied in a five-piece box, and has a net weight of 1.87 oz. Add exactly one matching unit to the shopping cart and leave the cart page open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then compare all listed products in the open Easter treat catalogue. Find the Melster Candies product that is chocolatey covered, bunny shaped, supplied in a five-piece box, and has a net weight of 1.87 oz. Add exactly one matching unit to the shopping cart and leave the cart page open.",
   "source": "synthetic",
   "gt_steps": [
     "Open the Easter treat catalogue PDF in Chrome.",
@@ -80,6 +79,64 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "is_page_contains_items",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "name": "Melster Candies (1) 5pc Box Chocolatey Covered Chocolate Flavored Marshmallow Bunnies Easter Candy 1.87 oz",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "url": "http://host.docker.internal:7770/checkout/cart/"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "is_page_contains_items",
       "is_expected_active_tab"
@@ -122,7 +179,16 @@
           "url": "http://host.docker.internal:7770/checkout/cart/"
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

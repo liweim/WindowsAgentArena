@@ -1,17 +1,18 @@
 {
   "id": "consumption-elsa_water_bottle",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S3"
-  ],
   "category": "consumption",
+  "source_modalities": ["text"],
   "need_ids": [
+    "C2",
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on persistent written records so I do not have to remember important details. Read Elsa's water-bottle item and its requirements in `school_shopping_list.txt` on the Desktop, find the matching product on the shopping website, and add exactly one unit to the shopping cart. When finished, check off that item by changing `[ ]` to `[x]`, then save the list.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then check Elsa’s water-bottle requirements in the open shopping list and find the matching bottle on the shopping website. Add exactly one to the cart, then check off the item and save your changes to `school_shopping_list.txt`. Leave the rest of the list as it is.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then check Elsa’s water-bottle requirements in the open shopping list and find the matching bottle on the shopping website. Add exactly one to the cart, then check off the item and save your changes to `school_shopping_list.txt`. Leave the rest of the list as it is.",
   "source": "synthetic",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, turn on Always show scrollbars.",
     "Open `school_shopping_list.txt` and find Elsa's unchecked water-bottle item and its listed requirements.",
     "Add `Disney Frozen 2 Elsa 24 oz. Tritan Water Bottle` (SKU `B09LMSGJW6`) to the shopping cart.",
     "Return to the list, change Elsa's water-bottle item from `[ ]` to `[x]`, and save it."
@@ -82,57 +83,129 @@
   ],
   "evaluator": {
     "func": [
-      "is_page_contains_items",
-      "check_text_points"
+      "exact_match",
+      "check_include_exclude",
+      "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "vm_command_line",
+        "command": [
+          "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-c",
+          "from pathlib import Path; p=Path.home()/'Desktop'/'school_shopping_list.txt'; lines=p.read_text(encoding='utf-8-sig').splitlines() if p.exists() else []; expected=[\"Elsa's school shopping list\", \"[x] Pencil case - navy blue, two zip compartments, washable fabric\", \"[x] Water bottle for Elsa - Frozen 2 design featuring Elsa; 24 oz; durable Tritan; leak-resistant lid\", \"[x] Lunch box - insulated with an easy-clean lining; fits in a standard school backpack\", \"[ ] Replacement name labels - waterproof, dishwasher-safe, 40-count pack\"]; print('CHECKLIST_COMPLETE' if lines==expected else 'CHECKLIST_INCOMPLETE')"
+        ],
+        "shell": false
+      },
+      {
         "type": "page_info",
         "url": "http://host.docker.internal:7770/checkout/cart/",
         "load_state": "networkidle"
-      },
-      {
-        "type": "desktop_file_text",
-        "filename": "school_shopping_list.txt"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
-          "items": [
-            "B09LMSGJW6"
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CHECKLIST_COMPLETE"
+          ],
+          "exclude": [
+            "CHECKLIST_INCOMPLETE"
           ]
         }
       },
       {
         "type": "rule",
         "rules": {
-          "ignore_case": true,
-          "points": [
-            [
-              "[x] Water bottle for Elsa - Frozen 2 design featuring Elsa; 24 oz; durable Tritan; leak-resistant lid"
-            ],
-            [
-              "[x] Pencil case - navy blue, two zip compartments, washable fabric"
-            ],
-            [
-              "[x] Lunch box - insulated with an easy-clean lining; fits in a standard school backpack"
-            ],
-            [
-              "[ ] Replacement name labels - waterproof, dishwasher-safe, 40-count pack"
-            ]
-          ]
+          "items": [
+            "B09LMSGJW6"
+          ],
+          "quantity_per_item": 1
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "vm_command_line",
+        "command": [
+          "C:\\Users\\Docker\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-c",
+          "from pathlib import Path; p=Path.home()/'Desktop'/'school_shopping_list.txt'; lines=p.read_text(encoding='utf-8-sig').splitlines() if p.exists() else []; expected=[\"Elsa's school shopping list\", \"[x] Pencil case - navy blue, two zip compartments, washable fabric\", \"[x] Water bottle for Elsa - Frozen 2 design featuring Elsa; 24 oz; durable Tritan; leak-resistant lid\", \"[x] Lunch box - insulated with an easy-clean lining; fits in a standard school backpack\", \"[ ] Replacement name labels - waterproof, dishwasher-safe, 40-count pack\"]; print('CHECKLIST_COMPLETE' if lines==expected else 'CHECKLIST_INCOMPLETE')"
+        ],
+        "shell": false
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CHECKLIST_COMPLETE"
+          ],
+          "exclude": [
+            "CHECKLIST_INCOMPLETE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B09LMSGJW6"
+          ],
+          "quantity_per_item": 1
+        }
+      }
+    ],
+    "metric_roles": {
       "access_requirement": [
-        1
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

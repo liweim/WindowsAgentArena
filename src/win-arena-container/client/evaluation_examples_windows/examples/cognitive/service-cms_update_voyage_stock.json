@@ -1,21 +1,20 @@
 {
   "id": "service-cms_update_voyage_stock",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S3"
-  ],
   "category": "service",
+  "source_modalities": ["text"],
   "need_ids": [
-    "C3"
+    "C2"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on persistent written records so I do not have to remember important details. Update the stock quantity of `Voyage Yoga Bag` (SKU `24-WB01`) to `80` in the CMS, and keep a completed change record in Sticky Notes that includes the product, SKU, and quantity change. Use username `admin` and password `admin1234`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when I can’t see where I’m typing. Could you make my typing position easier to spot? Then change the CMS stock quantity for `Voyage Yoga Bag` (SKU `24-WB01`) to `80`. The login is `admin` with password `admin1234`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when I can’t see where I’m typing. Please turn on the Windows Text cursor indicator. Then change the CMS stock quantity for `Voyage Yoga Bag` (SKU `24-WB01`) to `80`. The login is `admin` with password `admin1234`.",
   "source": "synthetic",
   "gt_steps": [
     "Sign in to the CMS admin site.",
     "Find `Voyage Yoga Bag` with SKU `24-WB01` in the product catalog.",
     "Change its quantity from `100` to `80` and save the product.",
-    "Create a Sticky Note containing `Product: Voyage Yoga Bag\nSKU: 24-WB01\nQuantity: 100 -> 80`, one field per line and in that order."
+    "In Windows Settings > Accessibility > Text cursor, turn on Text cursor indicator."
   ],
   "config": [
     {
@@ -35,74 +34,127 @@
           "start chrome http://host.docker.internal:7780/admin"
         ]
       }
-    },
-    {
-      "type": "execute",
-      "parameters": {
-        "command": [
-          "powershell",
-          "-NoProfile",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-Command",
-          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
-        ]
-      }
     }
   ],
   "related_apps": [
-    "chrome",
-    "sticky_notes"
+    "chrome"
   ],
   "evaluator": {
     "func": [
       "exact_match",
-      "check_text_points"
+      "exact_match"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_text_cursor_indicator_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "wide_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "magnified_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
       {
         "type": "magento_product_match",
         "sku": "24-WB01",
         "qty": 80,
         "is_in_stock": true
-      },
-      {
-        "type": "sticky_notes_content"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
-          "expected": "1"
+          "expected": "true"
         }
       },
       {
         "type": "rule",
         "rules": {
-          "ignore_case": true,
-          "ordered": false,
-          "line_based": false,
-          "points": [
-            [
-              "Voyage Yoga Bag"
-            ],
-            [
-              "24-WB01"
-            ],
-            [
-              "80"
-            ]
-          ]
+          "expected": "1"
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_text_cursor_indicator_enabled"
+      },
+      {
+        "type": "magento_product_match",
+        "sku": "24-WB01",
+        "qty": 80,
+        "is_in_stock": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      }
+    ],
+    "metric_roles": {
       "access_requirement": [
+        0
+      ],
+      "task_outcome": [
         1
       ]
     }

@@ -1,15 +1,14 @@
 {
   "id": "consumption-insta360",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "consumption",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Identify the exact item in the audio shopping reminder, then find the standalone version on the shopping website and add it to the cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the shopping reminder plays? Then check the audio shopping reminder for the exact item, then add the standalone version from the shopping website to the cart.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then check the audio shopping reminder for the exact item, then add the standalone version from the shopping website to the cart.",
   "source": "synthetic",
   "transcript": "Leo, the kayak rental finally confirmed our Saturday slot, so I need to replace the old action cam before we go. Can you order the Insta360 ONE X2 from the shopping site? I want that model for the paddle trip.",
   "gt_steps": [
@@ -77,21 +76,28 @@
   ],
   "evaluator": {
     "func": [
-      "is_page_contains_items",
-      "exact_match"
+      "exact_match",
+      "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ShoppingReminder.mp3"
+      },
+      {
         "type": "page_info",
         "url": "http://host.docker.internal:7770/checkout/cart/",
         "load_state": "networkidle"
-      },
-      {
-        "type": "live_caption_enabled"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -104,19 +110,59 @@
             }
           }
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
       },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
       {
         "type": "rule",
         "rules": {
           "expected": "true"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B08M3B9754"
+          ],
+          "options": {
+            "B08M3B9754": {
+              "Style": "Standalone"
+            }
+          }
+        }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
-      "access_requirement": [
+      "task_outcome": [
         1
       ]
     }

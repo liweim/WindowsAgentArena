@@ -1,18 +1,17 @@
 {
   "id": "service-accessible_transport_request",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1"
-  ],
   "category": "service",
+  "source_modalities": ["text"],
   "need_ids": [
     "M1"
   ],
   "difficulty": "medium",
-  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Complete `TransportRequest.txt` on the Desktop using the supplied request details, then save the file.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Could I enter text using just my pointing device? Then complete the open request form using the supplied request details, then save your changes to `TransportRequest.txt`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Please open the Windows On-Screen Keyboard. Then complete the open request form using the supplied request details, then save your changes to `TransportRequest.txt`.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable the Windows On-Screen Keyboard and leave it open.",
+    "Enable the Windows On-Screen Keyboard.",
     "Open `TransportRequestDetails.txt` on the Desktop.",
     "Open `TransportRequest.txt` in Notepad.",
     "Replace the template placeholders so the document reads `ACCESSIBLE TRANSPORT REQUEST\\nName: Morgan Lee\\nMember ID: AT-20491\\nPickup date: 24 September 2026\\nMobility aid: folding wheelchair`.",
@@ -50,15 +49,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -Command \"if (Get-Process osk -ErrorAction SilentlyContinue) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_CLOSED' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "is_file_saved_desktop",
@@ -71,12 +69,7 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_CLOSED"
-          ]
+          "expected": "true"
         }
       },
       {
@@ -85,7 +78,56 @@
           "expected": "true"
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "is_file_saved_desktop",
+        "filename": "TransportRequest.txt",
+        "textcontent": "ACCESSIBLE TRANSPORT REQUEST\nName: Morgan Lee\nMember ID: AT-20491\nPickup date: 24 September 2026\nMobility aid: folding wheelchair",
+        "exact": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

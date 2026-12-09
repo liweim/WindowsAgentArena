@@ -1,0 +1,165 @@
+{
+  "id": "health-medication_timer",
+  "user_group": "cognitive",
+  "category": "health",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "easy",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then use the caregiver note on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 200%. Then use the caregiver note on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
+  "source": "synthetic",
+  "gt_steps": [
+    "In Windows Settings > Accessibility > Text size, set text size to 200%, and select Apply.",
+    "Open `caregiver_note.txt` on the Desktop.",
+    "Open the five-minute timer preset on vclock.com and leave it visible and ready to start."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "start",
+          "chrome",
+          "--remote-debugging-port=1337"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\caregiver_note.txt') -Value 'Caregiver note: Give the latanoprost eye drop, wait 5 minutes, then give the artificial tears.'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    }
+  ],
+  "related_apps": [
+    "notepad",
+    "chrome"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match",
+      "exact_match"
+    ],
+    "result": [
+      {
+        "type": "accessible_screen_scale",
+        "text_only": true
+      },
+      {
+        "type": "active_tab_info_simple"
+      },
+      {
+        "type": "active_tab_contains_text",
+        "url_contains": "vclock.com",
+        "expected_text": "00:05:00"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:05:00(?:&|$)|set-timer-for-5-minutes/?(?:[?#].*)?)"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    },
+    "conj": "and"
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_expected_url_pattern_match",
+      "exact_match"
+    ],
+    "result": [
+      {
+        "type": "windows_text_size"
+      },
+      {
+        "type": "active_tab_info_simple"
+      },
+      {
+        "type": "active_tab_contains_text",
+        "url_contains": "vclock.com",
+        "expected_text": "00:05:00"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": 200
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?vclock\\.com/(?:timer/#countdown=00:05:00(?:&|$)|set-timer-for-5-minutes/?(?:[?#].*)?)"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    },
+    "conj": "and"
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

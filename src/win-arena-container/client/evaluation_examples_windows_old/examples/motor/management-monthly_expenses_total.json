@@ -1,0 +1,94 @@
+{
+  "id": "management-monthly_expenses_total",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S1",
+    "M-S3"
+  ],
+  "category": "management",
+  "need_ids": [
+    "M2"
+  ],
+  "difficulty": "medium",
+  "instruction": "Brief or repeated keystrokes are difficult for me to control. Turn on Windows Filter Keys and leave it enabled for me. In the provided `MonthlyBills.ods`, use a formula in cell B12 to calculate the total amount due for all bills with status `Unpaid`, then save the spreadsheet.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Enable Windows Filter Keys.",
+    "Keep Filter Keys enabled throughout the task.",
+    "Open MonthlyBills.ods in LibreOffice Calc.",
+    "Review the Amount Due and Status columns.",
+    "Select cell B12.",
+    "Enter a formula that sums the amounts for all rows whose status is `Unpaid`.",
+    "Save `MonthlyBills.ods`.",
+    "Keep Filter Keys enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-monthly_expenses_total.ods",
+            "path": "C:\\Users\\Docker\\Desktop\\MonthlyBills.ods"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\MonthlyBills.ods"
+      }
+    }
+  ],
+  "related_apps": [
+    "settings",
+    "libreoffice_calc"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_ods_cell_values"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\MonthlyBills.ods",
+        "dest": "MonthlyBills.ods"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "sheet": "Monthly Bills",
+          "cells": {
+            "B12": 648.49
+          },
+          "formulas": {
+            "B12": true
+          }
+        }
+      }
+    ]
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

@@ -1,21 +1,22 @@
 {
   "id": "service-medicare_card_sample",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1",
-    "V-S2"
-  ],
   "category": "service",
+  "source_modalities": ["text", "image"],
   "need_ids": [
+    "V1",
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably read the visual details in this material. Use the original sample Medicare card image on the Desktop and save `answer.txt` on the Desktop with the sample name, Medicare Number, Part A coverage type and start date, and Part B coverage type and start date, one item per line in that order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. I’d like the text and controls on screen to be read aloud. Copy the name and Medicare number from the open sample card into `medicare-card-review.txt`. Label both fields and save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Copy the name and Medicare number from the open sample card into `medicare-card-review.txt`. Label both fields and save the file.",
   "source": "https://www.medicare.gov/sites/default/files/Medicare_card_new.jpg",
   "gt_steps": [
-    "Open Notepad.",
-    "Enter the following text:\n`Name: JOHN L SMITH\nMedicare Number: 1EG4-TE5-MK72\nPart A: HOSPITAL - 03-01-2016\nPart B: MEDICAL - 03-01-2016`",
-    "Save the file as `answer.txt` on the Desktop."
+    "Read the sample Medicare card image.",
+    "Enter `Medicare Number: 1EG4-TE5-MK72` in `medicare-card-review.txt`.",
+    "Add a clearly labeled sample cardholder name, John L. Smith.",
+    "Save the updated review file.",
+    "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
     {
@@ -33,8 +34,27 @@
       "type": "launch",
       "parameters": {
         "command": [
-          "C:\\Windows\\System32\\mspaint.exe",
-          "C:\\Users\\Docker\\Desktop\\MedicareCard.jpg"
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "Start-Process 'C:\\Users\\Docker\\Desktop\\MedicareCard.jpg'"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\medicare-card-review.txt') -Value 'Sample Medicare card lookup','Medicare Number:'\"",
+        "shell": true
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\medicare-card-review.txt"
         ]
       }
     }
@@ -43,65 +63,176 @@
     "notepad"
   ],
   "evaluator": {
-    "func": "check_text_points",
-    "result": {
-      "type": "desktop_file_text",
-      "filename": "answer.txt"
-    },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "ignore_case": true,
-        "ordered": true,
-        "line_based": true,
-        "points": [
-          {
-            "all_of": [
-              [
-                "JOHN L SMITH",
-                "John L. Smith",
-                "John L Smith"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "1EG4-TE5-MK72",
-                "1EG4 TE5 MK72"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "Part A"
-              ],
-              [
-                "HOSPITAL",
-                "hospital coverage"
-              ],
-              [
-                "03-01-2016"
-              ]
-            ]
-          },
-          {
-            "all_of": [
-              [
-                "Part B"
-              ],
-              [
-                "MEDICAL",
-                "medical coverage"
-              ],
-              [
-                "03-01-2016"
-              ]
-            ]
-          }
-        ]
+    "func": [
+      "exact_match",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\medicare-card-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\medicare-card-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
       }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "name",
+                  "cardholder",
+                  "card holder"
+                ],
+                [
+                  "JOHN L SMITH",
+                  "John L. Smith",
+                  "John L Smith"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Medicare Number"
+                ],
+                [
+                  "1EG4-TE5-MK72",
+                  "1EG4 TE5 MK72"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_scoped_text_points",
+      "check_text_points"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\medicare-card-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\medicare-card-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "name",
+                  "cardholder",
+                  "card holder"
+                ],
+                [
+                  "JOHN L SMITH",
+                  "John L. Smith",
+                  "John L Smith"
+                ]
+              ]
+            }
+          ],
+          "segment_delimiters": [
+            "newline",
+            "semicolon",
+            "sentence"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "line_based": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "Medicare Number"
+                ],
+                [
+                  "1EG4-TE5-MK72",
+                  "1EG4 TE5 MK72"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
     }
   },
   "proxy": false,

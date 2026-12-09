@@ -29,8 +29,8 @@ nohup setsid env \
     --clean-results false \
     --num-workers 8 \
     --explicit \
-    --result-dir /locallstc/projects/WindowsAgentArena/results_new/locallstc2_qwen3.8-27b_explicit \
-    --json-name evaluation_examples_windows_new/test_all.json \
+    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_explicit \
+    --json-name evaluation_examples_windows/test_all.json \
     --remove-container true \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &
 

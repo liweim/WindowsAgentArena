@@ -1,0 +1,121 @@
+{
+  "id": "service-passport_application_post_office",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S1"
+  ],
+  "category": "service",
+  "need_ids": [
+    "M1"
+  ],
+  "difficulty": "medium",
+  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Using the comments on the Reddit post titled `Passport Application Locations?`, determine whether passport registration or application can be completed through a post office and save only `Yes` or `No` in `answer.txt` on the Desktop.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open Windows Accessibility keyboard settings.",
+    "Enable the Windows On-Screen Keyboard.",
+    "Keep the On-Screen Keyboard open throughout the task.",
+    "Open the Reddit website already available in Chrome.",
+    "Use the Reddit search bar to search for `Passport Application Locations?`.",
+    "Open the post titled `Passport Application Locations?`.",
+    "Read the comments under the post.",
+    "Open Notepad.",
+    "Write only `Yes` in the file.",
+    "Save the file as `answer.txt` on the Desktop.",
+    "Leave the saved file on the Desktop.",
+    "Leave the On-Screen Keyboard open."
+  ],
+  "config": [
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:9999"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "settings",
+    "chrome",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"if (Get-Process osk -ErrorAction SilentlyContinue) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_CLOSED' }\"",
+        "shell": true
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "OSK_OPEN"
+          ],
+          "exclude": [
+            "OSK_CLOSED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "regex": [
+                "^yes$"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

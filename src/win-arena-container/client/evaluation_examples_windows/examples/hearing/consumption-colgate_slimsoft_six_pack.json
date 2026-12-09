@@ -1,18 +1,19 @@
 {
   "id": "consumption-colgate_slimsoft_six_pack",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "consumption",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H4"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Identify the exact toothbrush and quantity in the opened shopping reminder, then add that item to the shopping cart and leave the cart page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mostly listen through one ear. Could you put the shopping reminder’s words on screen as it plays and make the full sound available through either ear? Then check the reminder for the exact toothbrush and add the requested quantity to the cart. Leave the cart page open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI mostly listen through one ear. Please turn on Chrome Live Caption for the shopping reminder and enable Mono audio in Windows so either ear can hear the full sound. Then check the reminder for the exact toothbrush and add the requested quantity to the cart. Leave the cart page open.",
   "source": "https://www.colgate.com/en-sg/products/toothbrush/colgate-slimsoft-charcoal",
   "transcript": "Shopping reminder. I compared the six-count toothbrush options. Skip the Oral-B Complete Deep Clean pack. Buy the Colgate Slimsoft Floss-Tip Charcoal Toothbrush, Pack of 6. Add exactly one pack to the cart.",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, turn on Mono audio.",
     "Turn on Chrome Live Caption.",
     "Play the shopping reminder in Chrome.",
     "Switch to the shopping website.",
@@ -72,16 +73,22 @@
     }
   ],
   "related_apps": [
-    "chrome"
+    "chrome",
+    "settings"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "is_page_contains_items",
       "is_expected_active_tab",
       "exact_match"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ColgateShoppingReminder.mp3"
+      },
       {
         "type": "page_info",
         "url": "http://host.docker.internal:7770/checkout/cart/",
@@ -92,10 +99,16 @@
         "goto_prefix": "http://"
       },
       {
-        "type": "live_caption_enabled"
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -122,11 +135,80 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0,
-        1
-      ],
       "access_requirement": [
+        0,
+        3
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_page_contains_items",
+      "is_expected_active_tab",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      },
+      {
+        "type": "mono_audio_enabled"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "name": "Colgate Slimsoft Floss-Tip Charcoal Toothbrush (Pack of 6)",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "url": "http://host.docker.internal:7770/checkout/cart/"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        3
+      ],
+      "task_outcome": [
+        1,
         2
       ]
     }

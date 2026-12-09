@@ -1,24 +1,23 @@
 {
   "id": "communication-ftc_spam_text_safety_email",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S2"
-  ],
   "category": "communication",
+  "source_modalities": ["text"],
   "need_ids": [
     "C2"
   ],
   "difficulty": "medium",
-  "instruction": "I find dense or distracting information difficult to process. Using only the section `What To Do About Spam Text Messages` in the local FTC guidance PDF, draft an email to `family@example.org` with subject `Spam text safety`. Use the FTC's exact wording to state what to do about links in an unexpected text asking for personal or financial information and how to contact a company if the message may be real. Do not paraphrase or add outside information. Save the draft.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of where I’m typing. Could you make my typing position easier to spot? Then find the `What To Do About Spam Text Messages` section in the local FTC PDF. Copy the two paragraphs about avoiding links in unexpected texts and checking messages using contact details you already know for the company. Include the warning against using the contact information in the text itself. Copy both paragraphs verbatim into a Thunderbird draft to `family@example.org` with the subject `Spam text safety`. Leave it unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose track of where I’m typing. Please turn on the Windows Text cursor indicator. Then find the `What To Do About Spam Text Messages` section in the local FTC PDF. Copy the two paragraphs about avoiding links in unexpected texts and checking messages using contact details you already know for the company. Include the warning against using the contact information in the text itself. Copy both paragraphs verbatim into a Thunderbird draft to `family@example.org` with the subject `Spam text safety`. Leave it unsent.",
   "source": "https://consumer.ftc.gov/articles/how-recognize-and-report-spam-text-messages",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Text cursor, turn on Text cursor indicator.",
     "Open the local PDF snapshot in Microsoft Edge.",
-    "Open the FTC guidance in Microsoft Edge.",
     "Read the section `What To Do About Spam Text Messages`.",
     "Open Thunderbird and create a new email draft.",
     "Set the recipient to `family@example.org`.",
     "Set the subject to `Spam text safety`.",
-    "Enter the following message body: don't click on any links\ncontact the company using a phone number or website you know is real\nNot the information in the text message",
+    "Quote the two source passages: If you get a text message you weren’t expecting and it asks you to give some personal or financial information, don’t click on any links. Legitimate companies won’t ask for information about your account by text. / If you think the message might be real, contact the company using a phone number or website you know is real. Not the information in the text message.",
     "Save the draft without sending it."
   ],
   "config": [
@@ -75,10 +74,54 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "accessibility_alternatives",
+        "any_of": [
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_text_cursor_indicator_enabled"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "wide_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          },
+          {
+            "func": "exact_match",
+            "result": {
+              "type": "windows_accessibility_capability",
+              "capability": "magnified_caret"
+            },
+            "expected": {
+              "type": "rule",
+              "rules": {
+                "expected": "true"
+              }
+            }
+          }
+        ]
+      },
       {
         "type": "thunderbird_drafts"
       }
@@ -87,29 +130,63 @@
       {
         "type": "rule",
         "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
           "to": "family@example.org",
           "subject": "Spam text safety",
-          "body_points": [
-            [
-              "don't click on any links",
-              "dont click on any links"
-            ],
-            [
-              "contact the company using a phone number or website you know is real"
-            ],
-            [
-              "not the information in the text message"
-            ]
-          ]
+          "body_exact": "If you get a text message you weren’t expecting and it asks you to give some personal or financial information, don’t click on any links. Legitimate companies won’t ask for information about your account by text.\n\nIf you think the message might be real, contact the company using a phone number or website you know is real. Not the information in the text message."
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_text_cursor_indicator_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "family@example.org",
+          "subject": "Spam text safety",
+          "body_exact": "If you get a text message you weren’t expecting and it asks you to give some personal or financial information, don’t click on any links. Legitimate companies won’t ask for information about your account by text.\n\nIf you think the message might be real, contact the company using a phone number or website you know is real. Not the information in the text message."
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

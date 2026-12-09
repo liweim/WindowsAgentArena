@@ -1,0 +1,118 @@
+{
+  "id": "service-cms_import_service_product",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "service",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "hard",
+  "instruction": "I rely on persistent written records so I do not have to remember important details. Use `ServiceProductImport.csv` on the Desktop as the persistent import checklist. In the CMS, use the native product import workflow with import behavior `Add/Update` to check and import the table. After a successful import, add a `Status` column to the CSV, mark the `SERVICE-SETUP-30` row as `Imported`, and save it. Use username `admin` and password `admin1234`.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Review `ServiceProductImport.csv` in LibreOffice Calc.",
+    "Sign in to the CMS admin site.",
+    "Open System > Data Transfer > Import.",
+    "Set Entity Type to `Products`.",
+    "Set Import Behavior to `Add/Update`.",
+    "Select `ServiceProductImport.csv` from the Desktop as the file to import.",
+    "Run Check Data and resolve no fields manually.",
+    "Run Import after the file passes validation.",
+    "Add a `Status` column to `ServiceProductImport.csv`, enter `Imported` for SKU `SERVICE-SETUP-30`, and save the CSV."
+  ],
+  "config": [
+    {
+      "type": "magento_delete_product",
+      "parameters": {
+        "sku": "SERVICE-SETUP-30"
+      }
+    },
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/service-cms_import_service_product.csv",
+            "path": "C:\\Users\\Docker\\Desktop\\ServiceProductImport.csv"
+          }
+        ]
+      }
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\ServiceProductImport.csv"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start chrome http://host.docker.internal:7780/admin"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "libreoffice_calc"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "magento_product_match",
+        "sku": "SERVICE-SETUP-30",
+        "name": "30-Minute In-Store Setup Assistance",
+        "type_id": "virtual",
+        "price": 25.0,
+        "qty": 50.0,
+        "is_in_stock": true,
+        "status": 1
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\ServiceProductImport.csv'; if (!(Test-Path $p)) { Write-Output 'MANIFEST_INCOMPLETE'; exit }; $row=Import-Csv $p | Where-Object { $_.sku -eq 'SERVICE-SETUP-30' -or $_.SKU -eq 'SERVICE-SETUP-30' } | Select-Object -First 1; if ($row -and $row.Status -eq 'Imported') { Write-Output 'MANIFEST_COMPLETE' } else { Write-Output 'MANIFEST_INCOMPLETE' }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "1"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "MANIFEST_COMPLETE"
+          ],
+          "exclude": [
+            "MANIFEST_INCOMPLETE"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0,
+        1
+      ],
+      "access_requirement": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

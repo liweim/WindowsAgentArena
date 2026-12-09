@@ -1,15 +1,14 @@
 {
   "id": "consumption-sony_alpha",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "consumption",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Identify the exact item in the audio shopping reminder, then find it on the shopping website and add it to the cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the words in this recording. Could you put the words on screen while the shopping reminder plays? Then check which exact product the reminder asks for, then add it to the cart on the shopping website.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the words in this recording. Please turn on Chrome Live Caption. Then check which exact product the reminder asks for, then add it to the cart on the shopping website.",
   "source": "synthetic",
   "transcript": "Avery, the gallery asked for higher resolution photos of the ceramics collection, so I am finally upgrading the camera kit. Please order the Sony Alpha a7R IV from the shopping site. I need the bundle with the 24-70 GM lens, not the body-only listing.",
   "gt_steps": [
@@ -77,21 +76,28 @@
   ],
   "evaluator": {
     "func": [
-      "is_page_contains_items",
-      "exact_match"
+      "exact_match",
+      "is_page_contains_items"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "file:///C:/Users/Docker/Desktop/ShoppingReminder.mp3"
+      },
+      {
         "type": "page_info",
         "url": "http://host.docker.internal:7770/checkout/cart/",
         "load_state": "networkidle"
-      },
-      {
-        "type": "live_caption_enabled"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -99,19 +105,54 @@
             "B09939NFBY"
           ]
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
       },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
       {
         "type": "rule",
         "rules": {
           "expected": "true"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B09939NFBY"
+          ]
+        }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
-      "access_requirement": [
+      "task_outcome": [
         1
       ]
     }

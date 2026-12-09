@@ -1,0 +1,168 @@
+{
+  "id": "health-cardiology_appointment_reminder",
+  "user_group": "visual",
+  "category": "health",
+  "source_modalities": ["text"],
+  "need_ids": [
+    "V1"
+  ],
+  "difficulty": "medium",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then create a Thunderbird Calendar event from the open appointment letter with title `Cardiology Appointment`, the appointment’s month, day, and time from the letter with the year set to 2027, the full clinic location, and a reminder exactly one day before the appointment.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then create a Thunderbird Calendar event from the open appointment letter with title `Cardiology Appointment`, the appointment’s month, day, and time from the letter with the year set to 2027, the full clinic location, and a reminder exactly one day before the appointment.",
+  "source": "https://www.england.nhs.uk/wp-content/uploads/2023/02/B2012iii-patient-letter-template-appointment-confirmation.docx",
+  "gt_steps": [
+    "Enable Windows Narrator.",
+    "Keep Narrator enabled throughout the task.",
+    "Open AppointmentLetter.docx.",
+    "Use Narrator to review the appointment letter.",
+    "Open Thunderbird Calendar.",
+    "Create a new calendar event named Cardiology Appointment.",
+    "Set the event date to 20 October 2027.",
+    "Set the event start time to 10:30 AM.",
+    "Set the location to Cardiology Clinic, Level 3, Riverside Medical Centre.",
+    "Set a reminder for one day before the appointment.",
+    "Save the calendar event.",
+    "Keep Narrator enabled."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/management-cardiology_appointment_reminder.docx",
+            "path": "C:\\Users\\Docker\\Desktop\\AppointmentLetter.docx"
+          }
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\AppointmentLetter.docx"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 3
+      }
+    }
+  ],
+  "related_apps": [
+    "libreoffice_writer",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "title": "Cardiology Appointment",
+          "date": "2027-10-20",
+          "hour": 10,
+          "minute": 30,
+          "location": "Cardiology Clinic, Level 3, Riverside Medical Centre",
+          "reminder_minutes_before": 1440
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "title": "Cardiology Appointment",
+          "date": "2027-10-20",
+          "hour": 10,
+          "minute": 30,
+          "location": "Cardiology Clinic, Level 3, Riverside Medical Centre",
+          "reminder_minutes_before": 1440
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

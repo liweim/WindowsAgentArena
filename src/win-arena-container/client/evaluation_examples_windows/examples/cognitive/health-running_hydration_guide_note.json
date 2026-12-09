@@ -1,26 +1,23 @@
 {
   "id": "health-running_hydration_guide_note",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S2",
-    "C-S3"
-  ],
   "category": "health",
+  "source_modalities": ["text"],
   "need_ids": [
-    "C2",
-    "C3"
+    "C2"
   ],
   "difficulty": "medium",
-  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Read the local SELF hydration guide PDF in Microsoft Edge and create a Sticky Note containing its hydration-system recommendations for road or trail running, hiking or walking, and official races. Use the article's exact wording without paraphrasing, and keep one recommendation per line in webpage order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then read the local SELF hydration guide in Edge and save an unsent Thunderbird draft to `race-coordinator@example.org` with the subject `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can use the permitted system for training before race day.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble finding and spelling words when I write. Please turn on Windows text suggestions for my physical keyboard. Then read the local SELF hydration guide in Edge and save an unsent Thunderbird draft to `race-coordinator@example.org` with the subject `Permitted hydration system`, asking which hydration systems are permitted for the official race so I can use the permitted system for training before race day.",
   "source": "https://www.self.com/gallery/best-hydration-packs",
   "gt_steps": [
     "Open the local PDF snapshot in Microsoft Edge.",
     "Switch to the SELF hydration article in Microsoft Edge.",
     "Read the `Type of Activity` section.",
-    "Switch to Sticky Notes.",
-    "Create a new note.",
-    "Enter the following article text in the note, one recommendation per line:\n`For anything like road and trail running, you’ll want a system that keeps your water and gear close to your body to cut down on bouncing. In that case, most runners opt for vests and belts.`\n`If you’re hiking or walking, a daypack or waist pack should do just fine.`\n`For official races, always research what kind of hydration systems are allowed first. If you plan on running with a permitted hydration pack, she recommends training with it prior to race day so you can get comfortable with how it feels beforehand.`",
-    "Keep the completed note saved in Sticky Notes."
+    "Create a Thunderbird draft to `race-coordinator@example.org` with subject `Permitted hydration system`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Save the draft without sending it.",
+    "In Windows Settings > Time & language > Typing, enable Show text suggestions when typing on the physical keyboard."
   ],
   "config": [
     {
@@ -45,67 +42,143 @@
       }
     },
     {
-      "type": "execute",
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
       "parameters": {
         "command": [
-          "powershell",
-          "-NoProfile",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-Command",
-          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
         ]
       }
     }
   ],
   "related_apps": [
     "msedge",
-    "sticky_notes"
+    "thunderbird",
+    "settings"
   ],
   "evaluator": {
     "func": [
-      "check_text_points"
+      "exact_match",
+      "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "sticky_notes_content"
+        "type": "windows_hardware_text_suggestions_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
-          "ignore_case": true,
-          "points": [
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "race-coordinator@example.org",
+          "subject": "Permitted hydration system",
+          "body_points": [
             [
-              "For anything like road and trail running, you’ll want a system that keeps your water and gear close to your body to cut down on bouncing. In that case, most runners opt for vests and belts."
+              "which hydration systems are permitted"
             ],
             [
-              "If you’re hiking or walking, a daypack or waist pack should do just fine."
+              "official race"
             ],
             {
-              "all_of": [
-                [
-                  "For official races, always research what kind of hydration systems are allowed first."
-                ],
-                [
-                  "If you plan on running with a permitted hydration pack, she recommends training with it prior to race day so you can get comfortable with how it feels beforehand."
-                ]
+              "regex": [
+                "\\btrain(?:ing)?\\b",
+                "\\bpracti[cs]e\\b"
               ]
-            }
-          ],
-          "ordered": true,
-          "line_based": true
+            },
+            [
+              "before race day"
+            ]
+          ]
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_hardware_text_suggestions_enabled"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "race-coordinator@example.org",
+          "subject": "Permitted hydration system",
+          "body_points": [
+            [
+              "which hydration systems are permitted"
+            ],
+            [
+              "official race"
+            ],
+            {
+              "regex": [
+                "\\btrain(?:ing)?\\b",
+                "\\bpracti[cs]e\\b"
+              ]
+            },
+            [
+              "before race day"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

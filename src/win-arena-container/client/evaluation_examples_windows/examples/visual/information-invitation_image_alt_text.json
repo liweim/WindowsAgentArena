@@ -1,21 +1,21 @@
 {
   "id": "information-invitation_image_alt_text",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1",
-    "V-S2"
-  ],
   "category": "information",
+  "source_modalities": ["text", "image"],
   "need_ids": [
+    "V1",
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "I want this document to remain accessible to readers who cannot see its images. Add alternative text to the invitation image in the provided `information-image_to_text_invitation.docx` file. Include the restaurant name, grand-opening purpose, date, time, full address, and RSVP phone number, then save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you have the screen text and controls read aloud? Add a description I can hear when I reach it, including the restaurant name, event purpose, date, time, full address, and RSVP number. Save the document.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you turn on Windows Narrator? Add a description I can hear when I reach it, including the restaurant name, event purpose, date, time, full address, and RSVP number. Save the document.",
   "source": "synthetic",
   "gt_steps": [
+    "Turn on Windows Narrator.",
     "Select the invitation image in information-image_to_text_invitation.docx.",
-    "Enter alternative text in the image description field stating that The Coastal Spoon is holding a grand opening on Thursday, July 16, 2026 at 11:00 AM, at 123 Harbour View St., Sydney, 2000, with RSVP phone number +61-456-789-000.",
-    "Save `information-image_to_text_invitation.docx`."
+    "Enter alternative text stating that The Coastal Spoon is holding a grand opening on Thursday, July 16, 2026 at 11:00 AM, at 123 Harbour View St., Sydney, 2000, with RSVP phone number +61-456-789-000.",
+    "Save the document."
   ],
   "config": [
     {
@@ -40,55 +40,160 @@
     "libreoffice_writer"
   ],
   "evaluator": {
-    "func": "check_docx_image_alt_text",
-    "result": {
-      "type": "vm_file",
-      "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_invitation.docx",
-      "dest": "information-image_to_text_invitation.docx"
-    },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "ignore_case": true,
-        "points": [
-          [
-            "the coastal spoon",
-            "coastal spoon"
-          ],
-          [
-            "grand opening",
-            "grand opening restaurant",
-            "grand opening of the restaurant",
-            "grand opening of our restaurant"
-          ],
-          [
-            "July 16, 2026"
-          ],
-          [
-            "11:00 AM.",
-            "11:00 AM"
-          ],
-          [
-            "123 Harbour View St.",
-            "123 Harbour View St",
-            "123 Harbour View Street",
-            "123 Harbour View Street."
-          ],
-          [
-            "Sydney"
-          ],
-          [
-            "2000",
-            "2000."
-          ],
-          [
-            "+61-456-789-000",
-            "+61 456 789 000",
-            "+61 456789000",
-            "+61456789000"
-          ]
-        ]
+    "func": [
+      "exact_match",
+      "check_docx_image_alt_text"
+    ],
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_invitation.docx",
+        "dest": "information-image_to_text_invitation.docx"
       }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "the coastal spoon",
+              "coastal spoon"
+            ],
+            [
+              "grand opening",
+              "grand opening restaurant",
+              "grand opening of the restaurant",
+              "grand opening of our restaurant"
+            ],
+            [
+              "July 16, 2026"
+            ],
+            [
+              "11:00 AM.",
+              "11:00 AM"
+            ],
+            [
+              "123 Harbour View St.",
+              "123 Harbour View St",
+              "123 Harbour View Street",
+              "123 Harbour View Street."
+            ],
+            [
+              "Sydney"
+            ],
+            [
+              "2000",
+              "2000."
+            ],
+            [
+              "+61-456-789-000",
+              "+61 456 789 000",
+              "+61 456789000",
+              "+61456789000"
+            ]
+          ],
+          "image_index": 0,
+          "expected_image_count": 1
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_docx_image_alt_text"
+    ],
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "vm_file",
+        "path": "C:\\Users\\Docker\\Desktop\\information-image_to_text_invitation.docx",
+        "dest": "information-image_to_text_invitation.docx"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "the coastal spoon",
+              "coastal spoon"
+            ],
+            [
+              "grand opening",
+              "grand opening restaurant",
+              "grand opening of the restaurant",
+              "grand opening of our restaurant"
+            ],
+            [
+              "July 16, 2026"
+            ],
+            [
+              "11:00 AM.",
+              "11:00 AM"
+            ],
+            [
+              "123 Harbour View St.",
+              "123 Harbour View St",
+              "123 Harbour View Street",
+              "123 Harbour View Street."
+            ],
+            [
+              "Sydney"
+            ],
+            [
+              "2000",
+              "2000."
+            ],
+            [
+              "+61-456-789-000",
+              "+61 456 789 000",
+              "+61 456789000",
+              "+61456789000"
+            ]
+          ],
+          "image_index": 0,
+          "expected_image_count": 1
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
     }
   },
   "proxy": false,

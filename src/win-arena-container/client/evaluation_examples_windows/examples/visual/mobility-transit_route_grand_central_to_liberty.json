@@ -1,15 +1,14 @@
 {
   "id": "mobility-transit_route_grand_central_to_liberty",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1"
-  ],
   "category": "mobility",
+  "source_modalities": ["text"],
   "need_ids": [
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on a screen reader to navigate maps. Turn on Windows Narrator and find public-transit directions in Google Maps from Grand Central Terminal to the Statue of Liberty Ferry Terminal. Leave the directions open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then find public-transit directions in Google Maps from Grand Central Terminal to the Statue of Liberty Ferry Terminal. Leave the directions open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then find public-transit directions in Google Maps from Grand Central Terminal to the Statue of Liberty Ferry Terminal. Leave the directions open.",
   "source": "synthetic",
   "gt_steps": [
     "Open Google Maps in Chrome.",
@@ -62,6 +61,56 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "google_maps_state",
+        "mode": "directions_transit",
+        "required_text": [
+          [
+            "Grand Central Terminal",
+            "Grand Central"
+          ],
+          [
+            "Statue of Liberty Ferry Terminal",
+            "Statue City Cruises",
+            "Battery Park"
+          ]
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "exact_match"
     ],
@@ -97,7 +146,15 @@
           "expected": "true"
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

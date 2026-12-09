@@ -1,0 +1,107 @@
+{
+  "id": "information-passport_renewal_checklist",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2",
+    "C-S3"
+  ],
+  "category": "information",
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Read the local AP passport-renewal PDF in Microsoft Edge and create a Sticky Note listing the four online renewal eligibility conditions highlighted in the article, using the article's wording rather than paraphrasing.",
+  "source": "https://apnews.com/article/70fbd31bdc1a519701c83a177ed3ef95",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Open the AP News passport renewal article in Microsoft Edge.",
+    "Locate the four online passport renewal eligibility conditions highlighted in the article.",
+    "Open Sticky Notes.",
+    "Create a new note.",
+    "Enter `You’re 25 or older.\nYou’re renewing a passport issued between 2009 and 2015.\nYou aren’t changing any personal information.\nYou won’t travel overseas for at least eight weeks after you apply.` in the note, one item per line."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/information-passport_renewal_checklist.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\PassportRenewalChecklist.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/PassportRenewalChecklist.pdf"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": [
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "sticky_notes_content"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "You’re 25 or older."
+            ],
+            [
+              "You’re renewing a passport issued between 2009 and 2015."
+            ],
+            [
+              "You aren’t changing any personal information."
+            ],
+            [
+              "You won’t travel overseas for at least eight weeks after you apply."
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

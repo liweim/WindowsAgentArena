@@ -1,26 +1,24 @@
 {
   "id": "consumption-cheapest_polisher",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1"
-  ],
   "category": "consumption",
+  "source_modalities": ["text"],
   "need_ids": [
-    "M1"
+    "M4"
   ],
   "difficulty": "medium",
-  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Find the cheapest polisher in the provided Harbor Freight catalogue and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nHolding down the mouse button is hard for me. Could you set it up so I can highlight a product name or price in the open Harbor Freight catalogue without pressing the button the whole time? Find the cheapest polisher and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nHolding down the mouse button is hard for me. Please turn on Windows Mouse ClickLock so I can highlight a product name or price in the open Harbor Freight catalogue without pressing the button the whole time. Find the cheapest polisher and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable the Windows On-Screen Keyboard.",
-    "Keep the On-Screen Keyboard open throughout the task.",
+    "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",
+    "On the Buttons tab, select Turn on ClickLock, then apply the change.",
     "Read the Harbor Freight catalog PDF already open in Chrome.",
     "Locate the polishing products section.",
     "Open Notepad.",
     "Enter `6\" PALM POLISHER` on the first line and `$19.99` on the second line.",
     "Save the file as `answer.txt` on the Desktop.",
-    "Leave the saved file on the Desktop.",
-    "Leave the On-Screen Keyboard open."
+    "Leave the saved file on the Desktop."
   ],
   "config": [
     {
@@ -76,7 +74,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -Command \"if (Get-Process osk -ErrorAction SilentlyContinue) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_CLOSED' }\"",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
         "shell": true
       },
       {
@@ -91,10 +89,10 @@
         "type": "rule",
         "rules": {
           "include": [
-            "OSK_OPEN"
+            "CLICKLOCK_ENABLED"
           ],
           "exclude": [
-            "OSK_CLOSED"
+            "CLICKLOCK_DISABLED"
           ]
         }
       },
@@ -104,7 +102,62 @@
           "expected": "true"
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "is_file_saved_desktop",
+        "filename": "answer.txt",
+        "textcontent": "6\" PALM POLISHER\n$19.99",
+        "exact": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

@@ -1,0 +1,203 @@
+{
+  "id": "communication-meeting_action_items",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "H1",
+    "H2"
+  ],
+  "difficulty": "medium",
+  "instruction": "I cannot reliably hear the recording and need larger captions. Turn on Windows Live captions, set the caption style to Large text, and leave it enabled. Identify the three operational warnings in the cloud-cluster meeting audio, then record them in a Sticky Note.",
+  "source": "synthetic",
+  "transcript": "Alright team, thanks for joining the sync. Regarding the new deployment workflow on the cloud cluster, there are three absolute deal-breakers you need to remember. First, under no circumstances should you manually delete the cluster cache—this will crash the live gateway. Second, please, never bypass the pre-check script before pushing your updates to staging. Um, and the last one, let's see... ah, yes, do not hardcode any API tokens in the configuration files, use the environment vault instead. Make sure to log these down so the rest of the team doesn't mess up.",
+  "gt_steps": [
+    "Open Windows Settings to Accessibility > Captions.",
+    "Set Caption style to Large text, then turn on Live captions.",
+    "Play the audio with Windows Live captions enabled.",
+    "Switch to Sticky Notes.",
+    "Close the sign-in prompt if it appears.",
+    "Create a sticky note.",
+    "Write the three warning phrases in the sticky note: Delete the cluster cache\nBypass the pre-check script\nHardcode API tokens"
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/communication-meeting_action_items.mp3",
+            "path": "C:\\Users\\Docker\\Desktop\\Communication-meeting_action_items.mp3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/Communication-meeting_action_items.mp3"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "settings",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "postconfig": [
+      {
+        "type": "sleep",
+        "parameters": {
+          "seconds": 1
+        }
+      }
+    ],
+    "func": [
+      "check_text_points",
+      "check_include_exclude",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "sticky_notes_content"
+      },
+      {
+        "type": "vm_command_line",
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-Command",
+          "$found = Get-Process | Where-Object { $_.ProcessName -match 'LiveCaptions|LiveCaption' -or $_.MainWindowTitle -match 'Live captions|Live Caption' }; if ($found) { 'windows_live_caption_enabled' }"
+        ]
+      },
+      {
+        "type": "selected_caption_style_name"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            {
+              "all_of": [
+                [
+                  "delete",
+                  "clear",
+                  "remove"
+                ],
+                [
+                  "cluster cache"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "bypass",
+                  "skip",
+                  "disable"
+                ],
+                [
+                  "pre-check script",
+                  "precheck script",
+                  "pre-check"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "hardcode",
+                  "hard-code",
+                  "embed"
+                ],
+                [
+                  "API tokens",
+                  "API token"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "windows_live_caption_enabled"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        1,
+        2
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

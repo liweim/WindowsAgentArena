@@ -1,15 +1,14 @@
 {
   "id": "mobility-zion_large_group_route",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "mobility",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Use the opened Zion National Park video. My group has 14 people. Determine which Kolob Canyons trail the video permits for a group that size, then show a driving route in Google Maps from Kolob Canyons Visitor Center to that trail.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Please put the words on screen while the Zion video plays. Then check the Zion National Park video to find out which Kolob Canyons trail allows my group of 14, then show driving directions from Kolob Canyons Visitor Center to that trail in Google Maps.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Please turn on Chrome Live Caption. Then check the Zion National Park video to find out which Kolob Canyons trail allows my group of 14, then show driving directions from Kolob Canyons Visitor Center to that trail in Google Maps.",
   "source": "https://www.nps.gov/media/video/view.htm?id=28FF549B-155D-451F-670824562C7B1CE7",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -78,6 +77,55 @@
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "https://www.nps.gov/media/video/embed.htm?id=28FF549B-155D-451F-670824562C7B1CE7"
+      },
+      {
+        "type": "google_maps_state",
+        "mode": "directions_driving",
+        "required_text": [
+          [
+            "Timber Creek Overlook Trail",
+            "Timber Creek Overlook"
+          ],
+          [
+            "Kolob Canyons Visitor Center",
+            "Kolob Canyon Visitor Center"
+          ]
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
         "type": "live_caption_enabled"
       },
       {
@@ -110,11 +158,11 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        1
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

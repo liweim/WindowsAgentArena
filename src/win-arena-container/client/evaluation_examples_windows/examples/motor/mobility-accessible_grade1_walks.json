@@ -1,15 +1,14 @@
 {
   "id": "mobility-accessible_grade1_walks",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1"
-  ],
   "category": "mobility",
+  "source_modalities": ["text"],
   "need_ids": [
     "M1"
   ],
   "difficulty": "hard",
-  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Save every walk title in the provided PDF snapshot of the NSW National Parks webpage that is Grade 1 with a maximum listed walking time of 45 minutes or less to `answer.txt` on the Desktop, one title per line in walking-track listing order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Could I enter text using just my pointing device? Then save every walk title in the open PDF snapshot of the NSW National Parks webpage that is Grade 1 with a maximum listed walking time of 45 minutes or less to `answer.txt` on the Desktop, one title per line in walking-track listing order.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Please open the Windows On-Screen Keyboard. Then save every walk title in the open PDF snapshot of the NSW National Parks webpage that is Grade 1 with a maximum listed walking time of 45 minutes or less to `answer.txt` on the Desktop, one title per line in walking-track listing order.",
   "source": "https://www.nationalparks.nsw.gov.au/access-friendly/access-friendly-walking-tracks",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard and keep it open.",
@@ -68,15 +67,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_include_exclude"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$osk = Get-Process -Name osk -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($osk) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_NOT_OPEN' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "vm_command_line",
@@ -88,12 +86,7 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_NOT_OPEN"
-          ]
+          "expected": "true"
         }
       },
       {
@@ -107,7 +100,60 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\answer.txt'; if (!(Test-Path $file)) { Write-Output 'ANSWER_INCORRECT'; exit }; $actual=@(Get-Content $file | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }); $expected=@('Fairfax Heritage walking track','Jennifer Street boardwalk','Three Sisters walk','Bungoona lookout and path','Palm Valley Currenbah walking track','Victoria Park boardwalk','Devils Hole lookout walk and picnic area','Point lookout walking track','Rainforest walking track','Whitegum lookout walking track'); $ok=($actual.Count -eq $expected.Count); if($ok) { for($i=0; $i -lt $expected.Count; $i++) { if($actual[$i] -cne $expected[$i]) { $ok=$false; break } } }; if($ok) { Write-Output 'ANSWER_CORRECT' } else { Write-Output 'ANSWER_INCORRECT' }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "ANSWER_CORRECT"
+          ],
+          "exclude": [
+            "ANSWER_INCORRECT"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

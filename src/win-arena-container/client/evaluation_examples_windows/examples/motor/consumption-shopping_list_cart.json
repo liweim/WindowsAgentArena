@@ -1,20 +1,18 @@
 {
   "id": "consumption-shopping_list_cart",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1",
-    "M-S3"
-  ],
   "category": "consumption",
+  "source_modalities": ["text"],
   "need_ids": [
-    "M2"
+    "M4"
   ],
   "difficulty": "hard",
-  "instruction": "Brief or repeated keystrokes are difficult for me to control. Turn on Windows Filter Keys and leave it enabled for me. Add the products and quantities listed in the provided `ShoppingList.ods` on Desktop to the OneStopMarket cart, with no additional products.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI like to highlight the items and quantities together in my shopping spreadsheet, but my finger slips off the mouse button as I drag across the cells. Could you set up the mouse so I can select a range without holding the button down? Add the products and quantities listed in the open spreadsheet to the cart on the shopping website. Please add only the listed products.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI like to highlight the items and quantities together in my shopping spreadsheet, but my finger slips off the mouse button as I drag across the cells. Could you turn on Windows Mouse ClickLock so I can select a range without holding the button down? Add the products and quantities listed in the open spreadsheet to the cart on the shopping website. Please add only the listed products.",
   "source": "synthetic",
   "gt_steps": [
-    "Enable Windows Filter Keys.",
-    "Keep Filter Keys enabled throughout the task.",
+    "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",
+    "On the Buttons tab, select Turn on ClickLock, then apply the change.",
     "Open ShoppingList.ods in LibreOffice Calc.",
     "Review the product names and required quantities in the Shopping List sheet.",
     "Open the self-hosted OneStopMarket website in Google Chrome.",
@@ -30,8 +28,7 @@
     "Add 1 unit of the PAM olive oil cooking spray to the shopping cart.",
     "Open the shopping cart.",
     "Verify that the cart contains only the five listed products.",
-    "Verify that each product has the required quantity.",
-    "Keep Filter Keys enabled."
+    "Verify that each product has the required quantity."
   ],
   "config": [
     {
@@ -116,7 +113,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$src='using System; using System.Runtime.InteropServices; public class FK { [StructLayout(LayoutKind.Sequential)] public struct FILTERKEYS { public uint cbSize; public uint dwFlags; public uint iWaitMSec; public uint iDelayMSec; public uint iRepeatMSec; public uint iBounceMSec; } [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref FILTERKEYS pvParam, uint fWinIni); }'; Add-Type -TypeDefinition $src; $fk=New-Object FK+FILTERKEYS; $fk.cbSize=[Runtime.InteropServices.Marshal]::SizeOf($fk); $ok=[FK]::SystemParametersInfo(0x0032,$fk.cbSize,[ref]$fk,0); if ($ok -and (($fk.dwFlags -band 0x1) -ne 0)) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
         "shell": true
       },
       {
@@ -130,10 +127,10 @@
         "type": "rule",
         "rules": {
           "include": [
-            "FILTER_KEYS_ENABLED"
+            "CLICKLOCK_ENABLED"
           ],
           "exclude": [
-            "FILTER_KEYS_DISABLED"
+            "CLICKLOCK_DISABLED"
           ]
         }
       },
@@ -165,7 +162,83 @@
           "exact_match": true
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "is_page_contains_items"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class MouseSettings { [DllImport(\\\"user32.dll\\\", SetLastError=true)] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, [MarshalAs(UnmanagedType.Bool)] out bool pvParam, uint fWinIni); }'; $enabled = $false; $success = [MouseSettings]::SystemParametersInfo(0x101E, 0, [ref]$enabled, 0); if ($success -and $enabled) { Write-Output 'CLICKLOCK_ENABLED' } else { Write-Output 'CLICKLOCK_DISABLED' }\"",
+        "shell": true
+      },
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CLICKLOCK_ENABLED"
+          ],
+          "exclude": [
+            "CLICKLOCK_DISABLED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            {
+              "name": "Mexican Cola Soda 4 Pack 500ml Glass Bottles Coca-Cola",
+              "quantity": 1
+            },
+            {
+              "name": "Chippies Banana Chips (Pack of 4)",
+              "quantity": 3
+            },
+            {
+              "name": "Dove Intense Nourishment Body Lotion 250ml",
+              "quantity": 1
+            },
+            {
+              "name": "Nature Republic California Aloe Vera Cleansing Tissue 1 Pack (80 Sheets)",
+              "quantity": 2
+            },
+            {
+              "name": "PAM Spray Pump Olive Oil Cooking Spray, Keto Friendly, 7 oz.",
+              "quantity": 1
+            }
+          ],
+          "exact_match": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

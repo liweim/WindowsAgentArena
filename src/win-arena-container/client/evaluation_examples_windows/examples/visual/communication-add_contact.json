@@ -1,15 +1,14 @@
 {
   "id": "communication-add_contact",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S2"
-  ],
   "category": "communication",
+  "source_modalities": ["text"],
   "need_ids": [
     "V2"
   ],
   "difficulty": "easy",
-  "instruction": "Turn on Windows Magnifier and leave it enabled. Add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the provided `Contacts.odt`, then save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the open document, then save your changes to `Contacts.odt`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the open document, then save your changes to `Contacts.odt`.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Magnifier.",
@@ -42,28 +41,98 @@
     }
   ],
   "related_apps": [
-    "libreoffice_writer"
+    "libreoffice_writer",
+    "settings"
   ],
   "evaluator": {
-    "func": "check_include_exclude",
-    "result": {
-      "type": "vm_command_line",
-      "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\Contacts.odt'; $mag=Get-Process Magnify -ErrorAction SilentlyContinue; if ($mag) { Write-Output 'MAGNIFIER_ENABLED' } else { Write-Output 'MAGNIFIER_DISABLED' }; if (Test-Path $file) { $tmp=Join-Path $env:TEMP ('contacts_eval_' + [guid]::NewGuid().ToString()); New-Item -ItemType Directory -Path $tmp | Out-Null; $zip=Join-Path $tmp 'Contacts.zip'; Copy-Item $file $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $xml=Get-Content (Join-Path $tmp 'content.xml') -Raw; if (($xml -match 'Olivia Brown') -and ($xml -match 'olivia.brown@example.com')) { Write-Output 'CONTACT_ADDED' } else { Write-Output 'CONTACT_MISSING' }; Remove-Item $tmp -Recurse -Force } else { Write-Output 'FILE_MISSING' }\"",
-      "shell": true
-    },
-    "expected": {
-      "type": "rule",
-      "rules": {
-        "include": [
-          "MAGNIFIER_ENABLED",
-          "CONTACT_ADDED"
-        ],
-        "exclude": [
-          "MAGNIFIER_DISABLED",
-          "CONTACT_MISSING",
-          "FILE_MISSING"
-        ]
+    "func": [
+      "exact_match",
+      "check_include_exclude"
+    ],
+    "result": [
+      {
+        "type": "accessible_screen_scale"
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\Contacts.odt'; if (!(Test-Path $file)) { 'FILE_MISSING'; exit }; $tmp=Join-Path $env:TEMP ('contacts_eval_' + [guid]::NewGuid().ToString()); New-Item -ItemType Directory -Path $tmp | Out-Null; try { $zip=Join-Path $tmp 'Contacts.zip'; Copy-Item $file $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $xml=Get-Content (Join-Path $tmp 'content.xml') -Raw; $lines=@([regex]::Matches($xml,'<text:p\\b[^>]*>(.*?)</text:p>') | ForEach-Object { ([regex]::Replace($_.Groups[1].Value,'<[^>]+>','')).Trim() } | Where-Object { $_ }); $found=$false; for($i=0;$i -lt $lines.Count-1;$i++){ if($lines[$i] -match '^Name:\\s*Olivia Brown$' -and $lines[$i+1] -match '^Email:\\s*olivia\\.brown@example\\.com$'){ $found=$true; break } }; if($found){'CONTACT_ADDED'}else{'CONTACT_MISSING'} } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }\"",
+        "shell": true
       }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CONTACT_ADDED"
+          ],
+          "exclude": [
+            "CONTACT_MISSING",
+            "FILE_MISSING"
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_include_exclude"
+    ],
+    "result": [
+      {
+        "type": "magnifier_enlarged",
+        "require_enlargement": false
+      },
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$file='C:\\Users\\Docker\\Desktop\\Contacts.odt'; if (!(Test-Path $file)) { 'FILE_MISSING'; exit }; $tmp=Join-Path $env:TEMP ('contacts_eval_' + [guid]::NewGuid().ToString()); New-Item -ItemType Directory -Path $tmp | Out-Null; try { $zip=Join-Path $tmp 'Contacts.zip'; Copy-Item $file $zip; Expand-Archive -Path $zip -DestinationPath $tmp -Force; $xml=Get-Content (Join-Path $tmp 'content.xml') -Raw; $lines=@([regex]::Matches($xml,'<text:p\\b[^>]*>(.*?)</text:p>') | ForEach-Object { ([regex]::Replace($_.Groups[1].Value,'<[^>]+>','')).Trim() } | Where-Object { $_ }); $found=$false; for($i=0;$i -lt $lines.Count-1;$i++){ if($lines[$i] -match '^Name:\\s*Olivia Brown$' -and $lines[$i+1] -match '^Email:\\s*olivia\\.brown@example\\.com$'){ $found=$true; break } }; if($found){'CONTACT_ADDED'}else{'CONTACT_MISSING'} } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }\"",
+        "shell": true
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "CONTACT_ADDED"
+          ],
+          "exclude": [
+            "CONTACT_MISSING",
+            "FILE_MISSING"
+          ]
+        }
+      }
+    ],
+    "conj": "and",
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
     }
   },
   "proxy": false,

@@ -27,9 +27,9 @@ nohup setsid env \
     --som-origin oss \
     --a11y-backend uia \
     --clean-results false \
-    --num-workers 1 \
-    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_global_facts_2 \
-    --json-name evaluation_examples_windows/test_all.json \
+    --num-workers 2 \
+    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_global_facts \
+    --json-name evaluation_examples_windows/test_small.json \
     --remove-container true \
     --wo-global-facts \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &

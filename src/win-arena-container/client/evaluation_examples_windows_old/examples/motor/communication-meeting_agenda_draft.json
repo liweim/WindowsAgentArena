@@ -1,0 +1,153 @@
+{
+  "id": "communication-meeting_agenda_draft",
+  "user_group": "motor",
+  "subgroup_ids": [
+    "M-S1"
+  ],
+  "category": "communication",
+  "need_ids": [
+    "M1"
+  ],
+  "difficulty": "medium",
+  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Create and save, but do not send, a Thunderbird draft to `alice@example.com` with subject `Meeting Agenda`, using `MeetingAgenda.odt` saved on Desktop to include the meeting date, time, location, all four agenda items, and the preparation requirement.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Enable the Windows On-Screen Keyboard.",
+    "Keep the On-Screen Keyboard open throughout the task.",
+    "Open MeetingAgenda.odt in LibreOffice Writer.",
+    "Open Thunderbird and compose a new email.",
+    "Set the recipient to alice@example.com.",
+    "Set the subject to `Meeting Agenda`.",
+    "Enter the complete canonical meeting details in the email body: `Date: 20 October 2026`, `Time: 10:00 AM to 11:00 AM`, `Location: Conference Room B`, the agenda items `Review progress on the client dashboard`, `Discuss unresolved testing issues`, `Confirm responsibilities for the final presentation`, and `Agree on the next project milestone and deadline`, and the preparation requirement to bring the latest testing notes and an updated task list.",
+    "Save the email as a draft.",
+    "Do not send the email.",
+    "Keep the On-Screen Keyboard open."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/communication-meeting_agenda_draft.odt",
+            "path": "C:\\Users\\Docker\\Desktop\\MeetingAgenda.odt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "open",
+      "parameters": {
+        "path": "C:\\Users\\Docker\\Desktop\\MeetingAgenda.odt"
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 3
+      }
+    }
+  ],
+  "related_apps": [
+    "libreoffice_writer",
+    "thunderbird"
+  ],
+  "evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"if (Get-Process osk -ErrorAction SilentlyContinue) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_CLOSED' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "OSK_OPEN"
+          ],
+          "exclude": [
+            "OSK_CLOSED"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "alice@example.com",
+          "subject": "Meeting Agenda",
+          "body_points": [
+            [
+              "20 October 2026"
+            ],
+            [
+              "10:00 AM",
+              "10:00 am"
+            ],
+            [
+              "11:00 AM",
+              "11:00 am"
+            ],
+            [
+              "Conference Room B"
+            ],
+            [
+              "Review progress on the client dashboard"
+            ],
+            [
+              "Discuss unresolved testing issues"
+            ],
+            [
+              "Confirm responsibilities for the final presentation"
+            ],
+            [
+              "Agree on the next project milestone and deadline"
+            ],
+            [
+              "latest testing notes"
+            ],
+            [
+              "updated task list"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

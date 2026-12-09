@@ -1,0 +1,169 @@
+{
+  "id": "health-child_visit_preparation",
+  "user_group": "hearing",
+  "subgroup_ids": [
+    "H-S1"
+  ],
+  "category": "health",
+  "need_ids": [
+    "H1"
+  ],
+  "difficulty": "hard",
+  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Use the opened audio and create a complete child-visit preparation checklist in a Sticky Note. Include the recommended clothing, ways to comfort or distract the child, after-vaccination comfort measures, the record to bring, and how long to remain after the appointment.",
+  "source": "https://www.canada.ca/en/health-canada/services/video/making-vaccinations-more-comfortable.html",
+  "gt_steps": [
+    "Turn on Chrome Live Caption.",
+    "Play the audio with Live Caption enabled.",
+    "Switch to Sticky Notes.",
+    "Write the phrases in a sticky note: `short sleeve shirt\neasy to remove\nholding and talking\nbreastfeeding\nfavourite toy\nmusic\nbook\nbandage\nreward\nvaccination record\n15 minutes`."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/health-child_visit_preparation.mp3",
+            "path": "C:\\Users\\Docker\\Desktop\\ChildVisitPreparation.mp3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "file:///C:/Users/Docker/Desktop/ChildVisitPreparation.mp3"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    },
+    {
+      "type": "activate_window",
+      "parameters": {
+        "window_name": "Google Chrome"
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": [
+      "check_text_points",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "sticky_notes_content"
+      },
+      {
+        "type": "live_caption_enabled"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "short sleeve shirt"
+            ],
+            [
+              "easy to remove"
+            ],
+            [
+              "holding and talking"
+            ],
+            [
+              "breastfeeding"
+            ],
+            [
+              "favourite toy",
+              "favorite toy"
+            ],
+            [
+              "music"
+            ],
+            [
+              "book",
+              "books"
+            ],
+            [
+              "bandage"
+            ],
+            [
+              "reward"
+            ],
+            [
+              "vaccination record",
+              "vaccine record",
+              "immunization record",
+              "immunisation record"
+            ],
+            [
+              "15 minutes"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        1
+      ]
+    }
+  },
+  "proxy": true,
+  "possibility_of_env_change": "low"
+}

@@ -1,15 +1,14 @@
 {
   "id": "health-long_covid_care_note",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "health",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Use the opened CDC video and create a Sticky Note containing the three consequences or care needs named in its opening description of Long COVID.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please put the words on screen while the video plays. Then create a Sticky Note listing the three consequences or care needs mentioned when the CDC video introduces Long COVID.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then create a Sticky Note listing the three consequences or care needs mentioned when the CDC video introduces Long COVID.",
   "source": "https://www.cdc.gov/long-covid/resources/video-navigating-long-covid.html",
   "gt_steps": [
     "Turn on Chrome Live Caption.",
@@ -84,19 +83,27 @@
   ],
   "evaluator": {
     "func": [
-      "check_text_points",
-      "exact_match"
+      "exact_match",
+      "check_persistent_text_points"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "sticky_notes_content"
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "https://www.cdc.gov/wcms/video/low-res/vaccines/2026/10291029longCovid-noMask-1080.mp4"
       },
       {
-        "type": "live_caption_enabled"
+        "type": "sticky_notes_content",
+        "individual": true
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -107,42 +114,92 @@
               "chronic condition",
               "chronic health conditions",
               "long-term conditions",
-              "long term conditions",
-              "long-term health conditions",
-              "long term health conditions"
+              "long term conditions"
             ],
             [
               "require comprehensive care",
               "requires comprehensive care",
               "need comprehensive care",
               "needs comprehensive care",
-              "comprehensive care is required",
-              "comprehensive care"
+              "comprehensive care is required"
             ],
             [
               "can sometimes cause disability",
               "may cause disability",
               "can cause disability",
               "could cause disability",
-              "sometimes causes disability",
-              "cause disability",
-              "disability"
+              "sometimes causes disability"
             ]
           ]
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_persistent_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
       },
+      {
+        "type": "sticky_notes_content",
+        "individual": true
+      }
+    ],
+    "expected": [
       {
         "type": "rule",
         "rules": {
           "expected": "true"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "chronic conditions",
+              "chronic condition",
+              "chronic health conditions",
+              "long-term conditions",
+              "long term conditions"
+            ],
+            [
+              "require comprehensive care",
+              "requires comprehensive care",
+              "need comprehensive care",
+              "needs comprehensive care",
+              "comprehensive care is required"
+            ],
+            [
+              "can sometimes cause disability",
+              "may cause disability",
+              "can cause disability",
+              "could cause disability",
+              "sometimes causes disability"
+            ]
+          ]
+        }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0
       ],
-      "access_requirement": [
+      "task_outcome": [
         1
       ]
     }

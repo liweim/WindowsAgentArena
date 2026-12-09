@@ -10,12 +10,13 @@ Rules:
 - Keep every requirement of one artifact or app state in one goal. Do not split its existence, contents, formatting, correctness, or saved state across goals.
 - Preserve the full requested outcome. Bookkeeping such as checking off or saving a list does not replace completing the underlying item.
 - Keep the list short and high level.
-- Order the goals in the operational sequence you judge most efficient and reliable for completing the task. Infer this order from dependencies and expected app interactions rather than copying the order in which requirements are mentioned.
-- Place each required state where you judge it can be established and preserved most reliably within that operational sequence.
+- Order goals according to their actual execution dependencies rather than their order of mention in the instruction.
+- When goals are independent, prefer an execution order that minimizes interference between goals and the risk of invalidating previously established states.
+- Defer persistent environment changes that may alter subsequent interactions or observations until other independent goals are completed, unless they are explicitly required during execution or constitute genuine prerequisites.
+- Establish transient or time-sensitive final states as late as feasible.
 - Do not include actions, tool calls, intermediate findings, or verification steps.
 - Preserve unknown answers as unresolved descriptions (e.g., "Save the correct route obtained from the specified map", not a guessed route or station). Copy literal values only if the user explicitly supplied them; do not invent values, paths, app states, or feature names.
 - Preserve every independent user-facing functional requirement as an actual usable state, not an explanation, instruction, or note about the feature.
-- Put independent handoff-only states after the nominal deliverables unless the user requires them during execution or a genuine prerequisite demands otherwise. Put time-sensitive handoff-only states last where feasible.
 - Before output, check each explicit instruction clause against the goals for omissions, invented facts, or weakened requirements.
 - Do not solve the task or output anything except the JSON list.
 """
@@ -35,12 +36,13 @@ Rules:
 - Before returning, check whether all listed goals could pass while any persistent user requirement remains false. If so, add or merge the missing final state.
 - Do not turn rationale, incidental context, or transient execution methods into separate goals unless they must remain true at completion.
 - Keep the list short and high level.
-- Order the goals in the operational sequence you judge most efficient and reliable for completing the task. Infer this order from dependencies and expected app interactions rather than copying the order in which requirements are mentioned.
-- Place each required state where you judge it can be established and preserved most reliably within that operational sequence.
+- Order goals according to their actual execution dependencies rather than their order of mention in the instruction.
+- When goals are independent, prefer an execution order that minimizes interference between goals and the risk of invalidating previously established states.
+- Defer persistent environment changes that may alter subsequent interactions or observations until other independent goals are completed, unless they are explicitly required during execution or constitute genuine prerequisites.
+- Establish transient or time-sensitive final states as late as feasible.
 - Do not include actions, tool calls, intermediate findings, or verification steps.
 - Preserve unknown answers as unresolved descriptions (e.g., "Save the correct route obtained from the specified map", not a guessed route or station). Copy literal values only if the user explicitly supplied them; do not invent values, paths, app states, or feature names.
 - Preserve every independent user-facing functional requirement as an actual usable state, not an explanation, instruction, or note about the feature.
-- Put independent handoff-only states after the nominal deliverables unless the user requires them during execution or a genuine prerequisite demands otherwise. Put time-sensitive handoff-only states last where feasible.
 - Before output, check each explicit instruction clause against the goals for omissions, invented facts, or weakened requirements.
 - Do not solve the task or output anything except the JSON list.
 """

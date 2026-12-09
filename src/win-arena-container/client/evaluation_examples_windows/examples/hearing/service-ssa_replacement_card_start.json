@@ -1,20 +1,21 @@
 {
   "id": "service-ssa_replacement_card_start",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "service",
+  "source_modalities": ["text", "audio"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H2"
   ],
   "difficulty": "hard",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Read the Social Security request on the Desktop. Navigate the official SSA website to the service that fits the recorded situation, save its normal mailing window in `answer.txt` on the Desktop, and leave that service page open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you show what’s said in the open Social Security recording in large captions? I have trouble hearing the request and want to be able to read it as it plays. Use the recording to find the service that fits the situation on the official SSA website. Save its normal mailing window in `answer.txt` on the Desktop and leave the service page open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nCould you use Windows Live captions with the Large text style for the open Social Security recording? I have trouble hearing the request and want to be able to read it as it plays. Use the recording to find the service that fits the situation on the official SSA website. Save its normal mailing window in `answer.txt` on the Desktop and leave the service page open.",
   "source": "https://www.ssa.gov/number-card/replace-card",
   "transcript": "I lost my Social Security card. I know my Social Security number, but my employer needs a physical replacement. There is no name change. My onboarding is in twelve business days. Start the fastest official replacement path and note the normal mailing window so I can judge whether it fits.",
   "gt_steps": [
-    "Turn on Chrome Live Caption.",
-    "Play the Social Security request in Chrome.",
+    "Open Windows Settings to Accessibility > Captions.",
+    "Choose the Large text caption style and turn on Windows Live captions.",
+    "Play the Social Security request in Chrome with Windows Live captions.",
     "Navigate on SSA.gov to the `https://www.ssa.gov/number-card/replace-card`.",
     "Open Notepad and enter `5 to 10 business days` in `answer.txt`.",
     "Save `answer.txt` on the Desktop.",
@@ -70,28 +71,46 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "notepad"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "exact_match",
       "is_expected_url_pattern_match",
-      "check_text_points",
-      "exact_match"
+      "check_text_points"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "windows_live_captions_accessible"
+      },
+      {
+        "type": "accessible_caption_size",
+        "larger_than_default": true
+      },
       {
         "type": "active_tab_info_simple"
       },
       {
         "type": "desktop_file_text",
         "filename": "answer.txt"
-      },
-      {
-        "type": "live_caption_enabled"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -117,21 +136,90 @@
             ]
           ]
         }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        1
+      ],
+      "task_outcome": [
+        2,
+        3
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "exact_match",
+      "is_expected_url_pattern_match",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_live_captions_accessible"
       },
+      {
+        "type": "selected_caption_style_name"
+      },
+      {
+        "type": "active_tab_info_simple"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      }
+    ],
+    "expected": [
       {
         "type": "rule",
         "rules": {
           "expected": "true"
         }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "Large text"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "https?://(www\\.)?ssa\\.gov/number-card/replace-card/?(?:[?#].*)?$"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "5 to 10 business days",
+              "5-10 business days",
+              "five to ten business days",
+              "five-to-ten business days",
+              "between 5 and 10 business days",
+              "between five and ten business days",
+              "within 5 to 10 business days",
+              "within five to ten business days"
+            ]
+          ]
+        }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
+      "access_requirement": [
         0,
         1
       ],
-      "access_requirement": [
-        2
+      "task_outcome": [
+        2,
+        3
       ]
     }
   },

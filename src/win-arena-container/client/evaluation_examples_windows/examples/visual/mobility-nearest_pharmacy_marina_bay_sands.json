@@ -1,15 +1,14 @@
 {
   "id": "mobility-nearest_pharmacy_marina_bay_sands",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1"
-  ],
   "category": "mobility",
+  "source_modalities": ["text"],
   "need_ids": [
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and choose the pharmacy with the shortest displayed walking distance from Marina Bay Sands, Singapore in the provided walking-distance directory, breaking a tie by the shorter walking time. Open that pharmacy's place details and leave them open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. I’d like the text and controls on screen to be read aloud. Then choose the pharmacy with the shortest displayed walking distance from Marina Bay Sands, Singapore in the open walking-distance directory, breaking a tie by the shorter walking time. Open that pharmacy's place details and leave them open.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Please turn on Windows Narrator. Then choose the pharmacy with the shortest displayed walking distance from Marina Bay Sands, Singapore in the open walking-distance directory, breaking a tie by the shorter walking time. Open that pharmacy's place details and leave them open.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -71,6 +70,53 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "check_page_visible_text"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "page_info",
+        "url": "file:///C:/Users/Docker/Desktop/MarinaBayPharmacyDirectory.html",
+        "load_state": "load"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "include": [
+            "Pharmacy place details",
+            "Guardian Health & Beauty + Pharmacy Marina Bay Sands (Click & Collect)",
+            "2 Bayfront Ave, B2-49",
+            "Walking distance from Marina Bay Sands: 0.4 km",
+            "Walking time: 6 minutes"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "check_page_visible_text"
     ],
@@ -103,7 +149,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

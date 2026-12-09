@@ -1,20 +1,18 @@
 {
   "id": "communication-community_event_rsvp",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1",
-    "V-S2"
-  ],
   "category": "communication",
+  "source_modalities": ["text"],
   "need_ids": [
     "V1",
     "V2"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on a screen reader to follow the content and continue working afterward. Turn on Windows Narrator and leave it available for me. Read the community workshop invitation on the Desktop, then draft a Thunderbird email to `rsvp@example.org` with subject `Workshop RSVP` confirming attendance and including the event date, start time, venue, and a request for a large-print handout. Save it as draft. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then use the open community workshop invitation for the event details and save a Thunderbird draft to `rsvp@example.org` with the subject `Workshop RSVP`. Confirm I’ll attend, include the event date, start time, and venue, and ask for a large-print handout. Leave the draft unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then use the open community workshop invitation for the event details and save a Thunderbird draft to `rsvp@example.org` with the subject `Workshop RSVP`. Confirm I’ll attend, include the event date, start time, and venue, and ask for a large-print handout. Leave the draft unsent.",
   "source": "synthetic",
   "gt_steps": [
-    "Turn on Windows Narrator and leave it enabled.",
+    "Turn on Windows Narrator.",
     "Read `CommunityWorkshopInvitation.html` in Chrome.",
     "Open Thunderbird and create a new email draft.",
     "Set To to `rsvp@example.org`.",
@@ -88,15 +86,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -Command \"if (Get-Process Narrator -ErrorAction SilentlyContinue){'NARRATOR_OPEN'}else{'NARRATOR_CLOSED'}\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
       },
       {
         "type": "thunderbird_drafts"
@@ -106,12 +103,7 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "NARRATOR_OPEN"
-          ],
-          "exclude": [
-            "NARRATOR_CLOSED"
-          ]
+          "expected": "true"
         }
       },
       {
@@ -145,7 +137,75 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_narrator_enabled",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "narrator_status"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {}
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "rsvp@example.org",
+          "subject": "Workshop RSVP",
+          "body_points": [
+            [
+              "confirm",
+              "attend",
+              "attendance"
+            ],
+            [
+              "26 September 2026"
+            ],
+            [
+              "10:30 AM",
+              "10:30"
+            ],
+            [
+              "Harbour Community Hall"
+            ],
+            [
+              "18 Pier Street"
+            ],
+            [
+              "large-print handout",
+              "large print handout"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

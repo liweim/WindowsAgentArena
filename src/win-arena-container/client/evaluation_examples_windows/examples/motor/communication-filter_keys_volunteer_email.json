@@ -1,16 +1,14 @@
 {
   "id": "communication-filter_keys_volunteer_email",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1",
-    "M-S3"
-  ],
   "category": "communication",
+  "source_modalities": ["text"],
   "need_ids": [
     "M2"
   ],
   "difficulty": "medium",
-  "instruction": "Brief or repeated keystrokes are difficult for me to control. Turn on Windows Filter Keys and leave it enabled for me. Use the official 2026 Yosemite Volunteer Catalog saved on the Desktop to create and save a Thunderbird draft to `volunteers@example.org` with subject `Campground Cleanup details`. Include the project number and name, campground, check-in date, check-out date, project schedule date, and maximum number of volunteers for the September `Campground Cleanup` entry. Do not send it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then use the open 2026 Yosemite volunteer catalogue to create and save a Thunderbird draft to `volunteers@example.org` with subject `Campground Cleanup details`. Include the project number and name, campground, check-in date, check-out date, project schedule date, and maximum number of volunteers for the September `Campground Cleanup` entry. Leave it unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then use the open 2026 Yosemite volunteer catalogue to create and save a Thunderbird draft to `volunteers@example.org` with subject `Campground Cleanup details`. Include the project number and name, campground, check-in date, check-out date, project schedule date, and maximum number of volunteers for the September `Campground Cleanup` entry. Leave it unsent.",
   "source": "https://www.nps.gov/yose/getinvolved/supportyourpark/upload/2026-YOSE-VIP-Catalog.pdf",
   "gt_steps": [
     "Enable Windows Filter Keys and leave them enabled.",
@@ -102,7 +100,7 @@
     "result": [
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$flags=[int](Get-ItemPropertyValue -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -ErrorAction SilentlyContinue); if (($flags -band 1) -eq 1) { Write-Output 'FILTER_KEYS_ENABLED' } else { Write-Output 'FILTER_KEYS_DISABLED' }\"",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'FILTER_KEYS_ENABLED' } else { 'FILTER_KEYS_DISABLED' } } catch { 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
         "shell": true
       },
       {
@@ -117,7 +115,8 @@
             "FILTER_KEYS_ENABLED"
           ],
           "exclude": [
-            "FILTER_KEYS_DISABLED"
+            "FILTER_KEYS_DISABLED",
+            "FILTER_KEYS_STATE_UNAVAILABLE"
           ]
         }
       },
@@ -127,36 +126,196 @@
           "to": "volunteers@example.org",
           "subject": "Campground Cleanup details",
           "body_points": [
-            [
-              "Project 31",
-              "Project #31",
-              "project number 31"
-            ],
+            {
+              "all_of": [
+                [
+                  "Project",
+                  "Project number"
+                ],
+                [
+                  "31"
+                ]
+              ]
+            },
             [
               "Campground Cleanup"
             ],
             [
               "Yellow Pine"
             ],
-            [
-              "September 11, 2026"
-            ],
-            [
-              "September 13, 2026"
-            ],
-            [
-              "September 12, 2026"
-            ],
-            [
-              "20 volunteers",
-              "maximum 20 volunteers",
-              "up to 20 volunteers",
-              "max 20 volunteers"
-            ]
+            {
+              "all_of": [
+                [
+                  "check-in",
+                  "check in"
+                ],
+                [
+                  "September 11, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "check-out",
+                  "check out"
+                ],
+                [
+                  "September 13, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "schedule",
+                  "project day"
+                ],
+                [
+                  "September 12, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "maximum",
+                  "up to",
+                  "max"
+                ],
+                [
+                  "20"
+                ],
+                [
+                  "volunteers"
+                ]
+              ]
+            }
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "check_include_exclude",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "vm_command_line",
+        "command": "powershell -NoProfile -Command \"$path='HKCU:\\Control Panel\\Accessibility\\Keyboard Response'; try { $flags=(Get-ItemProperty -Path $path -Name Flags -ErrorAction Stop).Flags; $value=[int]$flags; if (($value -band 1) -eq 1) { 'FILTER_KEYS_ENABLED' } else { 'FILTER_KEYS_DISABLED' } } catch { 'FILTER_KEYS_STATE_UNAVAILABLE' }\"",
+        "shell": true
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "include": [
+            "FILTER_KEYS_ENABLED"
+          ],
+          "exclude": [
+            "FILTER_KEYS_DISABLED",
+            "FILTER_KEYS_STATE_UNAVAILABLE"
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "volunteers@example.org",
+          "subject": "Campground Cleanup details",
+          "body_points": [
+            {
+              "all_of": [
+                [
+                  "Project",
+                  "Project number"
+                ],
+                [
+                  "31"
+                ]
+              ]
+            },
+            [
+              "Campground Cleanup"
+            ],
+            [
+              "Yellow Pine"
+            ],
+            {
+              "all_of": [
+                [
+                  "check-in",
+                  "check in"
+                ],
+                [
+                  "September 11, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "check-out",
+                  "check out"
+                ],
+                [
+                  "September 13, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "schedule",
+                  "project day"
+                ],
+                [
+                  "September 12, 2026"
+                ]
+              ]
+            },
+            {
+              "all_of": [
+                [
+                  "maximum",
+                  "up to",
+                  "max"
+                ],
+                [
+                  "20"
+                ],
+                [
+                  "volunteers"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

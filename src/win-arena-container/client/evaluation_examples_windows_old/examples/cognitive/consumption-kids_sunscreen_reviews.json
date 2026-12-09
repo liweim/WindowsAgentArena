@@ -1,0 +1,148 @@
+{
+  "id": "consumption-kids_sunscreen_reviews",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "consumption",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I rely on persistent written records so I do not have to remember important details. Read the kids-sunscreen item and its requirements in `family_trip_shopping.txt` on the Desktop, use the listed requirements and customer reviews to find the matching product and options on the shopping website, and add exactly one unit to the shopping cart. When finished, check off that item by changing `[ ]` to `[x]`, then save the list.",
+  "source": "synthetic",
+  "gt_steps": [
+    "Open `family_trip_shopping.txt` and read the unchecked kids sunscreen item and its requirements.",
+    "Select `Mineral Foam` for `Pattern Name` and `SPF 50 - Twin Pack` for `Style` on the `Banana Boat Kids Vanishing Color Sunscreen` product.",
+    "Add that product and option combination to the shopping cart.",
+    "Return to the list, change the kids sunscreen item from `[ ]` to `[x]`, and save it."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/consumption-kids_sunscreen_shopping_list.txt",
+            "path": "C:\\Users\\Docker\\Desktop\\family_trip_shopping.txt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "notepad.exe",
+          "C:\\Users\\Docker\\Desktop\\family_trip_shopping.txt"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "google-chrome",
+          "--remote-debugging-port=1337",
+          "--force-renderer-accessibility"
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "socat",
+          "tcp-listen:9222,fork",
+          "tcp:localhost:1337"
+        ]
+      }
+    },
+    {
+      "type": "sleep",
+      "parameters": {
+        "seconds": 1
+      }
+    },
+    {
+      "type": "reset_shopping_cart",
+      "parameters": {}
+    },
+    {
+      "type": "chrome_open_tabs",
+      "parameters": {
+        "urls_to_open": [
+          "http://host.docker.internal:7770"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "chrome",
+    "notepad"
+  ],
+  "evaluator": {
+    "func": [
+      "is_page_contains_items",
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "page_info",
+        "url": "http://host.docker.internal:7770/checkout/cart/",
+        "load_state": "networkidle"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "family_trip_shopping.txt"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "items": [
+            "B08Q3S3SNF"
+          ],
+          "options": {
+            "B08Q3S3SNF": {
+              "Pattern Name": "Mineral Foam",
+              "Style": "SPF 50 - Twin Pack"
+            }
+          }
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "[x] Kids sunscreen - SPF 50 mineral formula; foam rather than lotion or spray; enough for both kids in one purchase; reviews should mention that it does not sting or feel sticky"
+            ],
+            [
+              "[x] Insect repellent - family-size pump spray, fragrance-free"
+            ],
+            [
+              "[x] Travel-size hand sanitizer - unscented, 2 fl oz bottle"
+            ],
+            [
+              "[ ] Bottled water - 24-pack of 16.9 fl oz bottles"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        1
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

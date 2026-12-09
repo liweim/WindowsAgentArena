@@ -1,0 +1,85 @@
+{
+  "id": "mobility-victoria_train_interchange_note",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S3"
+  ],
+  "category": "mobility",
+  "need_ids": [
+    "C3"
+  ],
+  "difficulty": "hard",
+  "instruction": "I rely on persistent written records so I do not have to remember important details. Use the Victorian train network map saved locally on the Desktop to plan the most direct one-change trip from Frankston to Pakenham that stays southeast of the CBD. Create a persistent Sticky Note with the starting line, the first interchange station where the Frankston and Pakenham corridors meet, the onward line, and the destination, one field per line in route order.",
+  "source": "https://edge.sitecorecloud.io/stategovernc45d-cftw-production-c9ca/media/Project/TransportWebsite/Forms/Vic-Train-Network-Map-Aug-2026.pdf",
+  "gt_steps": [
+    "Open Sticky Notes.",
+    "Create a new note.",
+    "Enter `Start line: Frankston Line`, `Interchange: Caulfield`, `Onward line: Pakenham Line`, and `Destination: Pakenham`, one per line.",
+    "Keep the completed note saved in Sticky Notes."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/mobility-victoria_train_interchange_note.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\VictorianTrainNetworkMap.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/VictorianTrainNetworkMap.pdf"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": "check_text_points",
+    "result": {
+      "type": "sticky_notes_content"
+    },
+    "expected": {
+      "type": "rule",
+      "rules": {
+        "ignore_case": true,
+        "ordered": true,
+        "line_based": true,
+        "points": [
+          [
+            "Frankston Line"
+          ],
+          [
+            "Caulfield"
+          ],
+          [
+            "Pakenham Line"
+          ],
+          [
+            "Pakenham"
+          ]
+        ]
+      }
+    },
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "medium"
+}

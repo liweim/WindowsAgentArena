@@ -1,15 +1,14 @@
 {
   "id": "information-second_gold_rush",
   "user_group": "visual",
-  "subgroup_ids": [
-    "V-S1"
-  ],
   "category": "information",
+  "source_modalities": ["text"],
   "need_ids": [
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "I rely on a screen reader to follow the content. Turn on Windows Narrator and identify the second gold rush listed chronologically from the dated events on the Gold rush Wikipedia page already open in Chrome. Open that event's linked Wikipedia page and leave it open.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Then identify the second gold rush listed chronologically from the dated events on the Gold rush Wikipedia page already open in Chrome. Open that event's linked Wikipedia page.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then identify the second gold rush listed chronologically from the dated events on the Gold rush Wikipedia page already open in Chrome. Open that event's linked Wikipedia page.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
@@ -58,6 +57,49 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
+      "is_expected_active_tab"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "screen_reader"
+      },
+      {
+        "type": "active_tab_info",
+        "goto_prefix": "http://"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "type": "url",
+          "urls": [
+            "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Carolina_Gold_Rush",
+            "https://en.wikipedia.org/wiki/Carolina_gold_rush"
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
       "check_narrator_enabled",
       "is_expected_active_tab"
     ],
@@ -86,7 +128,15 @@
           ]
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": false,
   "possibility_of_env_change": "low"

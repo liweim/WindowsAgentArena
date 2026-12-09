@@ -1,0 +1,114 @@
+{
+  "id": "health-running_hydration_guide_note",
+  "user_group": "cognitive",
+  "subgroup_ids": [
+    "C-S2",
+    "C-S3"
+  ],
+  "category": "health",
+  "need_ids": [
+    "C2",
+    "C3"
+  ],
+  "difficulty": "medium",
+  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Read the local SELF hydration guide PDF in Microsoft Edge and create a Sticky Note containing its hydration-system recommendations for road or trail running, hiking or walking, and official races. Use the article's exact wording without paraphrasing, and keep one recommendation per line in webpage order.",
+  "source": "https://www.self.com/gallery/best-hydration-packs",
+  "gt_steps": [
+    "Open the local PDF snapshot in Microsoft Edge.",
+    "Switch to the SELF hydration article in Microsoft Edge.",
+    "Read the `Type of Activity` section.",
+    "Switch to Sticky Notes.",
+    "Create a new note.",
+    "Enter the following article text in the note, one recommendation per line:\n`For anything like road and trail running, you’ll want a system that keeps your water and gear close to your body to cut down on bouncing. In that case, most runners opt for vests and belts.`\n`If you’re hiking or walking, a daypack or waist pack should do just fine.`\n`For official races, always research what kind of hydration systems are allowed first. If you plan on running with a permitted hydration pack, she recommends training with it prior to race day so you can get comfortable with how it feels beforehand.`",
+    "Keep the completed note saved in Sticky Notes."
+  ],
+  "config": [
+    {
+      "type": "upload_file",
+      "parameters": {
+        "files": [
+          {
+            "local_path": "../assets/running_hydration_guide.pdf",
+            "path": "C:\\Users\\Docker\\Desktop\\RunningHydrationGuide.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "cmd",
+          "/c",
+          "start msedge file:///C:/Users/Docker/Desktop/RunningHydrationGuide.pdf"
+        ]
+      }
+    },
+    {
+      "type": "execute",
+      "parameters": {
+        "command": [
+          "powershell",
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
+        ]
+      }
+    }
+  ],
+  "related_apps": [
+    "msedge",
+    "sticky_notes"
+  ],
+  "evaluator": {
+    "func": [
+      "check_text_points"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "sticky_notes_content"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "For anything like road and trail running, you’ll want a system that keeps your water and gear close to your body to cut down on bouncing. In that case, most runners opt for vests and belts."
+            ],
+            [
+              "If you’re hiking or walking, a daypack or waist pack should do just fine."
+            ],
+            {
+              "all_of": [
+                [
+                  "For official races, always research what kind of hydration systems are allowed first."
+                ],
+                [
+                  "If you plan on running with a permitted hydration pack, she recommends training with it prior to race day so you can get comfortable with how it feels beforehand."
+                ]
+              ]
+            }
+          ],
+          "ordered": true,
+          "line_based": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "task_outcome": [
+        0
+      ],
+      "access_requirement": [
+        0
+      ]
+    }
+  },
+  "proxy": false,
+  "possibility_of_env_change": "low"
+}

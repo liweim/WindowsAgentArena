@@ -1,27 +1,26 @@
 {
   "id": "management-cfpb_autopay_review_reminder",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S2",
-    "C-S4"
-  ],
   "category": "management",
+  "source_modalities": ["text"],
   "need_ids": [
     "C2",
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "I need simplified information and a reminder so I can act on it later. Create a 30-minute Thunderbird Calendar reminder on October 2, 2026 at 9:00 AM titled `Review automatic payments`. Read the local CFPB automatic-payments PDF in Microsoft Edge and include all four action headings under `How to stop automatic debits from your account` in the event description, in webpage order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2027 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the local CFPB PDF, in order.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2027 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the local CFPB PDF, in order.",
   "source": "https://www.consumerfinance.gov/ask-cfpb/how-do-i-stop-automatic-payments-from-my-bank-account-en-2023/",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, turn on Always show scrollbars.",
     "Open the local PDF snapshot in Microsoft Edge.",
-    "Switch to the CFPB automatic payments guidance in Microsoft Edge.",
     "Scroll to `How to stop automatic debits from your account`.",
     "Switch to Thunderbird Calendar.",
-    "Create a calendar event on `October 2, 2026` at `9:00 AM`.",
+    "Create a calendar event on `October 2, 2027` at `9:00 AM`.",
     "Set the duration to `30 minutes`.",
-    "Set the title to `Review automatic payments`.",
+    "Use a descriptive title for reviewing automatic payments or debits.",
     "Enter the following event description, one heading per line:\n`Call and write the company`\n`Call and write your bank or credit union`\n`Your bank or credit union might use stop payment orders`\n`Monitor your accounts`",
+    "Set a reminder for the review before saving the event.",
     "Save the calendar event."
   ],
   "config": [
@@ -78,10 +77,14 @@
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_thunderbird_calendar_event"
     ],
     "conj": "and",
     "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
       {
         "type": "thunderbird_calendar_events",
         "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
@@ -91,11 +94,17 @@
       {
         "type": "rule",
         "rules": {
-          "date": "2026-10-02",
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-10-02",
           "hour": 9,
           "minute": 0,
           "duration_minutes": 30,
-          "title": "Review automatic payments",
+          "require_reminder": true,
           "body_ordered": true,
           "body_line_based": true,
           "body_points": [
@@ -116,11 +125,69 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-10-02",
+          "hour": 9,
+          "minute": 0,
+          "duration_minutes": 30,
+          "require_reminder": true,
+          "body_ordered": true,
+          "body_line_based": true,
+          "body_points": [
+            [
+              "Call and write the company"
+            ],
+            [
+              "Call and write your bank or credit union"
+            ],
+            [
+              "Your bank or credit union might use stop payment orders"
+            ],
+            [
+              "Monitor your accounts"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
       ]
     }
   },

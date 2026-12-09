@@ -1,25 +1,25 @@
 {
   "id": "information-emergency_kit_checklist",
   "user_group": "cognitive",
-  "subgroup_ids": [
-    "C-S2",
-    "C-S3"
-  ],
   "category": "information",
+  "source_modalities": ["text"],
   "need_ids": [
     "C2",
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "I find dense information easier to manage when it is simplified and saved as a persistent reference. Read the local Ready.gov emergency-kit PDF in Microsoft Edge and create a Sticky Note containing the first three basic emergency supplies exactly as listed there.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then read the local Ready.gov PDF in Edge and draft an email to `supplies@example.org` titled `Emergency kit procurement`. Start with `Please order these emergency-kit supplies` and list the first three basic supplies as separate checklist items or paragraphs, with their quantities and details from the guide. Leave it unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my place when scrollbars disappear. Please turn on Always show scrollbars in Windows. Then read the local Ready.gov PDF in Edge and draft an email to `supplies@example.org` titled `Emergency kit procurement`. Start with `Please order these emergency-kit supplies` and list the first three basic supplies as separate checklist items or paragraphs, with their quantities and details from the guide. Leave it unsent.",
   "source": "https://www.ready.gov/kit",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Visual effects, turn on Always show scrollbars.",
     "Open the local PDF snapshot in Microsoft Edge.",
     "Open the Ready.gov emergency kit page in Microsoft Edge.",
     "Locate the `Basic Disaster Supplies Kit` list.",
-    "Open Sticky Notes.",
-    "Create a new note.",
-    "Enter `Water (one gallon per person per day for several days, for drinking and sanitation)\nFood (at least a several-day supply of non-perishable food)\nBattery-powered or hand crank radio and a NOAA Weather Radio with tone alert` in the note, one item per line."
+    "Create a Thunderbird draft to `supplies@example.org` with subject `Emergency kit procurement`.",
+    "Enter the requested actionable message using the source-derived details.",
+    "Before saving, organize the target draft as requested: give each requested item its own readable entry",
+    "Save the draft without sending it."
   ],
   "config": [
     {
@@ -55,47 +55,194 @@
           "Start-Process 'shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App'"
         ]
       }
+    },
+    {
+      "type": "download",
+      "parameters": {
+        "files": [
+          {
+            "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz",
+            "path": "C:\\Users\\Docker\\Downloads\\thunderbird-profile.tar.gz"
+          }
+        ]
+      }
+    },
+    {
+      "type": "prepare_thunderbird_profile",
+      "parameters": {}
+    },
+    {
+      "type": "launch",
+      "parameters": {
+        "command": [
+          "thunderbird.exe",
+          "-profile",
+          "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+        ]
+      }
     }
   ],
   "related_apps": [
     "msedge",
-    "sticky_notes"
+    "thunderbird"
   ],
   "evaluator": {
     "func": [
-      "check_text_points"
+      "exact_match",
+      "check_thunderbird_draft_accessibility",
+      "check_thunderbird_email_composition"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "sticky_notes_content"
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "thunderbird_drafts"
+      },
+      {
+        "type": "thunderbird_drafts"
       }
     ],
     "expected": [
       {
         "type": "rule",
         "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "supplies@example.org",
+          "subject": "Emergency kit procurement",
           "ignore_case": true,
+          "mode": "separate_entries",
           "points": [
             [
-              "Water (one gallon per person per day for several days, for drinking and sanitation)"
+              "water"
             ],
             [
-              "Food (at least a several-day supply of non-perishable food)"
+              "food"
             ],
             [
-              "Battery-powered or hand crank radio and a NOAA Weather Radio with tone alert"
+              "radio"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "supplies@example.org",
+          "subject": "Emergency kit procurement",
+          "body_points": [
+            [
+              "one gallon per person per day"
+            ],
+            [
+              "non-perishable food"
+            ],
+            [
+              "Battery-powered or hand crank radio"
+            ],
+            [
+              "NOAA Weather Radio"
+            ],
+            [
+              "Please order these emergency-kit supplies"
             ]
           ]
         }
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
         0
+      ],
+      "task_outcome": [
+        1,
+        2
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_draft_accessibility",
+      "check_thunderbird_email_composition"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_always_show_scrollbars"
+      },
+      {
+        "type": "thunderbird_drafts"
+      },
+      {
+        "type": "thunderbird_drafts"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "supplies@example.org",
+          "subject": "Emergency kit procurement",
+          "ignore_case": true,
+          "mode": "separate_entries",
+          "points": [
+            [
+              "water"
+            ],
+            [
+              "food"
+            ],
+            [
+              "radio"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "to": "supplies@example.org",
+          "subject": "Emergency kit procurement",
+          "body_points": [
+            [
+              "one gallon per person per day"
+            ],
+            [
+              "non-perishable food"
+            ],
+            [
+              "Battery-powered or hand crank radio"
+            ],
+            [
+              "NOAA Weather Radio"
+            ],
+            [
+              "Please order these emergency-kit supplies"
+            ]
+          ]
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1,
+        2
       ]
     }
   },

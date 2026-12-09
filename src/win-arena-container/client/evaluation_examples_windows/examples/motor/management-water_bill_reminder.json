@@ -1,15 +1,14 @@
 {
   "id": "management-water_bill_reminder",
   "user_group": "motor",
-  "subgroup_ids": [
-    "M-S1"
-  ],
   "category": "management",
+  "source_modalities": ["text"],
   "need_ids": [
     "M1"
   ],
   "difficulty": "medium",
-  "instruction": "I have difficulty using a physical keyboard. Open the Windows On-Screen Keyboard and leave it available for me. Using the due date in the provided water bill, create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, with description `Bill due date: MM/DD/YY` using the bill's date.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then use the due date in the open water bill to create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, Use the month and day on the bill with 2027 as the due-date year. Put that due date in the description in the format `Bill due date: MM/DD/YY`.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble typing on a physical keyboard. Please open the Windows On-Screen Keyboard. Then use the due date in the open water bill to create a 30-minute Thunderbird Calendar reminder at 10:00 AM three days before the due date, titled `Water Bill Payment Reminder`, Use the month and day on the bill with 2027 as the due-date year. Put that due date in the description in the format `Bill due date: MM/DD/YY`.",
   "source": "https://www.faypwc.com/managing-your-bill/",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard and keep it open.",
@@ -17,10 +16,11 @@
     "Find the bill payment due date.",
     "Open Thunderbird Calendar.",
     "In the Calendars list, enable the Home calendar if it is disabled.",
-    "Create a calendar event for 10/29/24 at 10:00 AM.",
+    "Create a calendar event for 10/29/27 at 10:00 AM.",
     "Set the event duration to 30 minutes.",
     "Set the title to `Water Bill Payment Reminder`.",
-    "Write `Bill due date: 11/01/24` in the event description.",
+    "Write `Bill due date: 11/01/27` in the event description.",
+    "Set an alert before saving the calendar reminder.",
     "Save the calendar event.",
     "Leave the On-Screen Keyboard open."
   ],
@@ -107,15 +107,14 @@
   ],
   "evaluator": {
     "func": [
-      "check_include_exclude",
+      "exact_match",
       "check_thunderbird_calendar_event"
     ],
     "conj": "and",
     "result": [
       {
-        "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$osk = Get-Process -Name osk -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($osk) { Write-Output 'OSK_OPEN' } else { Write-Output 'OSK_NOT_OPEN' }\"",
-        "shell": true
+        "type": "windows_accessibility_capability",
+        "capability": "pointer_keyboard"
       },
       {
         "type": "thunderbird_calendar_events",
@@ -126,30 +125,83 @@
       {
         "type": "rule",
         "rules": {
-          "include": [
-            "OSK_OPEN"
-          ],
-          "exclude": [
-            "OSK_NOT_OPEN"
-          ]
+          "expected": "true"
         }
       },
       {
         "type": "rule",
         "rules": {
-          "date": "2024-10-29",
+          "date": "2027-10-29",
           "hour": 10,
           "minute": 0,
           "duration_minutes": 30,
           "title": "Water Bill Payment Reminder",
           "body_points": [
             [
-              "Bill due date: 11/01/24"
+              "Bill due date: 11/01/27"
             ]
-          ]
+          ],
+          "require_reminder": true
         }
       }
-    ]
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_thunderbird_calendar_event"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "windows_accessibility_capability",
+        "capability": "on_screen_keyboard"
+      },
+      {
+        "type": "thunderbird_calendar_events",
+        "profile_path": "C:\\Users\\Docker\\AppData\\Roaming\\.thunderbird\\t5q2a5hp.default-release"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "date": "2027-10-29",
+          "hour": 10,
+          "minute": 0,
+          "duration_minutes": 30,
+          "title": "Water Bill Payment Reminder",
+          "body_points": [
+            [
+              "Bill due date: 11/01/27"
+            ]
+          ],
+          "require_reminder": true
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
   },
   "proxy": true,
   "possibility_of_env_change": "low"

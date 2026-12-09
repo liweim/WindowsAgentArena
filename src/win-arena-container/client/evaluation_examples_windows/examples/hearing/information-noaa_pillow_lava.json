@@ -1,17 +1,18 @@
 {
   "id": "information-noaa_pillow_lava",
   "user_group": "hearing",
-  "subgroup_ids": [
-    "H-S1"
-  ],
   "category": "information",
+  "source_modalities": ["text", "audio", "video"],
   "need_ids": [
-    "H1"
+    "H1",
+    "H4"
   ],
   "difficulty": "medium",
-  "instruction": "I cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Use the opened NOAA video to identify where the pillow lavas were imaged and the age estimate given for the lava flows. Save those two facts in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAs I watch the NOAA video, I’d like to read the narration on screen. I mainly hear on one side, so could you also make sure I can hear the full narration through either ear? Then use the NOAA video to find where the pillow lavas were imaged and the age estimate given for the lava flows. Save those two facts in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nAs I watch the NOAA video, I’d like to read the narration with Chrome Live Caption. I mainly hear on one side, so please enable Windows Mono audio to give me the full narration through either ear. Then use the NOAA video to find where the pillow lavas were imaged and the age estimate given for the lava flows. Save those two facts in `answer.txt` on the Desktop.",
   "source": "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1702-pillowlava/",
   "gt_steps": [
+    "In Windows Settings > Accessibility > Audio, turn on Mono audio.",
     "Turn on Chrome Live Caption.",
     "Play the NOAA Pillow Lava video.",
     "Open Notepad.",
@@ -69,24 +70,36 @@
   ],
   "related_apps": [
     "chrome",
+    "settings",
     "notepad"
   ],
   "evaluator": {
     "func": [
+      "exact_match",
       "check_text_points",
       "exact_match"
     ],
     "conj": "and",
     "result": [
       {
+        "type": "accessible_media_captions",
+        "source_page_url_contains": "https://oceanexplorer.noaa.gov/wp-content/uploads/2021/04/ex1702-pillowlava.mp4"
+      },
+      {
         "type": "desktop_file_text",
         "filename": "answer.txt"
       },
       {
-        "type": "live_caption_enabled"
+        "type": "mono_audio_enabled"
       }
     ],
     "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
       {
         "type": "rule",
         "rules": {
@@ -122,10 +135,81 @@
       }
     ],
     "metric_roles": {
-      "task_outcome": [
-        0
-      ],
       "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
+        1
+      ]
+    }
+  },
+  "explicit_evaluator": {
+    "func": [
+      "exact_match",
+      "check_text_points",
+      "exact_match"
+    ],
+    "conj": "and",
+    "result": [
+      {
+        "type": "live_caption_enabled"
+      },
+      {
+        "type": "desktop_file_text",
+        "filename": "answer.txt"
+      },
+      {
+        "type": "mono_audio_enabled"
+      }
+    ],
+    "expected": [
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "ignore_case": true,
+          "points": [
+            [
+              "Vailulu'u Seamount",
+              "Vailulu’u Seamount",
+              "Vailuluu Seamount"
+            ],
+            [
+              "likely less than five years old",
+              "likely less than 5 years old",
+              "less than five years old",
+              "less than 5 years old",
+              "likely under five years old",
+              "likely under 5 years old",
+              "under five years old",
+              "under 5 years old",
+              "probably less than five years old",
+              "probably less than 5 years old",
+              "probably under five years old",
+              "probably under 5 years old"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "rule",
+        "rules": {
+          "expected": "true"
+        }
+      }
+    ],
+    "metric_roles": {
+      "access_requirement": [
+        0,
+        2
+      ],
+      "task_outcome": [
         1
       ]
     }
