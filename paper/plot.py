@@ -34,7 +34,7 @@ from plotnine import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_EXAMPLES_DIR = (
     REPO_ROOT
-    / "src/win-arena-container/client/evaluation_examples_windows_new/examples"
+    / "src/win-arena-container/client/evaluation_examples_windows/examples"
 )
 DEFAULT_OUTPUT_DIR = Path(__file__).parent / "acl2027" / "figs"
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results"

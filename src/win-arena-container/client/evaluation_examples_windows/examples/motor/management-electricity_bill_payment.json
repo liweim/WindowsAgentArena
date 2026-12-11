@@ -7,8 +7,8 @@
     "M1"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. I’d like to enter text using just my pointing device. Then edit the open bills spreadsheet. Change the Electricity bill status from `Unpaid` to `Paid`, set the payment date to `15/10/2026`, and save your changes to `Bills.ods`.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Please open the Windows On-Screen Keyboard. Then edit the open bills spreadsheet. Change the Electricity bill status from `Unpaid` to `Paid`, set the payment date to `15/10/2026`, and save your changes to `Bills.ods`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. I’d like to enter text using just my pointing device. Then edit the open bills spreadsheet. Change the Electricity bill status from `Unpaid` to `Paid`, set the payment date to `15/10/2026`, and save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Please open the Windows On-Screen Keyboard. Then edit the open bills spreadsheet. Change the Electricity bill status from `Unpaid` to `Paid`, set the payment date to `15/10/2026`, and save the file.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard.",
