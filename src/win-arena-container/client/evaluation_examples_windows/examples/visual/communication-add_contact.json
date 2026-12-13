@@ -7,8 +7,8 @@
     "V2"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the open document, then save your changes to `Contacts.odt`.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the open document, then save your changes to `Contacts.odt`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the open file, then save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the open file, then save the file.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Magnifier.",

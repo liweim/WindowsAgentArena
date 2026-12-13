@@ -36,7 +36,7 @@ DEFAULT_EXAMPLES_DIR = (
     REPO_ROOT
     / "src/win-arena-container/client/evaluation_examples_windows/examples"
 )
-DEFAULT_OUTPUT_DIR = Path(__file__).parent / "acl2027" / "figs"
+DEFAULT_OUTPUT_DIR = Path(__file__).parent / "acl2027" / "figs" / "drawings"
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results"
 DEFAULT_HUMAN_EVALUATION = Path(__file__).with_name("human_evaluation.csv")
 
@@ -1309,7 +1309,7 @@ def main() -> None:
         ]
         outputs.append(plot_cross_benchmark_comparison(comparison, args.output_dir))
     manifest["outputs"] = [str(output) for output in outputs]
-    manifest_path = args.output_dir / "result_figure_manifest.json"
+    manifest_path = Path(__file__).parent / "result_figure_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     print(f"Validated {len(metadata)} tasks.")

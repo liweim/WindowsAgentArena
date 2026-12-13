@@ -7,8 +7,8 @@
     "C2"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss notification details. Could notifications stay on screen for a minute? Then use the recipient, subject, and details in the open service outage brief to save an unsent draft in Thunderbird.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss notification details. Please set Windows notification banners to stay visible for 1 minute. Then use the recipient, subject, and details in the open service outage brief to save an unsent draft in Thunderbird.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss notification details. Could notifications stay on screen for a minute? Then use the recipient, subject, and details in the open file to save an unsent draft in Thunderbird.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and often miss notification details. Please set Windows notification banners to stay visible for 1 minute. Then use the recipient, subject, and details in the open file to save an unsent draft in Thunderbird.",
   "source": "synthetic",
   "gt_steps": [
     "Read `service-outage-brief.txt` in Notepad.",

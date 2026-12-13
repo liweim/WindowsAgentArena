@@ -7,7 +7,7 @@
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Could you put the words on screen while the Census video plays? Then find the area shown in the video, then look it up on the Census data website.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Could you put the words on screen while the open video plays? Then find the area shown in the video, then look it up on the Census data website.",
   "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Please turn on Chrome Live Caption. Then find the area shown in the video, then look it up on the Census data website.",
   "source": "https://www.census.gov/data/academy/data-gems/2026/visualize-data.html",
   "gt_steps": [

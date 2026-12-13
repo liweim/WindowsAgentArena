@@ -7,7 +7,7 @@
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please put the words on screen while the FTC video plays. Then use the video to find the FTC Explore Data address, then view Florida's combined fraud and identity theft state data.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please put the words on screen while it plays. Then use the video to find the FTC Explore Data address, then view Florida's combined fraud and identity theft state data.",
   "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble following the audio in this video. Please turn on Chrome Live Caption. Then use the video to find the FTC Explore Data address, then view Florida's combined fraud and identity theft state data.",
   "source": "https://www.ftc.gov/media/video-0194-explore-data-ftc",
   "gt_steps": [

@@ -8,8 +8,8 @@
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you have the screen text and controls read aloud? Add a description I can hear when I reach it, including the restaurant name, event purpose, date, time, full address, and RSVP number. Save the document.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you turn on Windows Narrator? Add a description I can hear when I reach it, including the restaurant name, event purpose, date, time, full address, and RSVP number. Save the document.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you have the screen text and controls read aloud? Add a description to the image in the open file so I can hear it, including the restaurant name, event purpose, date, time, full address, and RSVP number. Save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you turn on Windows Narrator? Add a description to the image in the open file so I can hear it, including the restaurant name, event purpose, date, time, full address, and RSVP number. Save the file.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",

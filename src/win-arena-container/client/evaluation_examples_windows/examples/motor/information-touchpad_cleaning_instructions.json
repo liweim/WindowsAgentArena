@@ -7,8 +7,8 @@
     "M4"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease copy the touchpad-cleaning instructions from the open Dell user’s guide exactly as written into `answer.txt` on the Desktop. I’d like to be able to select the passage myself without holding the mouse button all the way to the end.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease copy the touchpad-cleaning instructions from the open Dell user’s guide exactly as written into `answer.txt` on the Desktop. Turn on Windows Mouse ClickLock so I can select the passage myself without holding the mouse button all the way to the end.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease copy the touchpad-cleaning instructions from the open file exactly as written into `answer.txt` on the Desktop. I’d like to be able to select the passage myself without holding the mouse button all the way to the end.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nPlease copy the touchpad-cleaning instructions from the open file exactly as written into `answer.txt` on the Desktop. Turn on Windows Mouse ClickLock so I can select the passage myself without holding the mouse button all the way to the end.",
   "source": "synthetic",
   "gt_steps": [
     "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",

@@ -2,20 +2,23 @@
   "id": "health-hospital_wayfinding_map",
   "user_group": "visual",
   "category": "health",
-  "source_modalities": ["text", "image"],
+  "source_modalities": [
+    "text",
+    "image"
+  ],
   "need_ids": [
     "V1",
     "V3"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Could the text and controls on screen be read aloud? Use the hospital map to fill in `Destination:` in `hospital-map-review.txt` with the Outpatient Pharmacy’s service name, zone and its full name, level, and nearby entrance label. Save the file.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Please turn on Windows Narrator. Use the hospital map to fill in `Destination:` in `hospital-map-review.txt` with the Outpatient Pharmacy’s service name, zone and its full name, level, and nearby entrance label. Save the file.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Could the text and controls on screen be read aloud? Where is the Outpatient Pharmacy on the open hospital map? Save its service name, zone and the zone’s full name, level, and nearby entrance label to `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t always read what’s on the screen. Please turn on Windows Narrator. Where is the Outpatient Pharmacy on the open hospital map? Save its service name, zone and the zone’s full name, level, and nearby entrance label to `answer.txt` on the Desktop.",
   "source": "https://www.gatesheadhealth.nhs.uk/wp-content/uploads/2026/04/QEH00-Z-Website-Site-Map.pdf",
   "gt_steps": [
     "Read the Queen Elizabeth Hospital site map.",
-    "Complete the Destination line with Outpatient Pharmacy, Blue Zone, Level 2.",
+    "In `answer.txt` on the Desktop, give Outpatient Pharmacy, Blue Zone, Level 2.",
     "Add the Blue Zone legend name (Emergency Care Centre) and the ECC Entrance map label, without inventing an accessible route.",
-    "Save the updated review file.",
+    "Save the answers to `answer.txt` on the Desktop.",
     "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
@@ -39,22 +42,6 @@
           "start msedge file:///C:/Users/Docker/Desktop/HospitalMap.pdf"
         ]
       }
-    },
-    {
-      "type": "execute",
-      "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\hospital-map-review.txt') -Value 'Hospital appointment destination','Destination:'\"",
-        "shell": true
-      }
-    },
-    {
-      "type": "launch",
-      "parameters": {
-        "command": [
-          "notepad.exe",
-          "C:\\Users\\Docker\\Desktop\\hospital-map-review.txt"
-        ]
-      }
     }
   ],
   "related_apps": [
@@ -74,12 +61,12 @@
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\hospital-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\hospital-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       }
     ],
@@ -123,13 +110,9 @@
         "type": "rule",
         "rules": {
           "ignore_case": true,
-          "line_based": true,
           "points": [
             {
               "all_of": [
-                [
-                  "Destination"
-                ],
                 [
                   "Outpatient Pharmacy"
                 ],
@@ -168,12 +151,12 @@
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\hospital-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\hospital-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       }
     ],
@@ -215,13 +198,9 @@
         "type": "rule",
         "rules": {
           "ignore_case": true,
-          "line_based": true,
           "points": [
             {
               "all_of": [
-                [
-                  "Destination"
-                ],
                 [
                   "Outpatient Pharmacy"
                 ],

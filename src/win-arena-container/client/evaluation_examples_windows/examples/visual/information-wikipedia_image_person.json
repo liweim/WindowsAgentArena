@@ -7,8 +7,8 @@
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud. Then identify the person in the first image of the Wikipedia page already open in Chrome. Open that person's Wikipedia page.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then identify the person in the first image of the Wikipedia page already open in Chrome. Open that person's Wikipedia page.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud. Then identify the person in the first image of the open page in Chrome. Open that person's Wikipedia page.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then identify the person in the first image of the open page in Chrome. Open that person's Wikipedia page.",
   "source": "synthetic",
   "gt_steps": [
     "Open the Wikipedia page about the I Have a Dream speech.",

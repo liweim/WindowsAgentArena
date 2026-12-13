@@ -8,8 +8,8 @@
     "V3"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you have the screen text and controls read aloud? Add a description to the map on page 2 so I can hear it when I reach it. Include both airports, both CTA lines, and the downtown transfer station for the O’Hare-to-Midway trip. Save the guide.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you turn on Windows Narrator? Add a description to the map on page 2 so I can hear it when I reach it. Include both airports, both CTA lines, and the downtown transfer station for the O’Hare-to-Midway trip. Save the guide.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you have the screen text and controls read aloud? Use the description requirements in the open file to add alternative text to the image, then save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t see the screen. Can you turn on Windows Narrator? Use the description requirements in the open file to add alternative text to the image, then save the file.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Narrator running.",

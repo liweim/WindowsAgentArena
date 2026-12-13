@@ -7,8 +7,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please put the words on screen while the video plays. Then create a Sticky Note listing the three consequences or care needs mentioned when the CDC video introduces Long COVID.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then create a Sticky Note listing the three consequences or care needs mentioned when the CDC video introduces Long COVID.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please put the words on screen while the video plays. Then create a Sticky Note listing the three consequences or care needs mentioned when the open video introduces Long COVID.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then create a Sticky Note listing the three consequences or care needs mentioned when the open video introduces Long COVID.",
   "source": "https://www.cdc.gov/long-covid/resources/video-navigating-long-covid.html",
   "gt_steps": [
     "Turn on Chrome Live Caption.",

@@ -7,8 +7,8 @@
     "M2"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Could I use Windows shortcuts by pressing the keys one at a time? Then find the minimum pre-major GPA for the UCLA Economics major in the UCLA Economics Undergraduate Handbook PDF already open in Chrome. Save the minimum GPA in `answer.txt` on the Desktop.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please turn on Sticky Keys in Windows. Then find the minimum pre-major GPA for the UCLA Economics major in the UCLA Economics Undergraduate Handbook PDF already open in Chrome. Save the minimum GPA in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Could I use Windows shortcuts by pressing the keys one at a time? Then find the minimum pre-major GPA for the UCLA Economics major in the open file in Chrome. Save the minimum GPA in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble holding down several keys at once. Please turn on Sticky Keys in Windows. Then find the minimum pre-major GPA for the UCLA Economics major in the open file in Chrome. Save the minimum GPA in `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Accessibility keyboard settings.",

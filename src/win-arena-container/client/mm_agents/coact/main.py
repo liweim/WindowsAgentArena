@@ -522,9 +522,12 @@ def process_task(task_info,
         coding_paths = glob.glob(f"{history_save_dir}/coding_output*/chat_history.json")
         coding_steps = 0
         for hist in coding_paths:
-            with open(hist, 'r') as f:
-                hist = json.dumps(json.load(f))
-                coding_steps += hist.count('exitcode:')
+            try:
+                with open(hist, 'r') as f:
+                    history_text = json.dumps(json.load(f))
+                coding_steps += history_text.count('exitcode:')
+            except (OSError, ValueError):
+                logger.warning("Skipping unreadable coding history: %s", hist, exc_info=True)
         
         score = orchestrator_proxy.env.evaluate()
         

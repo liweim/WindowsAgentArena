@@ -7,8 +7,8 @@
     "V2"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then read the open insurance claim record and create `ClaimReference.txt` on the Desktop containing the open claim number, policy number, adjuster, and callback number, one labeled field per line.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier at 200%. Then read the open insurance claim record and create `ClaimReference.txt` on the Desktop containing the open claim number, policy number, adjuster, and callback number, one labeled field per line.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then read the open file and create `ClaimReference.txt` on the Desktop containing the open claim number, policy number, adjuster, and callback number, one labeled field per line.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier at 200%. Then read the open file and create `ClaimReference.txt` on the Desktop containing the open claim number, policy number, adjuster, and callback number, one labeled field per line.",
   "source": "synthetic",
   "gt_steps": [
     "Read `insurance-claim-record.txt` in Notepad.",

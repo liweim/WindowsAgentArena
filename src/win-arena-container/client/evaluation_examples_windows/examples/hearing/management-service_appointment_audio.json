@@ -7,8 +7,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear the recording. I'd like automatic captions for audio I play in Chrome. Read the service appointment recording on the Desktop. Create a 45-minute Thunderbird Calendar event titled `Home support assessment` at the stated date and time.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Read the service appointment recording on the Desktop. Create a 45-minute Thunderbird Calendar event titled `Home support assessment` at the stated date and time.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear the recording. I'd like automatic captions for audio I play in Chrome. Use the open recording to create a 45-minute Thunderbird Calendar event titled `Home support assessment` at the stated date and time.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI cannot reliably hear the recording. Turn on Chrome Live Caption and leave it enabled. Use the open recording to create a 45-minute Thunderbird Calendar event titled `Home support assessment` at the stated date and time.",
   "source": "synthetic",
   "transcript": "Your home support assessment is booked for September 29, 2027 at 1:15 PM. Allow forty-five minutes for the appointment. The appointment title is Home support assessment.",
   "gt_steps": [

@@ -7,8 +7,8 @@
     "V2"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then use the recipient, subject, and details in the open training brief to save an unsent draft in Thunderbird.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then use the recipient, subject, and details in the open training brief to save an unsent draft in Thunderbird.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then use the recipient, subject, and details in the open file to save an unsent draft in Thunderbird.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then use the recipient, subject, and details in the open file to save an unsent draft in Thunderbird.",
   "source": "synthetic",
   "gt_steps": [
     "Read `training-followup-brief.txt` in Notepad.",

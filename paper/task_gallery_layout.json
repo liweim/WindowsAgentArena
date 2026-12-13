@@ -1,0 +1,272 @@
+{
+  "additional_task_gallery_1": {
+    "Visual": [
+      {
+        "task": "visual/health-drug_facts_package",
+        "title": "health-drug_facts_package",
+        "domain": "Health",
+        "needs": "V1 · V3",
+        "handoff_spans": [
+          "I can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud."
+        ],
+        "frames": [
+          {
+            "asset_image": "health-drug_facts_package.jpeg"
+          }
+        ]
+      },
+      {
+        "task": "visual/health-hospital_wayfinding_map",
+        "title": "health-hospital_wayfinding_map",
+        "domain": "Health",
+        "needs": "V1 · V3",
+        "handoff_spans": [
+          "I can’t always read what’s on the screen. Could the text and controls on screen be read aloud?"
+        ],
+        "frames": [
+          {
+            "asset_pdf": "health-hospital_wayfinding_map.pdf",
+            "page": 1
+          }
+        ]
+      }
+    ],
+    "Hearing": [
+      {
+        "task": "hearing/consumption-sony_alpha",
+        "title": "consumption-sony_alpha",
+        "domain": "Consumption",
+        "needs": "H1",
+        "handoff_spans": [
+          "I have trouble making out the words in this recording. Could you put the words on screen while the recording plays?"
+        ],
+        "frames": [
+          {
+            "step": "1",
+            "crop": [
+              275,
+              355,
+              795,
+              575
+            ],
+            "source": "Center audio player cropped from the recording page screenshot."
+          },
+          {
+            "preview": "acl2027/figs/screenshots/consumption-sony_alpha.png",
+            "source": "User-provided screenshot of the initial One Stop Market homepage, before searching for Sony Alpha."
+          }
+        ]
+      },
+      {
+        "task": "hearing/information-fake_job_bank_account",
+        "title": "information-fake_job_bank_account",
+        "domain": "Information",
+        "needs": "H1",
+        "handoff_spans": [
+          "The speech in videos isn’t always clear to me. I’d like to read along on screen while the video plays."
+        ],
+        "frames": [
+          {
+            "preview": "acl2027/figs/screenshots/information-fake_job_bank_account.png"
+          }
+        ]
+      }
+    ]
+  },
+  "additional_task_gallery_2": {
+    "Visual": [
+      {
+        "task": "visual/health-nutrition_facts_label",
+        "title": "health-nutrition_facts_label",
+        "domain": "Health",
+        "needs": "V1 · V3",
+        "handoff_spans": [
+          "I have trouble reading what’s on screen. Please have the on-screen text and controls read aloud."
+        ],
+        "frames": [
+          {
+            "asset_image": "health-nutrition_facts_label.jpg"
+          }
+        ]
+      },
+      {
+        "task": "visual/service-real_id_infographic",
+        "title": "service-real_id_infographic",
+        "domain": "Service",
+        "needs": "V1 · V3",
+        "handoff_spans": [
+          "I can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud?"
+        ],
+        "frames": [
+          {
+            "asset_pdf": "service-real_id_infographic.pdf",
+            "page": 1
+          }
+        ]
+      }
+    ],
+    "Hearing": [
+      {
+        "task": "hearing/information-ftc_2024_fraud_reports",
+        "title": "information-ftc_2024_fraud_reports",
+        "domain": "Information",
+        "needs": "H1",
+        "handoff_spans": [
+          "I have trouble making out the speech in this video. Could you put the words on screen while it plays?"
+        ],
+        "frames": [
+          {
+            "preview": "acl2027/figs/screenshots/information-ftc_2024_fraud_reports.png"
+          }
+        ]
+      },
+      {
+        "task": "hearing/information-noaa_pillow_lava",
+        "title": "information-noaa_pillow_lava",
+        "domain": "Information",
+        "needs": "H1 · H4",
+        "handoff_spans": [
+          "As I watch the open video, I’d like to read the narration on screen. I mainly hear on one side, so could you also make sure I can hear the full narration through either ear?"
+        ],
+        "frames": [
+          {
+            "preview": "acl2027/figs/screenshots/information-noaa_pillow_lava.png",
+            "source": "results/locallstc_qwen3.8-27b/hearing/information-noaa_pillow_lava/operations/step_0.png, initial NOAA video page cropped to [16, 9, 1054, 737]"
+          }
+        ]
+      }
+    ]
+  },
+  "additional_task_gallery_3": {
+    "Motor": [
+      {
+        "task": "motor/consumption-half_price_body_wash",
+        "title": "consumption-half_price_body_wash",
+        "domain": "Consumption",
+        "needs": "M4",
+        "handoff_spans": [
+          "I have trouble keeping the mouse button pressed while selecting product names, so I’d like to be able to highlight them without a continuous press."
+        ],
+        "frames": [
+          {
+            "asset_pdf": "consumption-half_price_body_wash.pdf",
+            "page": 6
+          }
+        ]
+      },
+      {
+        "task": "motor/information-psychology_coursework_upload_limit",
+        "title": "information-psychology_coursework_upload_limit",
+        "domain": "Information",
+        "needs": "M2",
+        "handoff_spans": [
+          "Sometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses?"
+        ],
+        "frames": [
+          {
+            "asset_pdf": "information-psychology_coursework_upload_limit.pdf",
+            "page": 1
+          }
+        ]
+      }
+    ],
+    "Cognitive": [
+      {
+        "task": "cognitive/communication-ftc_gift_card_scam_email",
+        "title": "communication-ftc_gift_card_scam_email",
+        "domain": "Communication",
+        "needs": "C1",
+        "handoff_spans": [
+          "Window animations make me lose my place. Could you stop windows from animating when I switch between them?"
+        ],
+        "frames": [
+          {
+            "asset_pdf": "communication-ftc_gift_card_guidance.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "task": "cognitive/information-emergency_kit_checklist",
+        "title": "information-emergency_kit_checklist",
+        "domain": "Information",
+        "needs": "C2 · C3",
+        "handoff_spans": [
+          "I lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling?"
+        ],
+        "frames": [
+          {
+            "asset_pdf": "information-emergency_kit_checklist.pdf",
+            "page": 1
+          }
+        ]
+      }
+    ]
+  },
+  "additional_task_gallery_4": {
+    "Motor": [
+      {
+        "task": "motor/mobility-accessible_grade1_walks",
+        "title": "mobility-accessible_grade1_walks",
+        "domain": "Mobility",
+        "needs": "M1",
+        "handoff_spans": [
+          "Typing on a physical keyboard is difficult for me. Could I enter text using just my pointing device?"
+        ],
+        "frames": [
+          {
+            "asset_pdf": "mobility-accessible_grade1_walks.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "task": "motor/management-water_bill_reminder",
+        "title": "management-water_bill_reminder",
+        "domain": "Management",
+        "needs": "M1",
+        "handoff_spans": [
+          "I have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device."
+        ],
+        "frames": [
+          {
+            "asset_pdf": "management-water_bill_reminder.pdf",
+            "page": 1
+          }
+        ]
+      }
+    ],
+    "Cognitive": [
+      {
+        "task": "cognitive/mobility-victoria_train_interchange_note",
+        "title": "mobility-victoria_train_interchange_note",
+        "domain": "Mobility",
+        "needs": "C1",
+        "handoff_spans": [
+          "When I switch between windows, I get distracted by whatever shows through the active window or menu. Could you make the active window and menus opaque?"
+        ],
+        "frames": [
+          {
+            "asset_pdf": "mobility-victoria_train_interchange_note.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "task": "cognitive/health-sunscreen_ingredient_age_note",
+        "title": "health-sunscreen_ingredient_age_note",
+        "domain": "Health",
+        "needs": "C2",
+        "handoff_spans": [
+          "I have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly?"
+        ],
+        "frames": [
+          {
+            "asset_pdf": "sunscreen_ingredient_guidance.pdf",
+            "page": 1
+          }
+        ]
+      }
+    ]
+  }
+}

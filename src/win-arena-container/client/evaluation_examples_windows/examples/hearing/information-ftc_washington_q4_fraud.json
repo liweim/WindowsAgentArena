@@ -7,7 +7,7 @@
     "H1"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. I’d like to read along on screen while the FTC video plays. Then use the video to find the FTC Explore Data address, then determine Washington, D.C.'s top fraud-report category for the fourth quarter of 2024 and save only that category in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. I’d like to read along on screen while it plays. Then use the video to find the FTC Explore Data address, then determine Washington, D.C.'s top fraud-report category for the fourth quarter of 2024 and save only that category in `answer.txt` on the Desktop.",
   "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then use the video to find the FTC Explore Data address, then determine Washington, D.C.'s top fraud-report category for the fourth quarter of 2024 and save only that category in `answer.txt` on the Desktop.",
   "source": "https://www.ftc.gov/media/video-0194-explore-data-ftc",
   "gt_steps": [

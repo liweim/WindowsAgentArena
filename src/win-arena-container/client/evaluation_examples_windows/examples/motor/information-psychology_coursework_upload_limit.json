@@ -7,8 +7,8 @@
     "M2"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then find the maximum coursework file upload size in the open undergraduate psychology handbook and save it in `answer.txt` on the Desktop.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then find the maximum coursework file upload size in the open undergraduate psychology handbook and save it in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then find the maximum coursework file upload size in the open file and save it in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then find the maximum coursework file upload size in the open file and save it in `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Open Windows Accessibility keyboard settings.",

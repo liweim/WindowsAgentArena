@@ -17,6 +17,8 @@ from .autogen.agentchat.contrib.multimodal_conversable_agent import MultimodalCo
 
 from .cua_agent import run_cua
 from .coding_agent import TerminalProxyAgent, CODER_SYSTEM_MESSAGE
+from .coding_timeout import CODING_CALL_TIMEOUT_SECONDS, CodingCallTimeout, coding_call_deadline
+from .coding_history import save_coding_history
 from .message_utils import is_termination_message
 from .model_config import add_usage_entry, build_llm_config, extract_autogen_usage, is_local_model, make_usage_entry
 from mm_agents.utils import get_price
@@ -469,6 +471,35 @@ class OrchestratorUserProxyAgent(MultimodalConversableAgent):
         return f"# Response from GUI agent: {result}<img data:image/png;base64,{base64.b64encode(screenshot).decode('utf-8')}>"
     
     def _call_coding_agent(self, task: str, environment: str) -> str:
+        """Give each coding delegation its own 10 minute wall clock budget."""
+        import time
+
+        started = time.monotonic()
+        try:
+            with coding_call_deadline():
+                return self._run_coding_agent(task, environment)
+        except CodingCallTimeout:
+            message = (
+                f"TIMEOUT: Coding call exceeded {CODING_CALL_TIMEOUT_SECONDS} seconds "
+                "(10 minutes) and was stopped. Inspect the current VM state before "
+                "continuing; changes already made remain in place."
+            )
+            logger.warning(message)
+            self.global_step += 1
+            self.action_logs.append({
+                "step": self.global_step,
+                "type": "code_execution",
+                "task": task,
+                "environment": environment,
+                "model": self.coding_model,
+                "code": [],
+                "step_time": round(time.monotonic() - started, 2),
+                "timeout_seconds": CODING_CALL_TIMEOUT_SECONDS,
+                "error": message,
+            })
+            return f"# Response from coding agent: {message}"
+
+    def _run_coding_agent(self, task: str, environment: str) -> str:
         """Run a coding agent to solve the task."""
         import time
 
@@ -549,8 +580,7 @@ class OrchestratorUserProxyAgent(MultimodalConversableAgent):
             if not os.path.exists(coding_output_path):
                 os.makedirs(coding_output_path)
             
-            with open(os.path.join(coding_output_path, "chat_history.json"), "w") as f:
-                json.dump(chat_history, f)
+            save_coding_history(os.path.join(coding_output_path, "chat_history.json"), chat_history)
             
             # Parse chat history to extract per-step information
             # Strategy: Find all messages with 'exitcode:' (execution results),
@@ -792,6 +822,18 @@ class OrchestratorUserProxyAgent(MultimodalConversableAgent):
                 }
                 self.action_logs.append(action_log)
 
+        except CodingCallTimeout:
+            # Keep the partial conversation without another model call.
+            try:
+                if code_interpreter is not None:
+                    os.makedirs(coding_output_path, exist_ok=True)
+                    partial_history = next(iter(code_interpreter.chat_messages.values()), [])
+                    save_coding_history(
+                        os.path.join(coding_output_path, "chat_history.json"), partial_history
+                    )
+            except Exception:
+                logger.exception("Could not save timed out coding conversation")
+            raise
         except Exception as e:
             # Calculate time even for error case
             coding_agent_end_time = time.time()

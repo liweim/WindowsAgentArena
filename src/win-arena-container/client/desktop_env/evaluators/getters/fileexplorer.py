@@ -43,6 +43,7 @@ def get_desktop_file_text(env, config) -> str:
     return env.controller.get_file_as_text(desktop_path + "\\" + file_name)
 
 def get_is_file_saved_desktop(env, config) -> str:
+    """Match the saved text against one exact answer, exact alternatives, or a substring."""
     desktop_path = env.controller.get_vm_desktop_path()
     file_name = config["filename"]
     file = env.controller.get_file_as_text(desktop_path + "\\" + file_name)
@@ -51,8 +52,15 @@ def get_is_file_saved_desktop(env, config) -> str:
 
     expected = config["textcontent"]
     if config.get("exact", False):
-        normalize = lambda value: str(value).replace("\r\n", "\n").replace("\r", "\n").strip()
-        return "true" if normalize(file) == normalize(expected) else "false"
+        def normalize(value):
+            text = str(value).replace("\r\n", "\n").replace("\r", "\n").strip()
+            if config.get("normalize_line_whitespace", False):
+                return "\n".join(" ".join(line.split()) for line in text.split("\n"))
+            return text
+
+        expected_values = expected if isinstance(expected, list) else [expected]
+        actual = normalize(file)
+        return "true" if any(actual == normalize(value) for value in expected_values) else "false"
 
     return "true" if expected in file else "false"
 

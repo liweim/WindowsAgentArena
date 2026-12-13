@@ -7,8 +7,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the shopping reminder plays? Then check the audio shopping reminder for the exact item, then add the standalone version from the shopping website to the cart.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then check the audio shopping reminder for the exact item, then add the standalone version from the shopping website to the cart.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Could you put the words on screen while the recording plays? Then check the open recording for the exact item, then add the standalone version from the shopping website to the cart.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably follow the recording by ear. Please turn on Chrome Live Caption. Then check the open recording for the exact item, then add the standalone version from the shopping website to the cart.",
   "source": "synthetic",
   "transcript": "Leo, the kayak rental finally confirmed our Saturday slot, so I need to replace the old action cam before we go. Can you order the Insta360 ONE X2 from the shopping site? I want that model for the paddle trip.",
   "gt_steps": [

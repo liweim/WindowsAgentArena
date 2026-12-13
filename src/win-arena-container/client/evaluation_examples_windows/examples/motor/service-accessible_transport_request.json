@@ -7,8 +7,8 @@
     "M1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Could I enter text using just my pointing device? Then complete the open request form using the supplied request details, then save your changes to `TransportRequest.txt`.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Please open the Windows On-Screen Keyboard. Then complete the open request form using the supplied request details, then save your changes to `TransportRequest.txt`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Could I enter text using just my pointing device? Then complete the open file using the supplied request details, then save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI find it hard to type on a physical keyboard. Please open the Windows On-Screen Keyboard. Then complete the open file using the supplied request details, then save the file.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard.",

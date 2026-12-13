@@ -569,7 +569,8 @@ class SetupController:
             stdout: str = "",
             stderr: str = "",
             shell: bool = False,
-            until: Optional[Dict[str, Any]] = None
+            until: Optional[Dict[str, Any]] = None,
+            timeout: float = HTTP_REQUEST_TIMEOUT,
     ):
         if not command:
             raise Exception("Empty command to launch.")
@@ -584,7 +585,7 @@ class SetupController:
 
         while not terminates:
             try:
-                response = requests.post(self.http_server + "/setup" + "/execute", headers=headers, data=payload, timeout=HTTP_REQUEST_TIMEOUT)
+                response = requests.post(self.http_server + "/setup" + "/execute", headers=headers, data=payload, timeout=timeout)
                 if response.status_code == 200:
                     results: Dict[str, str] = response.json()
                     if stdout:
@@ -648,7 +649,7 @@ class SetupController:
             "Bypass",
             "-Command",
             command,
-        ])
+        ], timeout=60)
         if not isinstance(result, dict) or result.get("returncode") != 0:
             raise RuntimeError(f"Thunderbird profile setup failed: {result}")
 

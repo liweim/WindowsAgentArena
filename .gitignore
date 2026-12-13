@@ -6,7 +6,13 @@ results*
 paper/plot
 docker
 experiments
-paper/acl2027/figs
+paper/acl2027/figs/*
+!paper/acl2027/figs/cases/
+paper/acl2027/figs/cases/*
+!paper/acl2027/figs/cases/mouse_keys_*.png
+!paper/acl2027/figs/evidence_sources/
+paper/acl2027/figs/evidence_sources/*
+!paper/acl2027/figs/evidence_sources/task_gallery/
 OSWorld
 assets
 *.patch

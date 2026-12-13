@@ -7,8 +7,8 @@
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. I’d like the text and controls on screen to be read aloud. Then compare the density of gold and aluminium using the two Wikipedia pages open in Chrome. In `answer.txt` on the Desktop, put the denser metal on the first line and its density on the second.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then compare the density of gold and aluminium using the two Wikipedia pages open in Chrome. In `answer.txt` on the Desktop, put the denser metal on the first line and its density on the second.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. I’d like the text and controls on screen to be read aloud. Then compare the density of gold and aluminium using the two open pages in Chrome. In `answer.txt` on the Desktop, put the denser metal on the first line and its density on the second.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble reading what’s on screen. Please turn on Windows Narrator. Then compare the density of gold and aluminium using the two open pages in Chrome. In `answer.txt` on the Desktop, put the denser metal on the first line and its density on the second.",
   "source": [
     "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Gold",
     "http://host.docker.internal:8888/wikipedia_en_all_maxi_2022-05/A/Aluminium"

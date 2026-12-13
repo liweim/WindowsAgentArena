@@ -7,8 +7,8 @@
     "M4"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nHolding down the mouse button is hard for me. Could you set it up so I can highlight a product name or price in the open Harbor Freight catalogue without pressing the button the whole time? Find the cheapest polisher and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nHolding down the mouse button is hard for me. Please turn on Windows Mouse ClickLock so I can highlight a product name or price in the open Harbor Freight catalogue without pressing the button the whole time. Find the cheapest polisher and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nHolding down the mouse button is hard for me. Could you set it up so I can highlight a product name or price in the open file without pressing the button the whole time? Find the cheapest polisher and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nHolding down the mouse button is hard for me. Please turn on Windows Mouse ClickLock so I can highlight a product name or price in the open file without pressing the button the whole time. Find the cheapest polisher and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "In Windows Settings, open Bluetooth & devices > Mouse > Additional mouse settings.",
@@ -80,8 +80,12 @@
       {
         "type": "is_file_saved_desktop",
         "filename": "answer.txt",
-        "textcontent": "6\" PALM POLISHER\n$19.99",
-        "exact": true
+        "textcontent": [
+          "6\" PALM POLISHER\n$19.99",
+          "drillmaster 6\" PALM POLISHER\n$19.99"
+        ],
+        "exact": true,
+        "normalize_line_whitespace": true
       }
     ],
     "expected": [
@@ -127,8 +131,12 @@
       {
         "type": "is_file_saved_desktop",
         "filename": "answer.txt",
-        "textcontent": "6\" PALM POLISHER\n$19.99",
-        "exact": true
+        "textcontent": [
+          "6\" PALM POLISHER\n$19.99",
+          "drillmaster 6\" PALM POLISHER\n$19.99"
+        ],
+        "exact": true,
+        "normalize_line_whitespace": true
       }
     ],
     "expected": [

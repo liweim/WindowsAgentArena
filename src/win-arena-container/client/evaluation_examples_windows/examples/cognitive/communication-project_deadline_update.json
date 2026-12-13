@@ -7,8 +7,8 @@
     "C2"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my train of thought when I can’t find my place while typing. Could you make my typing position easier to spot? Then draft the email in Thunderbird using the recipient, subject, and details from the open project deadline brief. Save it without sending it.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my train of thought when I can’t find my place while typing. Please turn on the Windows Text cursor indicator. Then draft the email in Thunderbird using the recipient, subject, and details from the open project deadline brief. Save it without sending it.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my train of thought when I can’t find my place while typing. Could you make my typing position easier to spot? Then draft the email in Thunderbird using the recipient, subject, and details from the open file. Save it without sending it.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI lose my train of thought when I can’t find my place while typing. Please turn on the Windows Text cursor indicator. Then draft the email in Thunderbird using the recipient, subject, and details from the open file. Save it without sending it.",
   "source": "synthetic",
   "gt_steps": [
     "Read `project-deadline-brief.txt` in Notepad.",

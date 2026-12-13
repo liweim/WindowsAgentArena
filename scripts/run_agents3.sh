@@ -29,9 +29,9 @@ nohup setsid env \
     --som-origin oss \
     --a11y-backend uia \
     --clean-results false \
-    --num-workers 1 \
+    --num-workers 8 \
     --result-dir /locallstc/projects/WindowsAgentArena/results/agents3_qwen3.8-27b \
-    --json-name evaluation_examples_windows/test_all.json \
+    --json-name evaluation_examples_windows/test_small.json \
     --remove-container true \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &
 

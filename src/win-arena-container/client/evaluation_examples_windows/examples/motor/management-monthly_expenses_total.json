@@ -7,8 +7,8 @@
     "M2"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then enter a formula in cell B12 of the open monthly bills spreadsheet that totals the amounts due for all bills marked `Unpaid`. Save your changes to `MonthlyBills.ods`.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then enter a formula in cell B12 of the open monthly bills spreadsheet that totals the amounts due for all bills marked `Unpaid`. Save your changes to `MonthlyBills.ods`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then enter a formula in cell B12 of the open file that totals the amounts due for all bills marked `Unpaid`. Save the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSometimes I hit a key too briefly or press it twice by mistake. Please turn on Filter Keys in Windows. Then enter a formula in cell B12 of the open file that totals the amounts due for all bills marked `Unpaid`. Save the file.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Filter Keys.",

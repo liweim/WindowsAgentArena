@@ -8,8 +8,8 @@
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then read the small-print accessible-parking renewal notice image that’s open and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then read the small-print accessible-parking renewal notice image that’s open and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Could you zoom in wherever I’m working on the screen? Then read the open file and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision. Please open Windows Magnifier. Then read the open file and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Magnifier.",

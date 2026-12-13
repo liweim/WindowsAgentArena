@@ -8,8 +8,8 @@
     "C3"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then use the caregiver note on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 200%. Then use the caregiver note on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then use the file on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nSmall text makes it hard for me to keep my place while checking details. Please set Windows Accessibility Text size to 200%. Then use the file on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
   "source": "synthetic",
   "gt_steps": [
     "In Windows Settings > Accessibility > Text size, set text size to 200%, and select Apply.",

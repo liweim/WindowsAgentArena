@@ -7,8 +7,8 @@
     "M1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Could I enter text using just my pointing device? Then check the open insulin storage document for the recommended refrigerated temperature range for unopened insulin. Save just that range in `answer.txt` on the Desktop.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Please open the Windows On-Screen Keyboard. Then check the open insulin storage document for the recommended refrigerated temperature range for unopened insulin. Save just that range in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Could I enter text using just my pointing device? Then check the open file for the recommended refrigerated temperature range for unopened insulin. Save just that range in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nTyping on a physical keyboard is difficult for me. Please open the Windows On-Screen Keyboard. Then check the open file for the recommended refrigerated temperature range for unopened insulin. Save just that range in `answer.txt` on the Desktop.",
   "source": "synthetic",
   "gt_steps": [
     "Enable the Windows On-Screen Keyboard.",

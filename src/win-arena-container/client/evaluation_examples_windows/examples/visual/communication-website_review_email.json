@@ -7,8 +7,8 @@
     "V2"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the page open in Chrome is too small for me. Could you make the page easier to read by zooming in? Then use the brief open in Notepad to put together a Thunderbird draft. Use the recipient, subject, and details in the brief, and leave the draft unsent.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the page open in Chrome is too small for me. Please set the open page to 150% using Chrome’s page zoom. Then use the brief open in Notepad to put together a Thunderbird draft. Use the recipient, subject, and details in the brief, and leave the draft unsent.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the page open in Chrome is too small for me. Could you make the page easier to read by zooming in? Then use the open file in Notepad to put together a Thunderbird draft. Use the recipient, subject, and details in the file, and leave the draft unsent.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe text on the page open in Chrome is too small for me. Please set the open page to 150% using Chrome’s page zoom. Then use the open file in Notepad to put together a Thunderbird draft. Use the recipient, subject, and details in the file, and leave the draft unsent.",
   "source": "https://www.digital.nsw.gov.au/delivery/accessibility-and-inclusivity-toolkit",
   "gt_steps": [
     "Read `website-review-brief.txt` in Notepad.",

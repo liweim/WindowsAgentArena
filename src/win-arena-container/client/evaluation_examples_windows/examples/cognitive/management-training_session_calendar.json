@@ -8,8 +8,8 @@
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Could notifications stay on screen for 30 seconds? Then add the session in the open training brief to my Thunderbird calendar, using the title, date, start time, duration and details in the brief.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Please set Windows notification banners to stay visible for 30 seconds. Then add the session in the open training brief to my Thunderbird calendar, using the title, date, start time, duration and details in the brief.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Could notifications stay on screen for 30 seconds? Then add the session in the open file to my Thunderbird calendar, using the title, date, start time, duration and details in the file.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nReminders often disappear before I finish reading them. Please set Windows notification banners to stay visible for 30 seconds. Then add the session in the open file to my Thunderbird calendar, using the title, date, start time, duration and details in the file.",
   "source": "synthetic",
   "gt_steps": [
     "Read `training-session-brief.txt` in Notepad.",

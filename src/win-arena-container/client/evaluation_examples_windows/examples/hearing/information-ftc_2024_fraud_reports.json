@@ -7,7 +7,7 @@
     "H1"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Could you put the words on screen while the FTC video plays? Then use the video to find the FTC Explore Data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Could you put the words on screen while it plays? Then use the video to find the FTC Explore Data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the Desktop.",
   "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble making out the speech in this video. Please turn on Chrome Live Caption. Then use the video to find the FTC Explore Data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the Desktop.",
   "source": "https://www.ftc.gov/media/video-0194-explore-data-ftc",
   "gt_steps": [

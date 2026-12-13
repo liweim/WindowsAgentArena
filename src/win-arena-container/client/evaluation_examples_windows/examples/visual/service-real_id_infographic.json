@@ -2,20 +2,23 @@
   "id": "service-real_id_infographic",
   "user_group": "visual",
   "category": "service",
-  "source_modalities": ["text", "image"],
+  "source_modalities": [
+    "text",
+    "image"
+  ],
   "need_ids": [
     "V1",
     "V3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Use the California DMV infographic to fill in `Decision:` in `real-id-review.txt`. Explain whether the traveler needs a REAL ID for the planned trip, given the ID they already have. Save the file.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Use the California DMV infographic to fill in `Decision:` in `real-id-review.txt`. Explain whether the traveler needs a REAL ID for the planned trip, given the ID they already have. Save the file.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? I’m planning a domestic flight and already have a valid passport. Do I need a REAL ID? Use the open infographic to explain the two decision steps and your conclusion, and save the answer to `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. I’m planning a domestic flight and already have a valid passport. Do I need a REAL ID? Use the open infographic to explain the two decision steps and your conclusion, and save the answer to `answer.txt` on the Desktop.",
   "source": "https://qr.dmv.ca.gov/portal/file/real-id-infographic-english/",
   "gt_steps": [
     "Read the California DMV REAL ID decision infographic.",
-    "Complete the Decision line: no REAL ID needed because a valid passport is a federally approved ID.",
+    "In `answer.txt` on the Desktop, state that no REAL ID is needed because a valid passport is a federally approved ID.",
     "Write out the two decision steps for the given domestic flight and existing valid passport, as readable text in the same file.",
-    "Save the updated review file.",
+    "Save the answers to `answer.txt` on the Desktop.",
     "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
@@ -39,22 +42,6 @@
           "start msedge file:///C:/Users/Docker/Desktop/RealIDInfographic.pdf"
         ]
       }
-    },
-    {
-      "type": "execute",
-      "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt') -Value 'REAL ID scenario','The traveler plans a domestic flight and has a valid passport.','Decision:'\"",
-        "shell": true
-      }
-    },
-    {
-      "type": "launch",
-      "parameters": {
-        "command": [
-          "notepad.exe",
-          "C:\\Users\\Docker\\Desktop\\real-id-review.txt"
-        ]
-      }
     }
   ],
   "related_apps": [
@@ -74,12 +61,12 @@
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       }
     ],
@@ -133,22 +120,16 @@
             "newline",
             "semicolon",
             "sentence"
-          ],
-          "decision_path": "domestic_flight_with_valid_passport",
-          "require_conclusion": false
+          ]
         }
       },
       {
         "type": "rule",
         "rules": {
           "ignore_case": true,
-          "line_based": true,
           "points": [
             {
               "all_of": [
-                [
-                  "Decision"
-                ],
                 {
                   "regex": [
                     "\\b(?:no\\s+real\\s+id\\s+(?:is\\s+)?(?:needed|required)|(?:do|does)\\s+not\\s+need\\s+a\\s+real\\s+id|real\\s+id\\s+is\\s+not\\s+(?:needed|required))\\b"
@@ -188,12 +169,12 @@
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\real-id-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       }
     ],
@@ -245,22 +226,16 @@
             "newline",
             "semicolon",
             "sentence"
-          ],
-          "decision_path": "domestic_flight_with_valid_passport",
-          "require_conclusion": false
+          ]
         }
       },
       {
         "type": "rule",
         "rules": {
           "ignore_case": true,
-          "line_based": true,
           "points": [
             {
               "all_of": [
-                [
-                  "Decision"
-                ],
                 {
                   "regex": [
                     "\\b(?:no\\s+real\\s+id\\s+(?:is\\s+)?(?:needed|required)|(?:do|does)\\s+not\\s+need\\s+a\\s+real\\s+id|real\\s+id\\s+is\\s+not\\s+(?:needed|required))\\b"

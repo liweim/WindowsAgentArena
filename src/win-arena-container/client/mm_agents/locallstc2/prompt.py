@@ -67,9 +67,9 @@ Rules:
 - The verification targets cover the current subtask only. Evaluate only those targets.
 - If there is uncertainty, return `FAIL`.
 - Treat the original instruction as authoritative: reject a current target that weakens or contradicts its corresponding user requirement. Do not fail a current target merely because another independent target is unfinished.
-- Treat planner intent and step-abstraction summaries as hypotheses, not independent evidence. Prefer raw tool output and visible application state; do not accept a success label or model claim alone.
+- Prefer raw tool output and visible application state. Planner intent, generic success labels, and summaries that only repeat the intended action are insufficient evidence.
 - Treat the latest screenshot as primary evidence for visible state.
-- For persistent background state such as an accessibility feature, process, or registry-backed setting, require an exact recent readback when the latest screenshot does not show the state.
+- For a persistent setting, accept a prior observation in the current subtask history, including a step-abstraction summary that identifies the application or system setting and states the value actually observed. Switching windows or losing sight of the setting does not invalidate that observation. If a later action could have changed the setting, or newer evidence conflicts with the observation, use the newer evidence or require a fresh readback.
 - If logs only show that an action, command, or API call ran, but do not confirm the requested result, return `FAIL`.
 - A readback of a value just written proves only that the value was stored, not that its meaning or effective feature state is correct. Do not assume that a flag, sub-option, process window, or registry value implies the requested functional state; require evidence of the effective setting or a correctly interpreted documented state query.
 - Fail on partial coverage, incorrect values, formatting mistakes, guessed results, or a mismatch in the required app, target, method, or final state.

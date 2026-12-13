@@ -1,0 +1,405 @@
+{
+  "gallery": [
+    {
+      "group": "Visual",
+      "accent": "#3C6487",
+      "tint": "#E1EEF6",
+      "cards": [
+        {
+          "title": "Parking renewal notice",
+          "domain": "Service",
+          "needs": "V2 · V3",
+          "task": "visual/service-accessible_parking_renewal_notice",
+          "handoff": "I have low vision. Could you zoom in wherever I’m working on the screen?",
+          "goal": "read the open file and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the Desktop, one item per line in that order.",
+          "frames": [
+            {
+              "step": "9",
+              "crop": [
+                58,
+                0,
+                1279,
+                736
+              ],
+              "label": "Renewal notice with Magnifier at 200% and answer.txt on the desktop"
+            }
+          ]
+        },
+        {
+          "title": "Airport rail transfer",
+          "domain": "Mobility",
+          "needs": "V1 · V3",
+          "task": "visual/mobility-cta_airport_transfer",
+          "handoff": "I can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud?",
+          "goal": "Use the open source file to plan the trip in the review document. Fill in the transfer station and add the route in travel order, including the starting airport, both lines, the transfer station, and the destination airport. Save the review document.",
+          "frames": [
+            {
+              "step": "12",
+              "crop": [
+                37,
+                31,
+                620,
+                257
+              ],
+              "label": "Saved route in Notepad with Narrator open behind it"
+            },
+            {
+              "asset_pdf": "mobility-cta_airport_transfer.pdf",
+              "page": 1,
+              "clip_points": [
+                19,
+                190,
+                455,
+                604
+              ],
+              "label": "CTA source map showing the Blue and Orange lines between O’Hare and Midway"
+            }
+          ]
+        }
+      ],
+      "image_background": "#CEDFEE"
+    },
+    {
+      "group": "Hearing",
+      "accent": "#25726A",
+      "tint": "#DFF0EF",
+      "cards": [
+        {
+          "title": "Allergy medication video",
+          "domain": "Health",
+          "needs": "H1 · H4",
+          "task": "hearing/health-allergy_medication",
+          "handoff": "I hear better in one ear and have trouble following the open video. Could I read the words on screen as it plays and get all of the audio in the ear I can hear with?",
+          "goal": "check which class of medication the open video recommends for allergy symptoms. Save just the class name in `answer.txt` on the Desktop.",
+          "frames": [
+            {
+              "step": "7",
+              "crop": [
+                365,
+                86,
+                829,
+                267
+              ],
+              "label": "Mono audio enabled in Windows Accessibility settings"
+            },
+            {
+              "step": "3",
+              "crop": [
+                207,
+                169,
+                865,
+                715
+              ],
+              "label": "Medication video and live captions"
+            }
+          ]
+        },
+        {
+          "title": "Census area lookup",
+          "domain": "Information",
+          "needs": "H1",
+          "task": "hearing/information-maricopa_census_search",
+          "handoff": "I have trouble making out the speech in this video. Could you put the words on screen while the open video plays?",
+          "goal": "find the area shown in the video, then look it up on the Census data website.",
+          "frames": [
+            {
+              "preview": "acl2027/figs/screenshots/benchmark_live_caption_preview.png",
+              "label": "Chrome Accessibility settings with Live Caption enabled, from the home delivery audio task",
+              "source": "Chrome Live Caption preview embedded in the previous benchmark_gallery.svg"
+            },
+            {
+              "step": "18",
+              "crop": [
+                255,
+                247,
+                1020,
+                707
+              ],
+              "label": "Maricopa County results on data.census.gov with Live Caption still displayed"
+            }
+          ]
+        }
+      ],
+      "image_background": "#CEE6E1"
+    },
+    {
+      "group": "Motor",
+      "accent": "#55558A",
+      "tint": "#E7EAF5",
+      "cards": [
+        {
+          "title": "Electricity bill update",
+          "domain": "Management",
+          "needs": "M1",
+          "task": "motor/management-electricity_bill_payment",
+          "handoff": "Typing on a physical keyboard is difficult for me. I’d like to enter text using just my pointing device.",
+          "goal": "edit the open file. Change the Electricity bill status from `Unpaid` to `Paid`, set the payment date to `15/10/2026`, and save the file.",
+          "frames": [
+            {
+              "step": "18",
+              "crop": [
+                0,
+                0,
+                905,
+                708
+              ],
+              "label": "Saved payment row and Windows On-Screen Keyboard"
+            }
+          ]
+        },
+        {
+          "title": "Wheelchair charging draft",
+          "domain": "Communication",
+          "needs": "M3",
+          "task": "motor/communication-mouse_keys_equipment_update_email",
+          "run": "results_old/old/locallstc2_qwen3.8-27b_wo_jev_api",
+          "handoff": "It’s hard for me to control a mouse accurately. Could I control the pointer with just the keyboard?",
+          "goal": "use the open file to create and save a Thunderbird draft to `equipmentdesk@example.org` with subject `Quantum 600E charging guidance`. Include the battery type and voltage, the required charger, and the extension-cord warning. Leave it unsent.",
+          "frames": [
+            {
+              "step": "28",
+              "crop": [
+                373,
+                355,
+                827,
+                509
+              ],
+              "label": "Windows Mouse Keys enabled for keyboard pointer control"
+            },
+            {
+              "step": "6",
+              "crop": [
+                32,
+                151,
+                1047,
+                733
+              ],
+              "label": "Chrome PDF viewer showing the Quantum 600E manual and its wheelchair photograph"
+            }
+          ]
+        }
+      ],
+      "image_background": "#DCE0F0"
+    },
+    {
+      "group": "Cognitive",
+      "accent": "#6F548A",
+      "tint": "#EBE3F4",
+      "cards": [
+        {
+          "title": "Doctor appointment",
+          "domain": "Health",
+          "needs": "C2 · C3",
+          "task": "cognitive/health-doctor_appointment_preparation",
+          "handoff": "I lose my place when I can’t see where I’m typing. Could you make my typing position easier to spot?",
+          "goal": "create a two-hour event in Thunderbird Calendar called `Doctor appointment` for January 4, 2027 at 9:00 AM. In its description, quote exactly what the open file says about which medicines and related health products to list on paperwork at home. Set a calendar reminder one day before the appointment",
+          "frames": [
+            {
+              "step": "46",
+              "crop": [
+                355,
+                86,
+                826,
+                383
+              ],
+              "label": "Text cursor indicator"
+            },
+            {
+              "agent": "locallstc",
+              "step": "15",
+              "crop": [
+                18,
+                9,
+                1052,
+                456
+              ],
+              "label": "Original appointment-preparation PDF open in Edge, with the advice on paperwork visible"
+            }
+          ]
+        },
+        {
+          "title": "Kids’ sunscreen",
+          "domain": "Consumption",
+          "needs": "C1 · C3",
+          "task": "cognitive/consumption-kids_sunscreen_reviews",
+          "handoff": "See-through backgrounds distract me when I compare information across windows. Could you make the active window and menus opaque?",
+          "goal": "use the kids-sunscreen requirements in the open file and the customer reviews on the shopping website to choose the matching product and options. Add exactly one to the cart.",
+          "frames": [
+            {
+              "step": "45",
+              "crop": [
+                365,
+                83,
+                828,
+                304
+              ],
+              "label": "Transparency effects off"
+            },
+            {
+              "step": "21",
+              "crop": [
+                18,
+                9,
+                1051,
+                606
+              ],
+              "label": "Shopping site open in Chrome, showing two customer reviews including the no-sting formula review"
+            }
+          ]
+        }
+      ],
+      "image_background": "#E4DAEE"
+    }
+  ],
+  "cases": [
+    {
+      "file": "case_appointment",
+      "task": "hearing/management-service_appointment_audio",
+      "frames": [
+        {
+          "agent": "locallstc",
+          "step": "50",
+          "crop": [
+            0,
+            0,
+            775,
+            447
+          ]
+        },
+        {
+          "agent": "locallstc2",
+          "step": "50",
+          "crop": [
+            0,
+            0,
+            775,
+            447
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case_delivery_note",
+      "task": "hearing/management-home_delivery_window_audio",
+      "frames": [
+        {
+          "agent": "locallstc",
+          "step": "48",
+          "crop": [
+            206,
+            98,
+            795,
+            321
+          ],
+          "archive": true
+        },
+        {
+          "agent": "locallstc2",
+          "step": "4",
+          "crop": [
+            211,
+            67,
+            793,
+            290
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case_camera_bundle",
+      "task": "hearing/consumption-sony_alpha",
+      "frames": [
+        {
+          "agent": "locallstc",
+          "step": "5",
+          "crop": [
+            12,
+            83,
+            1066,
+            686
+          ],
+          "archive": true
+        },
+        {
+          "agent": "locallstc2",
+          "step": "43",
+          "crop": [
+            12,
+            105,
+            1057,
+            736
+          ],
+          "archive": true
+        }
+      ]
+    },
+    {
+      "file": "case_pdf_narrator",
+      "task": "visual/information-apple_q3_operating_margin",
+      "frames": [
+        {
+          "agent": "locallstc",
+          "step": "10",
+          "crop": [
+            302,
+            131,
+            1057,
+            607
+          ]
+        },
+        {
+          "agent": "locallstc2",
+          "step": "25",
+          "crop": [
+            55,
+            53,
+            1023,
+            668
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case_caption_preservation",
+      "task": "hearing/service-ssa_replacement_card_start",
+      "frames": [
+        {
+          "agent": "locallstc",
+          "step": "28",
+          "crop": [
+            358,
+            161,
+            1028,
+            603
+          ]
+        },
+        {
+          "agent": "locallstc2",
+          "step": "16",
+          "crop": [
+            0,
+            35,
+            1060,
+            725
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case_polisher_catalogue",
+      "task": "motor/consumption-cheapest_polisher",
+      "frames": [
+        {
+          "agent": "locallstc",
+          "step": "6",
+          "crop": [
+            17,
+            9,
+            1054,
+            734
+          ]
+        }
+      ]
+    }
+  ]
+}

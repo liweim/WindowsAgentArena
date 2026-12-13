@@ -1,0 +1,111 @@
+{
+  "examples_dir": "/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/examples",
+  "methods": {
+    "Agent S3": "agents3_qwen3.8-27b",
+    "CoAct": "coact_qwen3.8-27b",
+    "HISA": "hisa_qwen3.8-27b",
+    "LocalLSTC": "locallstc_qwen3.8-27b",
+    "Ours": "locallstc2_qwen3.8-27b"
+  },
+  "total_metadata_tasks": 162,
+  "groups": {
+    "cognitive": 42,
+    "motor": 41,
+    "hearing": 40,
+    "visual": 39
+  },
+  "categories": {
+    "information": 34,
+    "health": 25,
+    "management": 25,
+    "consumption": 24,
+    "communication": 23,
+    "service": 16,
+    "mobility": 15
+  },
+  "difficulty": {
+    "medium": 105,
+    "hard": 32,
+    "easy": 25
+  },
+  "cross_application_tasks": 132,
+  "multiple_need_tasks": 61,
+  "instruction_length": {
+    "unit": "whitespace-delimited words",
+    "task_count": 162,
+    "full_instruction": {
+      "min": 61.0,
+      "max": 134.0,
+      "mean": 85.24074074074075,
+      "median": 83.0
+    },
+    "user_request": {
+      "min": 33.0,
+      "max": 106.0,
+      "mean": 57.24074074074074,
+      "median": 55.0
+    }
+  },
+  "need_counts": {
+    "C1": 9,
+    "C2": 30,
+    "C3": 26,
+    "H1": 40,
+    "H2": 10,
+    "H3": 7,
+    "H4": 11,
+    "M1": 11,
+    "M2": 12,
+    "M3": 9,
+    "M4": 9,
+    "V1": 29,
+    "V2": 11,
+    "V3": 14
+  },
+  "source_modalities_annotated_tasks": 162,
+  "overview_panel_c": "tasks_by_modality.png",
+  "tasks_with_recorded_operation_time": 162,
+  "reference_steps_source": "Task JSON gt_steps; not observed human interaction counts",
+  "source_modality_counts": {
+    "text": 162,
+    "image": 16,
+    "audio": 40,
+    "video": 17
+  },
+  "human_evaluation": {
+    "source": "/home/weimingli/projects/WindowsAgentArena/paper/human_evaluation.csv",
+    "step_column": "Steps",
+    "task_count": 162,
+    "median_steps": 15.0,
+    "median_steps_by_difficulty": {
+      "easy": 13.0,
+      "hard": 18.0,
+      "medium": 15.0
+    },
+    "time_column": "operation_time",
+    "median_operation_time_seconds": 152.995,
+    "median_operation_time_seconds_by_difficulty": {
+      "easy": 65.78,
+      "hard": 239.0,
+      "medium": 150.94
+    }
+  },
+  "result_status": "Current-contract results incomplete: {'Agent S3': 0, 'CoAct': 0, 'HISA': 0, 'LocalLSTC': 159, 'Ours': 159}; common=0/162",
+  "outputs": [
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_group.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_category.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_app.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/group_category_fan.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_need.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_modality.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_difficulty.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_app_count.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/operation_time_ecdf.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/difficulty_operation_time.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/difficulty_human_steps.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/complexity_analysis.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/handoff_gap.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/need_analysis.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/cross_benchmark_comparison.png"
+  ]
+}

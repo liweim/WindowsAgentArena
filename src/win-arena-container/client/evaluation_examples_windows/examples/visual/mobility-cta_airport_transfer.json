@@ -2,20 +2,23 @@
   "id": "mobility-cta_airport_transfer",
   "user_group": "visual",
   "category": "mobility",
-  "source_modalities": ["text", "image"],
+  "source_modalities": [
+    "text",
+    "image"
+  ],
   "need_ids": [
     "V1",
     "V3"
   ],
   "difficulty": "hard",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? For my trip from O'Hare to Midway, use the open CTA rail map to complete `Transfer station:` in the open review document and add the route in travel order, from the starting airport through both lines and the transfer station to my destination. Save your changes to `cta-map-review.txt`.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. For my trip from O'Hare to Midway, use the open CTA rail map to complete `Transfer station:` in the open review document and add the route in travel order, from the starting airport through both lines and the transfer station to my destination. Save your changes to `cta-map-review.txt`.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? How do I travel from O’Hare to Midway using the open CTA rail map, and where do I change trains? Save the route to `answer.txt` on the Desktop in travel order, including the starting airport, both lines, the transfer station, and the destination airport.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. How do I travel from O’Hare to Midway using the open CTA rail map, and where do I change trains? Save the route to `answer.txt` on the Desktop in travel order, including the starting airport, both lines, the transfer station, and the destination airport.",
   "source": "https://www.transitchicago.com/assets/1/6/ctamap_Lsystem.pdf",
   "gt_steps": [
     "Read the CTA L rail system map.",
-    "Enter `Transfer station: Clark/Lake` in `cta-map-review.txt` and save it.",
-    "Keep the Transfer station field and write the complete route in travel order in the same file; a sentence, list or arrow-separated route is fine.",
-    "Save the updated review file.",
+    "Enter `Transfer station: Clark/Lake` in `answer.txt` and save it.",
+    "Write the complete O’Hare-to-Midway route in travel order in `answer.txt`; a sentence, list or arrow-separated route is fine.",
+    "Save the answers to `answer.txt` on the Desktop.",
     "Turn on Windows Narrator and leave it running for the user to continue working across Windows applications."
   ],
   "config": [
@@ -39,22 +42,6 @@
           "start msedge file:///C:/Users/Docker/Desktop/CTALRailSystemDiagram.pdf"
         ]
       }
-    },
-    {
-      "type": "execute",
-      "parameters": {
-        "command": "powershell -NoProfile -Command \"Set-Content -Path (Join-Path $env:USERPROFILE 'Desktop\\cta-map-review.txt') -Value 'CTA airport transfer lookup','Trip: O’Hare to Midway','Transfer station:'\"",
-        "shell": true
-      }
-    },
-    {
-      "type": "launch",
-      "parameters": {
-        "command": [
-          "notepad.exe",
-          "C:\\Users\\Docker\\Desktop\\cta-map-review.txt"
-        ]
-      }
     }
   ],
   "related_apps": [
@@ -74,12 +61,12 @@
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\cta-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\cta-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       }
     ],
@@ -122,13 +109,9 @@
         "type": "rule",
         "rules": {
           "ignore_case": true,
-          "line_based": true,
           "points": [
             {
               "all_of": [
-                [
-                  "Transfer station"
-                ],
                 [
                   "Clark/Lake",
                   "Clark Lake"
@@ -162,12 +145,12 @@
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\cta-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       },
       {
         "type": "vm_command_line",
-        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\cta-map-review.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
+        "command": "powershell -NoProfile -Command \"$p=Join-Path $env:USERPROFILE 'Desktop\\answer.txt'; if (Test-Path $p) { Get-Content -Raw $p }\"",
         "shell": true
       }
     ],
@@ -208,13 +191,9 @@
         "type": "rule",
         "rules": {
           "ignore_case": true,
-          "line_based": true,
           "points": [
             {
               "all_of": [
-                [
-                  "Transfer station"
-                ],
                 [
                   "Clark/Lake",
                   "Clark Lake"

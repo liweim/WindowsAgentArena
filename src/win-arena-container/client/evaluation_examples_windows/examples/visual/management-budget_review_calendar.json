@@ -7,8 +7,8 @@
     "V2"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Could you make the text in my apps larger? Then add the event described in the open budget review brief to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Please set Windows Accessibility Text size to 140%. Then add the event described in the open budget review brief to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Could you make the text in my apps larger? Then add the event described in the open file to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have low vision and find small text difficult to read. Please set Windows Accessibility Text size to 140%. Then add the event described in the open file to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
   "source": "synthetic",
   "gt_steps": [
     "Read `budget-review-brief.txt` in Notepad.",

@@ -7,8 +7,8 @@
     "M3"
   ],
   "difficulty": "easy",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble getting the mouse pointer exactly where I want it. Could I control the pointer with just the keyboard? Then add the opened local Wikipedia `Accessibility` article to Chrome's Other bookmarks folder.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble getting the mouse pointer exactly where I want it. Please turn on Mouse Keys in Windows. Then add the opened local Wikipedia `Accessibility` article to Chrome's Other bookmarks folder.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble getting the mouse pointer exactly where I want it. Could I control the pointer with just the keyboard? Then add the open page to Chrome's Other bookmarks folder.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI have trouble getting the mouse pointer exactly where I want it. Please turn on Mouse Keys in Windows. Then add the open page to Chrome's Other bookmarks folder.",
   "source": "synthetic",
   "gt_steps": [
     "Enable Windows Mouse Keys.",

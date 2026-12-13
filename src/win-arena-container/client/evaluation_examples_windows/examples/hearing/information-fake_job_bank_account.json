@@ -7,8 +7,8 @@
     "H1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. I’d like to read along on screen while the video plays. Then use the video to find the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then use the video to find the personal financial information requested in the fake job opportunity example, then save the answer in `answer.txt` on the Desktop.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. I’d like to read along on screen while the video plays. Then use the video to find the personal financial information requested in the example, then save the answer in `answer.txt` on the Desktop.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nThe speech in videos isn’t always clear to me. Please turn on Chrome Live Caption. Then use the video to find the personal financial information requested in the example, then save the answer in `answer.txt` on the Desktop.",
   "source": "https://www.ftc.gov/media/video-0054-how-file-complaint-federal-trade-commission",
   "gt_steps": [
     "Turn on Chrome Live Caption.",

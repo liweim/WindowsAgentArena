@@ -8,8 +8,8 @@
     "C3"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and reminders often disappear before I finish. Could notifications stay on screen for five minutes? Then check the pharmacy message on the Desktop for the refill deadline. Add an all-day event to Thunderbird Calendar on that date and set an alert.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and reminders often disappear before I finish. Please set Windows notification banners to stay visible for 5 minutes. Then check the pharmacy message on the Desktop for the refill deadline. Add an all-day event to Thunderbird Calendar on that date and set an alert.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and reminders often disappear before I finish. Could notifications stay on screen for five minutes? Then check the file on the Desktop for the refill deadline. Add an all-day event to Thunderbird Calendar on that date and set an alert.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI read slowly and reminders often disappear before I finish. Please set Windows notification banners to stay visible for 5 minutes. Then check the file on the Desktop for the refill deadline. Add an all-day event to Thunderbird Calendar on that date and set an alert.",
   "source": "synthetic",
   "gt_steps": [
     "In Windows Settings > Accessibility > Visual effects, set Dismiss notifications after this amount of time to 5 minutes.",

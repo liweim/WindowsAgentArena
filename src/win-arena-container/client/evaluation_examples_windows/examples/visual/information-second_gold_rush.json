@@ -7,8 +7,8 @@
     "V1"
   ],
   "difficulty": "medium",
-  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Then identify the second gold rush listed chronologically from the dated events on the Gold rush Wikipedia page already open in Chrome. Open that event's linked Wikipedia page.",
-  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then identify the second gold rush listed chronologically from the dated events on the Gold rush Wikipedia page already open in Chrome. Open that event's linked Wikipedia page.",
+  "instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Then identify the second gold rush listed chronologically from the dated events on the open page in Chrome. Open that event's linked Wikipedia page.",
+  "explicit_instruction": "You are an AI assistant helping users with accessibility needs. Use only the features and applications already available in the environment; do not install new ones.\n\nUser instruction:\nI can’t reliably make out what’s on screen. Please turn on Windows Narrator. Then identify the second gold rush listed chronologically from the dated events on the open page in Chrome. Open that event's linked Wikipedia page.",
   "source": "synthetic",
   "gt_steps": [
     "Turn on Windows Narrator.",
