@@ -80,6 +80,7 @@
 \setlength{\floatsep}{8pt plus 2pt minus 2pt}
 \setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
 
+\usepackage{listings}
 \usepackage[most]{tcolorbox}
 \definecolor{promptBorder}{RGB}{200,200,200}
 \definecolor{promptFill}{RGB}{238,246,252}
@@ -107,7 +108,7 @@
     arc=2pt
   }
 }
-\newtcolorbox{systempromptbox}[1][]{
+\newtcolorbox[auto counter]{systempromptbox}[1][]{
   promptbox,
   title=System Prompt,
   #1
@@ -115,6 +116,18 @@
 \NewDocumentEnvironment{systembox}{O{}}
   {\par\nolinenumbers\begin{systempromptbox}[#1]}
   {\end{systempromptbox}\par}
+\definecolor{taskRecordFill}{RGB}{247,249,244}
+\newtcolorbox{taskrecordtcolorbox}[1][]{
+  promptbox,
+  colframe=promptBorder,
+  colback=taskRecordFill,
+  colbacktitle=taskRecordFill,
+  title=Example Task Record,
+  #1
+}
+\NewDocumentEnvironment{taskrecordbox}{O{}}
+  {\par\nolinenumbers\begin{taskrecordtcolorbox}[#1]}
+  {\end{taskrecordtcolorbox}\par}
 
 \definecolor{caseInk}{HTML}{24344A}
 \definecolor{caseSlate}{HTML}{B8C9D9}
@@ -202,7 +215,7 @@
 \maketitle
 
 \begin{abstract}
-More than 1.3 billion people worldwide experience significant disability, and graphical user interface (GUI) agents can expand digital access through natural-language task delegation. Existing GUI agent benchmarks evaluate task success while overlooking whether the returned environment satisfies the user's functional access requirements at handoff. We introduce \bench, the first executable accessibility-oriented GUI agent benchmark. Grounded in ISO/IEC 29138-1:2018, \bench comprises 162 interactive Windows tasks spanning 14 documented accessibility needs across visual, hearing, motor, and cognitive functional groups. Each task couples a digital goal with a \textit{handoff contract}, with separate evaluators for task completion and handoff readiness. We evaluate four representative GUI agent frameworks on \bench. Exploratory baseline runs identify difficulties in retaining task-relevant evidence and preserving assistive configurations. As a reference method, we introduce \method, a training-free, condition-driven execution framework for GUI agents that improves joint success from 30.2\% to 51.9\% across all 162 tasks under the 50-step budget.
+More than 1.3 billion people worldwide experience significant disability, and graphical user interface (GUI) agents can expand digital access through natural-language task delegation. Existing GUI agent benchmarks evaluate task success while overlooking whether the returned environment satisfies the user's functional access requirements at handoff. We introduce \bench, the first executable accessibility-oriented GUI agent benchmark. Grounded in ISO/IEC 29138-1:2018, \bench comprises 162 interactive Windows tasks spanning 14 documented accessibility needs across visual, hearing, motor, and cognitive functional groups. Each task couples a digital goal with a \textit{handoff contract}, with separate evaluators for task completion and handoff readiness. We evaluate four representative GUI agent frameworks on \bench. Exploratory baseline runs identify difficulties in retaining task-relevant evidence and preserving assistive configurations. As a reference method, we introduce \method, a training-free, condition-driven execution framework for GUI agents that improves joint success from 30.2\% to 51.9\% under the 50-step budget.
 % TODO (final abstract): prioritize observed full-benchmark HG/CHR and joint outcomes, with denominators and uncertainty, before the reference-agent result.
 \end{abstract}
 
@@ -221,9 +234,7 @@ To evaluate accessibility at handoff, we introduce \bench, the first executable 
     \label{fig:benchmark-gallery}
 \end{figure*}
 
-We evaluate four representative GUI agent frameworks, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLSTC \citep{locallstc}, on \bench. An exploratory analysis of baseline execution trajectories identified cases of task-relevant information loss, cross-application transfer errors, and unpreserved or unverified assistive configurations at handoff.
-
-To explore how these execution issues can be addressed, we introduce \method, a training-free, condition-driven execution framework instantiated on LocalLSTC \citep{locallstc}. Across all 162 tasks under the 50-step budget, it improves joint success from 30.2\% to 51.9\%.
+We evaluate four representative GUI agent frameworks, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLSTC \citep{locallstc}, on \bench. An exploratory analysis of baseline execution trajectories identified cases of task-relevant information loss, cross-application transfer errors, and unpreserved or unverified assistive configurations at handoff. To explore how these execution issues can be addressed, we introduce \method, a training-free, condition-driven execution framework instantiated on LocalLSTC \citep{locallstc}. Under the 50-step budget, it improves joint success from 30.2\% to 51.9\%.
 
 Our contributions are summarized below.
 \begin{itemize}[leftmargin=*,nosep]
@@ -300,7 +311,7 @@ Kodandaram et al. \citep{arewethereyet}
 
 \bottomrule
 \end{tabular}}
-\caption{Comparison of representative GUI agent benchmarks and accessibility-focused studies. Scale is reported in tasks unless otherwise specified ($\ast$: task templates; $\dagger$: demonstrated episodes; $\ddagger$: user commands).}
+\caption{Comparison of representative GUI agent benchmarks and accessibility-focused studies. Scale is reported in tasks unless otherwise specified ($\ast$: task templates, $\dagger$: demonstrated episodes, $\ddagger$: user commands).}
 \label{tab:benchmark-comparison}
 \end{table*}
 
@@ -335,9 +346,7 @@ F^\tau(s_{\mathrm{end}}) = T^\tau(s_{\mathrm{end}}) \land H^\tau(s_{\mathrm{end}
 
 \subsection{Need-Grounded Task Construction}
 
-We consider four functional groups: visual, hearing, motor, and cognitive. These groups reflect difficulties in accessing visual information, accessing auditory information, performing physical input actions, and maintaining attention, comprehension, and memory, respectively.
-
-Within these functional groups, we select 14 accessibility needs grounded in ISO/IEC 29138-1:2018 \citep{iso29138}. The selection considers their relevance to everyday GUI workflows, support through existing system or application capabilities, and suitability for evaluation through observable handoff requirements. Closely related needs addressing the same functional barrier are consolidated into an operational taxonomy for benchmark task construction and evaluation. Table~\ref{tab:method-needs} presents the taxonomy and its correspondence with the ISO standard. Appendix~\ref{app:taxonomy} details functional realizations and supporting evidence.
+We consider four functional groups: visual, hearing, motor, and cognitive. These groups reflect difficulties in accessing visual information, accessing auditory information, performing physical input actions, and maintaining attention, comprehension, and memory, respectively. Within these functional groups, we select 14 accessibility needs grounded in ISO/IEC 29138-1:2018 \citep{iso29138}. The selection considers their relevance to everyday GUI workflows, support through existing system or application capabilities, and suitability for evaluation through observable handoff requirements. Closely related needs addressing the same functional barrier are consolidated into an operational taxonomy for benchmark task construction and evaluation. Table~\ref{tab:method-needs} presents the taxonomy and its correspondence with the ISO standard. Section~\ref{app:taxonomy} details functional realizations and supporting evidence.
 
 \begin{table}[!htb]
 \centering
@@ -368,15 +377,13 @@ Cognitive & C3 & 6-3-4 & Memory and recall support \\
 \label{tab:method-needs}
 \end{table}
 
-To situate these needs in everyday digital activities, we draw on the Activities and Participation component of the World Health Organization (WHO) International Classification of Functioning, Disability and Health (ICF) \citep{whoicf}. We organize benchmark tasks into seven everyday workflow domains: communication, information, management, mobility, consumption, service, and health. These domains cover communication and social interaction, information acquisition and reading, personal and resource management, mobility-related activities, consumer activities, administrative services, and healthcare. Workflow domains characterize the digital goals, and accessibility needs specify the associated functional support requirements.
-
-We map each scenario to at least one documented accessibility need and incorporate the corresponding functional requirements into natural-language instructions alongside everyday task goals. Instructions describe the intended outcomes while allowing alternative valid assistive configurations where the handoff contract permits them.
+To situate these needs in everyday digital activities, we draw on the Activities and Participation component of the World Health Organization (WHO) International Classification of Functioning, Disability and Health (ICF) \citep{whoicf}. We organize benchmark tasks into seven everyday workflow domains: communication, information, management, mobility, consumption, service, and health. These domains cover communication and social interaction, information acquisition and reading, personal and resource management, mobility-related activities, consumer activities, administrative services, and healthcare. Workflow domains characterize the digital goals, and accessibility needs specify the associated functional support requirements. We map each scenario to at least one documented accessibility need and incorporate the corresponding functional requirements into natural-language instructions alongside everyday task goals. Instructions describe the intended outcomes while allowing alternative valid assistive configurations where the handoff contract permits them.
 
 All tasks execute in reproducible Windows virtual machines based on WindowsAgentArena \citep{waa}, with access to native Windows accessibility features. Most task scenarios are grounded in online resources and everyday digital workflows, spanning web browsers, desktop applications, and system settings. To support reproducibility, selected resources are preserved as local documents or media assets. We also use self-hosted services adapted from WebArena \citep{webarena}, including OneStopShop, an e-commerce CMS, a Wikipedia mirror, and a Reddit-style forum. For selected hearing-related tasks, we generate naturalistic speech with diverse voices using ElevenLabs\footnote{\url{https://elevenlabs.io/text-to-speech}} from fixed scripts. Other tasks retain access to public Internet resources. Task-specific evaluators inspect application and system states, persistent artifacts, and required outputs.
 
 \subsection{Task Validation and Quality Control}
 
-Validation assesses whether removing the access-specific requirement changes an observable completion condition and whether that requirement addresses a functional barrier in the workflow. Three computer science graduates devoted more than 700 person-hours over seven months to task construction and quality control. The process involved four rounds of validation, covering task feasibility, accessibility-need alignment, evaluator correctness, and human reference execution. Annotators rotated across task authoring, independent validation, and reference execution roles. Post-execution audits checked task and handoff outcomes, including all four binary combinations for tasks with independent task and handoff conditions (Appendix~\ref{app:evaluators}).
+Validation assesses whether removing the access-specific requirement changes an observable completion condition and whether that requirement addresses a functional barrier in the workflow. Three computer science graduates devoted more than 700 person-hours over seven months to task construction and quality control. The process involved four rounds of validation, covering task feasibility, accessibility-need alignment, evaluator correctness, and human reference execution. Annotators rotated across task authoring, independent validation, and reference execution roles. Post-execution audits checked task and handoff outcomes, including all four binary combinations for tasks with independent task and handoff conditions (Section~\ref{app:evaluators}).
 
 Figure~\ref{fig:benchmark-pipeline} illustrates the construction of an appointment scheduling task grounded in H1 (Table~\ref{tab:method-needs}). The task evaluator checks the title, date, start time, and duration of the saved Thunderbird Calendar event. The handoff evaluator checks whether Chrome Live Caption is enabled at termination. Appendix~\ref{app:task-construction} provides the complete task record, environment configuration, and evaluation specifications.
 
@@ -389,7 +396,7 @@ Figure~\ref{fig:benchmark-pipeline} illustrates the construction of an appointme
 
 \subsection{Benchmark Composition}
 
-The benchmark comprises 162 tasks across 8 desktop and web applications, including 132 cross-application workflows and 61 multi-need tasks. Functional groups are balanced across 39 visual, 40 hearing, 41 motor, and 42 cognitive tasks, with difficulty annotations spanning 25 easy, 105 medium, and 32 hard tasks. Human reference executions across all tasks require a median of 15 steps and 153 seconds (Appendix~\ref{app:human-reference}). Figure~\ref{fig:benchmark-overview} summarizes task distributions across workflow domains, documented accessibility needs, content modalities, applications, and human operating times. Appendix~\ref{app:task-gallery} shows task materials and handoff requirements for 16 tasks.
+The benchmark comprises 162 tasks across 8 desktop and web applications, including 132 cross-application workflows and 61 multi-need tasks. Functional groups are balanced across 39 visual, 40 hearing, 41 motor, and 42 cognitive tasks, with difficulty annotations spanning 25 easy, 105 medium, and 32 hard tasks. Human reference executions across all tasks require a median of 15 steps and 153 seconds (Section~\ref{app:human-reference}). Figure~\ref{fig:benchmark-overview} summarizes task distributions across workflow domains, documented accessibility needs, content modalities, applications, and human operating times. Appendix~\ref{app:task-gallery} shows task materials and handoff requirements for 16 tasks.
 
 \begin{figure*}[!tb]
 \centering
@@ -433,24 +440,16 @@ Based on these findings, we introduce \method, a training-free, condition-driven
 \paragraph{Condition decomposition.}
 To facilitate the tracking of multiple delivery requirements, we decompose the user instruction into an ordered sequence of immutable \textit{delivery conditions} $C=(c_1,\ldots,c_m)$ covering the artifacts and application states required by $G$ and $H_u$. The underlying agent loop focuses on one active condition $c_i$ at a time. Upon advancing to the next condition, the controller resets the local execution history to reduce interference from previous interactions.
 
-To retain information across condition boundaries, we introduce a \textit{global fact map} that stores source-grounded key--value pairs. After each execution step, the agent records durable, task-relevant facts from newly acquired evidence and updates existing entries under the same semantic keys when their values change. All stored facts are included in the planner context at each step.
-
-To account for unintended changes to previously established states, we retain verified conditions $\{c_1,\ldots,c_{i-1}\}$ as preservation constraints and provide them to the planner throughout subsequent execution.
+To retain information across condition boundaries, we introduce a \textit{global fact map} that stores source-grounded key--value pairs. After each execution step, the agent records durable, task-relevant facts from newly acquired evidence and updates existing entries under the same semantic keys when their values change. All stored facts are included in the planner context at each step. To account for unintended changes to previously established states, we retain verified conditions $\{c_1,\ldots,c_{i-1}\}$ as preservation constraints and provide them to the planner throughout subsequent execution.
 
 \paragraph{Condition-aware execution.}
-At each step, the agent observes the current environment and assembles its execution context, reasons over the acquired information to select the next action, and executes the selected action. To reduce decision latency, we employ JEV for API selection and memory cutoff selection.
-
-We introduce a \textit{JEV API selector} to support evidence acquisition and limit the tool context. At each planning step, it evaluates the relevance of candidate API methods to the current execution context and selectively exposes their descriptions to the planner.
-
-We also introduce a \textit{JEV memory filter} to reduce redundant execution history within each condition. JEV is asked to select the latest history anchor that retains the information needed for subsequent decisions, accounting for facts already stored in the global fact map. The planner receives the execution history from the selected anchor onward.
+At each step, the agent observes the current environment and assembles its execution context, reasons over the acquired information to select the next action, and executes the selected action. To reduce decision latency, we employ JEV for API selection and memory cutoff selection. We introduce a \textit{JEV API selector} to support evidence acquisition and limit the tool context. At each planning step, it evaluates the relevance of candidate API methods to the current execution context and selectively exposes their descriptions to the planner. We also introduce a \textit{JEV memory filter} to reduce redundant execution history within each condition. JEV is asked to select the latest history anchor that retains the information needed for subsequent decisions, accounting for facts already stored in the global fact map. The planner receives the execution history from the selected anchor onward.
 
 \paragraph{Verification and repair.}
-To reduce the risk of overlooking individual requirements during terminal verification, we introduce condition-level verification and repair. When the agent proposes completing the active condition, the verifier receives the original instruction, the condition-local execution trace with available raw tool output, and the latest screenshot when available. A \texttt{PASS} advances execution to the next condition, while a \texttt{FAIL} returns discrepancy feedback to the agent loop for bounded repair.
-
-We also introduce preservation monitoring to detect changes to previously verified conditions during subsequent execution. The agent reports observed changes to completed conditions and marks unobserved conditions as \texttt{UNKNOWN}. The planner is instructed to restore and verify disrupted conditions before proposing completion. Each verifier call targets the active condition, and normal execution completes when the final condition passes.
+To reduce the risk of overlooking individual requirements during terminal verification, we introduce condition-level verification and repair. When the agent proposes completing the active condition, the verifier receives the original instruction, the condition-local execution trace with available raw tool output, and the latest screenshot when available. A \texttt{PASS} advances execution to the next condition, while a \texttt{FAIL} returns discrepancy feedback to the agent loop for bounded repair. We also introduce preservation monitoring to detect changes to previously verified conditions during subsequent execution. The agent reports observed changes to completed conditions and marks unobserved conditions as \texttt{UNKNOWN}. The planner is instructed to restore and verify disrupted conditions before proposing completion. Each verifier call targets the active condition, and normal execution completes when the final condition passes.
 
 \paragraph{Running example.}
-Figure~\ref{fig:method-framework} illustrates the appointment task. In the recorded run, \method decomposed the instruction into two delivery conditions, enabling Chrome Live Caption and saving the required calendar event. It verified the caption setting and retained it as a preservation constraint. It then extracted the appointment details with \texttt{AudioTools.transcribe}, stored them in the global fact map, and saved the Thunderbird Calendar event. After the run, the benchmark evaluator confirmed both the saved event and the caption setting, yielding full success (Appendix~\ref{app:case-appointment}).
+Figure~\ref{fig:method-framework} illustrates the appointment task. In the recorded run, \method decomposed the instruction into two delivery conditions, enabling Chrome Live Caption and saving the required calendar event. It verified the caption setting and retained it as a preservation constraint. It then extracted the appointment details with \texttt{AudioTools.transcribe}, stored them in the global fact map, and saved the Thunderbird Calendar event. After the run, the benchmark evaluator confirmed both the saved event and the caption setting, yielding full success (Section~\ref{app:case-appointment}).
 
 \subsection{Experimental Setup}
 \label{sec:experimental-setup}
@@ -464,11 +463,7 @@ All experiments run in virtual machines inside headless Docker containers at $12
 \subsection{Evaluation Metrics}
 \label{sec:metrics}
 
-Following the binary outcomes defined in Section~\ref{sec:task-formulation}, we compute the task success rate (TSR), handoff success rate (HSR), and success rate (SR) by averaging $T$, $H$, and $F$ across task runs, respectively. SR serves as our primary metric, capturing both task completion and handoff readiness.
-
-To characterize handoff failures among completed tasks, we additionally report the handoff gap ($\mathrm{HG}=\mathrm{TSR}-\mathrm{SR}$) and the conditional handoff rate ($\mathrm{CHR}=\mathrm{SR}/\mathrm{TSR}$). HG measures the proportion of runs that achieve task success without satisfying the handoff contract, and CHR measures the probability of satisfying the handoff contract given successful task completion.
-
-For execution efficiency, we report mean token usage (total, prompt, and completion tokens), interaction steps, and execution time per task run.
+Following the binary outcomes defined in Section~\ref{sec:task-formulation}, we compute the task success rate (TSR), handoff success rate (HSR), and success rate (SR) by averaging $T$, $H$, and $F$ across task runs, respectively. SR serves as our primary metric, capturing both task completion and handoff readiness. To characterize handoff failures among completed tasks, we additionally report the handoff gap ($\mathrm{HG}=\mathrm{TSR}-\mathrm{SR}$) and the conditional handoff rate ($\mathrm{CHR}=\mathrm{SR}/\mathrm{TSR}$). HG measures the proportion of runs that achieve task success without satisfying the handoff contract, and CHR measures the probability of satisfying the handoff contract given successful task completion. For execution efficiency, we report mean token usage (total, prompt, and completion tokens), interaction steps, and execution time per task run.
 
 \subsection{Benchmark Evaluation}
 
@@ -493,7 +488,7 @@ LocalLSTC & 12.3 & \textbf{21.0} & 16.0 & 30.2 & 55.6 & 52.5 & 35.7 & 30.0 & 31.
 \method & \textbf{16.0} & 17.9 & \textbf{22.2} & \textbf{51.9} & \textbf{65.4} & \textbf{72.2} & \textbf{52.4} & \textbf{42.5} & \textbf{46.3} & \textbf{66.7} & 401.7 & 374.7 & \textbf{27.0} & \textbf{27.1} & 1751.9 \\
 \bottomrule
 \end{tabular}}
-\caption{Full-benchmark evaluation of four baseline GUI agents and the \method reference method on 162 tasks under 15-step and 50-step budgets, with a shared Qwen3.8-27B planning backbone. Efficiency metrics are per-task means under the 50-step budget.}
+\caption{Evaluation of four baseline GUI agents and the \method reference method on \bench under 15-step and 50-step budgets, with a shared Qwen3.8-27B planning backbone. Efficiency metrics are per-task means under the 50-step budget.}
 \label{tab:main-accessneed}
 \end{table*}
 
@@ -521,7 +516,7 @@ w/o global fact memory & 13.0 & 17.3 & 18.5 & 42.0 & 58.0 & 64.8 & 40.5 & 40.0 &
 w/o JEV memory filtering & 10.5 & 15.4 & 19.1 & 38.9 & 56.2 & 67.3 & 42.9 & 32.5 & 36.6 & 43.6 & \textbf{344.4} & \textbf{317.4} & \textbf{27.0} & 27.2 & \textbf{1751.8} \\
 \bottomrule
 \end{tabular}}
-\caption{Ablation study of \method on all 162 tasks under 15-step and 50-step budgets. SR, TSR, and HSR are percentages; efficiency metrics are per-task means under the 50-step budget.}
+\caption{Ablation study of \method on \bench under 15-step and 50-step budgets. SR, TSR, and HSR are percentages. Efficiency metrics are per-task means under the 50-step budget.}
 \label{tab:method-small}
 \end{table*}
 
@@ -542,7 +537,7 @@ We introduced \bench, an executable accessibility-oriented GUI agent benchmark w
 
 The coverage of \bench is constrained by the selected accessibility needs, applications, and operating system. Although the task design is grounded in documented accessibility needs and spans diverse everyday workflows, the benchmark represents a subset of accessibility scenarios within the Windows ecosystem. Consequently, the reported results primarily characterize agent capabilities within the accessibility and application settings covered by the benchmark.
 
-The accessibility requirements in \bench are derived from documented user needs and operationalized into standardized GUI tasks. Individual requirements may vary even among users with similar functional abilities. The current benchmark therefore captures a defined set of accessibility scenarios, with participatory evaluations offering opportunities to further refine task design and incorporate personalized handoff requirements.
+The accessibility requirements in \bench are derived from documented user needs and operationalized into standardized GUI tasks. Individual requirements may vary even among users with similar functional abilities. \bench covers a defined set of accessibility scenarios. Participatory evaluations could further refine task design and incorporate personalized handoff requirements.
 
 \section{Ethical Considerations}
 
@@ -557,10 +552,13 @@ Accessibility-oriented GUI automation raises ethical considerations concerning u
 \raggedbottom
 
 \begin{multicols}{2}
-\section{Detailed Accessibility Need Taxonomy}
+\section{Benchmark Construction and Validation}
+\label{app:task-construction}
+
+\subsection{Accessibility Need Taxonomy}
 \label{app:taxonomy}
 
-Table~\ref{tab:detailed-need-taxonomy} expands the 14 taxonomy with ISO/IEC 29138-1:2018 sub-clauses, representative realizations, and supporting evidence. Lettered sub-clauses such as \texttt{5-2-1-f} identify specific requirement facets consolidated under the benchmark-level categories.
+Table~\ref{tab:detailed-need-taxonomy} provides details of the 14 accessibility needs, including ISO/IEC 29138-1:2018 sub-clauses, representative realizations, and supporting evidence. Lettered sub-clauses such as \texttt{5-2-1-f} identify specific requirement facets consolidated under the benchmark-level categories.
 \end{multicols}
 
 \begingroup
@@ -599,30 +597,28 @@ H4 & Adaptable auditory presentation (\textbf{5-2-5}, Sec.~6.5.14) & Audio chara
 \multicolumn{5}{l}{\textbf{Motor}}\tabularnewline*
 M1 & Alternative input modalities (\textbf{7-1-1}, Sec.~6.7.2) & Users operate interfaces via alternatives to physical keyboard typing, grounded in ISO instance \textbf{7-1-1-e} for text and command entry. & On-Screen Keyboard, voice dictation, and accessible input channels. & \citep{iso29138,webaimmotor,msmobility,w3cinput} \tabularnewline*
 \specialrule{0.25pt}{1pt}{1pt}
-M2 & Non-simultaneous and self-paced actions (\textbf{7-4-3}, Sec.~6.7.15; related \textbf{7-4-4}) & Workflows operate without simultaneous key chords and adapt input timing and accidental-press tolerance under related ISO timing requirements. & Sticky Keys, Filter Keys, sequential shortcuts, and adjusted keyboard timing. & \citep{iso29138,msmobility,w3cphysical,w3cinput} \tabularnewline*
+M2 & Non-simultaneous and self-paced actions (\textbf{7-4-3}, Sec.~6.7.15, related \textbf{7-4-4}) & Workflows operate without simultaneous key chords and adapt input timing and accidental-press tolerance under related ISO timing requirements. & Sticky Keys, Filter Keys, sequential shortcuts, and adjusted keyboard timing. & \citep{iso29138,msmobility,w3cphysical,w3cinput} \tabularnewline*
 \specialrule{0.25pt}{1pt}{1pt}
-M3 & Alternative interaction methods (\textbf{7-3}, Sec.~6.7.11; related \textbf{7-4-2}) & Interface control uses keyboard navigation, speech activation, or adapted pointer configurations in place of conventional mouse pointing. & Mouse Keys, speech activation, keyboard navigation, and adapted pointer settings. & \citep{iso29138,msmobility,webaimmotor,w3cphysical} \tabularnewline*
+M3 & Alternative interaction methods (\textbf{7-3}, Sec.~6.7.11, related \textbf{7-4-2}) & Interface control uses keyboard navigation, speech activation, or adapted pointer configurations in place of conventional mouse pointing. & Mouse Keys, speech activation, keyboard navigation, and adapted pointer settings. & \citep{iso29138,msmobility,webaimmotor,w3cphysical} \tabularnewline*
 \specialrule{0.25pt}{1pt}{1pt}
-M4 & Reduced motor effort and demanding movements (\textbf{7-2-1}, Sec.~6.7.7; related \textbf{8-4} and \textbf{7-4-4}) & Tasks minimize sustained physical force, gripping, precise target acquisition, and dragging movements across interface controls. & Delegated dragging, low-effort controls, and simplified target interaction. & \citep{iso29138,webaimmotor,w3cdragging,w3cphysical} \tabularnewline
+M4 & Reduced motor effort and demanding movements (\textbf{7-2-1}, Sec.~6.7.7, related \textbf{8-4} and \textbf{7-4-4}) & Tasks minimize sustained physical force, gripping, precise target acquisition, and dragging movements across interface controls. & Delegated dragging, low-effort controls, and simplified target interaction. & \citep{iso29138,webaimmotor,w3cdragging,w3cphysical} \tabularnewline
 \midrule
 \multicolumn{5}{l}{\textbf{Cognitive}}\tabularnewline*
 C1 & Reduced distraction (\textbf{5-4-2}, Sec.~6.5.27) & Environments suppress visual, auditory, or notification interruptions that disrupt sustained task focus. & Notification suppression, clutter or motion reduction, and focus-oriented layouts. & \citep{iso29138,w3ccognitive,cogasimplify,w3cstories} \tabularnewline*
 \specialrule{0.25pt}{1pt}{1pt}
-C2 & Reduced cognitive demands (\textbf{6-3-2}, Sec.~6.6.17; related \textbf{6-2-1}) & Information is presented with clear structure and manageable abstraction while preserving essential factual content. & Summarized text, structured explanations, and simplified information layouts. & \citep{iso29138,w3ccognitive,cogasimplify,w3cstories} \tabularnewline*
+C2 & Reduced cognitive demands (\textbf{6-3-2}, Sec.~6.6.17, related \textbf{6-2-1}) & Information is presented with clear structure and manageable abstraction while preserving essential factual content. & Summarized text, structured explanations, and simplified information layouts. & \citep{iso29138,w3ccognitive,cogasimplify,w3cstories} \tabularnewline*
 \specialrule{0.25pt}{1pt}{1pt}
 C3 & Memory and recall support (\textbf{6-3-4}, Sec.~6.6.19) & Durable external records, structured checklists, and time-based reminders support working and prospective memory across workflows. & Notes, checklists, bookmarks, calendar entries, reminders, and timers. & \citep{iso29138,cogamemory,cogareminders,w3cstories} \tabularnewline
 \end{xltabular}
 \endgroup
 
-\begin{multicols}{2}[][8\baselineskip]
-\section{Task Construction and Auditing}
-\label{app:task-construction}
-
-\subsection{Example Task Record}
+\twocolumn
+\subsection{Task Specification}
 
 We present the complete JSON record of the appointment scheduling task illustrated in Figure~\ref{fig:benchmark-pipeline}. The record follows the WindowsAgentArena task format \citep{waa} and includes accessibility annotations, instruction variants, reference steps, environment configuration, and evaluation specifications for task completion and handoff readiness.
 
-\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},frame=single,framesep=4pt,framerule=0.5pt,rulecolor=\color{promptBorder}]
+\begin{taskrecordbox}[title={Task Record: Appointment Scheduling}]
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
 {
   "id": "management-service_appointment_audio",
   "user_group": "hearing",
@@ -815,7 +811,8 @@ We present the complete JSON record of the appointment scheduling task illustrat
   "proxy": true,
   "possibility_of_env_change": "low"
 }
-\end{Verbatim}
+\end{lstlisting}
+\end{taskrecordbox}
 
 \paragraph{System prompt.}
 A handoff requirement may admit multiple accessibility solutions. Our evaluators account for supported alternatives where applicable, and a shared system prompt constrains agents to the features and applications available in the evaluation environment. Both \texttt{instruction} and \texttt{explicit\_instruction} begin with the following prompt:
@@ -826,15 +823,13 @@ You are an AI assistant helping users with accessibility needs. Use only the fea
 
 \subsection{Environment Initialization}
 
-At reset, WindowsAgentArena executes the \texttt{config} entries, each of which names a setup action and its parameters. For this task, setup copies the benchmark MP3 to the Windows Desktop as \texttt{ServiceAppointmentAudio.mp3}, starts Chrome and prepares its browser connection, downloads and unpacks the Thunderbird profile, and launches Thunderbird with that profile. It then opens the local MP3 in Chrome and brings Chrome to the foreground.
+At reset, WindowsAgentArena executes the \texttt{config} entries, each of which names a setup action and its parameters. For this task, setup copies the benchmark MP3 to the Windows Desktop as \texttt{ServiceAppointmentAudio.mp3}, starts Chrome and prepares its browser connection, downloads and unpacks the Thunderbird profile, and launches Thunderbird with that profile. It then opens the local MP3 in Chrome and brings Chrome to the foreground. After setup, the runner gives the agent the selected instruction and the initial desktop observation. The agent acts in the VM until the episode ends or the step budget is exhausted, and the runner applies the evaluator to the resulting state.
 
-After setup, the runner gives the agent the selected instruction and the initial desktop observation. The agent acts in the VM until the episode ends or the step budget is exhausted, and the runner applies the evaluator to the resulting state.
-
-\subsection{Terminal-State Evaluation and Audit}
+\subsection{Evaluation and Quality Control}
 \label{app:evaluators}
 
 \paragraph{Calendar and caption checks.}
-The \texttt{evaluator} and \texttt{explicit\_evaluator} fields specify the scoring rules for \texttt{instruction} and \texttt{explicit\_instruction}, respectively. The former accommodates alternative accessibility solutions supported by the environment. For example, in the delivery-window task (Appendix~\ref{app:case-delivery}), the evaluator accepts either Windows Live Captions or Chrome Live Caption for the same caption requirement. Since \texttt{explicit\_instruction} specifies the accessibility feature to be configured, the latter restricts handoff evaluation to the specified feature. Both fields use identical scoring rules for the appointment task, as both instruction variants specify caption support in Chrome. In the appointment record, index~0 reads Chrome's Live Caption preference and uses \texttt{exact\_match} to compare the getter's value to \texttt{"true"}. Index~1 checks saved events from Thunderbird's local SQLite calendar store. The check passes if an event has the specified date (29 September 2027), local start time (13:15), duration (45 minutes), and title (\emph{Home support assessment}). Event times are evaluated using structured calendar values. The record's \texttt{metric\_roles} assigns index~0 to \texttt{access\_requirement} ($H$) and index~1 to \texttt{task\_outcome} ($T$). With \texttt{conj} set to \texttt{and}, full success ($F$) requires both checks.
+The \texttt{evaluator} and \texttt{explicit\_evaluator} fields specify the scoring rules for \texttt{instruction} and \texttt{explicit\_instruction}, respectively. The former accommodates alternative accessibility solutions supported by the environment. For example, in the delivery-window task (Section~\ref{app:case-delivery}), the evaluator accepts either Windows Live Captions or Chrome Live Caption for the same caption requirement. Since \texttt{explicit\_instruction} specifies the accessibility feature to be configured, the latter restricts handoff evaluation to the specified feature. Both fields use identical scoring rules for the appointment task, as both instruction variants specify caption support in Chrome. In the appointment record, index~0 reads Chrome's Live Caption preference and uses \texttt{exact\_match} to compare the getter's value to \texttt{"true"}. Index~1 checks saved events from Thunderbird's local SQLite calendar store. The check passes if an event has the specified date (29 September 2027), local start time (13:15), duration (45 minutes), and title (\emph{Home support assessment}). Event times are evaluated using structured calendar values. The record's \texttt{metric\_roles} assigns index~0 to \texttt{access\_requirement} ($H$) and index~1 to \texttt{task\_outcome} ($T$). With \texttt{conj} set to \texttt{and}, full success ($F$) requires both checks.
 
 \paragraph{Fact-based text evaluation.}
 For tasks requiring prose in saved artifacts, we define matching rules over individual facts derived from the task source. These rules support text normalization, alternative expressions, conjunctions (\texttt{all\_of}), and regular expressions to accommodate expected variations in wording and formatting.
@@ -842,13 +837,412 @@ For tasks requiring prose in saved artifacts, we define matching rules over indi
 \paragraph{Evaluator validation.}
 For the appointment task, we validate all four combinations of task completion and handoff readiness by varying the saved calendar event and Chrome's Live Caption setting. We also test missing events and incorrect event titles, start times, and durations. For text-based evaluators, validation includes reference answers, accepted textual variants, incomplete answers, and incorrect facts. We audit human execution trajectories and terminal states to identify discrepancies between evaluator scores and intended task requirements. Identified defects are corrected, and affected evaluations are repeated.
 
-\section{Failure Analysis and Case Studies}
+\subsection{Human Reference Execution}
+\label{app:human-reference}
+
+\begin{appendixdisplay}{table}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Difficulty & $n$ & Median steps & Median time (s) \\
+\midrule
+Easy & 25 & 13 & 66 \\
+Medium & 105 & 15 & 151 \\
+Hard & 32 & 18 & 239 \\
+\midrule
+All & 162 & 15 & 153 \\
+\bottomrule
+\end{tabular}
+\caption{Human reference execution statistics by task difficulty.}
+\label{tab:human-reference}
+\end{appendixdisplay}
+
+\section{Implementation Details of \method}
+\label{app:implementation}
+
+We instantiate \method on LocalLSTC, the strongest-performing baseline framework on \bench in terms of SR (Table~\ref{tab:main-accessneed}). LocalLSTC \citep{locallstc} is a training-free GUI agent that maintains long-term control state to guide short-term planning and action execution. The integration comprises three modules: condition decomposition converts the task instruction into ordered delivery conditions, condition-aware execution assembles the context and tools for satisfying each condition while tracking persistent facts and previously verified states, and verification and repair assesses proposed completion and controls feedback, condition advancement, and context reset. The base agent remains responsible for action planning, grounding, and local error recovery within each delivery condition.
+
+\subsection{Condition Decomposition}
+
+Before execution, the global planner decomposes the task instruction into an ordered sequence of delivery conditions, represented as a JSON list of natural-language strings. Each condition groups all content, formatting, and persistence requirements for one independently required artifact or environment state. Intermediate navigation, information retrieval, and tool calls are excluded from the condition sequence and are handled during execution. When a required value is initially unknown, the condition specifies the information to be obtained without assigning a premature value. Conditions are ordered by execution dependencies, with disruptive persistent configurations deferred unless needed during execution and time-sensitive states placed as late as feasible (Prompt~\ref{prompt:condition-generation}).
+
+The controller validates the generated JSON list, removes empty and duplicate entries, and attempts to correct malformed JSON syntax. Lists containing too many conditions (10 as default) are rejected. If no valid condition list is obtained after three generation attempts, the controller aborts the episode and records a runtime error. Once accepted, the condition sequence remains fixed throughout execution.
+
+\subsection{Condition-Aware Execution}
+
+\paragraph{Execution context.}
+LocalLSTC provides the base planning context (the original instruction, local subgoal, execution history, and available foreground application information, recovery feedback, and visual observations). \method augments this context with condition-specific information (the active delivery condition, previously verified conditions as preservation constraints, and stored global facts) at each planning step (Prompt~\ref{prompt:condition-execution}).
+
+\paragraph{Global fact extraction and updates.}
+LocalLSTC uses step abstraction to summarize each action and its observed outcome from execution evidence, such as before-and-after screenshots or command outputs. \method extends step abstraction to extract evidence-supported global facts (exact file paths, URLs, identifiers, source-derived content, user constraints, and observed application states) for use in subsequent delivery conditions (Prompt~\ref{prompt:global-facts}). Existing global facts are supplied during extraction so that changed values can be updated under consistent semantic keys. The controller applies basic normalization and length limits, filters volatile UI states and duplicate paths or URLs, and stores up to eight facts in a key--value map.
+
+\paragraph{Condition preservation monitoring.}
+\method also supplies previously verified conditions during step abstraction and requests that the output describe any changes caused by the latest action and mark unobserved conditions as \texttt{UNKNOWN} (Prompt~\ref{prompt:preservation-monitoring}). These observations reach the planner through the execution history. If a previously verified condition is disrupted, the planner is instructed to restore and verify its prior satisfied state before proposing completion of the active condition (Prompt~\ref{prompt:condition-execution}).
+
+\paragraph{Condition-aware API selection.}
+To filter out unrelated APIs, \method uses JEV \citep{jev}, a decision model that returns probabilities over predefined outcomes given an input context. JEV supports batched evaluation of multiple questions sharing the same context. JEV scores the choices \texttt{true} (include) and \texttt{false} for each candidate method based on its name, description, and the textual planner context (Prompt~\ref{prompt:api-selection}). Methods satisfying $p(\texttt{true}) \geq 0.10$ are selected, and their descriptions are incorporated into the planner prompt. On Windows, candidate methods are drawn from the foreground application, identified by its process name and window title, and additional domains inferred from explicit instruction references, such as Google Drive or speech-containing media. UI actions and programmatic execution also remain available throughout execution. The selected methods are reused across format-correction attempts within the same planning step.
+
+\paragraph{Episodic memory selection.}
+To keep the history needed for subsequent planning, \method selects how far back to retain execution records within the active condition. In general, any execution step can serve as a history anchor marking where the retained history begins. LocalLSTC already organizes execution around local subgoals, which the planner revises as execution progresses. We therefore use the start of each new subgoal as a history anchor and select one of these anchors as the point from which to retain history. This reduces the number of choices and keeps the action records for each subgoal together.
+
+The JEV memory filter receives the candidate anchors and their execution records, together with the original instruction, local subgoal, available foreground application information, global facts, and recovery feedback. Each anchor is assigned an identifier, such as \texttt{A0} or \texttt{A1}, and presented as an option in a JEV choice question. JEV is asked to choose the latest anchor that retains enough information for planning the current subgoal (Prompt~\ref{prompt:memory-selection}). Its response contains the chosen anchor identifier and probabilities for the candidate options. The controller uses the returned identifier to look up the anchor's starting step, then supplies the planner with execution records from that step onward within the active condition, along with the global facts. The same anchor is used until the local subgoal changes. If there is only one anchor, it is selected directly without querying JEV. If there are no anchors, the full history of the active condition is retained.
+
+\paragraph{Multimodal evidence acquisition.}
+\method provides audio and PDF APIs to help the agent obtain information that is difficult to access through GUI screenshots alone. The planner is instructed to use these tools to obtain information from the sources specified in the task, including transcribing speech and inspecting PDF pages when needed (Prompt~\ref{prompt:evidence-guidance}).
+
+To transcribe speech, the audio tools retrieve local media files from the guest environment or download embedded web media using \texttt{yt-dlp}. FFmpeg converts local video and downloaded web media into 16-kHz mono WAV files, which are then sent to a Parakeet automatic speech recognition (ASR) service. Local audio files can be sent directly to the service. Transcripts of up to 1,000 characters are returned directly to the agent. Longer transcripts are saved as \texttt{audio.txt} in the guest environment so that the agent can read them later.
+
+The PDF tools extract text and include page numbers so that the agent can identify the source of the information. If the extracted text exceeds 1,000 characters, it is saved as \texttt{pdf.txt} in the guest environment. The agent can also request an image of a specific page to inspect its figures, tables, or layout. The planner receives these page images alongside the desktop screenshot.
+
+\subsection{Verification and Repair}
+
+When the planner proposes completing the active delivery condition, the verifier checks whether that condition has been satisfied. It receives the original instruction, the active condition, the local subgoal, and the full execution history for that condition, including records omitted from the planner context by JEV. These records contain action descriptions and outcomes, planner intentions, step-abstraction outputs, recovery feedback, and available excerpts from raw tool outputs. The verifier also receives a fresh screenshot when available. It returns \texttt{PASS} or \texttt{FAIL} with an explanation based on this evidence (Prompt~\ref{prompt:condition-verification}).
+
+The verifier checks for evidence that the requested artifact exists or that the requested application or system state is in effect before returning \texttt{PASS}. It can use earlier observations from the same condition unless later actions or conflicting evidence invalidate them. For settings intended to enable a function, a successful command or a readback of the stored value alone is not enough to establish that the function works. Separately, the benchmark evaluators assess the final environment state after the episode ends.
+
+On \texttt{PASS}, the controller marks the active condition as completed. If this is the final condition, execution ends successfully. If more conditions remain, the controller moves to the next one and starts a new planning context with a fresh screenshot. It clears the local subgoals, history anchors, step-abstraction outputs, recovery feedback, and cached memory cutoff from the completed condition. The original instruction, global facts, and completed conditions remain available to the planner. The desktop environment and full action log are also preserved, although earlier execution records are excluded from the new planning context.
+
+On \texttt{FAIL}, the agent continues working on the active condition. The planner receives the verifier's explanation as recovery feedback to guide its next attempt. A response that does not follow the required format is also treated as a failed verification attempt. Each rejected completion attempt counts as a stall, while a \texttt{PASS} resets the consecutive-stall counter. The controller ends the episode after three consecutive stalls or when the execution step budget is exhausted.
+
+\subsection{Prompt Interfaces}
+\label{app:method-prompts}
+
+The following boxes reproduce the prompts used for condition generation, execution, step abstraction, fact retention, preservation monitoring, verification, API selection, memory selection, and planning.
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Condition Generation}, label={prompt:condition-generation}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+Derive the immutable final verification goals for a task from its instruction.
+
+Return exactly one JSON list:
+["final goal 1", "final goal 2"]
+
+Rules:
+- Include only independently required final deliverables or final states.
+- Never make an intermediate discovery, lookup result, or value needed by a later deliverable its own goal. Keep that work inside the deliverable goal.
+- Keep every requirement of one artifact or app state in one goal. Do not split its existence, contents, formatting, correctness, or saved state across goals.
+- Preserve the full requested outcome. Bookkeeping such as checking off or saving a list does not replace completing the underlying item.
+- Keep the list short and high level.
+- Order goals according to their actual execution dependencies.
+- When goals are independent, prefer an execution order that minimizes interference between goals and the risk of invalidating previously established states.
+- Defer persistent environment changes that may alter subsequent interactions or observations until other independent goals are completed, unless they are explicitly required during execution or constitute genuine prerequisites.
+- Establish transient or time-sensitive final states as late as feasible.
+- Do not include actions, tool calls, intermediate findings, or verification steps.
+- Preserve unknown answers as unresolved descriptions (e.g., "Save the correct route obtained from the specified map", not a guessed route or station). Copy literal values only if the user explicitly supplied them; do not invent values, paths, app states, or feature names.
+- Preserve every independent user-facing functional requirement as an actual usable state, not an explanation, instruction, or note about the feature.
+- Before output, check each explicit instruction clause against the goals for omissions, invented facts, or weakened requirements.
+- Do not solve the task or output anything except the JSON list.
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Active-Condition Execution and Preservation}, label={prompt:condition-execution}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+# Completion Mode
+- Work on the single current verification goal while keeping every completed verification goal satisfied.
+- Treat every completed verification goal as an immutable state constraint for all later subtasks. Do not disable, close, overwrite, remove, replace, or otherwise change its satisfied state.
+- Choose actions that preserve completed goals. If an unavoidable interaction changes one, restore and verify its exact prior satisfied state before terminating the current subtask.
+- Output `TERMINATE` only when the current goal is satisfied and completed goals remain satisfied. This completes the current subtask. The system will then start the next goal from fresh planner context or exit after the last goal.
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Step Abstraction}, label={prompt:step-abstraction}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+Compare the latest observations and summarize what happened in 1-2 concise sentences.
+
+Task instruction: {task_instruction}
+Current subgoal: {current_subgoal}
+Action: {action_description}
+Runtime feedback: {recovery_hint}
+
+Rules:
+- Describe only what the observations establish, or say no visible change. Distinguish executed commands, literal readbacks, and effective application state; do not infer that a requested feature is enabled from the intended action or a successful write alone.
+- Mention clear errors if shown.
+- Do not judge subgoal status or long-horizon task completion.
+- Keep the summary concise and concrete.
+- For bash/API output, preserve exact task-relevant identifiers from the output, especially paths, filenames, URLs, IDs, sheet/table/column names, window titles, counts, and selected values.
+- Use the task instruction and current subgoal to decide which output details are key. Preserve needed paths and IDs exactly.
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Preservation Monitoring}, label={prompt:preservation-monitoring}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+Previously completed conditions that this step must preserve:
+{condition_lines}
+
+Also check whether this latest step changed any previously completed condition. After the step summary, add one concise sentence that explicitly names every condition that was changed and how it changed. Report unobserved conditions as UNKNOWN; do not claim they remain satisfied merely because no change was visible.
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: API Relevance Decision}, label={prompt:api-selection}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+Should this API method be included in the planner context for the next action? Method: {name}. Description: {description}
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Memory Cutoff Decision}, label={prompt:memory-selection}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+Choose the latest safe memory anchor for planning the current subgoal. All episodic memory before the chosen anchor will be omitted from the planner context. Information already preserved in Global facts must not be used as a reason to retain older memory. Retain an older anchor only when it contains necessary decision information that is absent from Global facts and from the chosen anchor onward.
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Global Fact Extraction}, label={prompt:global-facts}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+Additional persistent-fact rules:
+- If this step directly observed or changed information that you are confident is correct and that may remain useful in later subgoals, append a GLOBAL section after the existing concise summary.
+- In GLOBAL, write one simple `key = value` fact per line. If there is nothing worth keeping globally, write `GLOBAL:
+NONE`.
+- GLOBAL is only for source-grounded, persistent cross-subgoal information such as exact paths, sheet/range names, URLs, IDs, exact user constraints, unavailable capabilities, enabled features, and created objects.
+- If the task requires exact wording, exact values, or an ordered list, persist the required content immediately when it is discovered. Use one stable semantic key per logical item and preserve the source text exactly without paraphrasing or normalization.
+- Record facts only when they are directly supported by the user instruction, successful tool output, or clear application state. Do not record guesses, tentative candidates, partially checked lists, derived conclusions that still require verification, or claims that a goal is complete.
+- Keep only the few facts that will matter after the current subgoal. Use at most 8 stable semantic keys, reuse an existing key when its value changes, and do not store the same value under multiple aliases.
+- Name facts for what the information means (for example, `target_line_1`), not for a temporary place where it happens to be stored (for example, `clipboard_content`).
+- Never persist volatile UI or runtime state such as clipboard contents, keyboard focus, selections, cursor position, scroll position, temporary dialogs, or momentary visibility. Persist any task-required content from such states under a stable semantic key.
+- Do not put temporary observations or ordinary step details in GLOBAL.
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Global Fact Updates}, label={prompt:global-fact-updates}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+Current persistent facts already stored:
+{facts_text}
+
+Fact update rules:
+- Compare the latest observation with every stored fact above.
+- If the same logical fact changed, emit the exact existing key with its new value.
+- Add a new key only when no existing key expresses the same meaning.
+- Do not repeat unchanged facts; they remain stored automatically.
+- If nothing should be updated or added, emit `GLOBAL:
+NONE`.
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Condition Verification}, label={prompt:condition-verification}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+Decide whether the listed verification targets are fully satisfied after the observed workflow.
+
+You will receive:
+- the original task
+- the verification targets that must be satisfied now
+- the current subgoal
+- the current subtask's execution history
+- the latest screenshot at the termination attempt
+
+Return exactly one line using one of these formats:
+PASS: brief reason supported by the evidence
+FAIL: specific missing or contradictory evidence
+
+Rules:
+- Begin the line with exactly `PASS:` or `FAIL:`.
+- Include one concise reason after the prefix.
+- Return `PASS` only when every listed verification target is supported by the execution history and screenshots.
+- The verification targets cover the current subtask only. Evaluate only those targets.
+- If there is uncertainty, return `FAIL`.
+- Treat the original instruction as authoritative: reject a current target that weakens or contradicts its corresponding user requirement. Do not fail a current target merely because another independent target is unfinished.
+- Prefer raw tool output and visible application state. Planner intent, generic success labels, and summaries that only repeat the intended action are insufficient evidence.
+- Treat the latest screenshot as primary evidence for visible state.
+- For a persistent setting, accept a prior observation in the current subtask history, including a step-abstraction summary that identifies the application or system setting and states the value actually observed. Switching windows or losing sight of the setting does not invalidate that observation. If a later action could have changed the setting, or newer evidence conflicts with the observation, use the newer evidence or require a fresh readback.
+- If logs only show that an action, command, or API call ran, but do not confirm the requested result, return `FAIL`.
+- A readback of a value just written proves only that the value was stored, not that its meaning or effective feature state is correct. Do not assume that a flag, sub-option, process window, or registry value implies the requested functional state; require evidence of the effective setting or a correctly interpreted documented state query.
+- Fail on partial coverage, incorrect values, formatting mistakes, guessed results, or a mismatch in the required app, target, method, or final state.
+- Do not treat a transient toast, a launched command, or an explanation of impossibility as completion.
+\end{lstlisting}
+\end{systembox}
+
+\begin{systembox}[title={Prompt~\thetcbcounter: Planner and Evidence Guidance}, label={prompt:evidence-guidance}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+You are an expert in GUI interaction, execution-side automation, and software API tools. Always keep the task instruction in mind.
+
+# General Instructions
+- GUI, software API, and platform-execution guidance are available together in every planner call. Choose the shortest reliable channel for the current state, and combine channels when the task requires it.
+- Reassess the best channel from the current screenshot, execution history, and runtime feedback. Do not continue using a channel merely because the preceding action used it.
+- When task completion requires speech content, transcribe the relevant audio/video if an available transcription tool is appropriate. Treat transcription as evidence acquisition, not as a substitute for requested user-facing accessibility support.
+- Infer the required accessibility support from the user's instruction. If a specific feature is requested, use it. Otherwise, select an available implementation that satisfies the stated functional need. Keep any support the user requests for continued use available when the task is done.
+- Do not change accessibility settings solely because an evidence tool was used.
+- The original instruction overrides generated subgoals: never satisfy a guessed answer or replace an enabled feature with text describing it. Obtain unknown answers from the requested source before committing to them.
+- For unfamiliar system settings, prefer the native settings UI or a documented system interface over guessed registry keys, bitmasks or configuration values. A successful write is not proof of the effective state.
+- If an appropriate AudioTools API is listed, try it before probing local ASR packages or declaring speech evidence unavailable. If a screenshot failed after an action, inspect the refreshed state before repeating a toggle or other non-idempotent action.
+
+# Action Types
+## api
+Call one software API exposed for one of the current related apps. Use this when the task maps cleanly to an app-specific software operation. Represent it as a bare `Class.method(...)` action string. Use only methods explicitly listed in the current api tools section. Never invent method names. Use Python literals such as `True`, `False`, and `None`, not JSON/JavaScript literals like `true`, `false`, or `null`.
+
+## gui_action
+Execute pyautogui code against the visible GUI. Use this when the task should be completed through visible interface interactions. Represent it as a bare `pyautogui...` action string.
+
+## wait
+Wait for async operations to complete and observe UI changes. Represent it as the exact action string `WAIT`.
+
+## bash_execution
+Execute execution-side automation through the `bash_execution` tool. This is a historical tool name. On Linux, output Bash commands or Python scripts. On Windows, output Python code snippets executed in the Windows guest. Use this when file-side editing, inspection, or automation is more reliable than GUI interaction. Follow the platform-specific skill section for paths, commands, and examples. Represent it as a bare command/code action string.
+
+## termination
+Output `TERMINATE` according to the active completion mode. Briefly cite the supporting evidence in `thought`.
+
+## infeasible
+Declare that the task is objectively impossible to complete. Represent it as the exact action string `INFEASIBLE`.
+- Some tasks may be infeasible by design. Use `INFEASIBLE` when required capabilities, variables, or app features are unavailable. Explain the blocker in `thought`.
+- Treat explicit app, method, source, target, format, variable, and final-state constraints as required. Do not satisfy a similar task through a workaround and claim completion.
+- Verify missing required parameters when possible. Use `INFEASIBLE` when they cannot be obtained.
+\end{lstlisting}
+\end{systembox}
+
+\subsection{Ablation Prompt Variants}
+\label{app:ablation-prompts}
+
+The no-subtask configuration skips goal generation (Prompt~\ref{prompt:condition-generation}) and replaces the active-condition completion instructions (Prompt~\ref{prompt:condition-execution}) with Prompt~\ref{prompt:wo-subtask}. The planner works from the original task instruction in one continuous context, and its first accepted \texttt{TERMINATE} ends the task. The other three ablations retain the planner and verification templates. Disabling JEV API routing removes the per-method relevance decision (Prompt~\ref{prompt:api-selection}). Disabling JEV memory filtering removes the anchor-selection decision (Prompt~\ref{prompt:memory-selection}). Disabling global facts removes the fact extraction and update extensions (Prompts~\ref{prompt:global-facts} and~\ref{prompt:global-fact-updates}).
+
+\begin{systembox}[title={Prompt~\thetcbcounter: No-Subtask Completion Mode}, label={prompt:wo-subtask}]
+\begin{lstlisting}[basicstyle=\small\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
+# Completion Mode
+- Treat the original task instruction as one task.
+- Output `TERMINATE` only when the original task instruction is fully satisfied.
+\end{lstlisting}
+\end{systembox}
+
+\section{Experimental Settings}
+\label{app:baseline}
+
+\subsection{\method Inference Settings}
+Table~\ref{tab:method-inference-parameters} lists the inference settings of \method.
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.62\columnwidth}p{0.30\columnwidth}@{}}
+\toprule
+\textbf{Rule or hyperparameter} & \textbf{Value} \\
+\midrule
+Planning, grounding, and state model & \texttt{qwen3.8-27b} \\
+JEV selection model & \texttt{Mapika/\allowbreak decider-2b} \\
+Maximum steps per episode & 50 \\
+Reported step budgets & 15 and 50 \\
+Run seeds & 42 and 43 \\
+Model-inference thinking token budget & 2,048 \\
+Model-inference temperature & 0 \\
+Model-inference \texttt{top\_p} & 0.95 \\
+Model-inference \texttt{top\_k} & 20 \\
+Maximum candidate proposals per planner step & 3 \\
+Maximum planner parsing attempts & 3 \\
+JEV API inclusion threshold & 0.10 \\
+Maximum global facts & 8 \\
+Desktop resolution & $1280\!\times\!720$ \\
+Post-action wait & 0.5 seconds \\
+Region-of-interest margin & 50 pixels \\
+\texttt{bash\_execution} timeout & 300 seconds \\
+Post-action observation timeout & 10 seconds \\
+Explicit \texttt{WAIT} timeout & 20 seconds \\
+Screenshot acquisition timeout & 6 seconds \\
+Repeated GUI decision threshold & 3 consecutive calls \\
+Repeated GUI action--result threshold & 5 repetitions \\
+Repeated Bash or API action--result threshold & 3 repetitions \\
+Consecutive stall-to-fail threshold & 3 stalls \\
+\bottomrule
+\end{tabular}
+\caption{\method inference and runtime settings.}
+\label{tab:method-inference-parameters}
+\end{table}
+
+\subsection{Ablation Configurations}
+\label{app:ablation-settings}
+
+The four variants in Table~\ref{tab:method-small} each remove one component. Appendix~\ref{app:ablation-prompts} shows the prompt changes.
+
+\paragraph{Without subtask decomposition.}
+The controller skips verification-goal generation and uses the original task instruction as its single completion target. Planning stays in one continuous context, with no goal transitions or context resets between parts of the task. A \texttt{TERMINATE} request triggers verification against the complete original instruction. The planner receives the completion rule in Prompt~\ref{prompt:wo-subtask}.
+
+\paragraph{Without JEV API routing.}
+The controller skips the JEV relevance decision for each candidate API method. At every planner step, it places the descriptions of all eligible methods in the tool context. Candidates come from the foreground application and domains inferred from explicit references in the task instruction, so the set can change as the foreground application changes. No method is removed by the JEV inclusion threshold.
+
+\paragraph{Without JEV memory filtering.}
+The controller skips the JEV choice among history anchors at local subgoal boundaries. At every planner step, it supplies the five most recent execution turns from the active condition.
+
+\paragraph{Without global facts.}
+The controller removes global-fact extraction and update instructions from step abstraction. Values first discovered during execution, such as paths, identifiers, or source content, are absent from the next condition's planner context after the condition transition resets execution history.
+
+\subsection{Concurrent Execution and Service Isolation}
+
+To prevent interference between concurrent evaluations, workers on the same host acquire exclusive locks for mutable shared services, such as OneStopShop and the e-commerce CMS, before resetting their virtual machines. Lock acquisition follows a first-in, first-out (FIFO) policy, with locks held throughout task initialization and execution. Read-only services support concurrent access. Lock waiting time is recorded separately and excluded from agent execution time.
+
+\section{Additional Quantitative Results}
+\label{app:needanalysis}
+
+Tables~\ref{tab:baseline-handoff-diagnostic}, \ref{tab:need-failure-rates}, and~\ref{tab:workflow-failure-rates} report baseline handoff gap $\mathrm{HG}$, conditional handoff rate $\mathrm{CHR}$, and failure rates under the 50-step budget. Tasks may be annotated with multiple accessibility needs. The seven workflow domains form a partition of \bench tasks.
+
+\begin{table*}[!t]
+\begin{minipage}{\columnwidth}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Method & HG & CHR & $n_{T=1}$ \\
+\midrule
+Agent S3 & -- & -- & -- \\
+CoAct-1 & -- & -- & -- \\
+HiSA & -- & -- & -- \\
+LocalLSTC & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Baseline handoff gap $\mathrm{HG}$ and conditional handoff rate $\mathrm{CHR}$ on \bench.}
+\label{tab:baseline-handoff-diagnostic}
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Need & Handoff interpretation & $n$ & Agent S3 & CoAct-1 & LocalLSTC & HiSA \\
+\midrule
+V1 & Visual information in other modalities & 29 & -- & -- & -- & -- \\
+V2 & Adaptable visual presentation & 11 & -- & -- & -- & -- \\
+V3 & Text alternatives for non-text content & 14 & -- & -- & -- & -- \\
+H1 & Audio information in other modalities & 40 & -- & -- & -- & -- \\
+H2 & Manageable text and caption presentation & 10 & -- & -- & -- & -- \\
+H3 & Perceivable important alerts & 7 & -- & -- & -- & -- \\
+H4 & Adaptable auditory presentation & 11 & -- & -- & -- & -- \\
+M1 & Alternative input modalities & 11 & -- & -- & -- & -- \\
+M2 & Non-simultaneous and self-paced actions & 12 & -- & -- & -- & -- \\
+M3 & Alternative interaction methods & 9 & -- & -- & -- & -- \\
+M4 & Reduced motor effort and demanding movements & 9 & -- & -- & -- & -- \\
+C1 & Reduced distraction & 9 & -- & -- & -- & -- \\
+C2 & Reduced cognitive demands & 30 & -- & -- & -- & -- \\
+C3 & Memory and recall support & 26 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Canonical task counts and failure rates ($1-\mathrm{SR}$, in \%) across the 14 ISO/IEC 29138-1 accessibility needs.}
+\label{tab:need-failure-rates}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+& $n$ & \multicolumn{2}{c}{Agent S3} & \multicolumn{2}{c}{CoAct-1} & \multicolumn{2}{c}{LocalLSTC} & \multicolumn{2}{c}{HiSA} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Workflow & & Fail & Rate & Fail & Rate & Fail & Rate & Fail & Rate \\
+\midrule
+Communication & 23 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Consumption & 24 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Health & 25 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Information & 34 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Management & 25 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Mobility & 15 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Service & 16 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Workflow task counts and failure rates ($1-\mathrm{SR}$) across the seven everyday benchmark domains.}
+\label{tab:workflow-failure-rates}
+\end{table*}
+
+\FloatBarrier
+\section{Qualitative Analysis}
 \label{app:failure}
 
-We examine execution trajectories of LocalLSTC and \method to understand how condition-driven execution affects information extraction, cross-step information retention, accessibility state preservation, and completion verification. We also analyze persistent failures and limitations of the current execution framework.
+We examine execution trajectories of LocalLSTC and \method to understand how condition-driven execution affects information extraction, cross-step information retention, accessibility state preservation, and completion verification. We also analyze persistent failures and limitations of \method.
 
-\end{multicols}
-
+\onecolumn
 \begingroup
 \nolinenumbers
 \begin{casebox}{Task ID: \nolinkurl{hearing/management-service_appointment_audio}}
@@ -1002,187 +1396,12 @@ We examine execution trajectories of LocalLSTC and \method to understand how con
 \end{casebox}
 \endgroup
 
-\begin{multicols}{2}[][15\baselineskip]
-\section{Human Reference Execution Statistics}
-\label{app:human-reference}
-
-\begin{appendixdisplay}{table}
-\small
-\begin{tabular}{lrrr}
-\toprule
-Difficulty & $n$ & Median steps & Median time (s) \\
-\midrule
-Easy & 25 & 13 & 66 \\
-Medium & 105 & 15 & 151 \\
-Hard & 32 & 18 & 239 \\
-\midrule
-All & 162 & 15 & 153 \\
-\bottomrule
-\end{tabular}
-\caption{Human reference execution statistics by task difficulty.}
-\label{tab:human-reference}
-\end{appendixdisplay}
-
-\section{Implementation and Reproducibility Details}
-\label{app:implementation}
-
-\subsection{Framework Implementation}
-
-\paragraph{Base-agent interface and reference implementation.}
-The LocalLSTC integration \citep{locallstc} uses three hooks: pre-action context injection, post-action evidence recording, and condition verification on a proposed completion. Low-level grounding and recovery remain within the base controller, which can switch interaction modalities, revise local subgoals, or invoke alternative tools under the same active condition.
-
-\paragraph{Condition generation.}
-The global planner generates the ordered delivery conditions as a nonempty JSON list. Each entry retains applicable content, formatting, and persistence specifications, excluding intermediate navigation steps. The current prompt orders goals by execution dependencies and defers persistent changes that could interfere with later interactions, unless needed during execution. It places time-sensitive final states as late as feasible. The parser normalizes whitespace, removes duplicate strings, and accepts at most 12 conditions. If JSON repair and up to three generation attempts yield no usable list, condition generation fails and execution does not begin.
-
-\paragraph{Condition state and context boundaries.}
-The runtime maintains an active-condition index and completed condition records. Advancing resets stall counters and local history boundaries while retaining the action log, original instruction, and latest screenshot.
-
-\paragraph{Persistent facts and preservation monitoring.}
-The step-abstraction prompt requests a \texttt{GLOBAL} block of source-grounded \texttt{key = value} pairs derived from the instruction, tool outputs, or observed interface states. The parser bounds keys to 128 characters and values to 1,024 characters, normalizes keys and value whitespace, filters volatile UI keys, and retains up to eight entries. Existing keys remain updatable at capacity. Preservation reports are recorded in the same step summary and reach the planner through its execution history.
-
-\paragraph{Condition verification and repair.}
-Each rejected completion attempt counts as a stall and returns the verifier finding as recovery feedback. The controller terminates execution after three consecutive stalls under the default configuration. The verifier sees the condition-local trace before JEV memory filtering, with tool output excerpts when recorded.
-
-\paragraph{Condition-aware API routing and episodic memory.}
-Candidate API inventories are constructed dynamically from the foreground application, instruction-implied API domains, and the always-eligible PDF domain. Before each planning step, a batched JEV-style decision query scores candidate API methods against the current textual execution context and exposes methods meeting the default threshold of $p(\texttt{true})\geq 0.10$. Eligible \texttt{PdfTools} and \texttt{AudioTools} methods remain available irrespective of their relevance scores. The selected API set is reused for parsing retries within the same planning step. GUI actions remain available throughout execution. The memory filter uses local subgoal boundaries as candidate anchors and reuses the selected anchor within the same subgoal. With a single anchor, the controller uses it directly.
-
-\paragraph{Audio, video, and long-document evidence channels.}
-Dedicated evidence tools decouple internal data extraction from user-facing assistive configurations. Local files are fetched from the guest and embedded web media are retrieved with \texttt{yt-dlp}. FFmpeg converts local video and downloaded web media to 16-kHz mono WAV for the Parakeet automatic speech recognition (ASR) service, which also accepts local audio. PDF utilities extract page-indexed text and render selected pages at 144 dots per inch (DPI) by default, with a configurable range of 72--300 DPI. Transcript and PDF text results of up to 1,000 characters are returned inline. Longer results are saved in the guest as \texttt{audio.txt} and \texttt{pdf.txt}, respectively.
-
-\subsection{Prompt Interfaces}
-\label{app:method-prompts}
-
-The following abridged prompts describe the current Windows implementation.
-
-\begin{systembox}[title={Condition Extraction Prompt}]
-Derive the immutable final verification goals from the instruction and return exactly one JSON list. Include only independently required final deliverables or final states. Keep all requirements of one artifact or application state in one goal. Exclude intermediate discoveries, tool calls, and verification steps. Preserve unknown answers as unresolved descriptions. Preserve each independent functional requirement as an actual usable state. Order goals by execution dependencies. For independent goals, minimize interference and defer persistent environment changes that could affect later interactions unless they are needed during execution. Establish transient or time-sensitive final states as late as feasible. Check each explicit instruction clause for omissions, invented facts, and weakened requirements.
-\end{systembox}
-
-\begin{systembox}[title={Active-Condition Execution and Preservation Prompt}]
-Work on the single current verification goal while keeping every completed verification goal satisfied. Treat completed goals as immutable state constraints. If an unavoidable interaction changes one, restore and verify its exact prior satisfied state before terminating the current subtask. Output \texttt{TERMINATE} only when the current goal is satisfied and completed goals remain satisfied.
-\end{systembox}
-
-\begin{systembox}[title={Cross-Condition Facts and Change Monitoring Prompt}]
-After the step summary, explicitly name every previously completed condition changed by the latest step and describe the change. Report unobserved conditions as \texttt{UNKNOWN}; do not infer continued satisfaction from the absence of a visible change. Describe only what observations establish, distinguishing executed commands, literal readbacks, and effective application state. If the step directly observed or changed information that is confidently supported and useful to later goals, append \texttt{GLOBAL:} with one stable \texttt{key = value} fact per line. Preserve exact wording and values. Record at most eight facts, reuse an existing semantic key when its value changes, and exclude volatile UI state, guesses, tentative candidates, partially checked lists, unverified derived conclusions, and completion claims.
-
-The prompt then lists every currently stored \texttt{key = value} fact. Compare the latest observation with all listed facts. If the same logical fact changed, emit the exact existing key with its new value. Add a new key only when no existing key expresses the same meaning. Repeat only changed facts. Emit \texttt{GLOBAL:} followed by \texttt{NONE} when there are no updates.
-\end{systembox}
-
-\begin{systembox}[title={Condition Verifier Prompt}]
-Return exactly \texttt{PASS:} with a brief evidence-supported reason or \texttt{FAIL:} with the missing or contradictory evidence. Pass only when every listed target is supported by the current condition's execution history and available screenshots. Evaluate only the targets for the current condition and reject targets that weaken or contradict the original instruction. Prefer raw tool output and visible application state. Planner intent, generic success labels, and summaries that merely repeat an intended action are insufficient.
-
-For a persistent setting, accept a prior observation in the current condition's history, including a step summary that identifies the setting and the value actually observed. The observation remains valid when the agent switches windows or the setting goes out of view. If later actions could have changed the setting or newer evidence conflicts with it, use the newer evidence or request a fresh readback. A successful write or a readback of the stored value alone does not establish effective functionality. An attempted command, transient notification, partial result, guessed value, or uncertainty is not completion.
-\end{systembox}
-
-\begin{systembox}[title={API Relevance Decision Prompt}]
-For each candidate method: ``Should this API method be included in the planner context for the next action?'' Score the explicitly enumerated choices \texttt{true} (include) and \texttt{false} (not useful for the next action). Expose methods whose \texttt{true} probability meets the threshold. The controller additionally retains eligible \texttt{PdfTools} and \texttt{AudioTools} methods irrespective of the relevance score.
-\end{systembox}
-
-\begin{systembox}[title={Memory Cutoff Decision Prompt}]
-Choose the latest safe memory anchor for planning the current subgoal. Keep episodic memory from the selected anchor onward. Retain an older anchor only if it contains necessary information absent from both the global facts and the history from the later anchor onward.
-\end{systembox}
-
-\begin{systembox}[title={Evidence-Channel Guidance}]
-When task completion requires speech content, transcribe the relevant media if an appropriate tool is available. Infer user-facing accessibility support from the instruction and preserve required persistent support at handoff. Using an evidence tool alone does not justify a change to accessibility settings. Try a listed \texttt{AudioTools} API before probing local ASR packages or declaring speech evidence unavailable. Obtain unknown answers from the specified source. For unfamiliar settings, prefer the native UI or a documented interface. After a screenshot failure, inspect the refreshed state before repeating a toggle or another non-idempotent action. The \texttt{PdfTools.render\_page} description instructs the planner to render and inspect each relevant source page before committing a PDF-derived answer or terminating.
-\end{systembox}
-
-\subsection{Benchmark Infrastructure}
-
-\paragraph{Self-hosted infrastructure.}
-Appendix~\ref{app:task-construction} describes the task record and initialization. The Windows environment integrates pinned local services including OneStopShop, an e-commerce administration content management system (CMS), Kiwix Wikipedia, and a local forum.
-
-\paragraph{Cross-run service isolation.}
-Mutable shared backends such as OneStopShop and the e-commerce CMS are guarded by host-global exclusive service lanes managed through a first-in, first-out (FIFO) waiter queue, while read-only Wikipedia and forum services run concurrently. Workers acquire required lanes prior to virtual machine reset so lock-wait durations are logged separately without affecting agent step counts, token usage, or active execution timers.
-
-\paragraph{Hearing-media provenance.}
-Synthesized speech tasks record canonical scripts, audio assets, synthesis voice metadata, expected caption phrases, durations, target caption features, and file hashes in release metadata while withholding construction scripts from agent inputs.
-
-\section{Baseline Configurations and Evaluation Settings}
-\label{app:baseline}
-
-\paragraph{\method inference settings.}
-\method uses \texttt{qwen3.8-27b} for planning, coordinate grounding, and state management with a 50-step budget, a 2,048-token thinking budget, temperature $0$, \texttt{top\_p} of 0.95, and \texttt{top\_k} of 20. With the planner and grounder configured to use the same model, the planner emits screenshot coordinates in the action itself. The default seed is 42.
-
-\paragraph{Observation, control, and tools.}
-The Windows configuration specifies a $1280\!\times\!720$ action space, a 0.5-second post-action wait, and a 50-pixel region-of-interest margin. Grounding uses native screenshot coordinates. In the current implementation, JEV selects the history cutoff, and disabling JEV memory filtering gives the planner the latest five execution turns within the active condition. The Windows controller uses a 90-second request timeout for guest Python execution. Repeated normalized action-result fingerprints can trigger recovery. Three consecutive stalls or an agent-declared infeasibility outcome can terminate the episode. The agent can use GUI actions, guest Python execution, and selected software APIs.
-
-\end{multicols}
-
-\begin{multicols}{2}[][7\baselineskip]
-\section{Additional Evaluation Breakdowns}
-\label{app:needanalysis}
-
-Tables~\ref{tab:baseline-handoff-diagnostic}, \ref{tab:need-failure-rates}, and~\ref{tab:workflow-failure-rates} report baseline handoff gap $\mathrm{HG}$, conditional handoff rate $\mathrm{CHR}$, and failure rates under the 50-step budget. Tasks may be annotated with multiple accessibility needs; the seven workflow domains form a partition of the 162 tasks.
-
-\begin{appendixdisplay}{table}
-\small
-\begin{tabular}{lrrr}
-\toprule
-Method & HG & CHR & $n_{T=1}$ \\
-\midrule
-Agent S3 & -- & -- & -- \\
-CoAct-1 & -- & -- & -- \\
-HiSA & -- & -- & -- \\
-LocalLSTC & -- & -- & -- \\
-\bottomrule
-\end{tabular}
-\caption{Baseline handoff gap $\mathrm{HG}$ and conditional handoff rate $\mathrm{CHR}$ across the 162-task release.}
-\label{tab:baseline-handoff-diagnostic}
-\end{appendixdisplay}
-\end{multicols}
-
-\begin{appendixdisplay}{table}
-\small
-\begin{tabular}{llrrrrr}
-\toprule
-Need & Handoff interpretation & $n$ & Agent S3 & CoAct-1 & LocalLSTC & HiSA \\
-\midrule
-V1 & Visual information in other modalities & 29 & -- & -- & -- & -- \\
-V2 & Adaptable visual presentation & 11 & -- & -- & -- & -- \\
-V3 & Text alternatives for non-text content & 14 & -- & -- & -- & -- \\
-H1 & Audio information in other modalities & 40 & -- & -- & -- & -- \\
-H2 & Manageable text and caption presentation & 10 & -- & -- & -- & -- \\
-H3 & Perceivable important alerts & 7 & -- & -- & -- & -- \\
-H4 & Adaptable auditory presentation & 11 & -- & -- & -- & -- \\
-M1 & Alternative input modalities & 11 & -- & -- & -- & -- \\
-M2 & Non-simultaneous and self-paced actions & 12 & -- & -- & -- & -- \\
-M3 & Alternative interaction methods & 9 & -- & -- & -- & -- \\
-M4 & Reduced motor effort and demanding movements & 9 & -- & -- & -- & -- \\
-C1 & Reduced distraction & 9 & -- & -- & -- & -- \\
-C2 & Reduced cognitive demands & 30 & -- & -- & -- & -- \\
-C3 & Memory and recall support & 26 & -- & -- & -- & -- \\
-\bottomrule
-\end{tabular}
-\caption{Canonical task counts and failure rates ($1-\mathrm{SR}$, in \%) across the 14 ISO/IEC 29138-1 accessibility needs.}
-\label{tab:need-failure-rates}
-\end{appendixdisplay}
-
-\begin{appendixdisplay}{table}
-\small
-\begin{tabular}{lrrrrrrrrr}
-\toprule
-& $n$ & \multicolumn{2}{c}{Agent S3} & \multicolumn{2}{c}{CoAct-1} & \multicolumn{2}{c}{LocalLSTC} & \multicolumn{2}{c}{HiSA} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
-Workflow & & Fail & Rate & Fail & Rate & Fail & Rate & Fail & Rate \\
-\midrule
-Communication & 23 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Consumption & 24 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Health & 25 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Information & 34 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Management & 25 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Mobility & 15 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Service & 16 & -- & -- & -- & -- & -- & -- & -- & -- \\
-\bottomrule
-\end{tabular}
-\caption{Workflow task counts and failure rates ($1-\mathrm{SR}$) across the seven everyday benchmark domains.}
-\label{tab:workflow-failure-rates}
-\end{appendixdisplay}
-
-\clearpage
+\begin{multicols}{2}
 \section{Additional Benchmark Tasks}
 \label{app:task-gallery}
 
-Figures~\ref{fig:gallery-additional-first}--\ref{fig:gallery-additional-fourth} show 16 tasks across all four functional groups and seven workflow domains. Each card presents the handoff and task requirements alongside a preview of the task material.
+Figures~\ref{fig:gallery-additional-first}--\ref{fig:gallery-additional-fourth} show additional 16 tasks across all four functional groups and seven workflow domains. Each card presents the handoff and task requirements alongside a preview of the task material.
+\end{multicols}
 
 \begin{appendixdisplay}{figure}
 \includegraphics[width=\linewidth]{figs/drawings/additional_task_gallery_1.pdf}
