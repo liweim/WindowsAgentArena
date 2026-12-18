@@ -402,6 +402,9 @@ def _add_locallstc2_options(parser: argparse.ArgumentParser) -> None:
         "wo_jev_memory",
         "wo_jev_api",
         "wo_subtask",
+        "wo_preservation_monitoring",
+        "wo_verification",
+        "wo_additional_api",
         "outcome_complete_criteria",
     ):
         parser.add_argument(

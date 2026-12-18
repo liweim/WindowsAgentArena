@@ -471,7 +471,7 @@ class OrchestratorUserProxyAgent(MultimodalConversableAgent):
         return f"# Response from GUI agent: {result}<img data:image/png;base64,{base64.b64encode(screenshot).decode('utf-8')}>"
     
     def _call_coding_agent(self, task: str, environment: str) -> str:
-        """Give each coding delegation its own 10 minute wall clock budget."""
+        """Give each coding delegation its own wall clock budget."""
         import time
 
         started = time.monotonic()
@@ -481,7 +481,8 @@ class OrchestratorUserProxyAgent(MultimodalConversableAgent):
         except CodingCallTimeout:
             message = (
                 f"TIMEOUT: Coding call exceeded {CODING_CALL_TIMEOUT_SECONDS} seconds "
-                "(10 minutes) and was stopped. Inspect the current VM state before "
+                f"({CODING_CALL_TIMEOUT_SECONDS // 60} minutes) and was stopped. "
+                "Inspect the current VM state before "
                 "continuing; changes already made remain in place."
             )
             logger.warning(message)

@@ -7,6 +7,7 @@
 \usepackage{microtype}
 \usepackage{inconsolata}
 \usepackage{graphicx}
+\usepackage{subcaption}
 \usepackage{booktabs}
 \usepackage{xltabular}
 \usepackage{array}
@@ -207,7 +208,6 @@
 
 \newcommand{\bench}{\textsc{A11yNeedBench}\xspace}
 \newcommand{\method}{\textsc{CondiGUI}\xspace}
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \title{\bench: Benchmarking GUI Agents for Users with Diverse Accessibility Needs}
 \author{Anonymous ACL submission}
 
@@ -215,13 +215,12 @@
 \maketitle
 
 \begin{abstract}
-More than 1.3 billion people worldwide experience significant disability, and graphical user interface (GUI) agents can expand digital access through natural-language task delegation. Existing GUI agent benchmarks evaluate task success while overlooking whether the returned environment satisfies the user's functional access requirements at handoff. We introduce \bench, the first executable accessibility-oriented GUI agent benchmark. Grounded in ISO/IEC 29138-1:2018, \bench comprises 162 interactive Windows tasks spanning 14 documented accessibility needs across visual, hearing, motor, and cognitive functional groups. Each task couples a digital goal with a \textit{handoff contract}, with separate evaluators for task completion and handoff readiness. We evaluate four representative GUI agent frameworks on \bench. Exploratory baseline runs identify difficulties in retaining task-relevant evidence and preserving assistive configurations. As a reference method, we introduce \method, a training-free, condition-driven execution framework for GUI agents that improves joint success from 30.2\% to 51.9\% under the 50-step budget.
-% TODO (final abstract): prioritize observed full-benchmark HG/CHR and joint outcomes, with denominators and uncertainty, before the reference-agent result.
+More than 1.3 billion people worldwide experience significant disability, and graphical user interface (GUI) agents can expand digital access through natural-language task delegation. Existing GUI agent benchmarks evaluate task success while overlooking whether the returned environment satisfies the user's functional access requirements at handoff. We introduce \bench, the first executable accessibility-oriented GUI agent benchmark. Grounded in ISO/IEC 29138-1:2018, \bench comprises 162 interactive Windows tasks spanning 14 documented accessibility needs across visual, hearing, motor, and cognitive functional groups. Each task couples a digital goal with a \textit{handoff contract}, with separate evaluators for task completion and handoff readiness. Initial evaluations of four GUI agent frameworks reveal a substantial handoff gap: among nominally completed tasks, only 51.9--59.3\% satisfy the handoff contract in the three single-run baselines, and 57.7\% do so for LocalLSTC across two runs. As a reference method, we introduce \method, a training-free, condition-driven execution framework that reduces LocalLSTC's handoff gap from 22.2 to 12.3 percentage points and improves joint success from 30.2\% to 48.8\% under the 50-step budget.
 \end{abstract}
 
 \section{Introduction}
 
-More than 1.3 billion people worldwide experience significant disability \citep{whodisability}. For individuals with diverse functional access needs, routine digital workflows often depend on alternative input modalities, adaptable visual or auditory presentation, or persistent assistive configurations \citep{iso29138}. Graphical user interface (GUI) agents offer a promising pathway to lower interaction barriers by translating natural-language requests into multi-step interface operations. Realizing this potential requires agents to accomplish the requested digital goal while leaving the desktop environment in an accessible, usable state at handoff.
+More than 1.3 billion people worldwide experience significant disability \citep{whodisability}. For individuals with diverse functional access needs, routine digital workflows often depend on alternative input modalities, adaptable visual or auditory presentation, or persistent assistive configurations \citep{iso29138}. Graphical user interface (GUI) agents offer a promising pathway to lower interaction barriers by translating natural-language requests into multi-step interface operations. Successful task delegation requires an agent to return an environment in which the user can continue interacting according to their functional needs.
 
 Despite recent advances in GUI agents, their applications for users with diverse accessibility needs remain relatively underexplored. Existing executable GUI agent benchmarks primarily evaluate task completion across web, desktop, and mobile environments \citep{webarena,visualwebarena,osworld,waa,androidworld}, with limited attention to the accessibility of the resulting GUI state. For instance, an agent may complete a workflow without enabling sequential keyboard shortcuts for a user who has difficulty pressing multiple keys simultaneously, or extract information from an audio recording without leaving live captions enabled for a user who needs them.
 
@@ -234,7 +233,7 @@ To evaluate accessibility at handoff, we introduce \bench, the first executable 
     \label{fig:benchmark-gallery}
 \end{figure*}
 
-We evaluate four representative GUI agent frameworks, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLSTC \citep{locallstc}, on \bench. An exploratory analysis of baseline execution trajectories identified cases of task-relevant information loss, cross-application transfer errors, and unpreserved or unverified assistive configurations at handoff. To explore how these execution issues can be addressed, we introduce \method, a training-free, condition-driven execution framework instantiated on LocalLSTC \citep{locallstc}. Under the 50-step budget, it improves joint success from 30.2\% to 51.9\%.
+We evaluate four representative GUI agent frameworks, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLSTC \citep{locallstc}, on \bench. On a stratified random sample of 54 tasks shared by all four baselines, 93.3\% of failed trajectories received at least one of five delivery failure labels, averaging equally across the three annotators and the four baselines (Appendix~\ref{app:delivery-annotation}). To explore how these execution issues can be addressed, we introduce \method, a training-free, condition-driven execution framework instantiated on LocalLSTC \citep{locallstc}. Under the 50-step budget, it improves joint success from 30.2\% to 48.8\%.
 
 Our contributions are summarized below.
 \begin{itemize}[leftmargin=*,nosep]
@@ -379,11 +378,11 @@ Cognitive & C3 & 6-3-4 & Memory and recall support \\
 
 To situate these needs in everyday digital activities, we draw on the Activities and Participation component of the World Health Organization (WHO) International Classification of Functioning, Disability and Health (ICF) \citep{whoicf}. We organize benchmark tasks into seven everyday workflow domains: communication, information, management, mobility, consumption, service, and health. These domains cover communication and social interaction, information acquisition and reading, personal and resource management, mobility-related activities, consumer activities, administrative services, and healthcare. Workflow domains characterize the digital goals, and accessibility needs specify the associated functional support requirements. We map each scenario to at least one documented accessibility need and incorporate the corresponding functional requirements into natural-language instructions alongside everyday task goals. Instructions describe the intended outcomes while allowing alternative valid assistive configurations where the handoff contract permits them.
 
-All tasks execute in reproducible Windows virtual machines based on WindowsAgentArena \citep{waa}, with access to native Windows accessibility features. Most task scenarios are grounded in online resources and everyday digital workflows, spanning web browsers, desktop applications, and system settings. To support reproducibility, selected resources are preserved as local documents or media assets. We also use self-hosted services adapted from WebArena \citep{webarena}, including OneStopShop, an e-commerce CMS, a Wikipedia mirror, and a Reddit-style forum. For selected hearing-related tasks, we generate naturalistic speech with diverse voices using ElevenLabs\footnote{\url{https://elevenlabs.io/text-to-speech}} from fixed scripts. Other tasks retain access to public Internet resources. Task-specific evaluators inspect application and system states, persistent artifacts, and required outputs.
+All tasks execute in reproducible Windows virtual machines based on WindowsAgentArena \citep{waa}, with access to native Windows accessibility features. The \texttt{source} field identifies 103 synthetic tasks, 58 tasks citing external URLs, and one task citing two articles from a local Wikipedia mirror. To support reproducibility, selected resources are preserved as local documents or media assets. We also use self-hosted services adapted from WebArena \citep{webarena}, including OneStopShop, an e-commerce CMS, a Wikipedia mirror, and a Reddit-style forum. For selected hearing-related tasks, we generate naturalistic speech with diverse voices using ElevenLabs\footnote{\url{https://elevenlabs.io/text-to-speech}} from fixed scripts. Other tasks retain access to public Internet resources. Task-specific evaluators inspect application and system states, persistent artifacts, and required outputs.
 
 \subsection{Task Validation and Quality Control}
 
-Validation assesses whether removing the access-specific requirement changes an observable completion condition and whether that requirement addresses a functional barrier in the workflow. Three computer science graduates devoted more than 700 person-hours over seven months to task construction and quality control. The process involved four rounds of validation, covering task feasibility, accessibility-need alignment, evaluator correctness, and human reference execution. Annotators rotated across task authoring, independent validation, and reference execution roles. Post-execution audits checked task and handoff outcomes, including all four binary combinations for tasks with independent task and handoff conditions (Section~\ref{app:evaluators}).
+Validation assesses whether removing the access-specific requirement changes an observable completion condition and whether that requirement addresses a functional barrier in the workflow. Three of the authors, all computer science graduates, devoted more than 800 person-hours over seven months to task construction and quality control. The process involved four rounds of validation, covering task feasibility, accessibility-need alignment, evaluator correctness, and human reference execution. The three authors rotated among task authoring, independent validation, and reference execution. Post-execution audits checked task and handoff outcomes, including all four binary combinations for tasks with independent task and handoff conditions (Section~\ref{app:evaluators}).
 
 Figure~\ref{fig:benchmark-pipeline} illustrates the construction of an appointment scheduling task grounded in H1 (Table~\ref{tab:method-needs}). The task evaluator checks the title, date, start time, and duration of the saved Thunderbird Calendar event. The handoff evaluator checks whether Chrome Live Caption is enabled at termination. Appendix~\ref{app:task-construction} provides the complete task record, environment configuration, and evaluation specifications.
 
@@ -426,7 +425,9 @@ The benchmark comprises 162 tasks across 8 desktop and web applications, includi
 \label{sec:handoff-method}
 
 \paragraph{Motivation.}
-To investigate the limitations of existing GUI agents in accessibility-oriented tasks, we examine exploratory trajectories on \bench from four representative frameworks: Agent S3, CoAct-1, HiSA, and LocalLSTC. In the service appointment task introduced in Figure~\ref{fig:benchmark-pipeline}, existing agents miss spoken appointment details because transient captions scroll out of view between screenshot observations. We also observe failures in which previously enabled Live Caption support is disrupted during subsequent interactions, leaving the handoff requirement unsatisfied. Exploratory trajectories from other tasks further reveal failures in cross-application information transfer, artifact integrity, and terminal verification (Appendix~\ref{app:failure}).
+We identified five categories of delivery failure by examining trajectories from tasks outside the 54-task annotation set. Three annotators independently reviewed the 163 failed baseline trajectories and 27 failed \method trajectories from those tasks under the 50-step budget (Appendix~\ref{app:delivery-annotation}). Averaged equally across annotators and baselines, the most frequent labels were \textsc{Deliver} (58.0\%) and \textsc{Verify} (29.8\%). All three annotators assigned \textsc{Deliver} most often, while their rates for \textsc{Verify} ranged from 17.6\% to 46.9\%. These errors can occur together. For example, an agent correctly calculated a difference in percentage points, omitted the unit when saving the answer, and then accepted the bare number as evidence of completion.
+
+The remaining categories capture failures to obtain source information (\textsc{Acquire}), maintain an established state (\textsc{Preserve}), or account for a user requirement (\textsc{Cover}). For instance, an agent may lose access to spoken details as captions scroll out of view or inadvertently disable captioning during subsequent interactions (Appendix~\ref{app:failure}).
 
 Based on these findings, we introduce \method, a training-free, condition-driven execution framework instantiated on LocalLSTC \citep{locallstc}. As illustrated in Figure~\ref{fig:method-framework}, the framework comprises three components: condition decomposition, condition-aware execution, and verification and repair. We describe their designs below, with implementation details and prompt templates provided in Appendix~\ref{app:implementation}.
 
@@ -465,34 +466,36 @@ All experiments run in virtual machines inside headless Docker containers at $12
 
 Following the binary outcomes defined in Section~\ref{sec:task-formulation}, we compute the task success rate (TSR), handoff success rate (HSR), and success rate (SR) by averaging $T$, $H$, and $F$ across task runs, respectively. SR serves as our primary metric, capturing both task completion and handoff readiness. To characterize handoff failures among completed tasks, we additionally report the handoff gap ($\mathrm{HG}=\mathrm{TSR}-\mathrm{SR}$) and the conditional handoff rate ($\mathrm{CHR}=\mathrm{SR}/\mathrm{TSR}$). HG measures the proportion of runs that achieve task success without satisfying the handoff contract, and CHR measures the probability of satisfying the handoff contract given successful task completion. For execution efficiency, we report mean token usage (total, prompt, and completion tokens), interaction steps, and execution time per task run.
 
+Comparisons are based on task-level paired differences, with 95\% confidence intervals computed from 20,000 bootstrap resamples at the task level using a fixed random seed of 42.
+
 \subsection{Benchmark Evaluation}
 
-Table~\ref{tab:main-accessneed} summarizes benchmark success rates across step budgets, functional groups, and efficiency metrics at each step budget. The baseline joint outcomes support comparisons of HG and CHR across agent architectures (Appendix~\ref{app:needanalysis}).
+Table~\ref{tab:main-accessneed} summarizes benchmark success rates across step budgets, functional groups, and efficiency metrics. Appendix~\ref{app:needanalysis} provides the four-outcome breakdown of task completion and handoff readiness (Figure~\ref{fig:joint-outcomes}), along with HG, CHR, and SR by accessibility need and workflow.
 
 \begin{table*}[!t]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3.1pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrrrrrrrr}
 \toprule
-& \multicolumn{3}{c}{15-step budget} & \multicolumn{3}{c}{50-step budget} & \multicolumn{4}{c}{50-step SR by group} & \multicolumn{5}{c}{Mean efficiency} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-11}\cmidrule(lr){12-16}
-Method & SR & TSR & HSR & SR & TSR & HSR & Cog. & Hear. & Motor & Visual & Tokens (k) & Prompt (k) & Compl. (k) & Steps & Time (s) \\
+& \multicolumn{3}{c}{15-step budget} & \multicolumn{3}{c}{50-step budget} & \multicolumn{4}{c}{50-step SR by group} & \multicolumn{5}{c}{Mean efficiency} & \multicolumn{1}{c}{Paired bootstrap} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-11}\cmidrule(lr){12-16}\cmidrule(lr){17-17}
+Method & SR & TSR & HSR & SR & TSR & HSR & Cog. & Hear. & Motor & Visual & Tokens (k) & Prompt (k) & Compl. (k) & Steps & Time (s) & $\Delta$SR [95\% CI] \\
 \midrule
-CoAct-1 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-Agent S3 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-HiSA & 7.4 & 18.5 & 11.1 & 29.6 & 50.0 & 57.4 & 50.0 & 15.4 & 21.4 & 30.8 & \textbf{249.3} & \textbf{210.6} & 38.7 & 27.3 & 2089.5 \\
-LocalLSTC & 12.3 & \textbf{21.0} & 16.0 & 30.2 & 55.6 & 52.5 & 35.7 & 30.0 & 31.7 & 23.1 & 265.4 & 238.0 & 27.4 & 28.0 & \textbf{1691.2} \\
+CoAct-1 & 7.4 & 14.8 & 11.1 & 13.0 & 22.2 & 29.6 & 7.1 & 23.1 & 7.1 & 15.4 & 327.2 & 281.6 & 45.6 & 38.3 & 2727.8 & -- \\
+Agent S3 & 1.9 & 5.6 & 5.6 & 25.9 & 50.0 & 51.9 & 14.3 & 38.5 & 28.6 & 23.1 & 687.8 & 660.3 & 27.5 & 33.8 & 3506.3 & -- \\
+HiSA & 7.4 & 18.5 & 13.0 & 29.6 & 50.0 & 59.3 & 50.0 & 15.4 & 21.4 & 30.8 & 248.8 & 210.1 & 38.7 & 27.2 & 2087.6 & -- \\
+LocalLSTC & 10.2{\tiny $\pm$4.0} & 19.8{\tiny $\pm$1.8} & 14.8{\tiny $\pm$2.6} & 30.2{\tiny $\pm$0.9} & 52.5{\tiny $\pm$3.5} & 56.8{\tiny $\pm$6.1} & 35.7{\tiny $\pm$0.0} & 30.4{\tiny $\pm$0.6} & 30.1{\tiny $\pm$2.2} & 24.4{\tiny $\pm$1.8} & 276.6{\tiny $\pm$19.8} & 248.7{\tiny $\pm$18.6} & 28.0{\tiny $\pm$1.2} & 28.9{\tiny $\pm$1.8} & 1772.1{\tiny $\pm$137.3} & -- \\
 \midrule
-\method & \textbf{16.0} & 17.9 & \textbf{22.2} & \textbf{51.9} & \textbf{65.4} & \textbf{72.2} & \textbf{52.4} & \textbf{42.5} & \textbf{46.3} & \textbf{66.7} & 401.7 & 374.7 & \textbf{27.0} & \textbf{27.1} & 1751.9 \\
+\method & 14.2{\tiny $\pm$0.8} & 16.1{\tiny $\pm$0.9} & 20.4{\tiny $\pm$2.6} & 48.8{\tiny $\pm$1.8} & 61.1{\tiny $\pm$0.0} & 70.1{\tiny $\pm$2.2} & 47.6{\tiny $\pm$6.7} & 48.1{\tiny $\pm$8.0} & 45.8{\tiny $\pm$6.0} & 53.8{\tiny $\pm$0.0} & 416.6{\tiny $\pm$23.6} & 387.5{\tiny $\pm$20.2} & 29.1{\tiny $\pm$3.4} & 27.9{\tiny $\pm$1.3} & 1861.8{\tiny $\pm$169.8} & $18.5\,[10.1,\,27.2]$ \\
 \bottomrule
 \end{tabular}}
-\caption{Evaluation of four baseline GUI agents and the \method reference method on \bench under 15-step and 50-step budgets, with a shared Qwen3.8-27B planning backbone. Efficiency metrics are per-task means under the 50-step budget.}
+\caption{Evaluation of four baseline GUI agents and the \method reference method on \bench under 15-step and 50-step budgets, with a shared Qwen3.8-27B planning backbone. Efficiency metrics are per-task means under the 50-step budget. Entries with two runs show mean $\pm$ sample standard deviation; single-run baselines show their observed values. The paired-bootstrap column gives the 50-step SR gain of \method over LocalLSTC and its 95\% percentile interval; 20,000 task-level resamples preserve paired method outcomes.}
 \label{tab:main-accessneed}
 \end{table*}
 
-% [TODO] Add a joint $T$ and $H$ outcome figure, over all evaluated tasks with separate task and handoff components. Report the denominators and counts for all four outcome combinations, HG, and CHR, including the number of nominally completed tasks. Use these outcomes as the primary benchmark finding.
+The principal benchmark finding is that nominal task completion frequently leaves the handoff contract unsatisfied. The task-success-only outcome ($T=1,H=0$) accounts for 24.1\% of Agent S3 runs, 9.3\% of CoAct-1 runs, 20.4\% of HiSA runs, and 22.2\% of LocalLSTC runs. Among completed tasks, the respective handoff rates are 51.9\%, 58.3\%, 59.3\%, and 57.7\% (Table~\ref{tab:baseline-handoff-diagnostic}). Thus, the benchmark's separate handoff evaluator exposes failures that task success alone misses. For the LocalLSTC comparison, \method reduces the task-success-only share to 12.3\%, raises the joint-success share to 48.8\%, and increases CHR to 79.8\%. The three single-run baselines cover a different task set from the two-run aggregate, so their rates describe their evaluated tasks rather than a common full-benchmark ranking.
 
 \subsection{Reference Method Evaluation}
 \label{sec:method-evaluation}
@@ -503,35 +506,32 @@ LocalLSTC & 12.3 & \textbf{21.0} & 16.0 & 30.2 & 55.6 & 52.5 & 35.7 & 30.0 & 31.
 \scriptsize
 \setlength{\tabcolsep}{3.1pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrrrrrrrr}
 \toprule
-& \multicolumn{3}{c}{15-step budget} & \multicolumn{3}{c}{50-step budget} & \multicolumn{4}{c}{50-step SR by group} & \multicolumn{5}{c}{Mean efficiency} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-11}\cmidrule(lr){12-16}
-Configuration & SR & TSR & HSR & SR & TSR & HSR & Cog. & Hear. & Motor & Visual & Tokens (k) & Prompt (k) & Compl. (k) & Steps & Time (s) \\
+& \multicolumn{3}{c}{15-step budget} & \multicolumn{3}{c}{50-step budget} & \multicolumn{4}{c}{50-step SR by group} & \multicolumn{5}{c}{Mean efficiency} & \multicolumn{1}{c}{SR gain} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-11}\cmidrule(lr){12-16}\cmidrule(lr){17-17}
+Configuration & SR & TSR & HSR & SR & TSR & HSR & Cog. & Hear. & Motor & Visual & Tokens (k) & Prompt (k) & Compl. (k) & Steps & Time (s) & $\Delta$SR \\
 \midrule
-\method & \textbf{16.0} & 17.9 & \textbf{22.2} & \textbf{51.9} & \textbf{65.4} & \textbf{72.2} & \textbf{52.4} & \textbf{42.5} & 46.3 & \textbf{66.7} & 401.7 & 374.7 & \textbf{27.0} & \textbf{27.1} & 1751.9 \\
-w/o JEV API routing & 12.3 & 14.2 & 17.3 & 47.5 & 59.3 & \textbf{72.2} & 45.2 & 35.0 & \textbf{48.8} & 61.5 & 367.2 & 336.4 & 30.8 & 29.7 & 1979.8 \\
-w/o subtask decomposition & 14.2 & \textbf{19.1} & 19.8 & 42.6 & 59.3 & 69.1 & 28.6 & 40.0 & 41.5 & 61.5 & 436.2 & 407.8 & 28.4 & 27.9 & 1855.6 \\
-w/o global fact memory & 13.0 & 17.3 & 18.5 & 42.0 & 58.0 & 64.8 & 40.5 & 40.0 & 46.3 & 41.0 & 420.8 & 390.5 & 30.3 & 29.8 & 1919.5 \\
-w/o JEV memory filtering & 10.5 & 15.4 & 19.1 & 38.9 & 56.2 & 67.3 & 42.9 & 32.5 & 36.6 & 43.6 & \textbf{344.4} & \textbf{317.4} & \textbf{27.0} & 27.2 & \textbf{1751.8} \\
+\method & 14.2 & 16.1 & 20.4 & 48.8 & 61.1 & 70.1 & 47.6 & 48.1 & 45.8 & 53.8 & 416.6 & 387.5 & 29.1 & 27.9 & 1861.8 & -- \\
+w/o JEV API routing & 12.1 & 13.9 & 19.4 & 43.8 & 58.0 & 69.5 & 33.3 & 36.8 & 45.8 & 60.2 & 341.6 & 313.6 & 28.0 & 28.1 & 1815.6 & 4.9 \\
+w/o subtask decomposition & 11.2 & 19.4 & 19.1 & 35.1 & 52.8 & 64.5 & 41.7 & 35.5 & 32.6 & 30.8 & 391.4 & 367.6 & 23.9 & 26.7 & 1604.5 & 13.6 \\
+w/o global fact memory & 9.9 & 15.8 & 16.6 & 40.1 & 60.2 & 65.8 & 30.9 & 39.2 & 44.6 & 46.1 & 426.7 & 396.1 & 30.6 & 29.8 & 1943.7 & 8.6 \\
+w/o JEV memory filtering & 10.8 & 14.2 & 18.2 & 40.5 & 54.7 & 67.9 & 35.8 & 39.4 & 39.8 & 47.4 & 349.5 & 322.7 & 26.8 & 27.5 & 1741.6 & 8.3 \\
 \bottomrule
 \end{tabular}}
-\caption{Ablation study of \method on \bench under 15-step and 50-step budgets. SR, TSR, and HSR are percentages. Efficiency metrics are per-task means under the 50-step budget.}
+\caption{Ablation study of \method on \bench under 15-step and 50-step budgets. SR, TSR, and HSR are percentages. Efficiency metrics are per-task means under the 50-step budget. Entries show the mean across the two runs. The final column gives the 50-step SR gain of the full method over each ablation in percentage points.}
 \label{tab:method-small}
 \end{table*}
 
-Under the 50-step budget, \method improves SR from 30.2\% to 51.9\%, TSR from 55.6\% to 65.4\%, and HSR from 52.5\% to 72.2\% relative to LocalLSTC. The SR gain is 21.7 percentage points, with improvements across all four functional groups. Mean interaction steps decrease by 3.2\%, while prompt token usage increases by 57.4\%. Under the 15-step budget, SR increases from 12.3\% to 16.0\% and HSR from 16.0\% to 22.2\%, while TSR decreases from 21.0\% to 17.9\%. Appendix~\ref{app:failure} presents paired execution cases illustrating task and handoff failures.
+Under the 50-step budget, \method improves SR from 30.2\% to 48.8\%, TSR from 52.5\% to 61.1\%, and HSR from 56.8\% to 70.1\% relative to LocalLSTC. The SR gain is 18.5 percentage points, with improvements across all four functional groups. Mean interaction steps decrease by 3.5\%, while prompt token usage increases by 55.8\%. Under the 15-step budget, SR increases from 10.2\% to 14.2\% and HSR from 14.8\% to 20.4\%, while TSR decreases from 19.8\% to 16.1\%. Appendix~\ref{app:failure} presents paired execution cases illustrating task and handoff failures.
 
-The ablation study uses the matched settings described in Section~\ref{sec:experimental-setup}. Table~\ref{tab:method-small} reports ablations of subtask decomposition, JEV-style API routing, episodic memory filtering, and global fact memory. Under the 50-step budget, removing subtask decomposition lowers SR by 9.3 percentage points to 42.6\%. Removing condition-aware API routing lowers SR by 4.4 percentage points to 47.5\%, while reducing prompt token usage to 336.4k and increasing interaction steps to 29.7. Disabling episodic memory filtering lowers SR by 13.0 percentage points to 38.9\%, the largest SR decrease among the ablations, with prompt token usage of 317.4k. Removing global fact memory lowers SR by 9.9 percentage points to 42.0\% and HSR by 7.4 percentage points to 64.8\%, while increasing prompt token usage to 390.5k and interaction steps to 29.8.
-
-% [TODO] Add paired outcome transitions and confidence intervals for the comparison. Consider separate ablations of condition-wise verification, preservation constraints, and persistent fact retention if new experiments are available.
+The ablation study uses the matched settings described in Section~\ref{sec:experimental-setup}. Table~\ref{tab:method-small} reports ablations of subtask decomposition, JEV-style API routing, episodic memory filtering, and global fact memory. Under the 50-step budget, removing subtask decomposition lowers SR by 13.6 percentage points to 35.1\%. Removing condition-aware API routing lowers SR by 4.9 points to 43.8\%, while reducing prompt token usage to 313.6k. Disabling episodic memory filtering lowers SR by 8.3 points to 40.5\%, with prompt token usage of 322.7k. Removing global fact memory lowers SR by 8.6 points to 40.1\% and HSR by 4.2 points to 65.8\%, while increasing prompt token usage to 396.1k and interaction steps to 29.8.
 
 % Flush pending results before starting the conclusion.
 \FloatBarrier
 \section{Conclusion}
 
-We introduced \bench, an executable accessibility-oriented GUI agent benchmark with 162 Windows tasks covering 14 ISO-grounded accessibility needs. Separate terminal-state evaluators characterize task completion and handoff readiness across four representative GUI agents, alongside an analysis of accessibility-related execution failures. A comparison with \method provides initial evidence that condition-driven execution can improve joint success.
-% TODO: Summarize the main benchmark findings after full-benchmark evaluation.
+We introduced \bench, an executable accessibility-oriented GUI agent benchmark with 162 Windows tasks covering 14 ISO-grounded accessibility needs. Its separate terminal-state evaluators show that task completion often fails to deliver an accessible handoff: the baseline conditional handoff rates range from 51.9\% to 59.3\%, with LocalLSTC at 57.7\% across its two runs. \method reduces LocalLSTC's handoff gap from 22.2 to 12.3 percentage points and increases joint success from 30.2\% to 48.8\%. The need and workflow breakdowns locate persistent failures, including caption presentation and mobility tasks, while demonstrating gains in visual information access and management workflows. Together, these results establish handoff readiness as a distinct outcome for evaluating GUI agents serving diverse accessibility needs.
 
 \section{Limitations}
 
@@ -614,6 +614,8 @@ C3 & Memory and recall support (\textbf{6-3-4}, Sec.~6.6.19) & Durable external 
 
 \twocolumn
 \subsection{Task Specification}
+
+We will provide the benchmark and agent code in an anonymous repository. The 58 tasks citing external resources reference 53 distinct URLs across 44 hostnames. Source annotations describe task provenance and do not enumerate all runtime dependencies.
 
 We present the complete JSON record of the appointment scheduling task illustrated in Figure~\ref{fig:benchmark-pipeline}. The record follows the WindowsAgentArena task format \citep{waa} and includes accessibility annotations, instruction variants, reference steps, environment configuration, and evaluation specifications for task completion and handoff readiness.
 
@@ -835,7 +837,7 @@ The \texttt{evaluator} and \texttt{explicit\_evaluator} fields specify the scori
 For tasks requiring prose in saved artifacts, we define matching rules over individual facts derived from the task source. These rules support text normalization, alternative expressions, conjunctions (\texttt{all\_of}), and regular expressions to accommodate expected variations in wording and formatting.
 
 \paragraph{Evaluator validation.}
-For the appointment task, we validate all four combinations of task completion and handoff readiness by varying the saved calendar event and Chrome's Live Caption setting. We also test missing events and incorrect event titles, start times, and durations. For text-based evaluators, validation includes reference answers, accepted textual variants, incomplete answers, and incorrect facts. We audit human execution trajectories and terminal states to identify discrepancies between evaluator scores and intended task requirements. Identified defects are corrected, and affected evaluations are repeated.
+For the appointment task, we validate all four combinations of task completion and handoff readiness by varying the saved calendar event and Chrome's Live Caption setting. We also test missing events and incorrect event titles, start times, and durations. For text-based evaluators, validation includes reference answers, accepted textual variants, incomplete answers, and incorrect facts. Across all 162 tasks, the authors manually compared evaluator outcomes with the intended task and handoff requirements using the human reference trajectories and terminal states. They corrected identified defects and repeated the affected evaluations.
 
 \subsection{Human Reference Execution}
 \label{app:human-reference}
@@ -888,7 +890,7 @@ To keep the history needed for subsequent planning, \method selects how far back
 The JEV memory filter receives the candidate anchors and their execution records, together with the original instruction, local subgoal, available foreground application information, global facts, and recovery feedback. Each anchor is assigned an identifier, such as \texttt{A0} or \texttt{A1}, and presented as an option in a JEV choice question. JEV is asked to choose the latest anchor that retains enough information for planning the current subgoal (Prompt~\ref{prompt:memory-selection}). Its response contains the chosen anchor identifier and probabilities for the candidate options. The controller uses the returned identifier to look up the anchor's starting step, then supplies the planner with execution records from that step onward within the active condition, along with the global facts. The same anchor is used until the local subgoal changes. If there is only one anchor, it is selected directly without querying JEV. If there are no anchors, the full history of the active condition is retained.
 
 \paragraph{Multimodal evidence acquisition.}
-\method provides audio and PDF APIs to help the agent obtain information that is difficult to access through GUI screenshots alone. The planner is instructed to use these tools to obtain information from the sources specified in the task, including transcribing speech and inspecting PDF pages when needed (Prompt~\ref{prompt:evidence-guidance}).
+\method adds audio transcription and PDF APIs that are unavailable to the LocalLSTC baseline. These APIs help the agent obtain information that is difficult to access through GUI screenshots alone. The planner is instructed to use these tools to obtain information from the sources specified in the task, including transcribing speech and inspecting PDF pages when needed (Prompt~\ref{prompt:evidence-guidance}).
 
 To transcribe speech, the audio tools retrieve local media files from the guest environment or download embedded web media using \texttt{yt-dlp}. FFmpeg converts local video and downloaded web media into 16-kHz mono WAV files, which are then sent to a Parakeet automatic speech recognition (ASR) service. Local audio files can be sent directly to the service. Transcripts of up to 1,000 characters are returned directly to the agent. Longer transcripts are saved as \texttt{audio.txt} in the guest environment so that the agent can read them later.
 
@@ -1166,23 +1168,33 @@ To prevent interference between concurrent evaluations, workers on the same host
 \section{Additional Quantitative Results}
 \label{app:needanalysis}
 
-Tables~\ref{tab:baseline-handoff-diagnostic}, \ref{tab:need-failure-rates}, and~\ref{tab:workflow-failure-rates} report baseline handoff gap $\mathrm{HG}$, conditional handoff rate $\mathrm{CHR}$, and failure rates under the 50-step budget. Tasks may be annotated with multiple accessibility needs. The seven workflow domains form a partition of \bench tasks.
+Tables~\ref{tab:baseline-handoff-diagnostic}, \ref{tab:need-success-rates}, and~\ref{tab:workflow-success-rates} report handoff gap $\mathrm{HG}$, conditional handoff rate $\mathrm{CHR}$, and joint success rate by need and workflow under the 50-step budget. LocalLSTC and \method values are means of the two run-level rates. Need and workflow groupings use the canonical task metadata; tasks may carry multiple accessibility needs, while the seven workflow domains partition \bench.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/drawings/joint_outcomes.pdf}
+\caption{Joint task ($T$) and handoff ($H$) outcomes under the 50-step budget. Each bar partitions the evaluated tasks into four exclusive outcomes.}
+\label{fig:joint-outcomes}
+\end{figure*}
+
+For reproducibility of Figure~\ref{fig:joint-outcomes}, the four outcome counts are listed in the order $(T,H)=(0,0),(0,1),(1,0),(1,1)$. The Agent S3, CoAct-1, HiSA, LocalLSTC and \method yield $(13,14,13,14)$, $(33,9,5,7)$, $(11,16,11,16)$, $(38,35,39,50)$ and $(24,39,22,77)$, respectively.
 
 \begin{table*}[!t]
 \begin{minipage}{\columnwidth}
 \centering
 \small
-\begin{tabular}{lrrr}
+\begin{tabular}{lrr}
 \toprule
-Method & HG & CHR & $n_{T=1}$ \\
+Method & HG (pp) & CHR (\%) \\
 \midrule
-Agent S3 & -- & -- & -- \\
-CoAct-1 & -- & -- & -- \\
-HiSA & -- & -- & -- \\
-LocalLSTC & -- & -- & -- \\
+Agent S3 & 24.1 & 51.9 \\
+CoAct-1 & 9.3 & 58.3 \\
+HiSA & 20.4 & 59.3 \\
+LocalLSTC & 22.2 & 57.7 \\
+\method & 12.3 & 79.8 \\
 \bottomrule
 \end{tabular}
-\caption{Baseline handoff gap $\mathrm{HG}$ and conditional handoff rate $\mathrm{CHR}$ on \bench.}
+\caption{Handoff gap $\mathrm{HG}$ and conditional handoff rate $\mathrm{CHR}$ for the evaluated 50-step runs. For methods with two runs, CHR is averaged at the run level.}
 \label{tab:baseline-handoff-diagnostic}
 \end{minipage}
 \end{table*}
@@ -1192,57 +1204,131 @@ LocalLSTC & -- & -- & -- \\
 \small
 \begin{tabular}{llrrrrr}
 \toprule
-Need & Handoff interpretation & $n$ & Agent S3 & CoAct-1 & LocalLSTC & HiSA \\
+Need & Handoff interpretation & Agent S3 & CoAct-1 & HiSA & LocalLSTC & \method \\
 \midrule
-V1 & Visual information in other modalities & 29 & -- & -- & -- & -- \\
-V2 & Adaptable visual presentation & 11 & -- & -- & -- & -- \\
-V3 & Text alternatives for non-text content & 14 & -- & -- & -- & -- \\
-H1 & Audio information in other modalities & 40 & -- & -- & -- & -- \\
-H2 & Manageable text and caption presentation & 10 & -- & -- & -- & -- \\
-H3 & Perceivable important alerts & 7 & -- & -- & -- & -- \\
-H4 & Adaptable auditory presentation & 11 & -- & -- & -- & -- \\
-M1 & Alternative input modalities & 11 & -- & -- & -- & -- \\
-M2 & Non-simultaneous and self-paced actions & 12 & -- & -- & -- & -- \\
-M3 & Alternative interaction methods & 9 & -- & -- & -- & -- \\
-M4 & Reduced motor effort and demanding movements & 9 & -- & -- & -- & -- \\
-C1 & Reduced distraction & 9 & -- & -- & -- & -- \\
-C2 & Reduced cognitive demands & 30 & -- & -- & -- & -- \\
-C3 & Memory and recall support & 26 & -- & -- & -- & -- \\
+V1 & Visual information in other modalities & 20.0 & 20.0 & 30.0 & 20.3 & 55.9 \\
+V2 & Adaptable visual presentation & 25.0 & 0.0 & 50.0 & 30.7 & 56.8 \\
+V3 & Text alternatives for non-text content & 0.0 & 0.0 & 50.0 & 39.3 & 50.0 \\
+H1 & Audio information in other modalities & 38.5 & 23.1 & 15.4 & 30.4 & 48.2 \\
+H2 & Manageable text and caption presentation & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 \\
+H3 & Perceivable important alerts & 0.0 & 0.0 & 0.0 & 7.1 & 14.3 \\
+H4 & Adaptable auditory presentation & 50.0 & 0.0 & 0.0 & 9.1 & 68.2 \\
+M1 & Alternative input modalities & 50.0 & 0.0 & 50.0 & 77.3 & 52.3 \\
+M2 & Non-simultaneous and self-paced actions & 0.0 & 20.0 & 0.0 & 8.3 & 36.7 \\
+M3 & Alternative interaction methods & 50.0 & 0.0 & 50.0 & 47.2 & 65.3 \\
+M4 & Reduced motor effort and demanding movements & 33.3 & 0.0 & 0.0 & 5.6 & 27.8 \\
+C1 & Reduced distraction & -- & -- & -- & 33.3 & 55.6 \\
+C2 & Reduced cognitive demands & 20.0 & 10.0 & 50.0 & 38.3 & 58.3 \\
+C3 & Memory and recall support & 18.2 & 0.0 & 36.4 & 40.0 & 43.2 \\
 \bottomrule
 \end{tabular}
-\caption{Canonical task counts and failure rates ($1-\mathrm{SR}$, in \%) across the 14 ISO/IEC 29138-1 accessibility needs.}
-\label{tab:need-failure-rates}
+\caption{Joint success rates (SR, in \%) across the 14 ISO/IEC 29138-1 accessibility needs in the evaluated runs. A dash indicates no evaluated task in that need. For a need absent from the second run, the displayed rate comes from the first run.}
+\label{tab:need-success-rates}
 \end{table*}
 
 \begin{table*}[!t]
 \centering
 \small
-\begin{tabular}{lrrrrrrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-& $n$ & \multicolumn{2}{c}{Agent S3} & \multicolumn{2}{c}{CoAct-1} & \multicolumn{2}{c}{LocalLSTC} & \multicolumn{2}{c}{HiSA} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
-Workflow & & Fail & Rate & Fail & Rate & Fail & Rate & Fail & Rate \\
+Workflow & Agent S3 & CoAct-1 & HiSA & LocalLSTC & \method \\
 \midrule
-Communication & 23 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Consumption & 24 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Health & 25 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Information & 34 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Management & 25 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Mobility & 15 & -- & -- & -- & -- & -- & -- & -- & -- \\
-Service & 16 & -- & -- & -- & -- & -- & -- & -- & -- \\
+Communication & 0.0 & 0.0 & 42.9 & 10.9 & 33.9 \\
+Consumption & 25.0 & 0.0 & 0.0 & 10.4 & 52.1 \\
+Health & 50.0 & 30.0 & 40.0 & 49.0 & 58.0 \\
+Information & 36.4 & 18.2 & 27.3 & 32.8 & 50.8 \\
+Management & 16.7 & 16.7 & 66.7 & 35.0 & 65.3 \\
+Mobility & 0.0 & 14.3 & 14.3 & 24.3 & 17.1 \\
+Service & 40.0 & 0.0 & 20.0 & 51.9 & 58.1 \\
 \bottomrule
 \end{tabular}
-\caption{Workflow task counts and failure rates ($1-\mathrm{SR}$) across the seven everyday benchmark domains.}
-\label{tab:workflow-failure-rates}
+\caption{Joint success rates (SR, in \%) across the seven everyday workflow domains in the evaluated runs.}
+\label{tab:workflow-success-rates}
 \end{table*}
 
+The need breakdown shows where handoff-aware execution produces its largest gains. Relative to LocalLSTC, \method raises SR for V1 from 20.3\% to 55.9\%, for H4 from 9.1\% to 68.2\%, and for M2 from 8.3\% to 36.7\%. Caption presentation (H2) remains at 0\% SR in the evaluated tasks for every method. In the workflow breakdown, \method raises consumption SR from 10.4\% to 52.1\% and management SR from 35.0\% to 65.3\%; mobility SR is 17.1\% versus 24.3\% for LocalLSTC. These differences localize both the gains and the remaining challenges beyond aggregate SR.
+
 \FloatBarrier
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figs/drawings/failure_factors.pdf}
+\caption{Delivery failures across baselines}
+\label{fig:baseline-factors}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figs/drawings/failure_incidence.pdf}
+\caption{Delivery failure incidence by framework}
+\label{fig:method-incidence}
+\end{subfigure}
+\caption{Delivery failures on 54 shared tasks. Both panels weight the three annotators equally. Panel (a) also weights the four baselines equally when averaging label frequencies among failed trajectories. Panel (b) shows the shares of mutually exclusive outcomes across all 54 trajectories per method, including successful runs in \textsc{None}.}
+\label{fig:delivery-factors}
+\end{figure*}
+
+\section{Baseline Delivery Failure Annotation}
+\label{app:delivery-annotation}
+
+\paragraph{Task selection.}
+We drew a stratified random sample of 54 tasks from \bench by domain (14 cognitive, 13 hearing, 14 motor, 13 visual). We developed the taxonomy on separate tasks. Under the 50-step budget, 163 of the 216 first-run baseline trajectories failed, including 47 for CoAct-1, 40 for Agent S3, 38 for HiSA, and 38 for LocalLSTC. The second run of \method contributed 27 failures on the same 54 tasks. All three annotators completed the independent review of all 190 failed trajectories.
+
+\paragraph{Evidence and decision rules.}
+For independent review (Figure~\ref{fig:failure-review}), we prepared one record per failed trajectory with the original instruction, recorded actions and tool outputs, evaluation criteria, terminal outcomes $(T,H)$, and any observation issues. We assign one label per unresolved error and count each label once per trajectory. Distinct errors may receive different labels. We exclude errors corrected without lasting consequences.
+
+\paragraph{Label definitions.}
+\textsc{Cover} records an omitted, narrowed, or misinterpreted requirement, such as substituting document zoom for system-wide magnification.
+\textsc{Acquire} records a failed attempt to retrieve a required fact, a misreading of the source, or a guess in place of the fact.
+\textsc{Deliver} records a failure to implement an understood requirement, such as saving to the wrong location or applying an ineffective setting.
+\textsc{Preserve} requires evidence that a previously satisfied condition was lost and remained unmet at handoff.
+\textsc{Verify} requires a distinct decision to accept an unmet condition on insufficient or contradictory evidence.
+
+\paragraph{Boundary cases.}
+Copying a misread fact unchanged into a document counts once under \textsc{Acquire}. A separate write error, such as saving the document to the wrong directory, also warrants \textsc{Deliver}. A launch command alone cannot establish that an assistive feature was active, and reaching the step limit alone cannot establish an incorrect acceptance decision.
+
+\paragraph{Inter-annotator agreement.}
+We retained \textsc{None} ratings in the agreement analysis and counted \textsc{Other} only when no named label was present. Across the 190 failures, all three annotators assigned identical label sets on 30.0\% of trajectories. Pairwise exact agreement ranged from 42.6\% to 53.2\%, and mean pairwise Jaccard similarity was 66.5\%. For \textsc{Any}, indicating the presence of at least one of the five named labels, pairwise agreement ranged from 94.2\% to 95.8\%, and Fleiss' $\kappa$ was 0.648 (Table~\ref{tab:failure-review-agreement}).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Label & R1 & R2 & R3 & Unan. (\%) & $\kappa$ \\
+\midrule
+\textsc{Cover}    &  19 &  26 &  37 & 78.4 & 0.416 \\
+\textsc{Acquire}  &  45 &  45 &  37 & 84.2 & 0.696 \\
+\textsc{Deliver}  & 110 & 109 & 110 & 77.9 & 0.698 \\
+\textsc{Preserve} &  28 &  24 &  21 & 92.6 & 0.780 \\
+\textsc{Verify}   &  89 &  41 &  55 & 62.6 & 0.432 \\
+\textsc{Other}    &  12 &   7 &   8 & 92.1 & 0.417 \\
+\textsc{None}     &   2 &   6 &   8 & 94.2 & 0.293 \\
+\textsc{Any}      & 176 & 177 & 174 & 92.6 & 0.648 \\
+\bottomrule
+\end{tabular}
+\caption{Label counts for annotators R1--R3 and agreement over 190 failed trajectories. Unan. is the share of trajectories on which all three agreed on the presence or absence of the label. $\kappa$ denotes Fleiss' kappa.}
+\label{tab:failure-review-agreement}
+\end{table}
+
+\paragraph{Failure incidence by framework.}
+Across the three annotators and four baselines, 93.3\% of failed trajectories received \textsc{Any}, 4.1\% received \textsc{Other}, and 2.5\% received \textsc{None} (Figure~\ref{fig:baseline-factors}). A \textsc{None} rating on a failed run indicates that the annotator judged all requirements to be met despite a failing evaluator score. Averaged across annotators over all 54 runs per framework, \textsc{Any} occurred in 43.2\% of runs for \method and 64.8\% for LocalLSTC (Figure~\ref{fig:method-incidence}). \textsc{Deliver} had the highest mean frequency among failed trajectories for each baseline.
+
+\FloatBarrier
+\onecolumn
+\begin{appendixdisplay}{figure}
+\centering
+\includegraphics[width=\linewidth]{figs/drawings/failure_review.png}
+\caption{Interface for independent failure annotation. The left pane presents the original instruction, task and handoff outcomes, and execution history. Reviewers can expand the evaluation criteria and supporting records. In the right pane, they select labels for unresolved errors and can add step references or notes.}
+\label{fig:failure-review}
+\end{appendixdisplay}
+
+\clearpage
 \section{Qualitative Analysis}
 \label{app:failure}
 
 We examine execution trajectories of LocalLSTC and \method to understand how condition-driven execution affects information extraction, cross-step information retention, accessibility state preservation, and completion verification. We also analyze persistent failures and limitations of \method.
 
-\onecolumn
 \begingroup
 \nolinenumbers
 \begin{casebox}{Task ID: \nolinkurl{hearing/management-service_appointment_audio}}

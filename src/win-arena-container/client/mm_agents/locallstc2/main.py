@@ -35,6 +35,17 @@ from mm_agents.locallstc2.prompt import (
     FINAL_VERIFICATION_PROMPT,
     FIX_RESPONSE_PROMPT,
     GLOBAL_PLANNER_PROMPT,
+    WO_ADDITIONAL_API_GLOBAL_PLANNER_PROMPT,
+    GLOBAL_FACT_PROMPT_EXTENSION,
+    GLOBAL_FACT_UPDATE_PROMPT,
+    PRESERVATION_MONITOR_PROMPT,
+    JEV_MEMORY_CRITERION_PROMPT,
+    JEV_MEMORY_INSTRUCTIONS,
+    JEV_API_INSTRUCTIONS,
+    JEV_API_CRITERIA,
+    BASELINE_STEP_ABSTRACTION_PROMPT,
+    POINT_GROUNDING_PROMPT,
+    POINT_GROUNDING_SYSTEM_PROMPT,
     NO_AL_PLANNER_RESPONSE_FORMAT_PROMPT,
     NO_API_GLOBAL_PLANNER_PROMPT,
     NO_API_NO_L2S_PLANNER_RESPONSE_FORMAT_PROMPT,
@@ -95,21 +106,6 @@ VOLATILE_GLOBAL_FACT_KEY_TOKENS = (
     "visibility",
     "visible",
 )
-GLOBAL_FACT_PROMPT_EXTENSION = """
-
-Additional persistent-fact rules:
-- If this step directly observed or changed information that you are confident is correct and that may remain useful in later subgoals, append a GLOBAL section after the existing concise summary.
-- In GLOBAL, write one simple `key = value` fact per line. If there is nothing worth keeping globally, write `GLOBAL:\nNONE`.
-- GLOBAL is only for source-grounded, persistent cross-subgoal information such as exact paths, sheet/range names, URLs, IDs, exact user constraints, unavailable capabilities, enabled features, and created objects.
-- If the task requires exact wording, exact values, or an ordered list, persist the required content immediately when it is discovered. Use one stable semantic key per logical item and preserve the source text exactly without paraphrasing or normalization.
-- Record facts only when they are directly supported by the user instruction, successful tool output, or clear application state. Do not record guesses, tentative candidates, partially checked lists, derived conclusions that still require verification, or claims that a goal is complete.
-- Keep only the few facts that will matter after the current subgoal. Use at most 8 stable semantic keys, reuse an existing key when its value changes, and do not store the same value under multiple aliases.
-- Name facts for what the information means (for example, `target_line_1`), not for a temporary place where it happens to be stored (for example, `clipboard_content`).
-- Never persist volatile UI or runtime state such as clipboard contents, keyboard focus, selections, cursor position, scroll position, temporary dialogs, or momentary visibility. If such state contains task-required content, persist that content under a stable semantic key instead.
-- Do not put temporary observations or ordinary step details in GLOBAL.
-"""
-
-
 class JEVError(RuntimeError):
     """Raised when an enabled JEV dependency cannot produce a valid result."""
 
@@ -161,6 +157,9 @@ class LocalLSTC:
         seed: Optional[int] = 42,
         top_p: float = 0.95,
         top_k: int = 20,
+        wo_preservation_monitoring: bool = False,
+        wo_verification: bool = False,
+        wo_additional_api: bool = False,
     ):
         self.env = env
         self.global_planner_model = global_planner_model
@@ -211,6 +210,9 @@ class LocalLSTC:
         self.wo_jev_memory = bool(wo_jev_memory)
         self.wo_jev_api = bool(wo_jev_api)
         self.wo_subtask = bool(wo_subtask)
+        self.wo_preservation_monitoring = bool(wo_preservation_monitoring)
+        self.wo_verification = bool(wo_verification)
+        self.wo_additional_api = bool(wo_additional_api)
         self.outcome_complete_criteria = bool(outcome_complete_criteria)
         self.api_enabled = not self.wo_l2s
         self.enable_thinking = enable_thinking
@@ -229,7 +231,10 @@ class LocalLSTC:
 
         self.logger = logging.getLogger("desktopenv")
         self.skills_dir = os.path.join(os.path.dirname(__file__), "skills")
-        self.api_registry = APIRegistry(os.path.dirname(__file__))
+        self.api_registry = APIRegistry(
+            os.path.dirname(__file__),
+            disabled_domains=("audio", "pdf") if self.wo_additional_api else (),
+        )
         self._jev = None
         self._jev_init_attempted = False
         self._jev_model_name = ""
@@ -441,8 +446,8 @@ class LocalLSTC:
                     criteria.append(criterion)
                 if not criteria:
                     raise ValueError("criteria contains no usable goals")
-                if len(criteria) > 12:
-                    raise ValueError("criteria must contain at most 12 high-level goals")
+                if len(criteria) > 10:
+                    raise ValueError("criteria must contain at most 10 high-level goals")
                 result = tuple(criteria)
                 self.logger.info(
                     "[completion_criteria] %s",
@@ -805,7 +810,7 @@ print(json.dumps(result, ensure_ascii=False))
         domains: List[str] = []
         if should_add_google_drive:
             domains.append("google_drive")
-        if should_add_audio:
+        if should_add_audio and not self.wo_additional_api:
             domains.append("audio")
         return domains
 
@@ -822,7 +827,7 @@ print(json.dumps(result, ensure_ascii=False))
             if normalized and normalized not in seen:
                 seen.add(normalized)
                 domains.append(normalized)
-        return domains
+        return self.api_registry.resolve_domains(domains) if self.wo_additional_api else domains
 
     def _skill_file_exists(self, name: str) -> bool:
         if not name:
@@ -864,10 +869,19 @@ print(json.dumps(result, ensure_ascii=False))
             ),
         ]
 
+    def _initial_completion_criteria(self) -> Tuple[str, ...]:
+        if self.wo_subtask:
+            return (self.task_instruction,)
+        return self._generate_completion_criteria()
+
     def _get_global_planner_prompt(self) -> str:
         if self.guest_platform == "android":
             return ANDROID_GLOBAL_PLANNER_PROMPT
-        return GLOBAL_PLANNER_PROMPT if self.api_enabled else NO_API_GLOBAL_PLANNER_PROMPT
+        if not self.api_enabled:
+            return NO_API_GLOBAL_PLANNER_PROMPT
+        if self.wo_additional_api:
+            return WO_ADDITIONAL_API_GLOBAL_PLANNER_PROMPT
+        return GLOBAL_PLANNER_PROMPT
 
     def _get_response_format_prompt(self) -> str:
         if self.guest_platform == "android":
@@ -988,19 +1002,13 @@ print(json.dumps(result, ensure_ascii=False))
         if jev is None:
             raise JEVError("JEV memory selection is enabled but no client is available")
         criteria = {
-            f"A{index}": f"Keep episodic memory from A{index} onward."
+            f"A{index}": JEV_MEMORY_CRITERION_PROMPT.format(index=index)
             for index in range(len(self.subgoal_anchors))
         }
         questions = {
             "memory_cutoff": {
                 "type": "choice",
-                "instructions": (
-                    "Choose the latest safe memory anchor for planning the current subgoal. "
-                    "All episodic memory before the chosen anchor will be omitted from the planner context. "
-                    "Information already preserved in Global facts must not be used as a reason to retain "
-                    "older memory. Retain an older anchor only when it contains necessary decision information "
-                    "that is absent from Global facts and from the chosen anchor onward."
-                ),
+                "instructions": JEV_MEMORY_INSTRUCTIONS,
                 "criteria": criteria,
             }
         }
@@ -1085,14 +1093,8 @@ print(json.dumps(result, ensure_ascii=False))
         for index, (name, description) in enumerate(candidates):
             questions[f"api_{index}"] = {
                 "type": "noul",
-                "instructions": (
-                    "Should this API method be included in the planner context for the next action? "
-                    f"Method: {name}. Description: {description}"
-                ),
-                "criteria": {
-                    "true": "Include this API method.",
-                    "false": "This API method is not useful for the next planner action.",
-                },
+                "instructions": JEV_API_INSTRUCTIONS.format(name=name, description=description),
+                "criteria": JEV_API_CRITERIA,
             }
 
         threshold = self._get_jev_api_include_threshold()
@@ -1345,16 +1347,7 @@ print(json.dumps(result, ensure_ascii=False))
             )
         else:
             facts_text = "NONE"
-        return (
-            "\n\nCurrent persistent facts already stored:\n"
-            f"{facts_text}\n\n"
-            "Fact update rules:\n"
-            "- Compare the latest observation with every stored fact above.\n"
-            "- If the same logical fact changed, emit the exact existing key with its new value.\n"
-            "- Add a new key only when no existing key expresses the same meaning.\n"
-            "- Do not repeat unchanged facts; they remain stored automatically.\n"
-            "- If nothing should be updated or added, emit `GLOBAL:\nNONE`."
-        )
+        return GLOBAL_FACT_UPDATE_PROMPT.format(facts_text=facts_text)
 
     def _s2l_enabled(self) -> bool:
         return not self.wo_s2l
@@ -1404,21 +1397,16 @@ print(json.dumps(result, ensure_ascii=False))
         return evidence
 
     def _build_baseline_step_abstraction_prompt(self, action_description: str) -> str:
-        return (
-            "Compare the latest observations and summarize what happened in 1-2 concise sentences.\n\n"
-            f"Task instruction: {getattr(self, 'task_instruction', '') or 'None'}\n"
-            f"Action: {action_description}\n\n"
-            "Rules:\n"
-            "- Describe what changed, or say no visible change.\n"
-            "- Mention clear errors if shown.\n"
-            "- Do not judge subgoal status or long-horizon task completion.\n"
-            "- Keep the summary concise and concrete.\n"
-            "- For bash/API output, preserve exact task-relevant identifiers from the output, especially paths, filenames, URLs, IDs, sheet/table/column names, window titles, counts, and selected values.\n"
-            "- Use the task instruction to decide which output details are key; do not replace needed paths or IDs with generic wording."
+        return BASELINE_STEP_ABSTRACTION_PROMPT.format(
+            task_instruction=getattr(self, "task_instruction", "") or "None",
+            action_description=action_description,
         )
 
     def _build_completed_condition_monitor_prompt(self) -> str:
         """Build the per-step preservation check for previously completed goals."""
+        # Keep planner constraints intact. Only remove the per-step monitor.
+        if self.wo_preservation_monitoring:
+            return ""
         completed_conditions = [
             re.sub(r"\s+", " ", str(condition or "").strip())
             for condition in getattr(self, "completed_completion_criteria", [])
@@ -1431,14 +1419,7 @@ print(json.dumps(result, ensure_ascii=False))
             f"{index}. {condition}"
             for index, condition in enumerate(completed_conditions, start=1)
         )
-        return (
-            "\n\nPreviously completed conditions that this step must preserve:\n"
-            f"{condition_lines}\n\n"
-            "Also check whether this latest step changed any previously completed condition. "
-            "After the step summary, add one concise sentence that explicitly names every condition "
-            "that was changed and how it changed. Report unobserved conditions as UNKNOWN; "
-            "do not claim they remain satisfied merely because no change was visible."
-        )
+        return PRESERVATION_MONITOR_PROMPT.format(condition_lines=condition_lines)
 
     def _mark_current_step_event(self, field: str) -> None:
         if field == "context_refinement":
@@ -1650,16 +1631,7 @@ print(json.dumps(result, ensure_ascii=False))
 
         if include_task_header:
             self._append_context_section(sections, "Task", self.task_instruction)
-            if self.wo_subtask:
-                criteria_text = "\n".join(
-                    f"- {criterion}" for criterion in self.completion_criteria
-                )
-                self._append_context_section(
-                    sections,
-                    "Verification goals (all required)",
-                    criteria_text,
-                )
-            elif self.completion_criteria_index < len(self.completion_criteria):
+            if not self.wo_subtask and self.completion_criteria_index < len(self.completion_criteria):
                 completed_criteria_text = "\n".join(
                     f"- {criterion}"
                     for criterion in self.completed_completion_criteria
@@ -2399,6 +2371,10 @@ print(json.dumps(result, ensure_ascii=False))
         self.logger.info(f"Max steps: {self.max_steps}")
         self.logger.info(f"wo_subtask: {self.wo_subtask}")
         self.logger.info(
+            "[ablation] wo_preservation_monitoring=%s wo_verification=%s wo_additional_api=%s",
+            self.wo_preservation_monitoring, self.wo_verification, self.wo_additional_api,
+        )
+        self.logger.info(
             "[ablation] wo_global_facts=%s wo_jev_memory=%s wo_jev_api=%s",
             str(self.wo_global_facts).lower(),
             str(self.wo_jev_memory).lower(),
@@ -2428,7 +2404,7 @@ print(json.dumps(result, ensure_ascii=False))
         is_infeasible = False
         infeasible_reason = ""
         try:
-            self.completion_criteria = self._generate_completion_criteria()
+            self.completion_criteria = self._initial_completion_criteria()
             while self.operation_count < self.max_steps:
                 self.current_step_id = 0
                 self._jev_step_usage = self._zero_jev_usage_entry()
@@ -2571,10 +2547,13 @@ print(json.dumps(result, ensure_ascii=False))
                         )
                         screenshot_file = ""
 
-                    verification, verification_failure = self._run_final_verification(
-                        verification_targets
-                    )
-                    self._mark_current_step_event("final_verification")
+                    if self.wo_verification:
+                        verification, verification_failure = True, ""
+                    else:
+                        verification, verification_failure = self._run_final_verification(
+                            verification_targets
+                        )
+                        self._mark_current_step_event("final_verification")
                     if not verification:
                         if self._state_routing_enabled():
                             self._apply_step_log_status(
@@ -2624,7 +2603,8 @@ print(json.dumps(result, ensure_ascii=False))
                         continue
 
                     self.logger.info(
-                        "Final verification passed for goal %s/%s",
+                        "Planner termination accepted without verification for goal %s/%s"
+                        if self.wo_verification else "Final verification passed for goal %s/%s",
                         self.completion_criteria_index + 1,
                         len(self.completion_criteria),
                     )
@@ -2649,7 +2629,11 @@ print(json.dumps(result, ensure_ascii=False))
                                 tool_type="goal_termination",
                                 success=True,
                                 detail=completed_goal,
-                                verification="Final verification confirmed the current subtask.",
+                                verification=(
+                                    "Planner termination accepted without verification."
+                                    if self.wo_verification
+                                    else "Final verification confirmed the current subtask."
+                                ),
                                 next_hint="Continue with the next immutable verification goal.",
                             ),
                             "step_time": 0.0,
@@ -2691,7 +2675,9 @@ print(json.dumps(result, ensure_ascii=False))
                             success=True,
                             detail=terminal_message or "TERMINATE",
                             verification=(
-                                "Final verification confirmed the final current subtask; "
+                                "Planner termination accepted without verification."
+                                if self.wo_verification
+                                else "Final verification confirmed the final current subtask; "
                                 "earlier subtasks were verified at their own termination points."
                             ),
                         ),
@@ -3850,15 +3836,12 @@ print(json.dumps(result, ensure_ascii=False))
     ) -> str:
         """Ground one point using the same query contract as AgentS3."""
         screenshot_width, screenshot_height = img.size
-        prompt = (
-            f"Query:{description}\n"
-            "Output only the coordinate of one point in your response.\n"
-        )
+        prompt = POINT_GROUNDING_PROMPT.format(description=description)
         messages = [
             {
                 "role": "system",
                 "content": [
-                    {"type": "input_text", "text": "You are a helpful assistant."}
+                    {"type": "input_text", "text": POINT_GROUNDING_SYSTEM_PROMPT}
                 ],
             },
             {
@@ -5336,6 +5319,9 @@ except subprocess.TimeoutExpired as e:
                 "wo_jev_memory": self.wo_jev_memory,
                 "wo_jev_api": self.wo_jev_api,
                 "wo_subtask": self.wo_subtask,
+                "wo_preservation_monitoring": self.wo_preservation_monitoring,
+                "wo_verification": self.wo_verification,
+                "wo_additional_api": self.wo_additional_api,
                 "outcome_complete_criteria": self.outcome_complete_criteria,
                 "jev_api_include_threshold": self._get_jev_api_include_threshold(),
                 "l2s_enabled": self._planner_subgoal_enabled(),
@@ -5349,7 +5335,7 @@ except subprocess.TimeoutExpired as e:
                 "software_api_enabled": self.api_enabled,
                 "direct_coordinate_grounding": self.direct_coordinate_grounding,
                 "stall_loop_suppression_enabled": self._state_routing_enabled() and (not self.wo_sls),
-                "final_verification_enabled": True,
+                "final_verification_enabled": not self.wo_verification,
                 "subtask_enabled": not self.wo_subtask,
             },
             "completion_criteria": list(self.completion_criteria),

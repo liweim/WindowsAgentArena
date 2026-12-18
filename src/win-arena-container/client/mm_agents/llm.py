@@ -24,8 +24,7 @@ OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", None)
 LOCAL_API_URL = os.getenv("LOCAL_API_URL", "http://localhost:30000/v1")
 # GTA1_API_URL = "http://129.94.173.199:1230/v1"
 GTA1_API_URL = os.getenv("GTA1_API_URL", "http://localhost:1234/v1")
-UITARS_API_URL = "http://129.94.173.199:1235/v1"
-# UITARS_API_URL = os.getenv("UITARS_API_URL", "http://localhost:1235/v1")
+UITARS_API_URL = os.getenv("UITARS_API_URL", "http://localhost:1235/v1")
 
 # Fix numpy import issue in CUDA environment
 os.environ["NUMPY_EXPERIMENTAL_ARRAY_FUNCTION"] = "0"

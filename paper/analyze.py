@@ -6,6 +6,11 @@ Examples:
     python paper/analyze.py results/locallstc2_qwen3.8-27b_2
     python paper/analyze.py RESULTS --baseline BASELINE
     python paper/analyze.py RESULTS --baseline BASELINE --json
+    python paper/analyze.py --comparable
+    python paper/analyze.py --available
+    python paper/analyze.py --available --write-joint-figure
+    python paper/analyze.py --human-validation
+    python paper/analyze.py --bootstrap
 
 The API-routing labels are behavioral proxies: an API candidate is positive when
 the planner actually emits that method in the action list following the JEV
@@ -15,11 +20,14 @@ decision.  This measures routing alignment, not semantic ground-truth utility.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import re
 import sys
 from collections import Counter
+from copy import deepcopy
+from itertools import combinations
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -27,6 +35,24 @@ from typing import Any, Iterable
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RESULT = REPO_ROOT / "results" / "locallstc2_qwen3.8-27b_2"
 DEFAULT_BASELINE = REPO_ROOT / "results" / "locallstc2_qwen3.8-27b"
+COMPARABLE_RUNS = {
+    "Agent S3": "agents3_qwen3.8-27b",
+    "CoAct-1": "coact_qwen3.8-27b",
+    "HiSA": "hisa_qwen3.8-27b",
+    "LocalLSTC": "locallstc_qwen3.8-27b",
+    "CondiGUI": "locallstc2_qwen3.8-27b",
+}
+SECOND_RUNS = {
+    "LocalLSTC": "locallstc_qwen3.8-27b_2",
+    "CondiGUI": "locallstc2_qwen3.8-27b_2",
+}
+BOOTSTRAP_COMPARISONS = {
+    "LocalLSTC": "locallstc_qwen3.8-27b",
+    "w/o subtask decomposition": "locallstc2_qwen3.8-27b_wo_subtask",
+    "w/o JEV API routing": "locallstc2_qwen3.8-27b_wo_jev_api",
+    "w/o JEV memory filtering": "locallstc2_qwen3.8-27b_wo_jev_memory",
+    "w/o global fact memory": "locallstc2_qwen3.8-27b_wo_global_facts",
+}
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 TASK_ID_RE = re.compile(r"\[Example ID\]:\s*(\S+)")
 API_SCORE_RE = re.compile(
@@ -556,6 +582,403 @@ def resolve_path(raw: str | Path) -> Path:
     return path if path.is_absolute() else REPO_ROOT / path
 
 
+def benchmark_outcomes(
+    comparable: bool = True, run_specs: dict[str, str] | None = None
+) -> dict[str, Any]:
+    """Evaluate first-run task logs, optionally restricted to common task IDs.
+
+    The three non-LocalLSTC baselines contain 54 tasks each, whereas the
+    LocalLSTC first run contains 162. Intersecting IDs gives a matched
+    denominator for every method and every breakdown.
+    """
+    runs = {
+        name: load_tasks(REPO_ROOT / "results" / directory)
+        for name, directory in (run_specs or COMPARABLE_RUNS).items()
+    }
+    common = sorted(set.intersection(*(set(tasks) for tasks in runs.values())))
+    if not common:
+        raise ValueError("Baseline runs have no common tasks")
+    canonical_root = (
+        REPO_ROOT / "src" / "win-arena-container" / "client"
+        / "evaluation_examples_windows" / "examples"
+    )
+    canonical = {}
+    for path in canonical_root.glob("*/*.json"):
+        task = json.loads(path.read_text(encoding="utf-8"))
+        task_id = task["id"]
+        if task_id in canonical:
+            raise ValueError(f"Duplicate canonical task ID: {task_id}")
+        canonical[task_id] = task
+    need_ids = {task_id: tuple(task["need_ids"]) for task_id, task in canonical.items()}
+    workflows = {task_id: task["category"] for task_id, task in canonical.items()}
+    for name, tasks in runs.items():
+        for task_id in tasks:
+            if task_id not in canonical:
+                raise ValueError(f"Task absent from canonical benchmark: {name}, {task_id}")
+
+    output: dict[str, Any] = {
+        "scope": "common" if comparable else "available",
+        "common_task_count": len(common),
+        "available_tasks": {name: len(tasks) for name, tasks in runs.items()},
+        "methods": {},
+    }
+    all_needs = sorted({need for labels in need_ids.values() for need in labels})
+    all_workflows = sorted(set(workflows.values()))
+    for name, tasks in runs.items():
+        selected = common if comparable else sorted(tasks)
+        outcomes = {}
+        for task_id in selected:
+            log = tasks[task_id]
+            ev = log["evaluation"]
+            steps = int(log["statistics"]["total_steps"])
+            task = int(float(ev["task_outcome"]) == 1.0 and steps <= 50)
+            handoff = int(float(ev["access_requirement"]) == 1.0 and steps <= 50)
+            full = int(float(ev["success_rate"]) == 1.0 and steps <= 50)
+            if full != task * handoff:
+                raise ValueError(f"Joint score mismatch: {name}, {task_id}")
+            outcomes[task_id] = (task, handoff, full)
+        joint = {
+            f"T={t},H={h}": sum(outcomes[i][:2] == (t, h) for i in selected)
+            for t, h in ((0, 0), (0, 1), (1, 0), (1, 1))
+        }
+        completed = sum(outcomes[i][0] for i in selected)
+        handoff_success = sum(outcomes[i][1] for i in selected)
+        full_success = sum(outcomes[i][2] for i in selected)
+        n = len(selected)
+        needs = {}
+        for need in all_needs:
+            ids = [i for i in selected if need in need_ids[i]]
+            successes = sum(outcomes[i][2] for i in ids)
+            needs[need] = {
+                "n": len(ids), "success": successes,
+                "success_rate_percent": 100 * successes / len(ids) if ids else None,
+            }
+        workflow = {}
+        for category in all_workflows:
+            ids = [i for i in selected if workflows[i] == category]
+            successes = sum(outcomes[i][2] for i in ids)
+            workflow[category] = {
+                "n": len(ids), "success": successes,
+                "success_rate_percent": 100 * successes / len(ids),
+            }
+        output["methods"][name] = {
+            "n": n,
+            "joint_counts": joint,
+            "task_success_count": completed,
+            "handoff_success_count": handoff_success,
+            "full_success_count": full_success,
+            "TSR_percent": 100 * completed / n,
+            "HSR_percent": 100 * handoff_success / n,
+            "SR_percent": 100 * full_success / n,
+            "HG_percent_points": 100 * (completed - full_success) / n,
+            "CHR_percent": 100 * full_success / completed if completed else None,
+            "needs": needs,
+            "workflows": workflow,
+        }
+    return output
+
+
+def available_run_means() -> dict[str, Any]:
+    """Average run-level rates for the two completed-seed configurations.
+
+    HiSA's in-progress second directory is intentionally excluded. Each
+    group rate is averaged only over runs containing at least one task in
+    that group; raw counts remain available in ``run_details``.
+    """
+    first = benchmark_outcomes(comparable=False)
+    second = benchmark_outcomes(comparable=False, run_specs=SECOND_RUNS)
+    first["scope"] = "available run means"
+    first["run_details"] = {}
+    for name, row in first["methods"].items():
+        other = second["methods"].get(name)
+        first["run_details"][name] = [deepcopy(row)] + ([deepcopy(other)] if other else [])
+        runs = [row, other] if other else [row]
+        nrun = len(runs)
+        row["run_count"] = nrun
+        row["run_sizes"] = [item["n"] for item in runs]
+        row["joint_percent"] = {
+            key: sum(100 * item["joint_counts"][key] / item["n"] for item in runs) / nrun
+            for key in row["joint_counts"]
+        }
+        for metric in ("TSR_percent", "HSR_percent", "SR_percent", "HG_percent_points", "CHR_percent"):
+            values = [item[metric] for item in runs if item[metric] is not None]
+            row[metric] = sum(values) / len(values) if values else None
+        for breakdown in ("needs", "workflows"):
+            for group, item in row[breakdown].items():
+                values = [
+                    run[breakdown][group]["success_rate_percent"] for run in runs
+                    if run[breakdown][group]["success_rate_percent"] is not None
+                ]
+                item["success_rate_percent"] = sum(values) / len(values) if values else None
+                item["runs_with_group"] = len(values)
+    return first
+
+
+def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, Any]:
+    """Task-paired percentile intervals for CondiGUI minus each comparator.
+
+    Resample first-run task identities and keep method pairs together. When
+    a sampled identity belongs to the second-run subset, retain both
+    second-run outcomes. Each replicate averages the first- and second-run
+    method differences, matching the paper's run-level mean estimand.
+    """
+    import numpy as np
+
+    reference_name = "locallstc2_qwen3.8-27b"
+    directories = {"CondiGUI": reference_name, **BOOTSTRAP_COMPARISONS}
+    logs = {
+        label: {
+            suffix: load_tasks(REPO_ROOT / "results" / (name + suffix))
+            for suffix in ("", "_2")
+        }
+        for label, name in directories.items()
+    }
+    def path_order(task_id: str) -> tuple[str, str]:
+        return (logs["CondiGUI"][""][task_id]["task_config"]["user_group"], task_id)
+
+    task_ids = sorted(logs["CondiGUI"][""], key=path_order)
+    subset_ids = sorted(logs["CondiGUI"]["_2"], key=path_order)
+    for label, runs in logs.items():
+        if set(runs[""]) != set(task_ids) or set(runs["_2"]) != set(subset_ids):
+            raise ValueError(f"Paired task IDs do not match for {label}")
+
+    def scores(tasks: dict[str, dict[str, Any]], ids: list[str]) -> np.ndarray:
+        rows = []
+        for task_id in ids:
+            log = tasks[task_id]
+            success = float(log["evaluation"]["success_rate"])
+            steps = int(log["statistics"]["total_steps"])
+            rows.append((100 * success * (steps <= 50), 100 * success * (steps <= 15)))
+        return np.asarray(rows, dtype=float)
+
+    scored = {
+        label: {suffix: scores(runs[suffix], task_ids if suffix == "" else subset_ids)
+                for suffix in ("", "_2")}
+        for label, runs in logs.items()
+    }
+    rng = np.random.default_rng(seed)
+    sampled = rng.integers(0, len(task_ids), size=(iterations, len(task_ids)))
+    full_index = {task_id: index for index, task_id in enumerate(task_ids)}
+    subset_indices = np.asarray([full_index[task_id] for task_id in subset_ids])
+    subset_mask = np.zeros(len(task_ids), dtype=bool)
+    subset_mask[subset_indices] = True
+    result: dict[str, Any] = {"iterations": iterations, "seed": seed, "comparisons": {}}
+    for label in BOOTSTRAP_COMPARISONS:
+        first_diff = scored["CondiGUI"][""] - scored[label][""]
+        second_diff = scored["CondiGUI"]["_2"] - scored[label]["_2"]
+        estimate = (first_diff.mean(axis=0) + second_diff.mean(axis=0)) / 2
+        first_boot = first_diff[sampled].mean(axis=1)
+        second_full = np.zeros_like(first_diff)
+        second_full[subset_indices] = second_diff
+        second_boot = second_full[sampled].sum(axis=1) / subset_mask[sampled].sum(axis=1)[:, None]
+        boot = (first_boot + second_boot) / 2
+        bounds = np.quantile(boot, (0.025, 0.975), axis=0)
+        result["comparisons"][label] = {
+            budget: {
+                "gain_pp": float(estimate[index]),
+                "ci_95_pp": [float(bounds[0, index]), float(bounds[1, index])],
+            }
+            for index, budget in enumerate(("50_step", "15_step"))
+        }
+    return result
+
+
+def print_benchmark_outcomes(data: dict[str, Any]) -> None:
+    print(f"Scope: {data['scope']}")
+    if data["scope"] == "available run means":
+        print("Run-level means for LocalLSTC and CondiGUI; single-run values for other methods.")
+        print("HiSA's in-progress second run is excluded. Missing groups use available runs.")
+    print("\nJoint outcome rates and handoff metrics (%, 50-step budget):")
+    print("Method       00    01    10    11    TSR   HSR   SR    HG    CHR")
+    for name, row in data["methods"].items():
+        joint = row.get("joint_percent") or {
+            key: 100 * count / row["n"] for key, count in row["joint_counts"].items()
+        }
+        print(
+            f"{name:12s} "
+            f"{joint['T=0,H=0']:4.1f}  {joint['T=0,H=1']:4.1f}  "
+            f"{joint['T=1,H=0']:4.1f}  {joint['T=1,H=1']:4.1f}  "
+            f"{row['TSR_percent']:4.1f}  {row['HSR_percent']:4.1f}  "
+            f"{row['SR_percent']:4.1f}  {row['HG_percent_points']:4.1f}  "
+            f"{row['CHR_percent']:5.1f}"
+        )
+    for breakdown in ("needs", "workflows"):
+        print(f"\n{breakdown.capitalize()} (SR %):")
+        print("Group    " + "  ".join(f"{name:>10s}" for name in data["methods"]))
+        first = next(iter(data["methods"].values()))[breakdown]
+        for group in first:
+            cells = []
+            for row in data["methods"].values():
+                item = row[breakdown][group]
+                rate = item["success_rate_percent"]
+                cells.append(f"{rate:.1f}" if rate is not None else "--")
+            print(f"{group:8s} " + "  ".join(f"{cell:>10s}" for cell in cells))
+
+
+FAILURE_FACTORS = ("COVER", "ACQUIRE", "DELIVER", "PRESERVE", "VERIFY")
+VALIDATION_LABELS = (*FAILURE_FACTORS, "OTHER", "NONE", "ANY")
+ANNOTATION_FIELDS = ("id", "labels", "note")
+LabelSet = frozenset[str]
+
+
+def _csv_rows(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def annotation_manifest(directory: Path) -> dict[str, dict[str, str]]:
+    """Index the full evaluation sample by stable trajectory ID."""
+    rows = _csv_rows(directory / "delivery_failure_manifest.csv")
+    manifest = {row["id"]: row for row in rows}
+    runs = {(row["task_id"], row["method"], row["run"]) for row in rows}
+    if not rows or "" in manifest or len(manifest) != len(rows) or len(runs) != len(rows):
+        raise ValueError("Empty manifest, missing ID, or duplicate trajectory")
+    for key, row in manifest.items():
+        if row["T"] not in ("0", "1") or row["H"] not in ("0", "1") or (
+            row["F"] != str(int(row["T"]) * int(row["H"]))
+        ):
+            raise ValueError(f"Invalid manifest outcomes for {key}")
+    return manifest
+
+
+def read_ratings(
+    path: Path, manifest: dict[str, dict[str, str]]
+) -> tuple[dict[str, LabelSet | None], int]:
+    """Require exactly one rating per failed trajectory, regardless of row order."""
+    ratings: dict[str, LabelSet | None] = {}
+    mixed_other = 0
+    failures = {key for key, row in manifest.items() if row["F"] == "0"}
+    for row in _csv_rows(path):
+        key = row["id"]
+        if key in ratings or key not in failures:
+            raise ValueError(f"{path.name}: duplicate or unexpected failure {key}")
+        tags = frozenset(t.strip() for t in row["labels"].split(";") if t.strip())
+        if not tags.isdisjoint(FAILURE_FACTORS) and "OTHER" in tags:
+            # Preserve the raw annotation but count OTHER only when no named factor applies.
+            mixed_other += 1
+            tags = tags - {"OTHER"}
+        if tags == {"PENDING"}:
+            ratings[key] = None
+        elif tags in ({"NONE"}, {"OTHER"}) or (tags and tags.issubset(FAILURE_FACTORS)):
+            ratings[key] = tags
+        else:
+            raise ValueError(f"{path.name}: invalid labels {row['labels']!r} for {key}")
+    missing = failures - ratings.keys()
+    if missing:
+        raise ValueError(f"{path.name}: missing {len(missing)} failures, including {min(missing)}")
+    return ratings, mixed_other
+
+
+def _positive(tags: LabelSet, label: str) -> bool:
+    return not tags.isdisjoint(FAILURE_FACTORS) if label == "ANY" else label in tags
+
+
+def _agreement_pair(pairs: list[tuple[LabelSet, LabelSet]]) -> dict:
+    """The first annotator is the reference for directional precision and recall."""
+    n = len(pairs)
+    if not n:
+        raise ValueError("No jointly rated trajectories")
+    metrics = {}
+    for label in VALIDATION_LABELS:
+        cells = Counter((_positive(a, label), _positive(b, label)) for a, b in pairs)
+        tp, tn = cells[True, True], cells[False, False]
+        fp, fn = cells[False, True], cells[True, False]
+        a_pos, b_pos = tp + fn, tp + fp
+        expected = a_pos * b_pos + (n - a_pos) * (n - b_pos)
+        metrics[label] = dict(
+            tp=tp, tn=tn, fp=fp, fn=fn, agreement=(tp + tn) / n,
+            precision=tp / b_pos if b_pos else None,
+            recall=tp / a_pos if a_pos else None,
+            f1=2 * tp / (a_pos + b_pos) if a_pos + b_pos else None,
+            kappa=((tp + tn) * n - expected) / (n * n - expected)
+            if expected != n * n else None,
+        )
+    kappas = [metrics[k]["kappa"] for k in VALIDATION_LABELS[:-1] if metrics[k]["kappa"] is not None]
+    return dict(n=n, exact=mean(a == b for a, b in pairs),
+                jaccard=mean(len(a & b) / len(a | b) for a, b in pairs),
+                macro_kappa=mean(kappas) if kappas else None, labels=metrics)
+
+
+def human_validation(directory: Path = Path(__file__).resolve().parent) -> dict:
+    """Pairwise available cases and three-rater complete cases on failed runs only."""
+    manifest = annotation_manifest(directory)
+    keys = [k for k, row in manifest.items() if row["F"] == "0"]
+    ratings, coverage = {}, {}
+    for i in ("1", "2", "3"):
+        r, mixed = read_ratings(directory / f"delivery_failure_annotations_{i}.csv", manifest)
+        ratings[i] = r
+        completed = [v for v in r.values() if v is not None]
+        coverage[i] = dict(completed=len(completed), pending=len(keys) - len(completed),
+                           mixed_other=mixed, positives={
+                               label: sum(_positive(v, label) for v in completed)
+                               for label in VALIDATION_LABELS})
+    common = [k for k in keys if all(r[k] is not None for r in ratings.values())]
+    if not common:
+        raise ValueError("No trajectories rated by all three annotators")
+    pairwise, matched = {}, {}
+    for i, j in combinations(ratings, 2):
+        a, b = ratings[i], ratings[j]
+        available = [k for k in keys if a[k] is not None and b[k] is not None]
+        stats = _agreement_pair([(a[k], b[k]) for k in available])
+        stats["by_method"] = {
+            m: _agreement_pair([(a[k], b[k]) for k in available if manifest[k]["method"] == m])
+            for m in sorted({manifest[k]["method"] for k in available})
+        }
+        pairwise[f"{i}-{j}"] = stats
+        matched[f"{i}-{j}"] = _agreement_pair([(a[k], b[k]) for k in common])
+
+    triples = [tuple(r[k] for r in ratings.values()) for k in common]
+    labels = {}
+    for label in VALIDATION_LABELS:
+        votes = [sum(_positive(tags, label) for tags in triple) for triple in triples]
+        # With three raters, a split vote has exactly one agreeing pair out of three.
+        unanimous = mean(v in (0, 3) for v in votes)
+        observed = (1 + 2 * unanimous) / 3
+        p = sum(votes) / (3 * len(votes))
+        expected = p ** 2 + (1 - p) ** 2
+        positives = {i: sum(_positive(r[k], label) for k in common)
+                     for i, r in ratings.items()}
+        labels[label] = dict(positives=positives, unanimous=unanimous, agreement=observed,
+                             fleiss_kappa=(observed - expected) / (1 - expected)
+                             if expected < 1 else None)
+    three = dict(n=len(common), exact=mean(a == b == c for a, b, c in triples),
+                 mean_pairwise_jaccard=mean(v["jaccard"] for v in matched.values()),
+                 labels=labels)
+    return dict(failures=len(keys), coverage=coverage, pairwise=pairwise,
+                common_pairs=matched, three_raters=three)
+
+
+def print_human_validation(data: dict) -> None:
+    def fmt(value, percent=True):
+        if value is None:
+            return "NA"
+        return f"{100 * value:.1f}" if percent else f"{value:.3f}"
+
+    print(f"Failed trajectories: {data['failures']} (PENDING excluded, NONE retained)")
+    print("Rater", "Done", "Pending", "Mixed_OTHER", *VALIDATION_LABELS, sep="\t")
+    for name, r in data["coverage"].items():
+        print(name, r["completed"], r["pending"], r["mixed_other"], *r["positives"].values(), sep="\t")
+    for subset in ("pairwise", "common_pairs"):
+        print(f"\n{subset} (%)")
+        print("Pair\tN\tExact\tJaccard\tANY_AGR\tANY_F1\tANY_K\tMacro_K")
+        for name, s in data[subset].items():
+            v = s["labels"]["ANY"]
+            print(name, s["n"], fmt(s["exact"]), fmt(s["jaccard"]), fmt(v["agreement"]),
+                  fmt(v["f1"]), fmt(v["kappa"], False), fmt(s["macro_kappa"], False), sep="\t")
+    print("\nPairwise metrics (%, first rater as reference, K = Cohen's kappa)")
+    print("Pair\tLabel\tAgreement\tP\tR\tF1\tK")
+    for name, s in data["pairwise"].items():
+        for label, v in s["labels"].items():
+            print(name, label, fmt(v["agreement"]), fmt(v["precision"]), fmt(v["recall"]),
+                  fmt(v["f1"]), fmt(v["kappa"], False), sep="\t")
+    s = data["three_raters"]
+    print(f"\nAll three: n={s['n']}, exact={fmt(s['exact'])}%, "
+          f"mean pairwise Jaccard={fmt(s['mean_pairwise_jaccard'])}%")
+    print("Label\tN1\tN2\tN3\tUnanimous%\tMean pair agreement%\tFleiss K")
+    for label, v in s["labels"].items():
+        print(label, *v["positives"].values(), fmt(v["unanimous"]), fmt(v["agreement"]), fmt(v["fleiss_kappa"], False), sep="\t")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -576,7 +999,63 @@ def main() -> int:
         help="Comma-separated thresholds to report",
     )
     parser.add_argument("--json", action="store_true", help="Emit JSON instead of text")
+    parser.add_argument(
+        "--comparable", action="store_true",
+        help="Report baselines and CondiGUI on their common first-run task subset",
+    )
+    parser.add_argument(
+        "--available", action="store_true",
+        help="Report available results, averaging completed second runs where present",
+    )
+    parser.add_argument(
+        "--write-joint-figure", action="store_true",
+        help="Write the joint outcome figure for the paper (requires --available)",
+    )
+    parser.add_argument(
+        "--bootstrap", action="store_true",
+        help="Recompute paired bootstrap SR intervals for the paper",
+    )
+    parser.add_argument("--human-validation", action="store_true",
+                        help="Report agreement across the three delivery failure annotations")
     args = parser.parse_args()
+
+    if sum((args.comparable, args.available, args.bootstrap, args.human_validation)) > 1:
+        parser.error("Choose one of --comparable, --available, --bootstrap, --human-validation")
+    if args.write_joint_figure and not args.available:
+        parser.error("--write-joint-figure requires --available")
+    if args.human_validation:
+        validation = human_validation()
+        if args.json:
+            print(json.dumps(validation, indent=2, allow_nan=False))
+        else:
+            print_human_validation(validation)
+        return 0
+    if args.bootstrap:
+        bootstrap = paired_bootstrap_sr()
+        if args.json:
+            json.dump(bootstrap, sys.stdout, indent=2, ensure_ascii=False)
+            print()
+        else:
+            print("CondiGUI SR gain (percentage points; paired 95% bootstrap CI):")
+            for label, comparison in bootstrap["comparisons"].items():
+                values = comparison["50_step"]
+                low, high = values["ci_95_pp"]
+                print(f"{label:28s} {values['gain_pp']:5.1f} [{low:5.1f}, {high:5.1f}]")
+        return 0
+    if args.comparable or args.available:
+        outcome_data = (
+            benchmark_outcomes(comparable=True)
+            if args.comparable else available_run_means()
+        )
+        if args.write_joint_figure:
+            from plot import plot_joint_outcomes
+            plot_joint_outcomes(outcome_data)
+        if args.json:
+            json.dump(outcome_data, sys.stdout, indent=2, ensure_ascii=False)
+            print()
+        else:
+            print_benchmark_outcomes(outcome_data)
+        return 0
 
     result_dir = resolve_path(args.result_dir)
     current_tasks = load_tasks(result_dir)

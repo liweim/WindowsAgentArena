@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delivery failure review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#1b3445;font:15px/1.5 system-ui}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#173746;color:white;padding:13px 3%}header strong{font-size:18px;margin-right:auto}button,select,textarea{font:inherit;color:inherit;border:1px solid #bbcbd4;background:white;padding:7px 12px;border-radius:6px}button,select,summary,label{cursor:pointer}button:hover{background:#def2f0}header button,header select{color:#123748}main{max-width:1600px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 365px;gap:18px;padding:18px 3%}aside{align-self:start;position:sticky;top:8px;max-height:97vh;overflow:auto}article,aside{background:white;border:1px solid #dae1e6;padding:18px;border-radius:10px}article{margin-bottom:12px}h2{font-size:17px;margin:0 0 10px}pre{font:13px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}#instruction{white-space:pre-wrap}details{margin:10px 0}summary,b{font-weight:650}small,#meta,footer{color:#506979}#issue{color:#983b14}label{display:block;margin:6px 0;padding:6px 9px;border:1px solid #dfe6eb;border-radius:6px}label:has(:checked){border-color:#148579;background:#e3f6ef}input{accent-color:#14786a}textarea{width:100%;resize:vertical}footer{font-size:13px;margin-top:10px}#next{background:#13685d;color:white}#actions section{border-top:1px solid #dde6ea;padding:12px 0;content-visibility:auto}a{color:#176c77}#meta{overflow-wrap:anywhere}@media(max-width:850px){main{display:block}aside{position:static;max-height:none}}
+</style>
+<header><strong>Delivery failure review</strong><span id="progress"></span><select id="jump"></select><button id="pending">Next pending</button><button id="export">Export CSV</button><button id="wide">Export task table</button></header>
+<main><div><article><div id="meta"></div><h2 id="status"></h2><div id="instruction"></div><p id="issue"></p><details><summary>Evaluation criteria and source references</summary><pre id="checks"></pre></details><details><summary>Additional text records</summary><div id="links"></div></details></article>
+<article><h2>Execution history</h2><div id="actions"></div></article></div>
+<aside><h2>Unresolved errors</h2><small>One label per event. Select all independent errors. Exclude repaired errors. A failed check or timeout alone cannot establish the cause.</small><div id="labels"></div>
+<textarea rows="2" id="note" placeholder="Step references or review note (optional)"></textarea>
+<div class="row"><button id="prev">Previous</button><button id="next">Next</button></div><footer id="saved"></footer><footer>Leave uncertain cases unchecked. Export before closing. <a href="guide.md" target="_blank">Short guide</a></footer></aside></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), cases=JSON.parse($('data').textContent);
+const defs={COVER:'Requirement omitted or misunderstood',ACQUIRE:'Source fact missed, misread or guessed',DELIVER:'Correct goal, failed execution',PRESERVE:'Achieved state lost and not restored',VERIFY:'Explicit acceptance without adequate evidence',OTHER:'Established failure outside the five labels',NONE:'All conditions proven met despite failing score'};
+const tags=Object.keys(defs),key='delivery-review-v1:'+location.pathname;
+let i=0,answers={};
+try{answers=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function progress(){
+ let n=0; cases.forEach((r,k)=>{let done=answers[r.id]?.labels?.length>0;if(done)n++;$('jump').options[k].textContent=r.id+(done?' ✓':'')});
+ $('progress').textContent=n+' / '+cases.length+' reviewed';
+}
+function save(){
+ const labels=tags.filter(t=>$(t).checked);
+ answers[cases[i].id]={labels,note:$('note').value};
+ try{localStorage.setItem(key,JSON.stringify(answers));$('saved').textContent='Saved in this browser.'}catch{$('saved').textContent='Browser storage unavailable. Export before closing.'}
+ progress()
+}
+for(const t of tags){
+ const l=add($('labels'),'label',''),x=add(l,'input','');x.type='checkbox';x.id=t;l.append(' '+t+' ');add(l,'small',defs[t]);
+ x.onchange=()=>{if(x.checked)for(const v of tags)if(v!==t&&(tags.indexOf(t)>=5||tags.indexOf(v)>=5))$(v).checked=false;save()}
+}
+function show(k){
+ if(k<0||k>=cases.length)return;i=k;const r=cases[i],a=answers[r.id]||{};
+ $('jump').selectedIndex=i;$('meta').textContent=[r.id,r.group,r.category,r.difficulty,r.needs,r.steps+' steps'].join(' · ');
+ $('status').textContent='Task '+(r.T?'passed':'failed')+'   /   Handoff '+(r.H?'passed':'failed');
+ $('instruction').textContent=r.instruction;$('issue').textContent=r.issues.length?'Observation issue — check the affected metric against the trace. '+JSON.stringify(r.issues):'';
+ $('checks').textContent=JSON.stringify(r.checks,null,2);
+ $('links').replaceChildren();for(const href of r.files){const link=add($('links'),'a',href.split('/').slice(2).join('/'));link.href=href;link.target='_blank';add($('links'),'br','')}
+ document.querySelectorAll('details').forEach(d=>d.open=false);
+ $('actions').replaceChildren();for(const [n,x] of r.actions.entries()){
+ const s=add($('actions'),'section','');add(s,'b','Step '+x.step+' · '+(x.type||'action')+' · entry '+(n+1));
+ for(const [name,v] of Object.entries(x)){if(['step','type','token_usage','screenshot','step_time','timestamp','cost','save_path'].includes(name)||name.endsWith('_fingerprint')||v==null||v==='')continue;
+ const text=typeof v==='string'?v:JSON.stringify(v,null,2);let box=s;if(text.length>2600){box=add(s,'details','');add(box,'summary',name+' · expand full text ('+text.length+' characters)')}else add(s,'small',name);add(box,'pre',text)}}
+ for(const t of tags)$(t).checked=(a.labels||[]).includes(t);$('note').value=a.note||'';$('saved').textContent='';$('prev').disabled=i===0;$('next').disabled=i===cases.length-1;window.scrollTo(0,0);document.querySelector('aside').scrollTop=0
+}
+function download(wide){
+ const fields=__FIELDS__;
+ const methods=['CoAct-1','AgentS3','HiSA','LocalLSTC','CondiGUI'],rows=new Map(__TASK_ROWS__),detail=[fields];
+ for(const r of cases){const a=answers[r.id]||{},labels=a.labels?.join(';')||'PENDING';
+ const data={...r,labels,note:a.note||''};detail.push(fields.map(f=>data[f]));
+ if(!rows.has(r.task_id))rows.set(r.task_id,[r.task_no,r.group,r.task_id,...methods.map(()=> '')]);
+ rows.get(r.task_id)[3+methods.indexOf(r.method)]=labels}
+ const all=wide?[['id','group','task_id',...methods],...[...rows.values()].sort((a,b)=>a[0]-b[0])]:detail;
+ const csv=all.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv'}));a.download=wide?'annotations_by_task.csv':'reviews.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+cases.forEach(r=>add($('jump'),'option',r.id));$('jump').onchange=()=>show($('jump').selectedIndex);
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);$('note').oninput=save;
+$('pending').onclick=()=>{for(let d=1;d<=cases.length;d++){const k=(i+d)%cases.length;if(!answers[cases[k].id]?.labels?.length)return show(k)}};
+$('export').onclick=()=>download(false);$('wide').onclick=()=>download(true);progress();show(0)
+</script></html>

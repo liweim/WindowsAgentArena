@@ -93,7 +93,8 @@ class APIRegistry:
         "bookmark_page": "pyautogui.hotkey('ctrl', 'd')",
     }
 
-    def __init__(self, base_dir: Optional[str] = None):
+    def __init__(self, base_dir: Optional[str] = None, *, disabled_domains: Collection[str] = ()):
+        self.disabled_domains = frozenset(self.normalize_domain(d) for d in disabled_domains)
         self.base_dir = base_dir or os.path.dirname(__file__)
         self.schema_dir = os.path.join(self.base_dir, "api_schemas")
         self.handler_dir = os.path.join(self.base_dir, "api_handlers")
@@ -258,14 +259,14 @@ class APIRegistry:
 
     def has_domain(self, domain: str) -> bool:
         normalized = self.normalize_domain(domain)
-        return os.path.exists(self._schema_path(normalized))
+        return normalized not in self.disabled_domains and os.path.exists(self._schema_path(normalized))
 
     def resolve_domains(self, domains: List[str]) -> List[str]:
         resolved: List[str] = []
         seen = set()
         for domain in domains or []:
             normalized = self.normalize_domain(domain)
-            if not normalized or normalized in seen:
+            if not normalized or normalized in seen or normalized in self.disabled_domains:
                 continue
             seen.add(normalized)
             resolved.append(normalized)
@@ -304,7 +305,7 @@ class APIRegistry:
 
     def get_domain_tools(self, domain: str) -> List[Dict[str, Any]]:
         normalized = self.normalize_domain(domain)
-        if not normalized:
+        if not normalized or normalized in self.disabled_domains:
             return []
         if normalized not in self._schema_cache:
             path = self._schema_path(normalized)

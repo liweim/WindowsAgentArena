@@ -10,7 +10,7 @@ Rules:
 - Keep every requirement of one artifact or app state in one goal. Do not split its existence, contents, formatting, correctness, or saved state across goals.
 - Preserve the full requested outcome. Bookkeeping such as checking off or saving a list does not replace completing the underlying item.
 - Keep the list short and high level.
-- Order goals according to their actual execution dependencies rather than their order of mention in the instruction.
+- Order goals according to their actual execution dependencies.
 - When goals are independent, prefer an execution order that minimizes interference between goals and the risk of invalidating previously established states.
 - Defer persistent environment changes that may alter subsequent interactions or observations until other independent goals are completed, unless they are explicitly required during execution or constitute genuine prerequisites.
 - Establish transient or time-sensitive final states as late as feasible.
@@ -36,7 +36,7 @@ Rules:
 - Before returning, check whether all listed goals could pass while any persistent user requirement remains false. If so, add or merge the missing final state.
 - Do not turn rationale, incidental context, or transient execution methods into separate goals unless they must remain true at completion.
 - Keep the list short and high level.
-- Order goals according to their actual execution dependencies rather than their order of mention in the instruction.
+- Order goals according to their actual execution dependencies.
 - When goals are independent, prefer an execution order that minimizes interference between goals and the risk of invalidating previously established states.
 - Defer persistent environment changes that may alter subsequent interactions or observations until other independent goals are completed, unless they are explicitly required during execution or constitute genuine prerequisites.
 - Establish transient or time-sensitive final states as late as feasible.
@@ -102,21 +102,20 @@ SUBTASK_EXECUTION_PROMPT = """# Completion Mode
 """
 
 NO_SUBTASK_EXECUTION_PROMPT = """# Completion Mode
-- Treat all verification goals in the user context as one task.
-- Output `TERMINATE` only after every verification goal is satisfied. The first `TERMINATE` ends the whole task.
+- Treat the original task instruction as one task.
+- Output `TERMINATE` only when the original task instruction is fully satisfied.
 """
 
-GLOBAL_PLANNER_PROMPT = """You are an expert in GUI interaction, execution-side automation, and software API tools. Always keep the task instruction in mind.
+_PLANNER_TEMPLATE = """You are an expert in GUI interaction, execution-side automation, and software API tools. Always keep the task instruction in mind.
 
 # General Instructions
 - GUI, software API, and platform-execution guidance are available together in every planner call. Choose the shortest reliable channel for the current state, and combine channels when the task requires it.
 - Reassess the best channel from the current screenshot, execution history, and runtime feedback. Do not continue using a channel merely because the preceding action used it.
-- When task completion requires speech content, transcribe the relevant audio/video if an available transcription tool is appropriate. Treat transcription as evidence acquisition, not as a substitute for requested user-facing accessibility support.
-- Infer the required accessibility support from the user's instruction. If a specific feature is requested, use that feature; otherwise, select an available implementation that satisfies the stated functional need. Preserve any required persistent support at handoff.
+$speech_guidance- Infer the required accessibility support from the user's instruction. If a specific feature is requested, use it. Otherwise, select an available implementation that satisfies the stated functional need. Keep any support the user requests for continued use available when the task is done.
 - Do not change accessibility settings solely because an evidence tool was used.
 - The original instruction overrides generated subgoals: never satisfy a guessed answer or replace an enabled feature with text describing it. Obtain unknown answers from the requested source before committing to them.
 - For unfamiliar system settings, prefer the native settings UI or a documented system interface over guessed registry keys, bitmasks or configuration values. A successful write is not proof of the effective state.
-- If an appropriate AudioTools API is listed, try it before probing local ASR packages or declaring speech evidence unavailable. If a screenshot failed after an action, inspect the refreshed state before repeating a toggle or other non-idempotent action.
+- $audio_priorityIf a screenshot failed after an action, inspect the refreshed state before repeating a toggle or other non-idempotent action.
 
 # Action Types
 ## api
@@ -140,6 +139,15 @@ Declare that the task is objectively impossible to complete. Represent it as the
 - Treat explicit app, method, source, target, format, variable, and final-state constraints as required. Do not satisfy a similar task through a workaround and claim completion.
 - Verify missing required parameters when possible. Use `INFEASIBLE` when they cannot be obtained.
 """
+
+GLOBAL_PLANNER_PROMPT = _PLANNER_TEMPLATE.replace(
+    "$speech_guidance", '- When task completion requires speech content, transcribe the relevant audio/video if an available transcription tool is appropriate. Treat transcription as evidence acquisition, not as a substitute for requested user-facing accessibility support.\n'
+).replace(
+    "$audio_priority", 'If an appropriate AudioTools API is listed, try it before probing local ASR packages or declaring speech evidence unavailable. '
+)
+WO_ADDITIONAL_API_GLOBAL_PLANNER_PROMPT = _PLANNER_TEMPLATE.replace(
+    "$speech_guidance", ""
+).replace("$audio_priority", "")
 
 PLANNER_RESPONSE_FORMAT_PROMPT = """# Response Format
 You may think through up to 3 candidate proposals before the final answer, but the executable answer must be only the final JSON object.
@@ -763,3 +771,72 @@ Examples:
 SUBGOAL_TRANSITION_VERIFICATION_PROMPT = """Decide whether to accept the proposed subgoal. Return only PASS or FAIL.
 
 PASS if the current subgoal is complete, the proposal is a task-aligned recovery from a blocked/invalid subgoal, or the proposal merely continues, refines, or restates the same stage. Successful execution of all required actions without an explicit error is sufficient completion evidence. FAIL only when the proposal moves to a genuinely different stage while required actions remain unexecuted, an explicit execution error is unresolved, or required work is skipped."""
+
+
+# Prompt text used by condition state, JEV selection, and fallback paths.
+GLOBAL_FACT_PROMPT_EXTENSION = """
+
+Additional persistent-fact rules:
+- If this step directly observed or changed information that you are confident is correct and that may remain useful in later subgoals, append a GLOBAL section after the existing concise summary.
+- In GLOBAL, write one simple `key = value` fact per line. If there is nothing worth keeping globally, write `GLOBAL:\nNONE`.
+- GLOBAL is only for source-grounded, persistent cross-subgoal information such as exact paths, sheet/range names, URLs, IDs, exact user constraints, unavailable capabilities, enabled features, and created objects.
+- If the task requires exact wording, exact values, or an ordered list, persist the required content immediately when it is discovered. Use one stable semantic key per logical item and preserve the source text exactly without paraphrasing or normalization.
+- Record facts only when they are directly supported by the user instruction, successful tool output, or clear application state. Do not record guesses, tentative candidates, partially checked lists, derived conclusions that still require verification, or claims that a goal is complete.
+- Keep only the few facts that will matter after the current subgoal. Use at most 8 stable semantic keys, reuse an existing key when its value changes, and do not store the same value under multiple aliases.
+- Name facts for what the information means (for example, `target_line_1`), not for a temporary place where it happens to be stored (for example, `clipboard_content`).
+- Never persist volatile UI or runtime state such as clipboard contents, keyboard focus, selections, cursor position, scroll position, temporary dialogs, or momentary visibility. Persist any task-required content from such states under a stable semantic key.
+- Do not put temporary observations or ordinary step details in GLOBAL.
+"""
+
+
+GLOBAL_FACT_UPDATE_PROMPT = """
+
+Current persistent facts already stored:
+{facts_text}
+
+Fact update rules:
+- Compare the latest observation with every stored fact above.
+- If the same logical fact changed, emit the exact existing key with its new value.
+- Add a new key only when no existing key expresses the same meaning.
+- Do not repeat unchanged facts; they remain stored automatically.
+- If nothing should be updated or added, emit `GLOBAL:\nNONE`."""
+
+PRESERVATION_MONITOR_PROMPT = """
+
+Previously completed conditions that this step must preserve:
+{condition_lines}
+
+Also check whether this latest step changed any previously completed condition. After the step summary, add one concise sentence that explicitly names every condition that was changed and how it changed. Report unobserved conditions as UNKNOWN; do not claim they remain satisfied merely because no change was visible."""
+
+JEV_MEMORY_CRITERION_PROMPT = "Keep episodic memory from A{index} onward."
+JEV_MEMORY_INSTRUCTIONS = (
+    "Choose the latest safe memory anchor for planning the current subgoal. "
+    "All episodic memory before the chosen anchor will be omitted from the planner context. "
+    "Information already preserved in Global facts must not be used as a reason to retain "
+    "older memory. Retain an older anchor only when it contains necessary decision information "
+    "that is absent from Global facts and from the chosen anchor onward."
+)
+JEV_API_INSTRUCTIONS = (
+    "Should this API method be included in the planner context for the next action? "
+    "Method: {name}. Description: {description}"
+)
+JEV_API_CRITERIA = {
+    "true": "Include this API method.",
+    "false": "This API method is not useful for the next planner action.",
+}
+
+BASELINE_STEP_ABSTRACTION_PROMPT = """Compare the latest observations and summarize what happened in 1-2 concise sentences.
+
+Task instruction: {task_instruction}
+Action: {action_description}
+
+Rules:
+- Describe what changed, or say no visible change.
+- Mention clear errors if shown.
+- Do not judge subgoal status or long-horizon task completion.
+- Keep the summary concise and concrete.
+- For bash/API output, preserve exact task-relevant identifiers from the output, especially paths, filenames, URLs, IDs, sheet/table/column names, window titles, counts, and selected values.
+- Use the task instruction to decide which output details are key; do not replace needed paths or IDs with generic wording."""
+
+POINT_GROUNDING_PROMPT = "Query:{description}\nOutput only the coordinate of one point in your response.\n"
+POINT_GROUNDING_SYSTEM_PROMPT = "You are a helpful assistant."

@@ -40,6 +40,160 @@ DEFAULT_OUTPUT_DIR = Path(__file__).parent / "acl2027" / "figs" / "drawings"
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results"
 DEFAULT_HUMAN_EVALUATION = Path(__file__).with_name("human_evaluation.csv")
 
+
+DEFAULT_FAILURE_ANNOTATIONS = tuple(
+    Path(__file__).with_name(f"delivery_failure_annotations_{rater}.csv")
+    for rater in (1, 2, 3)
+)
+FAILURE_COLORS = {
+    "COVER": "#A8CFC4", "ACQUIRE": "#A9C0E8",
+    "DELIVER": "#E89C8D", "PRESERVE": "#E4CF88", "VERIFY": "#F3C59A",
+}
+
+
+def failure_factor_counts(annotation_path: Path | None = None) -> pd.DataFrame:
+    """Return mean label counts across raters, or counts for an explicit annotation file."""
+    if __package__:
+        from .analyze import annotation_manifest, read_ratings
+    else:
+        from analyze import annotation_manifest, read_ratings
+
+    methods = ["CoAct-1", "AgentS3", "HiSA", "LocalLSTC", "CondiGUI"]
+    manifest = annotation_manifest(Path(__file__).parent)
+    totals = Counter(row["method"] for row in manifest.values())
+    if set(totals) != set(methods):
+        raise ValueError("Unexpected set of methods in the annotation manifest")
+    columns = [
+        "TOTAL", "FAILED", "ANY", "OTHER", "NONE", *FAILURE_COLORS,
+    ]
+    paths = (annotation_path,) if annotation_path is not None else DEFAULT_FAILURE_ANNOTATIONS
+    rater_counts = []
+    for path in paths:
+        ratings, _ = read_ratings(path, manifest)
+        counts = pd.DataFrame(0, index=methods, columns=columns)
+        counts["TOTAL"] = [totals[method] for method in methods]
+        for key, tags in ratings.items():
+            method = manifest[key]["method"]
+            if tags is None:
+                raise ValueError(f"Pending annotation for {key} in {path.name}")
+            counts.at[method, "FAILED"] += 1
+            counts.loc[method, list(tags)] += 1
+            if tags & FAILURE_COLORS.keys():
+                counts.at[method, "ANY"] += 1
+        rater_counts.append(counts)
+    if annotation_path is not None:
+        return rater_counts[0]
+    return sum(rater_counts) / len(rater_counts)
+
+
+def plot_failure_factors(
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+    annotation_path: Path | None = None,
+) -> list[Path]:
+    """Plot method-averaged failure rates and mutually exclusive all-run outcomes."""
+    counts = failure_factor_counts(annotation_path)
+    baselines = counts.drop(index="CondiGUI")
+    rates = baselines.div(baselines["FAILED"], axis=0).mean() * 100
+    factors = rates[list(FAILURE_COLORS)].sort_values(ascending=False)
+    colors = {"ANY": "#E89C8D", "OTHER": "#D9D9D9", "NONE": "#A8CFC4"}
+    # For all runs, NONE includes successes and evaluator failures marked NONE.
+    outcomes = counts[list(colors)].copy()
+    outcomes["NONE"] += counts["TOTAL"] - counts["FAILED"]
+    outcomes = outcomes.div(counts["TOTAL"], axis=0) * 100
+
+    factor_fig, factor_ax = plt.subplots(figsize=(6.0, 3.15))
+    method_fig, method_ax = plt.subplots(figsize=(6.0, 3.15))
+    for fig in (factor_fig, method_fig):
+        fig.subplots_adjust(left=0.19, right=0.965, bottom=0.17, top=0.99)
+    for ax in (factor_ax, method_ax):
+        ax.set_xlim(0, 100)
+        ax.set_xticks(range(0, 101, 20))
+        ax.grid(axis="x", color="#E6ECF4", linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0, labelsize=10)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.invert_yaxis()
+
+    factor_ax.set_xlabel("Share of Failed Trajectories (%, method average)", fontsize=11)
+    factor_ax.set_yticks(range(-1, len(factors)), ["OVERALL", *factors.index])
+    for y, (factor, rate) in enumerate(factors.items()):
+        factor_ax.barh(y, rate, height=0.68, color=FAILURE_COLORS[factor])
+        factor_ax.text(rate + 1, y, f"{rate:.1f}", va="center", fontsize=10)
+
+    method_ax.set_xlabel("Share of All Trajectories (%)", fontsize=11)
+    method_ax.set_yticks(range(len(counts)), counts.index.str.replace("AgentS3", "Agent S3"))
+    factor_ax.set_ylim(len(factors) - 0.5, -1.5)
+    method_ax.set_ylim(len(counts) - 0.5, -1.5)
+    offset = 0.0
+    left = np.zeros(len(counts))
+    for label, color in colors.items():
+        factor_ax.barh(-1, rates[label], left=offset, height=0.68, color=color, edgecolor="white")
+        offset += rates[label]
+        values = outcomes[label].to_numpy()
+        method_ax.barh(range(len(counts)), values, left=left, height=0.65,
+                    color=color, edgecolor="white", label=label)
+        for y, (start, value) in enumerate(zip(left, values)):
+            if value:
+                method_ax.text(start + value / 2, y, f"{value:.1f}", ha="center",
+                            va="center", fontsize=7.5 if value < 5 else 10)
+        left += values
+    summary = "      ".join(f"{k} {rates[k]:.1f}" for k in colors)
+    factor_ax.text(50, -1, summary, ha="center", va="center", fontsize=10, weight="bold")
+    method_ax.legend(loc="center", bbox_to_anchor=(0.5, 11 / 12), frameon=False,
+                  ncol=3, handlelength=1.3, fontsize=10)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    # Keep both canvases identical so LaTeX can align their axes and captions.
+    with plt.rc_context({"savefig.bbox": None}):
+        for fig, stem in ((factor_fig, "failure_factors"), (method_fig, "failure_incidence")):
+            path = output_dir / f"{stem}.pdf"
+            fig.savefig(path)
+            paths.append(path)
+            plt.close(fig)
+    return paths
+
+
+def plot_joint_outcomes(data: dict, output_path: Path | None = None) -> Path:
+    """Plot the four terminal task/handoff outcome rates from analyze.py."""
+    labels = ["T=0, H=0", "T=0, H=1", "T=1, H=0", "T=1, H=1"]
+    keys = ["T=0,H=0", "T=0,H=1", "T=1,H=0", "T=1,H=1"]
+    colors = ["#9AA4B2", "#64A8C4", "#E6A057", "#39866B"]
+    names = list(data["methods"])
+    fig, ax = plt.subplots(figsize=(8.1, 3.0))
+    for y, name in enumerate(names):
+        joint = data["methods"][name]["joint_percent"]
+        left = 0.0
+        for key, color in zip(keys, colors):
+            value = joint[key]
+            ax.barh(y, value, left=left, height=0.66, color=color,
+                    edgecolor="white", linewidth=0.8)
+            if value >= 8:
+                ax.text(left + value / 2, y, f"{value:.1f}", ha="center",
+                        va="center", fontsize=8,
+                        color="white" if key == "T=1,H=1" else "#173044",
+                        fontweight="semibold")
+            left += value
+    ax.set_yticks(range(len(names)), names)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Share of evaluated tasks (%)")
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.xaxis.grid(True, color="#E5E9ED", linewidth=0.6)
+    ax.set_axisbelow(True)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.tick_params(axis="both", length=0, labelsize=9)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=color) for color in colors]
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.55, 1.04),
+               ncol=4, frameon=False, fontsize=8)
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    path = output_path or DEFAULT_OUTPUT_DIR / "joint_outcomes.pdf"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.05)
+    plt.close(fig)
+    return path
+
 # The human-step records predate these category-only ID changes.
 HUMAN_TASK_ID_RENAMES = {
     "management-cardiology_appointment_reminder": "health-cardiology_appointment_reminder",
@@ -1196,12 +1350,19 @@ def parse_args() -> argparse.Namespace:
               "modalities: text, image, audio, video. Inline task JSON "
               "source_modalities fields are also supported."),
     )
+    parser.add_argument("--failure-factors", action="store_true",
+                        help="Only generate the two shared-task failure figures")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     configure_style()
+    if args.failure_factors:
+        print(failure_factor_counts().to_string())
+        for path in plot_failure_factors(args.output_dir):
+            print(f"Saved {path}")
+        return
     metadata = load_metadata(args.examples_dir)
     if args.modality_annotations is not None:
         metadata = attach_modality_annotations(metadata, args.modality_annotations)
@@ -1308,6 +1469,8 @@ def main() -> None:
             np.mean([log["statistics"]["execution_time"] for log in logs]),
         ]
         outputs.append(plot_cross_benchmark_comparison(comparison, args.output_dir))
+    if DEFAULT_FAILURE_ANNOTATIONS.is_file():
+        outputs.extend(plot_failure_factors(args.output_dir))
     manifest["outputs"] = [str(output) for output in outputs]
     manifest_path = Path(__file__).parent / "result_figure_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
