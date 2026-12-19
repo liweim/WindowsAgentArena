@@ -43,9 +43,9 @@ COMPARABLE_RUNS = {
     "CondiGUI": "locallstc2_qwen3.8-27b",
 }
 SECOND_RUNS = {
-    "LocalLSTC": "locallstc_qwen3.8-27b_2",
-    "CondiGUI": "locallstc2_qwen3.8-27b_2",
+    label: f"{directory}_2" for label, directory in COMPARABLE_RUNS.items()
 }
+SHARED_SECOND_RUN_BASELINES = ("Agent S3", "CoAct-1", "HiSA")
 BOOTSTRAP_COMPARISONS = {
     "LocalLSTC": "locallstc_qwen3.8-27b",
     "w/o subtask decomposition": "locallstc2_qwen3.8-27b_wo_subtask",
@@ -679,12 +679,7 @@ def benchmark_outcomes(
 
 
 def available_run_means() -> dict[str, Any]:
-    """Average run-level rates for the two completed-seed configurations.
-
-    HiSA's in-progress second directory is intentionally excluded. Each
-    group rate is averaged only over runs containing at least one task in
-    that group; raw counts remain available in ``run_details``.
-    """
+    """Average run-level rates, retaining raw counts in ``run_details``."""
     first = benchmark_outcomes(comparable=False)
     second = benchmark_outcomes(comparable=False, run_specs=SECOND_RUNS)
     first["scope"] = "available run means"
@@ -720,7 +715,8 @@ def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, A
     Resample first-run task identities and keep method pairs together. When
     a sampled identity belongs to the second-run subset, retain both
     second-run outcomes. Each replicate averages the first- and second-run
-    method differences, matching the paper's run-level mean estimand.
+    method differences. For the three shared-task baselines, both runs
+    contain the same 54 task IDs, so each resample retains both run pairs.
     """
     import numpy as np
 
@@ -780,14 +776,34 @@ def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, A
             }
             for index, budget in enumerate(("50_step", "15_step"))
         }
+    sampled_subset = np.random.default_rng(seed).integers(
+        0, len(subset_ids), size=(iterations, len(subset_ids))
+    )
+    reference_first = scores(logs["CondiGUI"][""], subset_ids)
+    for label in SHARED_SECOND_RUN_BASELINES:
+        first = load_tasks(REPO_ROOT / "results" / COMPARABLE_RUNS[label])
+        second = load_tasks(REPO_ROOT / "results" / SECOND_RUNS[label])
+        if set(first) != set(subset_ids) or set(second) != set(subset_ids):
+            raise ValueError(f"Paired shared task IDs do not match in both runs for {label}")
+        first_diff = reference_first - scores(first, subset_ids)
+        second_diff = scored["CondiGUI"]["_2"] - scores(second, subset_ids)
+        diff = (first_diff + second_diff) / 2
+        estimate = diff.mean(axis=0)
+        bounds = np.quantile(diff[sampled_subset].mean(axis=1), (0.025, 0.975), axis=0)
+        result["comparisons"][label] = {
+            budget: {
+                "gain_pp": float(estimate[index]),
+                "ci_95_pp": [float(bounds[0, index]), float(bounds[1, index])],
+            }
+            for index, budget in enumerate(("50_step", "15_step"))
+        }
     return result
 
 
 def print_benchmark_outcomes(data: dict[str, Any]) -> None:
     print(f"Scope: {data['scope']}")
     if data["scope"] == "available run means":
-        print("Run-level means for LocalLSTC and CondiGUI; single-run values for other methods.")
-        print("HiSA's in-progress second run is excluded. Missing groups use available runs.")
+        print("Run-level means across both runs. Missing groups use available runs.")
     print("\nJoint outcome rates and handoff metrics (%, 50-step budget):")
     print("Method       00    01    10    11    TSR   HSR   SR    HG    CHR")
     for name, row in data["methods"].items():

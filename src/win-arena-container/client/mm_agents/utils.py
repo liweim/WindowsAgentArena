@@ -754,10 +754,10 @@ def calculate_resolution_token_increase(result_dir: str) -> Dict[str, float]:
 def summary(result_dir, test_all_meta):
     """Generate aggregate result statistics.
 
-    Result metrics are read from each task's ``execution_log.json`` evaluation.
-    ``result.txt`` is used as a fallback for legacy logs without evaluation
-    fields. The execution log also provides runtime, step, token, and cost
-    statistics.
+    Result metrics include only tasks with ``result.txt``. Scores come from
+    the ``execution_log.json`` evaluation when available and fall back to
+    ``result.txt`` for legacy logs. The execution log also provides runtime,
+    step, token, and cost statistics.
     """
     if not os.path.exists(result_dir):
         print(f"Result directory not found: {result_dir}")
@@ -850,7 +850,7 @@ def summary(result_dir, test_all_meta):
             task_outcome = result_success_rate
             access_requirement = result_success_rate
             success_rate = result_success_rate
-            if os.path.exists(execution_log_file):
+            if has_completed_score and os.path.exists(execution_log_file):
                 try:
                     with open(execution_log_file, "r", encoding="utf-8") as f:
                         evaluation = json.load(f).get("evaluation")
@@ -896,16 +896,7 @@ def summary(result_dir, test_all_meta):
                 print(f"Error file exists: {error_file}")
                 assert success_rate == 0, f"Success rate is not 0 when error file exists: {error_file}"
                 count_errors += 1
-                all_task_outcomes_15.append(task_outcome_15)
-                all_task_outcomes_50.append(task_outcome_50)
-                all_success_rates_15.append(success_rate_15)
-                all_success_rates_50.append(success_rate_50)
-                all_access_requirements_15.append(access_requirement_15)
-                all_access_requirements_50.append(access_requirement_50)
-                stats[domain]["success_rate_50"].append(success_rate_50)
-                continue
-
-            if os.path.exists(execution_log_file):
+            elif os.path.exists(execution_log_file):
                 try:
                     with open(execution_log_file, "r", encoding="utf-8") as f:
                         execution_log = json.load(f)
@@ -986,35 +977,19 @@ def summary(result_dir, test_all_meta):
                         success_rate_50 = success_rate
                         task_outcome_50 = task_outcome
                         access_requirement_50 = access_requirement
-                    all_task_outcomes_15.append(task_outcome_15)
-                    all_task_outcomes_50.append(task_outcome_50)
-                    all_success_rates_15.append(success_rate_15)
-                    all_success_rates_50.append(success_rate_50)
-                    all_access_requirements_15.append(access_requirement_15)
-                    all_access_requirements_50.append(access_requirement_50)
-                    stats[domain]["success_rate_50"].append(success_rate_50)
                 except Exception:
                     print(f"error loading execution_log_file: {execution_log_file}")
-                    if has_completed_score:
-                        all_task_outcomes_15.append(task_outcome_15)
-                        all_task_outcomes_50.append(task_outcome_50)
-                        all_success_rates_15.append(success_rate_15)
-                        all_success_rates_50.append(success_rate_50)
-                        all_access_requirements_15.append(access_requirement_15)
-                        all_access_requirements_50.append(access_requirement_50)
-                        stats[domain]["success_rate_50"].append(success_rate_50)
-                    continue
-            else:
-                if has_completed_score:
-                    print(f"not found: {execution_log_file}")
-                    all_task_outcomes_15.append(task_outcome_15)
-                    all_task_outcomes_50.append(task_outcome_50)
-                    all_success_rates_15.append(success_rate_15)
-                    all_success_rates_50.append(success_rate_50)
-                    all_access_requirements_15.append(access_requirement_15)
-                    all_access_requirements_50.append(access_requirement_50)
-                    stats[domain]["success_rate_50"].append(success_rate_50)
-                continue
+            elif has_completed_score:
+                print(f"not found: {execution_log_file}")
+
+            if has_completed_score:
+                all_task_outcomes_15.append(task_outcome_15)
+                all_task_outcomes_50.append(task_outcome_50)
+                all_success_rates_15.append(success_rate_15)
+                all_success_rates_50.append(success_rate_50)
+                all_access_requirements_15.append(access_requirement_15)
+                all_access_requirements_50.append(access_requirement_50)
+                stats[domain]["success_rate_50"].append(success_rate_50)
 
     num_tasks = sum(len(example_ids) for example_ids in test_all_meta.values())
     num_completed_scores = len(all_success_rates)
@@ -1250,10 +1225,10 @@ if __name__ == "__main__":
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_jev_api', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_jev_memory', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_global_facts', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
-    summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_implicit', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_implicit', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_additional_api', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
-    summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_preservation_monitoring', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
-    summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_verification', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_preservation_monitoring', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_verification', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
 
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc_qwen3.8-27b_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
@@ -1264,5 +1239,9 @@ if __name__ == "__main__":
     # summary('/home/weimingli/projects/WindowsAgentArena/results/coact_qwen3.8-27b_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/hisa_qwen3.8-27b_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/agents3_qwen3.8-27b_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_implicit_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_additional_api_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_preservation_monitoring_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_verification_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
 
     # summary('/home/weimingli/projects/WindowsAgentArena/results/OSWorld/locallstc2_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/OSWorld/evaluation_examples/test_more.json')

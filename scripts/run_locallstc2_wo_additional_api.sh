@@ -32,6 +32,7 @@ nohup setsid env \
     --json-name evaluation_examples_windows/test_small.json \
     --remove-container true \
     --wo-additional-api \
+    --rerun_fail \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &
 
 runner_pid=$!
