@@ -938,7 +938,7 @@ def plot_cross_benchmark_comparison(data: pd.DataFrame, output_dir: Path) -> Pat
     # Reuse the exact benchmark-count palette from Figure 2(d).
     colors = DISTRIBUTION_BAR_COLORS[: len(data)]
     panels = (
-        ("sr_50", r"$SR_{50}$ (\%)", 80, "{:.1f}"),
+        ("sr_50", r"$SR_{50}$ (%)", 80, "{:.1f}"),
         ("steps", "Avg. steps", 26, "{:.1f}"),
         ("time", "Avg. time (s)", 1750, "{:.1f}"),
     )

@@ -46,14 +46,13 @@ SECOND_RUNS = {
     label: f"{directory}_2" for label, directory in COMPARABLE_RUNS.items()
 }
 SHARED_TASK_COMPARISONS = {
-    **{label: COMPARABLE_RUNS[label] for label in ("Agent S3", "CoAct-1", "HiSA")},
     "w/o additional APIs": "locallstc2_qwen3.8-27b_wo_additional_api",
     "w/o preservation monitoring": "locallstc2_qwen3.8-27b_wo_preservation_monitoring",
     "w/o condition-level verification": "locallstc2_qwen3.8-27b_wo_verification",
     "CondiGUI (explicit instructions)": "locallstc2_qwen3.8-27b_explicit",
 }
 BOOTSTRAP_COMPARISONS = {
-    "LocalLSTC": "locallstc_qwen3.8-27b",
+    **{label: directory for label, directory in COMPARABLE_RUNS.items() if label != "CondiGUI"},
     "w/o subtask decomposition": "locallstc2_qwen3.8-27b_wo_subtask",
     "w/o JEV API routing": "locallstc2_qwen3.8-27b_wo_jev_api",
     "w/o JEV memory filtering": "locallstc2_qwen3.8-27b_wo_jev_memory",
@@ -593,9 +592,9 @@ def benchmark_outcomes(
 ) -> dict[str, Any]:
     """Evaluate first-run task logs, optionally restricted to common task IDs.
 
-    The three non-LocalLSTC baselines contain 54 tasks each, whereas the
-    LocalLSTC first run contains 162. Intersecting IDs gives a matched
-    denominator for every method and every breakdown.
+    Intersecting IDs gives a matched denominator for every method and
+    every breakdown. All methods now cover 162 tasks in the first run
+    and the same 54-task subset in the second run.
     """
     runs = {
         name: load_tasks(REPO_ROOT / "results" / directory)
