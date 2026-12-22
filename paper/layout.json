@@ -30,18 +30,19 @@
           "domain": "Mobility",
           "needs": "V1 · V3",
           "task": "visual/mobility-cta_airport_transfer",
+          "run": "results/locallstc2_qwen3.8-27b_wo_additional_api",
           "handoff": "I can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud?",
-          "goal": "Use the open source file to plan the trip in the review document. Fill in the transfer station and add the route in travel order, including the starting airport, both lines, the transfer station, and the destination airport. Save the review document.",
+          "goal": "How do I travel from O’Hare to Midway using the open CTA rail map, and where do I change trains? Save the route to `answer.txt` on the Desktop in travel order, including the starting airport, both lines, the transfer station, and the destination airport.",
           "frames": [
             {
-              "step": "12",
+              "step": "36",
               "crop": [
-                37,
-                31,
-                620,
-                257
+                47,
+                32,
+                849,
+                255
               ],
-              "label": "Saved route in Notepad with Narrator open behind it"
+              "label": "Narrator Home open during the successful airport transfer run"
             },
             {
               "asset_pdf": "mobility-cta_airport_transfer.pdf",
@@ -192,7 +193,8 @@
           "needs": "C2 · C3",
           "task": "cognitive/health-doctor_appointment_preparation",
           "handoff": "I lose my place when I can’t see where I’m typing. Could you make my typing position easier to spot?",
-          "goal": "create a two-hour event in Thunderbird Calendar called `Doctor appointment` for January 4, 2027 at 9:00 AM. In its description, quote exactly what the open file says about which medicines and related health products to list on paperwork at home. Set a calendar reminder one day before the appointment",
+          "goal": "create a two-hour event in Thunderbird Calendar called `Doctor appointment` for January 4, 2027 at 9:00 AM. In its description, quote exactly what the open file says about which medicines and related health products to list on paperwork",
+          "goal_ellipsis": true,
           "frames": [
             {
               "step": "46",

@@ -30,7 +30,7 @@ nohup setsid env \
     --num-workers 8 \
     --explicit \
     --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_explicit \
-    --json-name evaluation_examples_windows/test_all.json \
+    --json-name evaluation_examples_windows/test_small.json \
     --remove-container true \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &
 

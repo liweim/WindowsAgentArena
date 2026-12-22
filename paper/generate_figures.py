@@ -145,20 +145,21 @@ def gallery_frame(results, card, frame):
     return load_crop(run, task, frame)
 
 
-def gallery(groups, results, trim_task_then=False):
+def gallery(groups, results, trim_task_then=False, *, font_scale=1):
     two_columns = len(groups) == 2
     card_inset = 7
     row_gap = 8 if two_columns else 5
     gallery_top = 27
     preferred_image_height = 180 if two_columns else 124
     min_image_height = 164 if two_columns else 108
+    additional_frame_height = 65 if two_columns else 0
     image_offset = 34 if two_columns else 29
-    title_size = 11 if two_columns else 8.4
-    metadata_size = 8 if two_columns else 6.5
-    text_size = 9.5 if two_columns else 7
+    title_size = (11 if two_columns else 8.4) * font_scale
+    metadata_size = (8 if two_columns else 6.5) * font_scale
+    text_size = (9.5 if two_columns else 7) * font_scale
     body_font = FontProperties(family="Lato", size=text_size)
     line_height = 11 if two_columns else 8
-    heading_size = 9 if two_columns else 6.65
+    heading_size = (9 if two_columns else 6.65) * font_scale
     headings = {"handoff": "Handoff", "goal": "Task"}
     heading_font = FontProperties(family="Lato", weight="bold", size=heading_size)
     metrics = TextToPath()
@@ -189,6 +190,8 @@ def gallery(groups, results, trim_task_then=False):
             if trim_task_then:
                 goal = re.sub(r"^Then\s+", "", sections["goal"])
                 sections["goal"] = goal[:1].upper() + goal[1:]
+            if card.get("goal_ellipsis"):
+                sections["goal"] += "..."
             for field, display in sections.items():
                 wrapped[task, field] = wrap(display, w - 2 * card_inset, text_size, heading_insets[field])
             text_heights[task] = (
@@ -199,7 +202,7 @@ def gallery(groups, results, trim_task_then=False):
         content_height = max(preferred_image_height + next_longest, min_image_height + longest)
         for card in cards:
             if len(card["frames"]) > 1:
-                content_height = max(content_height, preferred_image_height + 65 * (len(card["frames"]) - 1) + text_heights[card["task"]])
+                content_height = max(content_height, preferred_image_height + additional_frame_height * (len(card["frames"]) - 1) + text_heights[card["task"]])
         row_metrics.append(image_offset + content_height + 10)
 
     height = gallery_top + sum(row_metrics) + row_gap * (len(row_metrics) - 1)
@@ -208,7 +211,7 @@ def gallery(groups, results, trim_task_then=False):
         x = col * (w + gutter)
         accent, tint = group["accent"], group["tint"]
         box(ax, x, 0, w, 22, tint)
-        label(ax, x + 7, 5, group["group"], 10, "bold", accent)
+        label(ax, x + 7, 5, group["group"], 10 * font_scale, "bold", accent)
         y = gallery_top
         for card, card_height in zip(group["cards"], row_metrics, strict=True):
             box(ax, x, y, w, card_height, "#FFFFFF", EDGE)
@@ -221,7 +224,7 @@ def gallery(groups, results, trim_task_then=False):
             label(ax, x + w - 6, y + image_offset - 11, card["needs"], metadata_size, "bold", accent, "right")
             image_top = y + image_offset
             available_image_height = card_height - image_offset - text_heights[card["task"]] - 10
-            preferred_card_height = preferred_image_height + 65 * (len(card["frames"]) - 1)
+            preferred_card_height = preferred_image_height + additional_frame_height * (len(card["frames"]) - 1)
             screenshot_height = min(preferred_card_height, available_image_height)
             box(ax, x + 3, image_top, w - 6, screenshot_height, group["image_background"])
             inner_width = w - 14
@@ -285,7 +288,8 @@ def main():
             groups = [{**styles[group], "cards": cards} for group, cards in layout.items()]
             save(gallery(groups, args.results, trim_task_then=True), name, args.output / "drawings", args.svg)
         return
-    save(gallery(data["gallery"], args.results), "benchmark_gallery", args.output / "drawings", args.svg)
+    save(gallery(data["gallery"], args.results, font_scale=0.94),
+         "benchmark_gallery", args.output / "drawings", args.svg)
     if args.gallery_only:
         return
     for case in data["cases"]:

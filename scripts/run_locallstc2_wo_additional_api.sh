@@ -27,12 +27,11 @@ nohup setsid env \
     --som-origin oss \
     --a11y-backend uia \
     --clean-results false \
-    --num-workers 3 \
-    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_additional_api \
+    --num-workers 4 \
+    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_additional_api_2 \
     --json-name evaluation_examples_windows/test_small.json \
     --remove-container true \
     --wo-additional-api \
-    --rerun_fail \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &
 
 runner_pid=$!

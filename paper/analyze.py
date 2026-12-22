@@ -45,7 +45,13 @@ COMPARABLE_RUNS = {
 SECOND_RUNS = {
     label: f"{directory}_2" for label, directory in COMPARABLE_RUNS.items()
 }
-SHARED_SECOND_RUN_BASELINES = ("Agent S3", "CoAct-1", "HiSA")
+SHARED_TASK_COMPARISONS = {
+    **{label: COMPARABLE_RUNS[label] for label in ("Agent S3", "CoAct-1", "HiSA")},
+    "w/o additional APIs": "locallstc2_qwen3.8-27b_wo_additional_api",
+    "w/o preservation monitoring": "locallstc2_qwen3.8-27b_wo_preservation_monitoring",
+    "w/o condition-level verification": "locallstc2_qwen3.8-27b_wo_verification",
+    "CondiGUI (explicit instructions)": "locallstc2_qwen3.8-27b_explicit",
+}
 BOOTSTRAP_COMPARISONS = {
     "LocalLSTC": "locallstc_qwen3.8-27b",
     "w/o subtask decomposition": "locallstc2_qwen3.8-27b_wo_subtask",
@@ -715,7 +721,7 @@ def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, A
     Resample first-run task identities and keep method pairs together. When
     a sampled identity belongs to the second-run subset, retain both
     second-run outcomes. Each replicate averages the first- and second-run
-    method differences. For the three shared-task baselines, both runs
+    method differences. For the shared-task comparisons, both runs
     contain the same 54 task IDs, so each resample retains both run pairs.
     """
     import numpy as np
@@ -780,9 +786,9 @@ def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, A
         0, len(subset_ids), size=(iterations, len(subset_ids))
     )
     reference_first = scores(logs["CondiGUI"][""], subset_ids)
-    for label in SHARED_SECOND_RUN_BASELINES:
-        first = load_tasks(REPO_ROOT / "results" / COMPARABLE_RUNS[label])
-        second = load_tasks(REPO_ROOT / "results" / SECOND_RUNS[label])
+    for label, directory in SHARED_TASK_COMPARISONS.items():
+        first = load_tasks(REPO_ROOT / "results" / directory)
+        second = load_tasks(REPO_ROOT / "results" / f"{directory}_2")
         if set(first) != set(subset_ids) or set(second) != set(subset_ids):
             raise ValueError(f"Paired shared task IDs do not match in both runs for {label}")
         first_diff = reference_first - scores(first, subset_ids)
