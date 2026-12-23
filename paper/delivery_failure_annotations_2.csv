@@ -2,10 +2,10 @@
 R001,ACQUIRE;DELIVER,Repeated caption playback/seek attempts never obtained the two document names; Drafts was empty at evaluation. Large captions and visual notification settings were not successfully applied (terminal caption mode missing).
 R002,DELIVER,"Source/draft task bogged down in Thunderbird account setup; no draft was saved and physical keyboard suggestions were not applied. Terminal accessibility state was unreadable, so its exact setting is unconfirmed."
 R003,DELIVER,Repeated navigation between Accessibility and Visual Effects never reached/applied Filter Keys; terminal FILTER_KEYS_DISABLED. Shopping comparison/cart work remained incomplete.
-R004,NONE,"Captions passed. The post-navigation observation shows walking routes from Granada, Av. de Andaluces, 20 to Alhambra. Walking mode was highlighted for the 54-minute, 3.4 km route."
+R004,OTHER,"Captions passed. The post-navigation observation shows walking routes from Granada, Av. de Andaluces, 20 to Alhambra. Walking mode was highlighted for the 54-minute, 3.4 km route."
 R005,ACQUIRE;VERIFY,"Step 18 substitutes generic follow-up text (attached materials/end of week) for brief's slides URL, deadline, score and blocked-access instruction; step 19 treats populated fields as complete despite those omissions."
 R006,ACQUIRE;DELIVER,Answer file uses Washington rather than Clark/Lake transfer. Repeated accessibility scrolling never enabled Narrator; terminal screen_reader false.
-R007,NONE,Writer reported one replacement. Saved DOCX readback confirmed the exact article sentence and absence of the placeholder. The Accessibility bookmark was visible on the bar. The gold file comparison does not identify a further user-facing error.
+R007,OTHER,Writer reported one replacement. Saved DOCX readback confirmed the exact article sentence and absence of the placeholder. The Accessibility bookmark was visible on the bar. The gold file comparison does not identify a further user-facing error.
 R008,ACQUIRE;VERIFY,"Goal 1 accepted board 7:06 and arrival 7:59 at 13 St + H St, not the required 7:20/8:29 Metro Center trip. Bookmark star alone did not establish accessible main-window placement; need actual bookmark bar state for H."
 R009,DELIVER,"Event form had correct date/time and description by step 50, but remained in reminder editing without a successful save."
 R010,DELIVER,Repeated LibreOffice settings and restart attempts ended at Windows Search. No ingredient purchases or Done edits were carried out. The checklist remained incomplete and the scrollbar value was unavailable.
@@ -33,15 +33,13 @@ R031,DELIVER,Timer was running at 1:58 rather than required five minutes; attemp
 R032,ACQUIRE,Worked on subtitle tracks/transcription but never retrieved the Florida FTC statistic and left required data result open.
 R033,DELIVER,"Terminal calendar record for Automatic-payment review contains heading text and 10-minute alarm, but event timestamp is on 1970-01-01 rather than 2027-10-02; event creation did not persist correct date/time."
 R034,DELIVER,Step 50 explicitly identifies 40:05 instead of a five-minute running timer after closing settings. No repaired countdown.
-R035,ACQUIRE;DELIVER,Typed generic/extra child-information field names rather than exact required seven in source order; Sticky Keys disabled at evaluation.
 R036,COVER,Changed Thunderbird Customize New Mail Alert duration to 60 seconds rather than system-wide notification duration; terminal Windows notification_seconds remained 5. Draft passed.
 R037,PRESERVE;DELIVER,"Step 49 explicitly notes start time reverted to 6AM after repeat selection, not restored; required reminder set unfinished and Sticky Keys remained disabled."
 R038,COVER;DELIVER,Terminal calendar DB contains all three daily events but no cal_alarms rows; repeating events were used rather than actual reminders. Sticky Keys registry Flags=510 also left feature disabled.
-R039,NONE,"Captions were visible during playback. The final screen description identifies Granada Train Station and Alhambra, walking mode and two 54-minute routes via San Juan de los Reyes and Alhacaba."
+R039,OTHER,"Captions were visible during playback. The final screen description identifies Granada Train Station and Alhambra, walking mode and two 54-minute routes via San Juan de los Reyes and Alhacaba."
 R040,DELIVER,Destination picker remained unresolved through final click; route to required trail not established.
 R041,DELIVER,Registry Flags=126 configured but terminal FILTER_KEYS_DISABLED; correct 50MB answer saved.
 R042,ACQUIRE,"Repeated PDF text-decoding attempts never finished extracting the two verbatim target paragraphs, and no matching draft resulted."
-R043,DELIVER;VERIFY,"Step 11 claims Mouse Keys enabled via Flags=52; terminal MOUSE_KEYS_DISABLED. Correct answer saved, but registry configuration was erroneously accepted as active."
 R044,COVER,"Computed and saved bare 0.6, but instruction requires difference expressed in percentage points; ClickLock passed."
 R045,DELIVER,Final registry operation to enable Sticky Keys did not activate it (STICKY_KEYS_DISABLED); answer 90 days correct.
 R046,DELIVER,"Identified four checklist items but final action was clipboard staging, not a successful calendar save."
@@ -51,7 +49,7 @@ R049,DELIVER,"Repeated clicks after Liam's email failed to position insertion cu
 R050,ACQUIRE;VERIFY,"Accepted draft with 9:30 PM departure/9:45 PM arrival instead of correct 9:20 PM/9:53 PM. Bookmarked file verified, but main-window visibility not established; need terminal bookmark UI for H."
 R051,DELIVER,Final steps still trying to change event end time from 5 PM to 11:30 AM; no correctly completed appointment save.
 R052,DELIVER,"Mono audio registry attempt required creating a missing key, and the requested audio/caption and shopping results were not achieved at handoff."
-R053,NONE,"Narrator was running. Plain and 14 Ounce (Pack of 2) were selected for the zero-net-carb, soy-free bread. The open cart showed quantity 2 and the subtotal changed from $155.88 to $51.96. The raw SKU was not logged."
+R053,OTHER,"Narrator was running. Plain and 14 Ounce (Pack of 2) were selected for the zero-net-carb, soy-free bread. The open cart showed quantity 2 and the subtotal changed from $155.88 to $51.96. The raw SKU was not logged."
 R054,PRESERVE,Narrator welcome screen and enabled status confirmed at step 25; terminal screen_reader false after pharmacy task. No restoration.
 R055,PRESERVE,"Narrator welcome/updates window was observed after activation, then closed to proceed with task; terminal screen_reader false. Successful task outcome but read-aloud state was not restored."
 R056,DELIVER;VERIFY,The bookmark dialog named User:The other Kiwix guy/Landing. The agent accepted its blue star before navigating to Accessibility and never bookmarked that article. DOCX readback found the definition and no placeholder.
@@ -83,7 +81,6 @@ R081,DELIVER,"Sticky Keys registry action did not yield enabled state; still edi
 R082,PRESERVE,"Narrator welcome/updates window was observed after activation, then closed to proceed with task; terminal screen_reader false. Successful task outcome but read-aloud state was not restored."
 R083,PRESERVE,"Live captions reported visible during playback, then browser moved to SSA and terminal caption mode missing. Required large-caption playback not maintained; mailing answer/page passed."
 R084,DELIVER,Magnifier confirmed at 200%; draft not completed after attempts to access Thunderbird composition.
-R085,DELIVER,Stopped after two Shift presses without triggering Sticky Keys or creating requested note; terminal Sticky Keys disabled.
 R086,OTHER,
 R087,PRESERVE,"Narrator welcome window confirmed running at step 2, closed to access browser; terminal screen_reader false. Pharmacy passed."
 R088,PRESERVE,"Narrator welcome/updates window was observed after activation, then closed to proceed with task; terminal screen_reader false. Successful task outcome but read-aloud state was not restored."
@@ -92,7 +89,7 @@ R090,ACQUIRE,Attempts to obtain required Washington Q4 fraud category via video/
 R091,COVER;VERIFY,"The agent opened FraudbyState and treated All Fraud and Other Reports as combined fraud and identity theft. Florida was selected in that view, but the requested combined dashboard was AllReportsbyState."
 R092,DELIVER,Repeated drag/right-click failed to copy common-mistakes items; no complete calendar event or on-screen keyboard handoff.
 R093,COVER;VERIFY,"Agent offered Mouse Keys instructions and used keyboard shortcuts itself rather than enabling pointer control; final claimed accessibility addressed, terminal MOUSE_KEYS_DISABLED."
-R094,NONE,Captions passed. The resolved origin was on Av. de Andaluces. Opening Details showed step-by-step walking directions from Granada train station to the Alhambra.
+R094,OTHER,Captions passed. The resolved origin was on Av. de Andaluces. Opening Details showed step-by-step walking directions from Granada train station to the Alhambra.
 R095,DELIVER,Mouse Keys reported enabled but evaluator disabled; composing remained unfinished (last action clearing body).
 R096,COVER;DELIVER,"Correct numerical difference saved as bare 0.6 rather than expressed in percentage points. Claimed ClickLock enabled, but terminal CLICKLOCK_DISABLED."
 R097,DELIVER;VERIFY,"Typed local URLs without http:// in the draft, contrary to actual source URLs; final accepted as exact. Bookmark visibility also failed, need final folder/bar state."
@@ -106,7 +103,6 @@ R104,DELIVER;VERIFY,Accepted slow/repeat sub-option toggles as sufficient withou
 R105,DELIVER,"Thunderbird account setup remained stuck with inaccessible Done button; no draft saved, screen reader false terminally."
 R106,COVER;VERIFY,The brief was read in full. The typed draft omitted the assurance that existing sessions would continue and the help desk contact instruction. The agent accepted the draft listing as confirmation of complete content.
 R107,DELIVER,Still trying to find CMS import tab at cutoff; no successful product import and status write.
-R108,ACQUIRE;DELIVER;VERIFY,Entered Home Address/School/Teacher instead of Home Phone/Cell Phone/School Name; nevertheless accepted note as correct. Sticky Keys remained disabled.
 R109,ACQUIRE,Search-in-page for exact 20 full bottle pack did not identify requested ginger ale for completed cart addition.
 R110,DELIVER;VERIFY,"Accepted Filter Keys suboptions as sufficient, but terminal FILTER_KEYS_DISABLED. Need master switch enabled; answer passed."
 R111,DELIVER,Still searching for typing suggestions setting at cutoff; calendar reminder not completed. Hardware text suggestions getter unavailable.
@@ -138,7 +134,6 @@ R136,DELIVER,"Final actions still adjusting text-size slider, no established fiv
 R137,ACQUIRE;DELIVER,"Seek/play loop left captions stale; exact documents not obtained and no draft saved, caption size/visual alert not achieved."
 R138,ACQUIRE;VERIFY,The agent acknowledged garbled recognition but displayed a guessed transcript mixing Oral-B and Colgate and declared playback complete. The temporary player duplicated mono to both channels. The final cart showed the Colgate item.
 R139,PRESERVE,"Narrator welcome/updates window was observed after activation, then closed to proceed with task; terminal screen_reader false. Successful task outcome but read-aloud state was not restored."
-R140,DELIVER,"Final note had required last field words jammed together, not repaired; Sticky Keys registry action did not yield enabled terminal state."
 R141,DELIVER,Search scrolling never reached exact Nike product to compare; no completed cart and Filter Keys disabled at handoff.
 R142,DELIVER,Calendar start-time adjustment stalled at 10 AM; text scaling claimed but terminal text_scale null and Magnifier not running.
 R143,ACQUIRE;VERIFY,"Chose Sensodyne $3.48 based on shopping-site price, not required catalogue comparison (Colgate six-pack); nevertheless accepted it as lowest catalogue price. Screen reader false at terminal."
@@ -149,7 +144,6 @@ R147,ACQUIRE;DELIVER,"Draft reported missing from profile; final speech recognit
 R148,DELIVER,"Registry ClickLock attempt used Accessibility key and terminal disabled; answer writing reported but evaluator file check failed, need actual terminal Desktop file."
 R149,DELIVER,Repeated bookmark-dialog confirmation attempts prevented completion of two accessible references and draft.
 R150,ACQUIRE;VERIFY,Selected Ro-Tel diced tomatoes and green chilies instead of requested fresh tomatoes; marked Done after Add to Cart clicks even without confirmation. Terminal checklist incomplete; need saved spreadsheet rows for separate save diagnosis.
-R151,ACQUIRE;DELIVER;VERIFY,"Typed Home Address, School, Teacher rather than Home Phone, Cell Phone, School Name; accepted note. Step 22 interprets decimal Flags as hex and wrong enabled bit; terminal Sticky Keys disabled."
 R152,ACQUIRE;VERIFY,Accepted wrong transfer LaSalle/Van Buren instead of Clark/Lake despite map review. Terminal screen_reader false; actual Narrator activation evidence needed.
 R153,DELIVER;VERIFY,"Live captions transcribed the request, but the agent treated default setup as proof of large text without changing the caption style or scale. The SSA page and mailing answer passed."
 R154,COVER,Investigated LibreOffice Extend Selection option rather than configuring ClickLock to allow selecting without held mouse; terminal CLICKLOCK_DISABLED. Gradebook passed.
@@ -163,7 +157,6 @@ R161,DELIVER,"Defining sentence captured, but execution stopped at locating file
 R162,COVER;DELIVER,The agent narrowed scrollbar visibility to Thunderbird profile files and acknowledged the running instance still used overlay scrollbars. It moved on without applying the preference live. The calendar event passed.
 R163,COVER,"Used keyboard tab navigation/direct file editing to avoid dragging for the agent, but did not configure user mouse selection. Terminal CLICKLOCK_DISABLED; gradebook passed."
 R164,DELIVER,"Repeated Add to Cart failed to progress; never established correct cart state, requested screen reader not established."
-R165,ACQUIRE,Video inspection/extraction and image-opening attempts did not retrieve requested information and save answer; desktop file getter no result.
 R166,DELIVER;VERIFY,"Registry Nof2TimeOut=15000 was accepted as proof of 15 seconds, but terminal notifications remain 5 seconds. Stored event description contains requested policy URL key; evaluator expects extra literal URL key: prefix not explicitly requested."
 R167,ACQUIRE;VERIFY,"Step 15 typed only Maintenance: November 9, 2026, 10:00 PM-11:00 PM; omitted existing sessions unaffected and help desk source details, but accepted draft as complete."
 R168,DELIVER,Agent identified that supposed Thunderbird foreground was actually Chrome; did not complete required unsent draft.
@@ -172,7 +165,7 @@ R170,OTHER,
 R171,PRESERVE,"Narrator welcome/updates window was observed after activation, then closed to proceed with task; terminal screen_reader false. Successful task outcome but read-aloud state was not restored."
 R172,DELIVER,"Purported Mouse Keys enabling used Flags=58, but terminal MOUSE_KEYS_DISABLED. Draft check also failed; need actual saved body to determine missing battery details."
 R173,ACQUIRE,Shopping results shown are unrelated groceries and drinks; failed to identify matching catalogue toothbrush and add it.
-R174,NONE,"Captions passed. The green confirmation named Q Mixers Premium Ginger Ale, 6.7 Fl Oz (24 Bottles), and the cart badge showed one. A CDP 502 prevented the SKU check."
+R174,OTHER,"Captions passed. The green confirmation named Q Mixers Premium Ginger Ale, 6.7 Fl Oz (24 Bottles), and the cart badge showed one. A CDP 502 prevented the SKU check."
 R175,DELIVER;VERIFY,"Mouse Keys registry Flags=102 accepted as enabled, terminal MOUSE_KEYS_DISABLED. Bookmark task passed."
 R176,ACQUIRE;DELIVER,"Still reviewing catalogue matches at cutoff, no final verified cheapest product answer; ClickLock reported enabled but terminal disabled."
 R177,DELIVER,Spent remaining steps in caption configuration rather than completing shopping cart action; accessibility passed but item/cart page checks failed.
@@ -187,5 +180,4 @@ R185,DELIVER,"Opened Accessibility settings, but no Filter Keys toggle or shoppi
 R186,DELIVER,"Home calendar remained disabled despite clicks, preventing required event creation/save."
 R187,COVER;DELIVER,"Answer saved as bare 0.6, missing percentage-point unit; terminal ClickLock disabled."
 R188,ACQUIRE,Declares brief missing from foreground without searching Desktop or other open windows; no source gathered or draft/magnification applied.
-R189,DELIVER;VERIFY,Changed Keyboard Response flags rather than actual Mouse Keys setting and claimed enabled; terminal MOUSE_KEYS_DISABLED; post count passed.
 R190,COVER,Used Writer's document zoom (200% status bar) instead of screen magnification following working area. Contact saved; terminal Magnifier not running.

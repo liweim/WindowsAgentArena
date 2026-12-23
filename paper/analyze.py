@@ -33,6 +33,9 @@ from typing import Any, Iterable
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+BENCHMARK_ROOT = (
+    REPO_ROOT / "src" / "win-arena-container" / "client" / "evaluation_examples_windows"
+)
 DEFAULT_RESULT = REPO_ROOT / "results" / "locallstc2_qwen3.8-27b_2"
 DEFAULT_BASELINE = REPO_ROOT / "results" / "locallstc2_qwen3.8-27b"
 COMPARABLE_RUNS = {
@@ -45,12 +48,12 @@ COMPARABLE_RUNS = {
 SECOND_RUNS = {
     label: f"{directory}_2" for label, directory in COMPARABLE_RUNS.items()
 }
-SHARED_TASK_COMPARISONS = {
+SUBSET_ABLATIONS = {
     "w/o additional APIs": "locallstc2_qwen3.8-27b_wo_additional_api",
     "w/o preservation monitoring": "locallstc2_qwen3.8-27b_wo_preservation_monitoring",
     "w/o condition-level verification": "locallstc2_qwen3.8-27b_wo_verification",
-    "CondiGUI (explicit instructions)": "locallstc2_qwen3.8-27b_explicit",
 }
+EXPLICIT_RUN = "locallstc2_qwen3.8-27b_explicit"
 BOOTSTRAP_COMPARISONS = {
     **{label: directory for label, directory in COMPARABLE_RUNS.items() if label != "CondiGUI"},
     "w/o subtask decomposition": "locallstc2_qwen3.8-27b_wo_subtask",
@@ -587,39 +590,36 @@ def resolve_path(raw: str | Path) -> Path:
     return path if path.is_absolute() else REPO_ROOT / path
 
 
-def benchmark_outcomes(
-    comparable: bool = True, run_specs: dict[str, str] | None = None
-) -> dict[str, Any]:
-    """Evaluate first-run task logs, optionally restricted to common task IDs.
-
-    Intersecting IDs gives a matched denominator for every method and
-    every breakdown. All methods now cover 162 tasks in the first run
-    and the same 54-task subset in the second run.
-    """
-    runs = {
-        name: load_tasks(REPO_ROOT / "results" / directory)
-        for name, directory in (run_specs or COMPARABLE_RUNS).items()
-    }
-    common = sorted(set.intersection(*(set(tasks) for tasks in runs.values())))
-    if not common:
-        raise ValueError("Baseline runs have no common tasks")
-    canonical_root = (
-        REPO_ROOT / "src" / "win-arena-container" / "client"
-        / "evaluation_examples_windows" / "examples"
-    )
+def canonical_tasks() -> dict[str, dict[str, Any]]:
     canonical = {}
-    for path in canonical_root.glob("*/*.json"):
+    for path in (BENCHMARK_ROOT / "examples").glob("*/*.json"):
         task = json.loads(path.read_text(encoding="utf-8"))
         task_id = task["id"]
         if task_id in canonical:
             raise ValueError(f"Duplicate canonical task ID: {task_id}")
         canonical[task_id] = task
+    if not canonical:
+        raise ValueError("No canonical benchmark tasks")
+    return canonical
+
+
+def benchmark_outcomes(
+    comparable: bool = True, run_specs: dict[str, str] | None = None
+) -> dict[str, Any]:
+    """Evaluate current benchmark tasks, optionally restricted to common task IDs."""
+    canonical = canonical_tasks()
+    runs = {
+        name: {
+            task_id: log for task_id, log in load_tasks(REPO_ROOT / "results" / directory).items()
+            if task_id in canonical
+        }
+        for name, directory in (run_specs or COMPARABLE_RUNS).items()
+    }
+    common = sorted(set.intersection(*(set(tasks) for tasks in runs.values())))
+    if not common:
+        raise ValueError("Baseline runs have no common current tasks")
     need_ids = {task_id: tuple(task["need_ids"]) for task_id, task in canonical.items()}
     workflows = {task_id: task["category"] for task_id, task in canonical.items()}
-    for name, tasks in runs.items():
-        for task_id in tasks:
-            if task_id not in canonical:
-                raise ValueError(f"Task absent from canonical benchmark: {name}, {task_id}")
 
     output: dict[str, Any] = {
         "scope": "common" if comparable else "available",
@@ -664,7 +664,7 @@ def benchmark_outcomes(
             successes = sum(outcomes[i][2] for i in ids)
             workflow[category] = {
                 "n": len(ids), "success": successes,
-                "success_rate_percent": 100 * successes / len(ids),
+                "success_rate_percent": 100 * successes / len(ids) if ids else None,
             }
         output["methods"][name] = {
             "n": n,
@@ -677,6 +677,7 @@ def benchmark_outcomes(
             "SR_percent": 100 * full_success / n,
             "HG_percent_points": 100 * (completed - full_success) / n,
             "CHR_percent": 100 * full_success / completed if completed else None,
+            "mean_steps": mean(int(tasks[i]["statistics"]["total_steps"]) for i in selected),
             "needs": needs,
             "workflows": workflow,
         }
@@ -700,7 +701,8 @@ def available_run_means() -> dict[str, Any]:
             key: sum(100 * item["joint_counts"][key] / item["n"] for item in runs) / nrun
             for key in row["joint_counts"]
         }
-        for metric in ("TSR_percent", "HSR_percent", "SR_percent", "HG_percent_points", "CHR_percent"):
+        for metric in ("TSR_percent", "HSR_percent", "SR_percent", "HG_percent_points",
+                       "CHR_percent", "mean_steps"):
             values = [item[metric] for item in runs if item[metric] is not None]
             row[metric] = sum(values) / len(values) if values else None
         for breakdown in ("needs", "workflows"):
@@ -715,93 +717,108 @@ def available_run_means() -> dict[str, Any]:
 
 
 def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, Any]:
-    """Task-paired percentile intervals for CondiGUI minus each comparator.
+    """Compare means and bootstrap intervals using each run's evaluated tasks.
 
-    Resample first-run task identities and keep method pairs together. When
-    a sampled identity belongs to the second-run subset, retain both
-    second-run outcomes. Each replicate averages the first- and second-run
-    method differences. For the shared-task comparisons, both runs
-    contain the same 54 task IDs, so each resample retains both run pairs.
+    Resample first-run task IDs and retain every available outcome for each
+    sampled ID across methods and runs. Give the two runs equal weight.
     """
     import numpy as np
 
-    reference_name = "locallstc2_qwen3.8-27b"
-    directories = {"CondiGUI": reference_name, **BOOTSTRAP_COMPARISONS}
+    reference = "CondiGUI"
+    explicit = "CondiGUI (explicit instructions)"
+    directories = {
+        reference: COMPARABLE_RUNS[reference],
+        **BOOTSTRAP_COMPARISONS,
+        **SUBSET_ABLATIONS,
+        explicit: EXPLICIT_RUN,
+    }
+    canonical = canonical_tasks()
     logs = {
-        label: {
-            suffix: load_tasks(REPO_ROOT / "results" / (name + suffix))
+        label: [
+            {
+                task_id: log for task_id, log in
+                load_tasks(REPO_ROOT / "results" / (name + suffix)).items()
+                if task_id in canonical
+            }
             for suffix in ("", "_2")
-        }
+        ]
         for label, name in directories.items()
     }
+
     def path_order(task_id: str) -> tuple[str, str]:
-        return (logs["CondiGUI"][""][task_id]["task_config"]["user_group"], task_id)
+        return (canonical[task_id]["user_group"], task_id)
 
-    task_ids = sorted(logs["CondiGUI"][""], key=path_order)
-    subset_ids = sorted(logs["CondiGUI"]["_2"], key=path_order)
-    for label, runs in logs.items():
-        if set(runs[""]) != set(task_ids) or set(runs["_2"]) != set(subset_ids):
-            raise ValueError(f"Paired task IDs do not match for {label}")
-
-    def scores(tasks: dict[str, dict[str, Any]], ids: list[str]) -> np.ndarray:
-        rows = []
-        for task_id in ids:
-            log = tasks[task_id]
-            success = float(log["evaluation"]["success_rate"])
-            steps = int(log["statistics"]["total_steps"])
-            rows.append((100 * success * (steps <= 50), 100 * success * (steps <= 15)))
-        return np.asarray(rows, dtype=float)
-
-    scored = {
-        label: {suffix: scores(runs[suffix], task_ids if suffix == "" else subset_ids)
-                for suffix in ("", "_2")}
-        for label, runs in logs.items()
-    }
+    subset = json.loads((BENCHMARK_ROOT / "test_small.json").read_text())
+    task_ids = sorted(canonical, key=path_order)
+    subset_ids = sorted({task_id for ids in subset.values() for task_id in ids}, key=path_order)
     rng = np.random.default_rng(seed)
     sampled = rng.integers(0, len(task_ids), size=(iterations, len(task_ids)))
     full_index = {task_id: index for index, task_id in enumerate(task_ids)}
     subset_indices = np.asarray([full_index[task_id] for task_id in subset_ids])
     subset_mask = np.zeros(len(task_ids), dtype=bool)
     subset_mask[subset_indices] = True
-    result: dict[str, Any] = {"iterations": iterations, "seed": seed, "comparisons": {}}
-    for label in BOOTSTRAP_COMPARISONS:
-        first_diff = scored["CondiGUI"][""] - scored[label][""]
-        second_diff = scored["CondiGUI"]["_2"] - scored[label]["_2"]
-        estimate = (first_diff.mean(axis=0) + second_diff.mean(axis=0)) / 2
-        first_boot = first_diff[sampled].mean(axis=1)
-        second_full = np.zeros_like(first_diff)
-        second_full[subset_indices] = second_diff
-        second_boot = second_full[sampled].sum(axis=1) / subset_mask[sampled].sum(axis=1)[:, None]
-        boot = (first_boot + second_boot) / 2
-        bounds = np.quantile(boot, (0.025, 0.975), axis=0)
-        result["comparisons"][label] = {
-            budget: {
-                "gain_pp": float(estimate[index]),
-                "ci_95_pp": [float(bounds[0, index]), float(bounds[1, index])],
-            }
-            for index, budget in enumerate(("50_step", "15_step"))
-        }
-    sampled_subset = np.random.default_rng(seed).integers(
-        0, len(subset_ids), size=(iterations, len(subset_ids))
+    sampled_subset_counts = subset_mask[sampled].sum(axis=1)[:, None]
+    score_columns = (
+        ("success_rate", 50),
+        ("success_rate", 15),
+        ("task_outcome", 50),
+        ("access_requirement", 50),
     )
-    reference_first = scores(logs["CondiGUI"][""], subset_ids)
-    for label, directory in SHARED_TASK_COMPARISONS.items():
-        first = load_tasks(REPO_ROOT / "results" / directory)
-        second = load_tasks(REPO_ROOT / "results" / f"{directory}_2")
-        if set(first) != set(subset_ids) or set(second) != set(subset_ids):
-            raise ValueError(f"Paired shared task IDs do not match in both runs for {label}")
-        first_diff = reference_first - scores(first, subset_ids)
-        second_diff = scored["CondiGUI"]["_2"] - scores(second, subset_ids)
-        diff = (first_diff + second_diff) / 2
-        estimate = diff.mean(axis=0)
-        bounds = np.quantile(diff[sampled_subset].mean(axis=1), (0.025, 0.975), axis=0)
+
+    def scores(tasks: dict[str, dict[str, Any]], ids: list[str]) -> np.ndarray:
+        rows = []
+        for task_id in ids:
+            log = tasks[task_id]
+            steps = int(log["statistics"]["total_steps"])
+            rows.append([
+                100 * float(log["evaluation"][key]) * (steps <= budget)
+                for key, budget in score_columns
+            ])
+        return np.asarray(rows, dtype=float)
+
+    def resampled_means(values: np.ndarray, ids: list[str]) -> np.ndarray:
+        if ids == task_ids:
+            return values[sampled].mean(axis=1)
+        full = np.zeros((len(task_ids), values.shape[1]))
+        full[subset_indices] = values
+        return full[sampled].sum(axis=1) / sampled_subset_counts
+
+    means = {}
+    boot = {}
+    for label, (first, second) in logs.items():
+        first_ids = subset_ids if label in SUBSET_ABLATIONS or label == explicit else task_ids
+        if set(first) != set(first_ids) or set(second) != set(subset_ids):
+            raise ValueError(f"Unexpected task IDs for {label}")
+        first_scores = scores(first, first_ids)
+        second_scores = scores(second, subset_ids)
+        means[label] = (first_scores.mean(axis=0) + second_scores.mean(axis=0)) / 2
+        boot[label] = (
+            resampled_means(first_scores, first_ids) + resampled_means(second_scores, subset_ids)
+        ) / 2
+
+    result: dict[str, Any] = {"iterations": iterations, "seed": seed, "comparisons": {}}
+    for label in directories:
+        if label == reference:
+            continue
+        estimate = means[reference] - means[label]
+        bounds = np.quantile(boot[reference] - boot[label], (0.025, 0.975), axis=0)
         result["comparisons"][label] = {
             budget: {
                 "gain_pp": float(estimate[index]),
-                "ci_95_pp": [float(bounds[0, index]), float(bounds[1, index])],
+                "ci_95_pp": bounds[:, index].tolist(),
             }
             for index, budget in enumerate(("50_step", "15_step"))
         }
+    instruction_bounds = np.quantile(boot[explicit] - boot[reference], (0.025, 0.975), axis=0)
+    result["instruction_comparison"] = {
+        metric: {
+            "standard_percent": float(means[reference][index]),
+            "explicit_percent": float(means[explicit][index]),
+            "gain_pp": float(means[explicit][index] - means[reference][index]),
+            "ci_95_pp": instruction_bounds[:, index].tolist(),
+        }
+        for index, metric in ((0, "SR"), (2, "TSR"), (3, "HSR"))
+    }
     return result
 
 
@@ -837,7 +854,7 @@ def print_benchmark_outcomes(data: dict[str, Any]) -> None:
 
 
 FAILURE_FACTORS = ("COVER", "ACQUIRE", "DELIVER", "PRESERVE", "VERIFY")
-VALIDATION_LABELS = (*FAILURE_FACTORS, "OTHER", "NONE", "ANY")
+VALIDATION_LABELS = (*FAILURE_FACTORS, "OTHER", "ANY")
 ANNOTATION_FIELDS = ("id", "labels", "note")
 LabelSet = frozenset[str]
 
@@ -880,7 +897,7 @@ def read_ratings(
             tags = tags - {"OTHER"}
         if tags == {"PENDING"}:
             ratings[key] = None
-        elif tags in ({"NONE"}, {"OTHER"}) or (tags and tags.issubset(FAILURE_FACTORS)):
+        elif tags == {"OTHER"} or (tags and tags.issubset(FAILURE_FACTORS)):
             ratings[key] = tags
         else:
             raise ValueError(f"{path.name}: invalid labels {row['labels']!r} for {key}")
@@ -975,7 +992,7 @@ def print_human_validation(data: dict) -> None:
             return "NA"
         return f"{100 * value:.1f}" if percent else f"{value:.3f}"
 
-    print(f"Failed trajectories: {data['failures']} (PENDING excluded, NONE retained)")
+    print(f"Failed trajectories: {data['failures']} (PENDING excluded from agreement)")
     print("Rater", "Done", "Pending", "Mixed_OTHER", *VALIDATION_LABELS, sep="\t")
     for name, r in data["coverage"].items():
         print(name, r["completed"], r["pending"], r["mixed_other"], *r["positives"].values(), sep="\t")
@@ -1034,7 +1051,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--bootstrap", action="store_true",
-        help="Recompute paired bootstrap SR intervals for the paper",
+        help="Recompute bootstrap intervals for the paper's method and instruction comparisons",
     )
     parser.add_argument("--human-validation", action="store_true",
                         help="Report agreement across the three delivery failure annotations")
@@ -1057,11 +1074,15 @@ def main() -> int:
             json.dump(bootstrap, sys.stdout, indent=2, ensure_ascii=False)
             print()
         else:
-            print("CondiGUI SR gain (percentage points; paired 95% bootstrap CI):")
+            print("CondiGUI SR gain (percentage points; 95% task bootstrap CI):")
             for label, comparison in bootstrap["comparisons"].items():
                 values = comparison["50_step"]
                 low, high = values["ci_95_pp"]
                 print(f"{label:28s} {values['gain_pp']:5.1f} [{low:5.1f}, {high:5.1f}]")
+            print("\nExplicit minus standard instructions (percentage points; 95% task bootstrap CI):")
+            for metric, values in bootstrap["instruction_comparison"].items():
+                low, high = values["ci_95_pp"]
+                print(f"{metric:28s} {values['gain_pp']:5.1f} [{low:5.1f}, {high:5.1f}]")
         return 0
     if args.comparable or args.available:
         outcome_data = (

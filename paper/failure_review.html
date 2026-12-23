@@ -11,10 +11,13 @@
 <script type="application/json" id="data">__DATA__</script>
 <script>
 const $=id=>document.getElementById(id), cases=JSON.parse($('data').textContent);
-const defs={COVER:'Requirement omitted or misunderstood',ACQUIRE:'Source fact missed, misread or guessed',DELIVER:'Correct goal, failed execution',PRESERVE:'Achieved state lost and not restored',VERIFY:'Explicit acceptance without adequate evidence',OTHER:'Established failure outside the five labels',NONE:'All conditions proven met despite failing score'};
+const defs={COVER:'Requirement omitted or misunderstood',ACQUIRE:'Source fact missed, misread or guessed',DELIVER:'Correct goal, failed execution',PRESERVE:'Achieved state lost and not restored',VERIFY:'Explicit acceptance without adequate evidence',OTHER:'Established failure outside the five labels'};
 const tags=Object.keys(defs),key='delivery-review-v1:'+location.pathname;
 let i=0,answers={};
-try{answers=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+try{
+ answers=JSON.parse(localStorage.getItem(key)||'{}');
+ for(const answer of Object.values(answers))answer.labels=(answer.labels||[]).filter(t=>tags.includes(t));
+}catch{}
 function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
 function progress(){
  let n=0; cases.forEach((r,k)=>{let done=answers[r.id]?.labels?.length>0;if(done)n++;$('jump').options[k].textContent=r.id+(done?' ✓':'')});
@@ -28,7 +31,7 @@ function save(){
 }
 for(const t of tags){
  const l=add($('labels'),'label',''),x=add(l,'input','');x.type='checkbox';x.id=t;l.append(' '+t+' ');add(l,'small',defs[t]);
- x.onchange=()=>{if(x.checked)for(const v of tags)if(v!==t&&(tags.indexOf(t)>=5||tags.indexOf(v)>=5))$(v).checked=false;save()}
+ x.onchange=()=>{if(x.checked)for(const v of tags)if(v!==t&&(t==='OTHER'||v==='OTHER'))$(v).checked=false;save()}
 }
 function show(k){
  if(k<0||k>=cases.length)return;i=k;const r=cases[i],a=answers[r.id]||{};

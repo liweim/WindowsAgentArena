@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from collections import Counter
 from pathlib import Path
@@ -24,6 +25,7 @@ from plotnine import (
     geom_text,
     ggplot,
     labs,
+    position_dodge,
     scale_fill_manual,
     scale_y_continuous,
     theme,
@@ -61,7 +63,7 @@ def failure_factor_counts(annotation_path: Path | None = None) -> pd.DataFrame:
     if set(totals) != set(methods):
         raise ValueError("Unexpected set of methods in the annotation manifest")
     columns = [
-        "TOTAL", "FAILED", "ANY", "OTHER", "NONE", *FAILURE_FACTORS,
+        "TOTAL", "FAILED", "ANY", "OTHER", *FAILURE_FACTORS,
     ]
     paths = (annotation_path,) if annotation_path is not None else DEFAULT_FAILURE_ANNOTATIONS
     rater_counts = []
@@ -92,10 +94,10 @@ def plot_failure_factors(
     baselines = counts.drop(index="CondiGUI")
     rates = baselines.div(baselines["FAILED"], axis=0).mean() * 100
     factors = rates[list(FAILURE_FACTORS)].sort_values(ascending=False)
-    colors = {"ANY": PLOT_FILLS[0], "OTHER": GRID_COLOR, "NONE": PLOT_FILLS[4]}
-    # For all runs, NONE includes successes and evaluator failures marked NONE.
-    outcomes = counts[list(colors)].copy()
-    outcomes["NONE"] += counts["TOTAL"] - counts["FAILED"]
+    failure_colors = {"ANY": PLOT_FILLS[0], "OTHER": GRID_COLOR}
+    outcome_colors = {**failure_colors, "Joint success": PLOT_FILLS[4]}
+    outcomes = counts[list(failure_colors)].copy()
+    outcomes["Joint success"] = counts["TOTAL"] - counts["FAILED"]
     outcomes = outcomes.div(counts["TOTAL"], axis=0) * 100
 
     factor_fig, factor_ax = plt.subplots(figsize=(6.0, 3.15))
@@ -123,10 +125,11 @@ def plot_failure_factors(
     factor_ax.set_ylim(len(factors) - 0.5, -1.5)
     method_ax.set_ylim(len(counts) - 0.5, -1.5)
     offset = 0.0
-    left = np.zeros(len(counts))
-    for label, color in colors.items():
+    for label, color in failure_colors.items():
         factor_ax.barh(-1, rates[label], left=offset, height=0.68, color=color, edgecolor="white")
         offset += rates[label]
+    left = np.zeros(len(counts))
+    for label, color in outcome_colors.items():
         values = outcomes[label].to_numpy()
         method_ax.barh(range(len(counts)), values, left=left, height=0.65,
                     color=color, edgecolor="white", label=label)
@@ -135,7 +138,7 @@ def plot_failure_factors(
                 method_ax.text(start + value / 2, y, f"{value:.1f}", ha="center",
                             va="center", fontsize=7.5 if value < 5 else 10)
         left += values
-    summary = "      ".join(f"{k} {rates[k]:.1f}" for k in colors)
+    summary = "      ".join(f"{k} {rates[k]:.1f}" for k in failure_colors)
     factor_ax.text(50, -1, summary, ha="center", va="center", fontsize=10, weight="bold")
     method_ax.legend(loc="center", bbox_to_anchor=(0.5, 11 / 12), frameon=False,
                   ncol=3, handlelength=1.3, fontsize=10)
@@ -303,18 +306,35 @@ FIGURE_2B_CMAP = LinearSegmentedColormap.from_list(
     (BACKGROUND_COLOR, CATEGORY_COLORS[1], FRAMEWORK_ACCENTS[1]),
 )
 
-LOCAL_LSTC_BENCHMARK_COMPARISON = pd.DataFrame(
-    {
-        "benchmark": [
-            "OSWorld",
-            "WAA",
-            "Ours",
-        ],
-        "sr_50": [71.1, 65.7, np.nan],
-        "steps": [13.3, 14.1, np.nan],
-        "time": [698.9, 1088.4, np.nan],
-    }
-)
+def benchmark_comparison() -> pd.DataFrame:
+    if __package__:
+        from .analyze import COMPARABLE_RUNS, available_run_means
+    else:
+        from analyze import COMPARABLE_RUNS, available_run_means
+
+    # LocalLSTC external baselines are from the prior benchmark comparison.
+    rows = [("OSWorld", "LocalLSTC", 71.1, 13.3), ("WAA", "LocalLSTC", 65.7, 14.1)]
+    external_runs = {}
+    section = ""
+    with (REPO_ROOT / "result.csv").open(encoding="utf-8-sig", newline="") as handle:
+        for row in csv.reader(handle):
+            if not row:
+                continue
+            if row[0] == "method":
+                header = [field.strip() for field in row]
+            elif not row[1]:
+                section = row[0].split("/", 1)[0].lower()
+            elif section in {"osworld", "waa"} and row[0] == COMPARABLE_RUNS["CondiGUI"]:
+                external_runs[section] = dict(zip(header, row))
+    for benchmark in ("OSWorld", "WAA"):
+        run = external_runs[benchmark.lower()]
+        rows.append((benchmark, "CondiGUI", float(run["score_50"]), float(run["steps"])))
+
+    methods = available_run_means()["methods"]
+    for method in ("LocalLSTC", "CondiGUI"):
+        rows.append(("A11yNeedBench", method, methods[method]["SR_percent"],
+                     methods[method]["mean_steps"]))
+    return pd.DataFrame(rows, columns=["benchmark", "method", "sr_50", "steps"])
 
 
 def configure_style() -> None:
@@ -473,7 +493,7 @@ def attach_human_evaluation(metadata: pd.DataFrame, csv_path: Path) -> pd.DataFr
     result = metadata.drop(columns="operation_time").merge(
         measurements[[*keys, "human_steps", "operation_time"]],
         on=keys,
-        how="outer",
+        how="left",
         validate="one_to_one",
         indicator=True,
     )
@@ -758,7 +778,7 @@ def plot_modalities(metadata: pd.DataFrame, output_dir: Path) -> Path:
     bars = ax.bar(
         x,
         values,
-        color=DIFFICULTY_FILL_COLORS[2],
+        color=DISTRIBUTION_BAR_COLORS[: len(values)],
         edgecolor="white",
         linewidth=0.8,
         width=0.65,
@@ -933,45 +953,91 @@ def plot_app_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
     return save(fig, output_dir, "tasks_by_app_count.png")
 
 
-def plot_cross_benchmark_comparison(data: pd.DataFrame, output_dir: Path) -> Path:
-    """Compare LocalLSTC quality and execution cost across three benchmarks."""
-    # Reuse the exact benchmark-count palette from Figure 2(d).
-    colors = DISTRIBUTION_BAR_COLORS[: len(data)]
-    panels = (
-        ("sr_50", r"$SR_{50}$ (%)", 80, "{:.1f}"),
-        ("steps", "Avg. steps", 26, "{:.1f}"),
-        ("time", "Avg. time (s)", 1750, "{:.1f}"),
-    )
-
-    # Keep the standard 7.1-inch double-column width while using a compact
-    # half-height canvas for this single-row comparison.
-    fig, axes = plt.subplots(1, 3, figsize=(7.1, 1.4))
-    x = np.arange(len(data))
-    for ax, (metric, ylabel, ymax, label_format) in zip(axes, panels):
-        values = data[metric].to_numpy()
-        bars = ax.bar(
-            x,
-            values,
-            color=colors,
-            edgecolor="white",
-            linewidth=0.8,
-            width=0.68,
-        )
-        ax.set_xticks(x, data["benchmark"])
+def plot_cross_benchmark_comparison(output_dir: Path) -> Path:
+    """Compare LocalLSTC and CondiGUI across three benchmarks."""
+    colors = {"LocalLSTC": PLOT_FILLS[0], "CondiGUI": PLOT_FILLS[4]}
+    panels = (("sr_50", r"$\mathrm{SR}_{50}$ (%)", 90), ("steps", "Avg. steps", 35))
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 1.65))
+    data = benchmark_comparison()
+    benchmarks = data["benchmark"].unique()
+    x = np.arange(len(benchmarks))
+    width = 0.34
+    for ax, (metric, ylabel, ymax) in zip(axes, panels):
+        values = data.pivot(index="benchmark", columns="method", values=metric)
+        values = values.loc[benchmarks]
+        for offset, (method, color) in zip((-width / 2, width / 2), colors.items()):
+            bars = ax.bar(
+                x + offset, values[method], width, label=method, color=color,
+                edgecolor="white", linewidth=0.8,
+            )
+            ax.bar_label(bars, fmt="%.1f", padding=2, fontsize=8, color=TEXT_COLOR)
+        ax.set_xticks(x, benchmarks)
         ax.set_ylabel(ylabel)
-        ax.set_ylim(0, max(ymax, float(values.max()) * 1.2))
+        ax.set_ylim(0, ymax)
         ax.grid(axis="y", color=GRID_COLOR, linewidth=0.6)
         ax.set_axisbelow(True)
-        ax.bar_label(
-            bars,
-            labels=[label_format.format(value) for value in values],
-            padding=2,
-            fontsize=8,
-            color=TEXT_COLOR,
-        )
 
-    fig.tight_layout(w_pad=1.4)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.88), w_pad=1.4)
     return save(fig, output_dir, "cross_benchmark_comparison.png")
+
+
+def plot_instruction_explicitness(output_dir: Path) -> Path:
+    """Plot the two-run means for standard and explicit instructions."""
+    if __package__:
+        from .analyze import paired_bootstrap_sr
+    else:
+        from analyze import paired_bootstrap_sr
+
+    comparison = paired_bootstrap_sr()["instruction_comparison"]
+    metrics = ("SR", "TSR", "HSR")
+    variants = {"Standard": "standard_percent", "Explicit": "explicit_percent"}
+    data = pd.DataFrame(
+        {"metric": metric, "instruction": variant, "rate": comparison[metric][field]}
+        for metric in metrics
+        for variant, field in variants.items()
+    )
+    data["metric"] = pd.Categorical(data["metric"], categories=metrics, ordered=True)
+    data["instruction"] = pd.Categorical(
+        data["instruction"], categories=list(variants), ordered=True
+    )
+    data["label"] = data["rate"].map("{:.1f}".format)
+    data["label_y"] = data["rate"] + 3
+    dodge = position_dodge(width=0.76)
+    chart = (
+        ggplot(data, aes(x="metric", y="rate", fill="instruction"))
+        + geom_col(position=dodge, width=0.72, color=BACKGROUND_COLOR, size=0.35)
+        + geom_text(
+            aes(y="label_y", label="label", group="instruction"),
+            position=dodge,
+            color=TEXT_COLOR,
+            size=8,
+        )
+        + scale_fill_manual(values={"Standard": PLOT_FILLS[0], "Explicit": PLOT_FILLS[4]})
+        + scale_y_continuous(limits=(0, 100), breaks=(0, 25, 50, 75, 100), expand=(0, 0))
+        + labs(y="Success rate (%)")
+        + theme_minimal(base_size=9, base_family="Arial")
+        + theme(
+            text=element_text(color=TEXT_COLOR),
+            axis_title_x=element_blank(),
+            axis_text=element_text(color=TEXT_COLOR, size=8),
+            axis_ticks_major_x=element_line(color=GRID_COLOR, size=0.45),
+            axis_ticks_length_major_x=2,
+            axis_ticks_pad_major_x=5,
+            panel_grid_major_x=element_blank(),
+            panel_grid_major_y=element_line(color=GRID_COLOR, size=0.45),
+            panel_grid_minor=element_blank(),
+            legend_position="top",
+            legend_title=element_blank(),
+            legend_text=element_text(size=8),
+            plot_margin=0,
+        )
+    )
+    path = output_dir / "instruction_explicitness.pdf"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    chart.save(path, width=3.03, height=1.8, bbox_inches="tight", pad_inches=0, verbose=False)
+    return path
 
 
 def _task_result_dir(method_dir: Path, task) -> Path | None:
@@ -1348,12 +1414,22 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--failure-factors", action="store_true",
                         help="Only generate the two shared-task failure figures")
+    parser.add_argument("--instruction-explicitness", action="store_true",
+                        help="Only generate the standard versus explicit instruction figure")
+    parser.add_argument("--cross-benchmark-comparison", action="store_true",
+                        help="Only generate the cross-benchmark comparison figure")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     configure_style()
+    if args.cross_benchmark_comparison:
+        print(f"Saved {plot_cross_benchmark_comparison(args.output_dir)}")
+        return
+    if args.instruction_explicitness:
+        print(f"Saved {plot_instruction_explicitness(args.output_dir)}")
+        return
     if args.failure_factors:
         print(failure_factor_counts().to_string())
         for path in plot_failure_factors(args.output_dir):
@@ -1440,8 +1516,7 @@ def main() -> None:
     except ValueError as error:
         manifest["result_status"] = str(error)
         # Replace stale figures with an explicit pending state, not old-version scores.
-        for filename in ("complexity_analysis.png", "handoff_gap.png", "need_analysis.png",
-                         "cross_benchmark_comparison.png"):
+        for filename in ("complexity_analysis.png", "handoff_gap.png", "need_analysis.png"):
             fig, ax = plt.subplots(figsize=(7.1, 1.4))
             ax.axis("off")
             ax.text(0.5, 0.5,
@@ -1454,17 +1529,7 @@ def main() -> None:
                         plot_need_analysis(results, common_n, args.output_dir)))
         manifest.update(completed_tasks=completed_counts, common_completed_tasks=common_n,
                         result_status="Current task contracts matched")
-        # The benchmark comparison requires measured efficiency, too.
-        comparison = LOCAL_LSTC_BENCHMARK_COMPARISON.copy()
-        logs = [json.loads((_task_result_dir(
-            args.results_dir / RESULT_METHODS["LocalLSTC"], row
-        ) / "execution_log.json").read_text()) for row in metadata.to_dict("records")]
-        comparison.loc[comparison.benchmark == "Ours", ["sr_50", "steps", "time"]] = [
-            results.loc[results.method == "LocalLSTC", "F"].mean() * 100,
-            np.mean([log["statistics"]["total_steps"] for log in logs]),
-            np.mean([log["statistics"]["execution_time"] for log in logs]),
-        ]
-        outputs.append(plot_cross_benchmark_comparison(comparison, args.output_dir))
+    outputs.append(plot_cross_benchmark_comparison(args.output_dir))
     if all(path.is_file() for path in DEFAULT_FAILURE_ANNOTATIONS):
         outputs.extend(plot_failure_factors(args.output_dir))
     manifest["outputs"] = [str(output) for output in outputs]

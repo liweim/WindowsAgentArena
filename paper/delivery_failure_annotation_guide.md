@@ -14,4 +14,4 @@ Assign one label per error event. Include all independently supported errors tha
 
 For example, copying a misread value unchanged warrants ACQUIRE. A separate save error adds DELIVER. Add VERIFY only if the agent also makes a distinct mistaken acceptance decision.
 
-Use OTHER alone when a failure is established but no listed category applies. Use NONE alone only when direct evidence confirms all requirements were met despite the failing score. 
+Use OTHER alone when a failure is established but no listed category applies.

@@ -108,8 +108,8 @@ Select labels and add notes for ambiguities. Export regularly. Return reviews.cs
 Export CSV. Export task table provides an optional wide summary with successes blank.
 For spreadsheet review, match each ID in review_template.csv to the same ID in
 delivery_failure_manifest.csv. Follow record to the trajectory. Keep IDs unchanged
-and fill only labels and note. Separate labels with semicolons. Use OTHER and
-NONE only as standalone labels.
+and fill only labels and note. Separate labels with semicolons. Use OTHER only
+as a standalone label.
 """)
     temporary.replace(output)
     (PAPER / "delivery_failure_annotations_template.csv").write_bytes(blank)

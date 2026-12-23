@@ -58,16 +58,22 @@
         ]
       },
       {
-        "task": "hearing/information-fake_job_bank_account",
-        "title": "information-fake_job_bank_account",
-        "domain": "Information",
+        "task": "hearing/health-celiac_disease_treatment",
+        "title": "health-celiac_disease_treatment",
+        "domain": "Health",
         "needs": "H1",
         "handoff_spans": [
-          "The speech in videos isn’t always clear to me. I’d like to read along on screen while the video plays."
+          "I have trouble making out the speech in this video. I’d like to read along on screen while the video plays."
         ],
         "frames": [
           {
-            "preview": "acl2027/figs/screenshots/information-fake_job_bank_account.png"
+            "step": "2",
+            "crop": [
+              56,
+              266,
+              825,
+              739
+            ]
           }
         ]
       }

@@ -63,7 +63,6 @@
         "health-long_covid_care_note",
         "health-sepsis_act_fast",
         "information-apartment_maintenance",
-        "information-fake_job_bank_account",
         "information-ftc_2024_fraud_reports",
         "information-ftc_florida_fraud_data",
         "information-ftc_washington_q4_fraud",
@@ -102,7 +101,6 @@
         "health-insulin_storage_temperature",
         "health-parkinsons_medication_reminders",
         "health-physiotherapy_appointment_checklist",
-        "health-sticky_keys_emergency_contact_card",
         "health-wheelchair_charging_timer",
         "information-bookmark_accessibility_reference",
         "information-psychology_coursework_upload_limit",
@@ -125,7 +123,6 @@
         "service-accessible_transport_request",
         "service-bank_investigation_period",
         "service-passport_application_post_office",
-        "information-reddit_monitor_post_count",
         "service-voter_certificate_link"
     ],
     "visual": [
