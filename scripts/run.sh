@@ -302,15 +302,14 @@ invoke_docker_container() {
 
     docker_command="docker run"
     if [ "$interactive" = true ] && [ -t 1 ]; then docker_command+=" -it"; fi
+    # No host ports by default. Explicit debug ports bind only to loopback.
     if [ -n "$browser_port" ]; then
-        docker_command+=" -p ${browser_port}:8006"
-    else
-        docker_command+=" -p 8006"
+        [[ "$browser_port" =~ ^[1-9][0-9]{0,4}$ ]] && (( browser_port <= 65535 )) || log_error_exit "Invalid --browser-port (expected 1-65535)."
+        docker_command+=" -p 127.0.0.1:${browser_port}:8006"
     fi
     if [ -n "$rdp_port" ]; then
-        docker_command+=" -p ${rdp_port}:3389"
-    else
-        docker_command+=" -p 3389"
+        [[ "$rdp_port" =~ ^[1-9][0-9]{0,4}$ ]] && (( rdp_port <= 65535 )) || log_error_exit "Invalid --rdp-port (expected 1-65535)."
+        docker_command+=" -p 127.0.0.1:${rdp_port}:3389"
     fi
     docker_command+=" --name $container_name --platform linux/amd64"
     if [ "$task_execution" = true ]; then
@@ -374,10 +373,8 @@ invoke_docker_container() {
 
     container_id=$(eval $docker_command)
     echo "Started container: $container_id"
-    published_browser_port=$(docker inspect --format '{{(index (index .NetworkSettings.Ports "8006/tcp") 0).HostPort}}' "$container_name")
-    published_rdp_port=$(docker inspect --format '{{(index (index .NetworkSettings.Ports "3389/tcp") 0).HostPort}}' "$container_name")
-    echo "Browser port: $published_browser_port"
-    echo "RDP port: $published_rdp_port"
+    echo "noVNC: ${browser_port:+127.0.0.1:}${browser_port:-unpublished}"
+    echo "RDP: ${rdp_port:+127.0.0.1:}${rdp_port:-unpublished}"
 
     docker logs -f "$container_name" &
     log_pid=$!

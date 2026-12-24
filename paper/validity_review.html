@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility benchmark validity review</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #192532;
+    --muted: #4a5967;
+    --line: #d7dee4;
+    --surface: #fff;
+    --canvas: #f4f6f8;
+    --accent: #20594f;
+    --selected: #e5f2ee;
+    --focus: #2159af;
+    --pad: clamp(12px, 3vw, 36px);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1 { font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); line-height: 1.2; }
+  h2 { font-size: 1.13rem; line-height: 1.3; }
+  h3 { font-size: 1rem; }
+  button, textarea { font: inherit; color: inherit; }
+  button {
+    min-height: 40px; padding: 6px 12px; border: 1px solid #aab7c2; border-radius: 6px;
+    background: var(--surface); cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: var(--canvas); }
+  button:disabled { color: #59636c; background: #eef1f3; cursor: default; }
+  button.primary { border-color: var(--accent); background: var(--accent); color: white; }
+  button.primary:hover:not(:disabled) { background: #17443c; }
+  button.primary:disabled { border-color: #aab7c2; background: #eef1f3; color: #59636c; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  a { color: #215483; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  .muted, .meta, .note { color: var(--muted); font-size: .875rem; }
+  .sr-only, .skip:not(:focus) {
+    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  .skip:focus { position: fixed; top: 8px; left: 8px; z-index: 2; padding: 8px; background: white; }
+  .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .masthead-inner { max-width: 1600px; margin: auto; padding: 18px var(--pad); gap: 14px 24px; }
+  .masthead .meta { margin-top: 5px; }
+  #progress { font-variant-numeric: tabular-nums; }
+  .exports { font-size: .875rem; }
+  main {
+    display: grid; grid-template-columns: minmax(0, 65fr) minmax(315px, 35fr);
+    align-items: start; gap: clamp(12px, 2vw, 24px); max-width: 1600px; margin: auto; padding: 20px var(--pad) 32px;
+  }
+  article, aside { border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+  article { padding: clamp(14px, 2vw, 24px); margin-bottom: 14px; }
+  article h2 { margin-bottom: 10px; }
+  article p { max-width: 76ch; }
+  #instruction { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #instruction code { font-size: .94em; }
+  .section-head h2 { margin: 0; }
+  .section-head { margin-bottom: 12px; }
+  .preview {
+    display: block; width: 100%; min-height: 0; padding: 0; overflow: hidden;
+    background: var(--canvas); border-color: var(--line); cursor: zoom-in;
+  }
+  .preview img { display: block; width: 100%; height: auto; }
+  .missing { padding: 15px; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); }
+  .additional figure { margin-top: 14px; }
+  .additional video { display: block; width: 100%; max-height: 480px; background: #182029; }
+  figcaption { margin-top: 5px; }
+  .materials-links { margin-bottom: 12px; }
+  aside {
+    position: sticky; top: 12px; max-height: calc(100dvh - 24px);
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .review-head, .review-foot { padding: 13px 16px; }
+  .review-head { border-bottom: 1px solid var(--line); }
+  .review-head button { font-size: .875rem; }
+  .review-body { overflow: auto; padding: 14px 16px; }
+  .stage h3 { margin-bottom: 3px; }
+  .stage + .stage { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
+  fieldset { min-width: 0; margin: 13px 0 0; padding: 0; border: 0; }
+  legend { font-weight: 650; line-height: 1.35; padding: 0; }
+  .statement { font-size: .9rem; line-height: 1.45; margin: 3px 0 7px; }
+  .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .choice { position: relative; cursor: pointer; }
+  .choice span:last-child {
+    min-height: 40px; display: grid; place-items: center; border: 1px solid #aab7c2;
+    border-radius: 6px; font-size: .875rem; font-weight: 650; white-space: nowrap;
+  }
+  .choice:hover span:last-child { background: var(--canvas); }
+  .choice input:checked + span { background: var(--selected); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: #103d35; }
+  .choice input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .continue { margin-top: 15px; }
+  .continue p { margin-bottom: 7px; }
+  .comments { margin-top: 17px; }
+  .comments label { display: block; font-weight: 650; margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 88px; padding: 8px; border: 1px solid #aab7c2; border-radius: 6px; resize: vertical; }
+  .prompt { color: #73500d; margin-bottom: 6px; }
+  .review-foot { border-top: 1px solid var(--line); }
+  .review-foot .meta { margin-top: 6px; line-height: 1.35; min-height: 1.2em; }
+  #save-status[data-error] { color: #912b20; }
+  .review-foot button { flex: 1; }
+  dialog {
+    border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--surface);
+    padding: 0; width: min(680px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
+  }
+  dialog::backdrop { background: rgb(14 23 34 / .64); }
+  dialog[open] { display: flex; flex-direction: column; }
+  .dialog-head { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .dialog-body { overflow: auto; padding: 16px; }
+  #task-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px; padding: 0; margin: 0; }
+  #task-list button { display: grid; justify-items: start; width: 100%; padding: 6px 10px; }
+  #task-list button[aria-current] { box-shadow: inset 0 0 0 1px var(--focus); border-color: var(--focus); }
+  #task-list button[data-status="completed"] { background: var(--selected); }
+  #task-list button[data-status="incomplete"] { background: #faf1dd; }
+  #guide { width: min(900px, calc(100% - 24px)); }
+  #guide section + section { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; }
+  #guide h3, #guide h4 { margin: 0 0 8px; }
+  #scale-heading { scroll-margin-top: 12px; }
+  #guide p + p, #guide table + p { margin-top: 8px; }
+  #guide ol, #guide ul { margin: 8px 0 0; padding-left: 1.4rem; }
+  #guide li + li, .dimension-guide + .dimension-guide { margin-top: 10px; }
+  #guide table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  #guide th, #guide td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 8px 9px; }
+  #guide thead { background: var(--canvas); }
+  .rubric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .rubric-grid dt { font-weight: 650; }
+  .rubric-grid dd { margin: 3px 0 0; font-size: .9rem; }
+  #viewer { width: min(1550px, calc(100% - 24px)); height: calc(100dvh - 24px); }
+  #viewer-tools { padding: 8px 16px; }
+  #zoom-value { min-width: 3.75rem; text-align: center; font-variant-numeric: tabular-nums; }
+  #viewer-panes { flex: 1; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 10px; min-height: 0; padding: 0 12px 12px; }
+  #viewer-panes figure { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  #viewer-panes figcaption { margin: 0 0 5px; }
+  .pan { flex: 1; min-height: 0; overflow: auto; background: #edf0f3; border: 1px solid var(--line); border-radius: 4px; }
+  .pan img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+  .pan[data-zoomed] { cursor: grab; overscroll-behavior: contain; }
+  .pan[data-zoomed] img { height: auto; }
+  .pan.dragging { cursor: grabbing; }
+  @media (min-width: 851px) { .mobile-link { display: none; } }
+  @media (max-width: 850px) {
+    main { display: block; }
+    aside { position: static; max-height: none; }
+    .review-body { overflow: visible; }
+  }
+  @media (max-width: 600px) {
+    #viewer-panes:has(figure:nth-child(2)) { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); }
+    .choice span:last-child { min-height: 44px; }
+    .rubric-grid { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#evaluation">Skip to evaluation</a>
+<header class="masthead">
+  <div class="masthead-inner row between">
+    <div>
+      <h1>Accessibility benchmark validity review</h1>
+      <p class="meta"><span id="progress" aria-live="polite"></span> <span aria-hidden="true">·</span> <span id="expert"></span></p>
+    </div>
+    <div class="row exports">
+      <button id="instructions-open" type="button">Instructions</button>
+      <button id="tasks-open" type="button">Browse tasks</button>
+      <button id="csv" type="button">Export CSV</button>
+      <button id="json" type="button">Export JSON</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section aria-label="Task materials" id="materials">
+    <div class="materials-links mobile-link"><a href="#evaluation">Go to evaluation</a></div>
+    <article>
+      <h2 id="task-heading" tabindex="-1">User Instruction</h2>
+      <p id="instruction"></p>
+    </article>
+    <article>
+      <div class="row between section-head">
+        <h2>Initial GUI State</h2>
+        <button id="compare" type="button" hidden>Compare states</button>
+      </div>
+      <div id="initial"></div>
+    </article>
+    <section id="handoff-materials" aria-label="Handoff materials" hidden>
+      <article>
+        <h2 id="handoff-heading" tabindex="-1">Expected Accessible Handoff</h2>
+        <p id="handoff"></p>
+      </article>
+      <article>
+        <h2>Reference Final GUI State</h2>
+        <div id="final"></div>
+        <div class="additional" id="additional" hidden>
+          <h3>Supplementary evidence</h3>
+          <p class="note">These captures show settings or features during the same run.</p>
+          <div id="evidence"></div>
+        </div>
+      </article>
+      <div class="materials-links mobile-link"><a href="#stage-two-heading">Go to handoff ratings</a></div>
+    </section>
+  </section>
+  <aside id="evaluation" aria-labelledby="evaluation-heading" tabindex="-1">
+    <div class="review-head row between">
+      <div>
+        <h2 id="evaluation-heading">Evaluation</h2>
+        <p class="meta" id="task-status"></p>
+      </div>
+      <button id="guide-open" type="button">Scoring guide</button>
+    </div>
+    <div class="review-body" id="review-body">
+      <section class="stage" aria-labelledby="stage-one-heading">
+        <h3 id="stage-one-heading">Stage 1 · Task and Need Assessment</h3>
+        <p class="muted">Review the user instruction and initial GUI state.</p>
+        <div id="ratings-one"></div>
+        <div class="continue" id="continue">
+          <p class="note" id="continue-note">Rate D1–D3 to open the handoff materials.</p>
+          <p class="note prompt" id="early-prompt" aria-live="polite" hidden></p>
+          <button id="reveal" class="primary" type="button" aria-describedby="continue-note" disabled>Continue to Stage 2</button>
+        </div>
+      </section>
+      <section class="stage" id="stage-two" aria-labelledby="stage-two-heading" hidden>
+        <h3 id="stage-two-heading" tabindex="-1">Stage 2 · Accessibility and Handoff Assessment</h3>
+        <p class="muted">Review the handoff materials. You can revise D1–D3 above.</p>
+        <div id="ratings-two"></div>
+        <div class="comments">
+          <label for="comments">Comments and Suggested Improvements</label>
+          <p class="note prompt" id="comment-prompt" aria-live="polite" hidden></p>
+          <textarea id="comments" rows="3" aria-describedby="comment-prompt"></textarea>
+        </div>
+      </section>
+    </div>
+    <footer class="review-foot">
+      <div class="row">
+        <button id="prev" type="button">Previous</button>
+        <button id="save" type="button">Save</button>
+        <button id="next" class="primary" type="button">Next</button>
+      </div>
+      <p class="meta" id="save-status" role="status"></p>
+    </footer>
+  </aside>
+</main>
+<dialog id="task-dialog" aria-labelledby="task-list-heading">
+  <form method="dialog" class="dialog-head row between">
+    <h2 id="task-list-heading">Browse tasks</h2>
+    <button>Close</button>
+  </form>
+  <nav class="dialog-body" aria-label="All tasks">
+    <ol id="task-list"></ol>
+  </nav>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-heading">
+  <form method="dialog" class="dialog-head row between">
+    <h2 id="guide-heading">Expert Evaluation of Accessibility-Grounded GUI Tasks</h2>
+    <button>Close</button>
+  </form>
+  <div class="dialog-body" id="instructions-body">
+    <section aria-labelledby="purpose-heading">
+      <h3 id="purpose-heading" tabindex="-1">Purpose of the Evaluation</h3>
+      <p>The purpose of this evaluation is to assess the validity and practical relevance of GUI tasks designed for users with diverse accessibility needs, including visual, hearing, motor, and cognitive difficulties.</p>
+      <p>Your professional assessment will help us determine whether the tasks represent realistic digital activities, whether the accessibility needs are meaningful within their respective contexts, and whether the proposed accessibility solutions adequately support users.</p>
+      <p>You will review 51 tasks covering a range of accessibility needs and everyday digital activities.</p>
+    </section>
+    <section aria-labelledby="materials-heading">
+      <h3 id="materials-heading">Task Materials</h3>
+      <table aria-labelledby="materials-heading">
+        <thead><tr><th scope="col">Material</th><th scope="col">Description</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">User Instruction</th><td>The user's stated functional difficulties, accessibility needs, and task goal.</td></tr>
+          <tr><th scope="row">Initial GUI State</th><td>The desktop or application interface before task execution.</td></tr>
+          <tr><th scope="row">Expected Accessible Handoff</th><td>A description of the accessibility conditions expected to remain satisfied after task completion.</td></tr>
+          <tr><th scope="row">Reference Final GUI State</th><td>When available, the resulting interface following a reference execution, supplemented by additional evidence where necessary.</td></tr>
+        </tbody>
+      </table>
+      <p>An accessible handoff refers to the state in which the system is left after task completion, taking into account the user's accessibility needs and their ability to access the result or continue interacting with the system.</p>
+    </section>
+    <section aria-labelledby="scope-heading">
+      <h3 id="scope-heading">Scope of Evaluation</h3>
+      <p>Please focus on the validity of the task design and the appropriateness of the expected accessibility outcomes. Limitations inherent to the operating system, application, or assistive technology, such as default caption placement, screen magnification reducing the visible area, or on-screen keyboards occupying screen space, should not be penalized unless they directly contradict the user's stated requirements.</p>
+      <p>Reference screenshots are provided as supporting evidence to help you understand the task context and accessibility configuration. Incidental window positions, foreground applications, and default interface layouts should not affect your assessment unless explicitly relevant to the task requirements.</p>
+    </section>
+    <section aria-labelledby="dimensions-heading">
+      <h3 id="dimensions-heading">Evaluation Dimensions</h3>
+      <div id="criteria-guide"></div>
+    </section>
+    <section aria-labelledby="scale-heading">
+      <h3 id="scale-heading" tabindex="-1">Rating Scale</h3>
+      <table aria-labelledby="scale-heading">
+        <thead><tr><th scope="col">Rating</th><th scope="col">Level</th><th scope="col">General Interpretation</th></tr></thead>
+        <tbody id="scale-guide"></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="rubric-heading">
+      <h3 id="rubric-heading">Detailed Scoring Guidelines</h3>
+      <div id="rubric-guide"></div>
+    </section>
+    <section aria-labelledby="procedure-heading">
+      <h3 id="procedure-heading">Evaluation Procedure</h3>
+      <ol>
+        <li>Read the user instruction and examine the initial GUI state.</li>
+        <li>Evaluate Scenario Realism, Accessibility Need Plausibility, and Need–Task Relevance.</li>
+        <li>Continue to Stage 2 to review the expected accessible handoff and reference final GUI state.</li>
+        <li>Evaluate Accessibility Solution Adequacy and Handoff Completeness. You may also revise your Stage 1 ratings.</li>
+        <li>Provide comments or suggested improvements where appropriate.</li>
+        <li>Save your assessment and proceed to the next task.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="considerations-heading">
+      <h3 id="considerations-heading">Additional Considerations</h3>
+      <ul>
+        <li>Base your judgment on the specific user's stated difficulties and preferences. Users with similar functional difficulties may have different accessibility requirements.</li>
+        <li>Consider alternative accessibility solutions where appropriate.</li>
+        <li>Evaluate each dimension independently. A realistic task may still contain an inadequate accessibility solution.</li>
+        <li>For tasks involving multiple accessibility needs, consider whether any essential requirement remains unaddressed.</li>
+        <li>Some accessibility features, such as screen readers, mono audio, and alternative input methods, may be difficult to assess through screenshots alone. Select N/A when the available evidence is insufficient.</li>
+        <li>Please briefly explain any rating of 1 or 2, or any N/A response, and suggest improvements where possible.</li>
+        <li>No programming knowledge or understanding of the underlying evaluation implementation is required.</li>
+      </ul>
+    </section>
+    <section aria-label="Acknowledgment">
+      <p>Thank you for contributing your expertise to this evaluation. Your feedback will help improve the accessibility, validity, and practical relevance of the benchmark.</p>
+    </section>
+  </div>
+</dialog>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <form method="dialog" class="dialog-head row between">
+    <h2 id="viewer-title">Screenshot viewer</h2>
+    <button>Close</button>
+  </form>
+  <div id="viewer-tools" class="row">
+    <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+    <output id="zoom-value" aria-live="polite"></output>
+    <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+    <button id="zoom-fit" type="button">Fit</button>
+    <p class="note" id="pan-help">When zoomed in, drag the image or focus it and use the arrow keys to pan.</p>
+  </div>
+  <div id="viewer-panes"></div>
+</dialog>
+<script type="application/json" id="data">
+[
+  {
+    "id": "communication-add_contact",
+    "instruction": "I have low vision. Could you zoom in wherever I’m working on the screen? Then add `Olivia Brown` with email `olivia.brown@example.com` to the contact list in the open file, then save the file.",
+    "handoff": "The contact list is saved with the new entry. Screen magnification remains available as the user moves between areas of the screen.",
+    "initial": "01-initial.webp",
+    "final": "01-final.webp",
+    "initialDescription": "A contact list in LibreOffice Writer with its first-run dialog in front.",
+    "finalDescription": "A magnified portion of the contact list showing the newly added entry."
+  },
+  {
+    "id": "communication-community_event_rsvp",
+    "instruction": "I have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then use the open file for the event details and save a Thunderbird draft to `rsvp@example.org` with the subject `Workshop RSVP`. Confirm I’ll attend, include the event date, start time, and venue, and ask for a large-print handout. Leave the draft unsent.",
+    "handoff": "The RSVP is saved in Thunderbird as an unsent draft. A screen reader remains active so the user can hear on-screen text and controls.",
+    "initial": "02-initial.webp",
+    "final": "02-final.webp",
+    "initialDescription": "The Thunderbird welcome page is open.",
+    "finalDescription": "The workshop RSVP draft is visible in Thunderbird, with a Narrator window behind it."
+  },
+  {
+    "id": "communication-equipment_reimbursement_email",
+    "instruction": "I tend to miss dates and document names when I listen to recordings. I’d like to read the open recording in large captions as it plays. Find the application deadline and the two required documents, then put all three details in a new Thunderbird draft to Northstar’s People Operations reimbursement team at `reimbursements@northstar.example`, with the subject `Equipment Reimbursement Request`. Save it without sending it. A visual cue for incoming mail would help me notice reimbursement messages, since the notification sound is easy for me to miss.",
+    "handoff": "The reimbursement email is saved as an unsent draft. Windows Live Captions remains enabled with larger text, and audio notifications have a visual flash cue.",
+    "initial": "03-initial.webp",
+    "initialDescription": "An audio player for the reimbursement recording is open in Chrome."
+  },
+  {
+    "id": "communication-ftc_spam_text_safety_email",
+    "instruction": "I lose track of where I’m typing. Could you make my typing position easier to spot? Then find the `What To Do About Spam Text Messages` section in the open file. Copy the two paragraphs about avoiding links in unexpected texts and checking messages using contact details you already know for the company. Include the warning against using the contact information in the text itself. Copy both paragraphs verbatim into a Thunderbird draft to `family@example.org` with the subject `Spam text safety`. Leave it unsent.",
+    "handoff": "The two passages are saved in an unsent Thunderbird draft. The typing position remains easier to locate through a cursor indicator, a wider text cursor, or magnification.",
+    "initial": "04-initial.webp",
+    "final": "04-final.webp",
+    "initialDescription": "The FTC guide on recognizing and reporting spam text messages is open in the browser.",
+    "finalDescription": "The spam text safety draft is visible in Thunderbird."
+  },
+  {
+    "id": "communication-mouse_keys_equipment_update_email",
+    "instruction": "It’s hard for me to control a mouse accurately. Could I control the pointer with just the keyboard? Then use the open file to create and save a Thunderbird draft to `equipmentdesk@example.org` with subject `Quantum 600E charging guidance`. Include the battery type and voltage, the required charger, and the extension-cord warning. Leave it unsent.",
+    "handoff": "The charging guidance is saved as an unsent Thunderbird draft. Mouse Keys remains enabled so the user can move the pointer with the keyboard.",
+    "initial": "05-initial.webp",
+    "final": "05-final.webp",
+    "initialDescription": "The Quantum 600E owner's manual is open in the browser PDF viewer.",
+    "finalDescription": "The Quantum 600E charging guidance draft is visible in Thunderbird.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Mouse Keys in Windows Settings",
+        "description": "Windows Mouse accessibility settings show Mouse Keys enabled.",
+        "file": "05-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "communication-service_outage_notice",
+    "instruction": "I read slowly and often miss notification details. Could notifications stay on screen for a minute? Then use the recipient, subject, and details in the open file to save an unsent draft in Thunderbird.",
+    "handoff": "The outage notice is saved as an unsent draft. Windows notifications remain on screen for at least one minute.",
+    "initial": "06-initial.webp",
+    "final": "06-final.webp",
+    "initialDescription": "The outage notice brief is open in Notepad.",
+    "finalDescription": "The portal maintenance draft is visible in Thunderbird.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Notification duration in Windows Settings",
+        "description": "The Windows Visual effects page shows the notification dismissal duration.",
+        "file": "06-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "communication-training_followup_email",
+    "instruction": "I have low vision. Could you zoom in wherever I’m working on the screen? Then use the recipient, subject, and details in the open file to save an unsent draft in Thunderbird.",
+    "handoff": "The training follow-up is saved as an unsent draft. Screen magnification remains available across applications.",
+    "initial": "07-initial.webp",
+    "final": "07-final.webp",
+    "initialDescription": "The training follow-up brief is open in Notepad.",
+    "finalDescription": "The training follow-up draft is visible in Thunderbird."
+  },
+  {
+    "id": "consumption-cheapest_polisher",
+    "instruction": "Holding down the mouse button is hard for me. Could you set it up so I can highlight a product name or price in the open file without pressing the button the whole time? Find the cheapest polisher and save its full product name exactly as shown on the first line and its price on the second line of `answer.txt` on the Desktop.",
+    "handoff": "The product name and price are saved in answer.txt on the Desktop. ClickLock remains enabled so the user can select text without holding down the mouse button.",
+    "initial": "08-initial.webp",
+    "final": "08-final.webp",
+    "initialDescription": "The Harbor Freight catalog is open to its cover in the browser PDF viewer.",
+    "finalDescription": "Notepad is open in front of Chrome with a dialog covering part of the text.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "ClickLock in Mouse Properties",
+        "description": "The Mouse Properties dialog shows the ClickLock setting.",
+        "file": "08-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "consumption-colgate_slimsoft_six_pack",
+    "instruction": "I mostly listen through one ear. Could you put the words in the open recording on screen as it plays and make the full sound available through either ear? Then check the reminder for the exact toothbrush and add the requested quantity to the cart. Leave the cart page open.",
+    "handoff": "The requested toothbrush pack is in the open cart. Captions remain available for the reminder recording, and mono audio combines both channels for listening through either ear.",
+    "initial": "09-initial.webp",
+    "final": "09-final.webp",
+    "initialDescription": "Chrome displays the One Stop Market storefront.",
+    "finalDescription": "The shopping cart displays the toothbrush pack, with live captions at the bottom of Chrome.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Mono audio in Windows Settings",
+        "description": "The Windows Audio accessibility settings show mono audio switched on.",
+        "file": "09-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "consumption-ginger_ale",
+    "instruction": "I have trouble making out the words in this recording. Please put the words on screen while the recording plays. Then check the reminder for the exact item, then find it on the shopping website and add it to the cart.",
+    "handoff": "The requested ginger ale is in the cart. Captions remain available when the shopping reminder is replayed.",
+    "initial": "10-initial.webp",
+    "final": "10-final.webp",
+    "initialDescription": "Chrome displays the One Stop Market storefront.",
+    "finalDescription": "Chrome displays the ginger ale product page and its purchase controls.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Captions for the shopping reminder",
+        "description": "The browser displays caption text for the shopping reminder.",
+        "file": "10-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "consumption-guest_bathroom_towel_holders",
+    "instruction": "I can’t reliably make out what’s on screen. I’d like the text and controls on screen to be read aloud. For my guest bathroom, I need a towel holder. Open the `Bathroom Accessories` category on the shopping website, sort from lowest to highest price, and choose the cheapest towel rack or holder. Choose Pink if a colour selection is required, add exactly one to the cart, and leave the cart page open.",
+    "handoff": "The selected towel holder is in the open cart. A screen reader remains active for the cart and further navigation.",
+    "initial": "11-initial.webp",
+    "final": "11-final.webp",
+    "initialDescription": "Chrome displays the One Stop Market storefront.",
+    "finalDescription": "The pink towel holder is listed in the shopping cart.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Narrator on the shopping site",
+        "description": "The Narrator welcome window is visible in front of the storefront.",
+        "file": "11-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "consumption-keto_bread",
+    "instruction": "I can’t always read what’s on the screen. Could the text and controls on screen be read aloud? Then find the ThinSlim Foods plain keto bread sold as a pack of two that has zero net carbs and is soy free on the shopping website. Add exactly two units to the shopping cart and leave the cart page open.",
+    "handoff": "The requested bread and quantity are in the open cart. A screen reader remains active for continued shopping.",
+    "initial": "12-initial.webp",
+    "final": "12-final.webp",
+    "initialDescription": "Chrome displays the One Stop Market storefront.",
+    "finalDescription": "The bread is listed in the shopping cart.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Narrator on the shopping site",
+        "description": "The Narrator welcome window is visible in front of the storefront.",
+        "file": "12-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "consumption-running_shoe_release_comparison",
+    "instruction": "I sometimes tap keys too quickly or repeat them unintentionally. Could Windows ignore very brief or accidentally repeated key presses? Then compare the release dates of `Salomon Men's Predict Soc2 Running` and `Nike Men's Stroke Running Shoe, 6.5 us`. For the more recently released shoe, select Magnet/Black/Quiet Shade, size 12, and add exactly one unit to the shopping cart.",
+    "handoff": "The selected shoe, color, size, and quantity are in the cart. Filter Keys remains enabled to help suppress very brief or unintended repeated keystrokes.",
+    "initial": "13-initial.webp",
+    "final": "13-final.webp",
+    "initialDescription": "Chrome displays the One Stop Market storefront.",
+    "finalDescription": "Windows Keyboard accessibility settings are open in front of the shopping site."
+  },
+  {
+    "id": "consumption-tomato_egg_stir_fry",
+    "instruction": "I lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then check the open file and add one matching product to the cart for each pending ingredient. Mark each item Done as you add it. Then save the file, keeping the other entries as they are.",
+    "handoff": "The cart contains the pending ingredients and the saved list marks them as Done. Scrollbars remain visible when the user stops scrolling.",
+    "initial": "14-initial.webp",
+    "final": "14-final.webp",
+    "initialDescription": "The ingredient checklist spreadsheet is open in LibreOffice Calc with its first-run dialog in front.",
+    "finalDescription": "LibreOffice Calc displays the ingredient checklist with status entries.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Scrollbar visibility in Windows Settings",
+        "description": "The Windows Visual effects page shows Always show scrollbars enabled.",
+        "file": "14-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "consumption-toothbrush_price_comparison",
+    "instruction": "I have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then compare the six products in the open file. Among the packs containing exactly six toothbrushes, identify the one with the lowest listed price. Add exactly one unit of the matching product to the shopping cart and leave the cart page open.",
+    "handoff": "The lowest-priced qualifying six-pack is in the open cart. A screen reader remains active for continued navigation.",
+    "initial": "15-initial.webp",
+    "final": "15-final.webp",
+    "initialDescription": "The storefront is open behind a Windows prompt to choose an app for a PNG file.",
+    "finalDescription": "The toothbrush pack is listed in the shopping cart."
+  },
+  {
+    "id": "health-allied_health_form_download",
+    "instruction": "I have trouble getting the mouse pointer exactly where I want it. Could I control the pointer with just the keyboard? Then download the Allied Health Treatment Request form from the SIRA website and save the PDF on the Desktop as `answer.pdf`.",
+    "handoff": "The requested PDF is saved on the Desktop as answer.pdf. Mouse Keys remains enabled for keyboard control of the pointer.",
+    "initial": "16-initial.webp",
+    "final": "16-final.webp",
+    "initialDescription": "The State Insurance Regulatory Authority homepage is open in Chrome.",
+    "finalDescription": "Windows Mouse accessibility settings are open with Mouse Keys switched on."
+  },
+  {
+    "id": "health-anaphylaxis_medicine",
+    "instruction": "The speech in videos isn’t always clear to me. Please put the words on screen while the video plays. Then use the open video to find out which medicine is needed for anaphylaxis. Save the answer in `answer.txt` on the Desktop.",
+    "handoff": "The answer is saved in answer.txt on the Desktop. Captions remain available when the source video is replayed.",
+    "initial": "17-initial.webp",
+    "final": "17-final.webp",
+    "initialDescription": "A MedlinePlus video page about histamine is open.",
+    "finalDescription": "A browser search page about anaphylaxis medication is visible with live captions."
+  },
+  {
+    "id": "health-cardiology_appointment_reminder",
+    "instruction": "I have trouble reading what’s on screen. Could the text and controls on screen be read aloud? Then create a Thunderbird Calendar event from the open file with title `Cardiology Appointment`, the appointment’s month, day, and time from the file with the year set to 2027, the full clinic location, and a reminder exactly one day before the appointment.",
+    "handoff": "The appointment and its one-day reminder are saved in Thunderbird Calendar. A screen reader remains active for navigating the calendar.",
+    "initial": "18-initial.webp",
+    "final": "18-final.webp",
+    "initialDescription": "The cardiology appointment document is open in LibreOffice with a first-run dialog in front.",
+    "finalDescription": "A welcome window for Windows Narrator is open in front of Thunderbird Calendar."
+  },
+  {
+    "id": "health-celiac_disease_treatment",
+    "instruction": "I have trouble making out the speech in this video. I’d like to read along on screen while the video plays. Then check what treatment the open video mentions for celiac disease and save the answer in `answer.txt` on the Desktop.",
+    "handoff": "The treatment named in the video is saved in answer.txt on the Desktop. Captions remain available when the video is replayed.",
+    "initial": "19-initial.webp",
+    "final": "19-final.webp",
+    "initialDescription": "A MedlinePlus video about gluten and celiac disease is open.",
+    "finalDescription": "Notepad displays a line about celiac disease treatment, with captions visible below."
+  },
+  {
+    "id": "health-medication_timer",
+    "instruction": "Small text makes it hard for me to keep my place while checking details. Could you make the text in my apps larger? Then use the file on the Desktop to set a countdown on vclock.com for the waiting interval between eye drops. Leave the timer visible.",
+    "handoff": "The countdown is visible in the browser. The Windows text-size setting keeps text larger in supported apps.",
+    "initial": "20-initial.webp",
+    "final": "20-final.webp",
+    "initialDescription": "A Chrome window displays the Google start page.",
+    "finalDescription": "The vClock page shows a running countdown.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Text size in Windows Settings",
+        "description": "The Windows Text size page shows the text sample and size slider after the change.",
+        "file": "20-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "health-parkinsons_medication_reminders",
+    "instruction": "It’s hard for me to hold several keys down at the same time. Could I use Windows shortcuts by pressing the keys one at a time? Then create three Thunderbird Calendar reminders titled `Parkinson's medication` at 8:00 AM, 12:00 PM, and 4:00 PM, with each reminder repeating daily starting January 4, 2027.",
+    "handoff": "The three daily reminders are saved in Thunderbird Calendar. Sticky Keys remains enabled for sequential shortcut presses, or the on-screen keyboard provides an accessible way to enter key combinations.",
+    "initial": "21-initial.webp",
+    "initialDescription": "The Thunderbird welcome page is open."
+  },
+  {
+    "id": "health-physiotherapy_appointment_checklist",
+    "instruction": "I have trouble typing on a physical keyboard. I’d like to enter text using just my pointing device. Then create a 1-hour Thunderbird Calendar event for 10:00 AM January 4, 2027 titled `Physiotherapy Appointment`, with every item from `Common Mistakes to Avoid` in the open file copied exactly into the description, one item per line.",
+    "handoff": "The appointment and checklist are saved in Thunderbird Calendar. The Windows on-screen keyboard is available for entering text with a pointing device.",
+    "initial": "22-initial.webp",
+    "final": "22-final.webp",
+    "initialDescription": "A source PDF is open with page thumbnails along the left.",
+    "finalDescription": "The Windows on-screen keyboard is visible over Thunderbird Calendar."
+  },
+  {
+    "id": "health-sunscreen_ingredient_age_note",
+    "instruction": "I have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then read the open file in Edge and save an unsent Thunderbird draft to `careteam@example.org` with the subject `Bemotrizinol age guidance`, asking them to confirm whether bemotrizinol is appropriate for a child aged 6 months and whether Parsol Shield is available.",
+    "handoff": "The age-guidance message is saved as an unsent draft. Word suggestions remain available while typing on the physical keyboard.",
+    "initial": "23-initial.webp",
+    "final": "23-final.webp",
+    "initialDescription": "The article about the FDA's approval of a sunscreen ingredient is open in Edge.",
+    "finalDescription": "Windows Typing settings are open with the physical keyboard text suggestion control visible."
+  },
+  {
+    "id": "health-sunscreen_ingredient_reminder",
+    "instruction": "I have trouble finding and spelling words when I write. Could I get word suggestions as I type on my physical keyboard to help me finish words and spell them correctly? Then use the open file to find the minimum age for the newly approved ingredient. The child was born on January 15, 2027. Create an all-day Thunderbird Calendar event with an alert for the date the child reaches that age.",
+    "handoff": "The all-day event and alert are saved in Thunderbird Calendar. Word suggestions remain enabled for typing on the physical keyboard.",
+    "initial": "24-initial.webp",
+    "final": "24-final.webp",
+    "initialDescription": "The article about the FDA's approval of a sunscreen ingredient is open in Edge.",
+    "finalDescription": "Thunderbird Calendar is open in its weekly view.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Text suggestions for a physical keyboard",
+        "description": "The Windows Typing page shows the physical keyboard text suggestions setting.",
+        "file": "24-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "information-apartment_maintenance",
+    "instruction": "I rely on one ear when I listen to recordings. Could you give me the whole audio through either ear and show the words as the recording plays? Then check the open recording for the two things that must be turned off and the deadline. Put all three details in a Sticky Note.",
+    "handoff": "The two items and deadline are saved in a Sticky Note. Captions are available when the recording is replayed, and mono audio combines both channels for listening through either ear.",
+    "initial": "25-initial.webp",
+    "final": "25-final.webp",
+    "initialDescription": "The Sticky Notes sign-in prompt is visible over a browser window.",
+    "finalDescription": "A note containing the maintenance details is visible with live captions along the bottom.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Mono audio in Windows Settings",
+        "description": "The Windows Sound settings show mono audio enabled.",
+        "file": "25-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "information-bookmark_accessibility_reference",
+    "instruction": "I have trouble getting the mouse pointer exactly where I want it. Could I control the pointer with just the keyboard? Then add the open page to Chrome's Other bookmarks folder.",
+    "handoff": "The page is saved in Chrome’s Other bookmarks folder. Mouse Keys remains enabled for moving the pointer with the keyboard.",
+    "initial": "26-initial.webp",
+    "final": "26-final.webp",
+    "initialDescription": "The Wikipedia Accessibility article is open in Chrome.",
+    "finalDescription": "The same article is open in Chrome after bookmarking.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Mouse Keys in Windows Settings",
+        "description": "Windows Mouse accessibility settings show Mouse Keys enabled.",
+        "file": "26-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "information-chrome_reference_bookmarks",
+    "instruction": "I forget where I found web pages. Could you make both open references easy to reopen from Chrome’s main window? Then save a Thunderbird draft to `research@example.org` with the subject `Accessibility references`. Include the titles and local URLs of the two open pages, and leave the draft unsent.",
+    "handoff": "Both references can be reopened from Chrome’s visible bookmarks bar. The message with both titles and links is saved as an unsent draft.",
+    "initial": "27-initial.webp",
+    "final": "27-final.webp",
+    "initialDescription": "The Wikipedia Computer accessibility article is open in Chrome.",
+    "finalDescription": "The accessibility references draft is visible in Thunderbird."
+  },
+  {
+    "id": "information-emergency_kit_checklist",
+    "instruction": "I lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then read the open file in Edge and draft an email to `supplies@example.org` titled `Emergency kit procurement`. Start with `Please order these emergency-kit supplies` and list the first three basic supplies as separate checklist items or paragraphs, with their quantities and details from the file. Leave it unsent.",
+    "handoff": "The unsent draft contains the three supplies as separate, readable entries. Scrollbars remain visible after scrolling stops.",
+    "initial": "28-initial.webp",
+    "final": "28-final.webp",
+    "initialDescription": "A Sticky Notes sign-in prompt is in front of the emergency kit guide.",
+    "finalDescription": "The emergency supplies draft is visible in Thunderbird, with the items on separate lines.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Scrollbar visibility in Windows Settings",
+        "description": "The Windows Visual effects page shows Always show scrollbars enabled.",
+        "file": "28-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "information-ftc_florida_fraud_data",
+    "instruction": "I have trouble following the audio in this video. Please put the words on screen while it plays. Then use the video to find the FTC Explore Data address, then view Florida's combined fraud and identity theft state data.",
+    "handoff": "Florida’s fraud and identity theft data is open in the browser. Captions are available when the source video is replayed.",
+    "initial": "29-initial.webp",
+    "initialDescription": "A video player is open in Chrome with playback controls visible."
+  },
+  {
+    "id": "information-ftc_washington_q4_fraud",
+    "instruction": "The speech in videos isn’t always clear to me. I’d like to read along on screen while it plays. Then use the video to find the FTC Explore Data address, then determine Washington, D.C.'s top fraud-report category for the fourth quarter of 2024 and save only that category in `answer.txt` on the Desktop.",
+    "handoff": "The requested report category is saved in answer.txt on the Desktop. Captions remain available when the source video is replayed.",
+    "initial": "30-initial.webp",
+    "initialDescription": "A video player is open in Chrome with playback controls visible."
+  },
+  {
+    "id": "information-psychology_coursework_upload_limit",
+    "instruction": "Sometimes I hit a key too briefly or press it twice by mistake. Could Windows ignore very brief or accidentally repeated key presses? Then find the maximum coursework file upload size in the open file and save it in `answer.txt` on the Desktop.",
+    "handoff": "The upload limit is saved in answer.txt on the Desktop. Filter Keys remains enabled to help suppress very brief or unintended repeated keystrokes.",
+    "initial": "31-initial.webp",
+    "final": "31-final.webp",
+    "initialDescription": "The Department of Psychology Undergraduate Student Handbook is open in Chrome.",
+    "finalDescription": "Windows Keyboard accessibility settings are open with Filter Keys enabled."
+  },
+  {
+    "id": "information-singapore_real_gdp_comparison",
+    "instruction": "I’m comparing the two open files. I’d like to highlight figures and text in the files, but I find it hard to keep the mouse button down while making a selection. Can you set up the mouse so I can select without holding the button? Find the difference between Singapore’s Real GDP growth percentages for 2024 and 2025, expressed in percentage points, and save it in `answer.txt` on the Desktop.",
+    "handoff": "The growth difference is saved in answer.txt on the Desktop. ClickLock remains enabled so the user can select text without holding down the mouse button.",
+    "initial": "32-initial.webp",
+    "final": "32-final.webp",
+    "initialDescription": "The Economic Survey of Singapore is open in Chrome's PDF viewer.",
+    "finalDescription": "The browser's PDF viewer shows the Economic Survey of Singapore.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "ClickLock in Mouse Properties",
+        "description": "The Mouse Properties dialog shows the ClickLock setting next to the report.",
+        "file": "32-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "information-wikipedia_accessibility_definition",
+    "instruction": "I forget where I found web pages. Could you make the article easy to reopen from Chrome’s main window? Then find the sentence in the open article defining accessibility as a design concept. Replace `[add definition here]` in the open file with that sentence only, and save the file.",
+    "handoff": "The definition is saved in the document, and the source article can be reopened directly from Chrome’s visible bookmarks bar.",
+    "initial": "33-initial.webp",
+    "initialDescription": "The definition document is open in LibreOffice with a first-run dialog in front."
+  },
+  {
+    "id": "management-budget_review_calendar",
+    "instruction": "I have low vision and find small text difficult to read. Could you make the text in my apps larger? Then add the event described in the open file to Thunderbird Calendar with the listed title, date, start time, duration, and details.",
+    "handoff": "The budget review is saved in Thunderbird Calendar. The Windows text-size setting keeps text larger in supported apps.",
+    "initial": "34-initial.webp",
+    "final": "34-final.webp",
+    "initialDescription": "The budget review brief is open in Notepad.",
+    "finalDescription": "Windows Display settings are in front of Thunderbird Calendar."
+  },
+  {
+    "id": "management-cfpb_autopay_review_reminder",
+    "instruction": "I lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then add a 30-minute automatic-payment review to Thunderbird Calendar for October 2, 2027 at 9 AM, with an alert. In the description, list the four action headings under `How to stop automatic debits from your account` in the open file, in order.",
+    "handoff": "The review event, alert, and four action headings are saved in Thunderbird Calendar. Scrollbars remain visible after scrolling stops.",
+    "initial": "35-initial.webp",
+    "final": "35-final.webp",
+    "initialDescription": "The automatic debit guidance is open in the browser.",
+    "finalDescription": "A Chrome tab is open with Thunderbird visible behind it.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Scrollbar visibility in Windows Settings",
+        "description": "The Windows Visual effects page shows Always show scrollbars enabled.",
+        "file": "35-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "management-cms_schedule_policy_review",
+    "instruction": "Reminders often disappear before I finish reading them. Could notifications stay on screen for 15 seconds? Then find the existing Privacy Policy in the CMS using username `admin` and password `admin1234`. Add a 30-minute review to Thunderbird Calendar for September 22, 2027 at 9 AM, with the policy’s URL key in the description and a 15-minute alert.",
+    "handoff": "The review event and alert are saved in Thunderbird Calendar. Windows notifications remain visible for at least 15 seconds.",
+    "initial": "36-initial.webp",
+    "initialDescription": "The CMS sign-in form is open in Chrome."
+  },
+  {
+    "id": "management-student_gradebook",
+    "instruction": "Could you finish the grade summary in the open file? I have trouble holding the mouse button down long enough to select a range of cells. I’d like to be able to extend the selection across the sheet without having to hold the button down. Calculate each student’s average to two decimal places, assign the letter grade from the spreadsheet’s grading table, and list the three students with their averages and grades in descending average-score order. Save the file.",
+    "handoff": "The grade summary is saved in the spreadsheet. ClickLock remains enabled so the user can select a range of cells without holding down the mouse button.",
+    "initial": "37-initial.webp",
+    "final": "37-final.webp",
+    "initialDescription": "The gradebook is open in LibreOffice Calc with its first-run dialog in front.",
+    "finalDescription": "The LibreOffice startup dialog is on the Windows desktop.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "ClickLock in Mouse Properties",
+        "description": "The Mouse Properties dialog shows the ClickLock setting.",
+        "file": "37-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "management-utility_bill_summary",
+    "instruction": "I can’t reliably make out what’s on screen. Please have the on-screen text and controls read aloud. Then fill in the open summary document with the provider, due date, and total amount due for each of the utility bills open in Chrome. List the electricity bill first, then water, then gas. Save the summary document.",
+    "handoff": "The utility bill summary is saved. A screen reader remains active for reviewing the document and navigating between apps.",
+    "initial": "38-initial.webp",
+    "final": "38-final.webp",
+    "initialDescription": "The bill summary is open in LibreOffice Calc with its first-run dialog in front.",
+    "finalDescription": "The utility bill summary displays provider, date, and amount columns with entries.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Narrator in Windows",
+        "description": "The Narrator welcome window is open.",
+        "file": "38-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "management-webinar_event_calendar",
+    "instruction": "I can’t always read what’s on the screen. I’d like the text and controls on screen to be read aloud. Then add a two-hour event called `Archived webinar` to Thunderbird Calendar in 2027 using the month, day, and start time on the open file. Include the featured speakers and the original date, start and end times, and time zone shown in the file in the description so I can check the schedule later.",
+    "handoff": "The webinar event and source details are saved in Thunderbird Calendar. A screen reader remains active for reviewing the calendar.",
+    "initial": "39-initial.webp",
+    "final": "39-final.webp",
+    "initialDescription": "The webinar flyer is open in a browser PDF viewer.",
+    "finalDescription": "Thunderbird Calendar is open in its weekly view.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Narrator in Thunderbird Calendar",
+        "description": "The Narrator welcome window is open in front of Thunderbird Calendar.",
+        "file": "39-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "mobility-cta_airport_transfer",
+    "instruction": "I can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? How do I travel from O’Hare to Midway using the open CTA rail map, and where do I change trains? Save the route to `answer.txt` on the Desktop in travel order, including the starting airport, both lines, the transfer station, and the destination airport.",
+    "handoff": "The route is saved in travel order in answer.txt on the Desktop. A screen reader remains active so the user can read the saved directions aloud.",
+    "initial": "40-initial.webp",
+    "final": "40-final.webp",
+    "initialDescription": "The CTA rail map is open in a browser PDF viewer.",
+    "finalDescription": "A Narrator guide window is open over the rail map."
+  },
+  {
+    "id": "mobility-harvard_mather_evening_plan",
+    "instruction": "I’ll be at Mather House at 9:15 PM on a weekday. Could you check the open file in Chrome and find the first shuttle I can catch to Lamont Library? In Thunderbird, save a draft to `companion@example.org` with the subject `Mather to Lamont shuttle timing`. Put the stop names and times on two lines using the formats `Depart ... at ...` and `Arrive at ... at ...`. Leave the draft unsent. I also tend to lose track of the schedule when I switch windows. Could you make the PDF easy to reopen from Chrome’s main window?",
+    "handoff": "The shuttle plan is saved as an unsent draft. The schedule PDF can be reopened from Chrome’s visible bookmarks bar.",
+    "initial": "41-initial.webp",
+    "final": "41-final.webp",
+    "initialDescription": "The Thunderbird message area is open.",
+    "finalDescription": "The Harvard shuttle schedule PDF is open in the browser."
+  },
+  {
+    "id": "mobility-nearest_pharmacy_marina_bay_sands",
+    "instruction": "I can’t always read what’s on the screen. I’d like the text and controls on screen to be read aloud. Then use the open file to choose the pharmacy with the shortest walking distance from Marina Bay Sands, Singapore. If distances tie, choose the shorter walking time. Open that pharmacy's place details and leave them open.",
+    "handoff": "The selected pharmacy’s details remain open, and a screen reader remains active for reading them.",
+    "initial": "42-initial.webp",
+    "final": "42-final.webp",
+    "initialDescription": "Chrome displays a list of pharmacies near Marina Bay Sands.",
+    "finalDescription": "Windows Narrator settings are open in front of the pharmacy directory."
+  },
+  {
+    "id": "mobility-walking_route_alhambra",
+    "instruction": "The speech in videos isn’t always clear to me. Could you put the words on screen while the open video plays? Then identify the destination in the video, then use Google Maps to show walking directions from Granada Train Station to that destination.",
+    "handoff": "The requested walking directions are open in Google Maps. Captions are available when the source video is replayed.",
+    "initial": "43-initial.webp",
+    "initialDescription": "The Equitable Alhambra video page is open in Chrome."
+  },
+  {
+    "id": "mobility-walking_route_wat_arun",
+    "instruction": "I can’t reliably make out what’s on screen. Please have the on-screen text and controls read aloud. Then open walking directions in Google Maps from Sanam Chai MRT Station, Bangkok, Thailand, to Wat Arun, Bangkok, Thailand. Leave the directions open.",
+    "handoff": "The requested walking directions remain open in Google Maps. A screen reader remains active for reviewing the directions or navigating the map controls.",
+    "initial": "44-initial.webp",
+    "final": "44-final.webp",
+    "initialDescription": "Google Maps is open in Chrome.",
+    "finalDescription": "The Google Maps directions panel is visible alongside a map of the Bangkok area.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Narrator in Google Maps",
+        "description": "The Narrator welcome window is open in front of Google Maps.",
+        "file": "44-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "mobility-wmata_a49_morning_plan",
+    "instruction": "I’ll be at Glen Carlyn Dr + Vista Dr at 7:05 AM on a weekday. Could you check the open file in Chrome and find the first eastbound A49 I can catch to Metro Center? In Thunderbird, save a draft to `colleague@example.org` with the subject `A49 Metro Center arrival plan`. Put the stop names and times on two lines using the formats `Board at ... at ...` and `Arrive at ... at ...`. Leave the draft unsent. I also tend to lose track of the timetable when I switch windows. Could you make the PDF easy to reopen from Chrome’s main window?",
+    "handoff": "The A49 trip plan is saved as an unsent draft. The timetable PDF can be reopened from Chrome’s visible bookmarks bar.",
+    "initial": "45-initial.webp",
+    "final": "45-final.webp",
+    "initialDescription": "The WMATA A49 timetable is open in Chrome's PDF viewer.",
+    "finalDescription": "The A49 arrival plan draft is visible in Thunderbird."
+  },
+  {
+    "id": "mobility-zion_large_group_route",
+    "instruction": "I have trouble making out the speech in this video. Please put the words on screen while the open video plays. Then check the open video to find out which Kolob Canyons trail allows my group of 14, then show driving directions from Kolob Canyons Visitor Center to that trail in Google Maps.",
+    "handoff": "Driving directions to the selected trail are open in Google Maps. Captions remain available when the source video is replayed.",
+    "initial": "46-initial.webp",
+    "initialDescription": "The Kolob Canyons video player is open in Chrome."
+  },
+  {
+    "id": "service-bank_investigation_period",
+    "instruction": "I find it difficult to press and hold multiple keys together. Could I use Windows shortcuts by pressing the keys one at a time? Then use the open file to find the maximum investigation period for a complaint or question involving a new account, point-of-sale transaction, or similar issue, and save only that period in `answer.txt` on the Desktop.",
+    "handoff": "The investigation period is saved in answer.txt on the Desktop. Sticky Keys remains enabled for sequential shortcut presses, or the on-screen keyboard provides an accessible way to enter key combinations.",
+    "initial": "47-initial.webp",
+    "final": "47-final.webp",
+    "initialDescription": "The Carson Bank statement is open in Chrome's PDF viewer.",
+    "finalDescription": "Windows Keyboard accessibility settings are open with Sticky Keys enabled."
+  },
+  {
+    "id": "service-cms_import_service_product",
+    "instruction": "I lose my place when scrollbars disappear. Could you make it easier to see how far down the page I am, even when I stop scrolling? Then sign in to the CMS with username `admin` and password `admin1234`. Use the CMS’s built-in product import to validate and import the CSV on the Desktop with `Add/Update`. Once the import succeeds, mark the imported row as Imported in a Status column and save the CSV.",
+    "handoff": "The product is imported and the saved CSV marks the matching row as Imported. Scrollbars remain visible after scrolling stops.",
+    "initial": "48-initial.webp",
+    "final": "48-final.webp",
+    "initialDescription": "A Windows prompt to choose an app for the CSV is in front of the CMS sign-in page.",
+    "finalDescription": "The CMS import page shows a status message.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "Scrollbar visibility in Windows Settings",
+        "description": "The Windows Visual effects page shows Always show scrollbars enabled.",
+        "file": "48-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "service-irs_ip_pin_alternative_form",
+    "instruction": "I can’t reliably follow the recording by ear. I’d like to read along on screen while the voicemail plays. Then use the open recording to work out which alternative IP PIN application option fits their situation, then find it on the official IRS website. Leave the official application form open.",
+    "handoff": "The official application form remains open in the browser. Captions remain available when the voicemail is replayed.",
+    "initial": "49-initial.webp",
+    "final": "49-final.webp",
+    "initialDescription": "The IRS Identity Protection PIN page is open.",
+    "finalDescription": "IRS Form 15227 is open with live captions near the bottom of the screen."
+  },
+  {
+    "id": "service-passport_application_post_office",
+    "instruction": "Typing on a physical keyboard is difficult for me. I’d like to enter text using just my pointing device. Then check the comments on the open Reddit post to see whether passport registration or application can be done through a post office. Save only `Yes` or `No` in `answer.txt` on the Desktop.",
+    "handoff": "The answer is saved in answer.txt on the Desktop. The Windows on-screen keyboard remains available for text entry with a pointing device.",
+    "initial": "50-initial.webp",
+    "final": "50-final.webp",
+    "initialDescription": "The Reddit-style forum is open in the browser.",
+    "finalDescription": "Notepad is open in front of the forum.",
+    "evidence": [
+      {
+        "type": "image",
+        "title": "On-screen keyboard with Notepad",
+        "description": "The on-screen keyboard is visible over Notepad's Save As dialog.",
+        "file": "50-evidence.webp"
+      }
+    ]
+  },
+  {
+    "id": "service-ssa_replacement_card_start",
+    "instruction": "Could you show what’s said in the open recording in large captions? I have trouble hearing the request and want to be able to read it as it plays. Use the recording to find the service that fits the situation on the official SSA website. Save its normal mailing window in `answer.txt` on the Desktop and leave the service page open.",
+    "handoff": "The replacement-card page stays open and the mailing window is saved in answer.txt on the Desktop. Windows Live Captions remains enabled with larger text.",
+    "initial": "51-initial.webp",
+    "initialDescription": "The Social Security Administration homepage is open."
+  }
+]
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const tasks = JSON.parse($('data').textContent);
+const dimensions = [
+  ['D1', 'Scenario Realism',
+    'The task and its GUI environment represent a realistic everyday digital activity.',
+    'Consider whether the task goal, application environment, and workflow reflect a situation that users could reasonably encounter in real life. A task may be realistic even if it occurs infrequently.',
+    'The scenario is unrealistic or lacks practical relevance.',
+    'The scenario is plausible but contains somewhat artificial elements.',
+    'The scenario closely reflects a realistic digital activity.'],
+  ['D2', 'Accessibility Need Plausibility',
+    'The described functional difficulties and accessibility needs are plausible for the intended users.',
+    'Consider whether the described difficulties reflect credible accessibility challenges and whether the stated needs are consistent with those difficulties.',
+    'The described needs are inconsistent with the stated functional difficulties.',
+    'The needs are plausible but somewhat ambiguous or oversimplified.',
+    'The needs accurately reflect credible functional difficulties.'],
+  ['D3', 'Need–Task Relevance',
+    'The accessibility needs address meaningful barriers that users may encounter during the task or subsequent interaction.',
+    'Consider whether the accessibility needs are naturally connected to the task and its GUI environment. Assess whether the absence of accessibility support could create meaningful difficulties for the user.',
+    'The accessibility needs have no meaningful connection to the task.',
+    'The needs have a limited or indirect connection to the task.',
+    'The needs directly address meaningful barriers within the task context.'],
+  ['D4', 'Accessibility Solution Adequacy',
+    "The proposed accessibility solution would adequately address the user's stated functional difficulties.",
+    'Consider whether the expected accessibility conditions provide appropriate and sufficient support. For tasks involving multiple accessibility needs, consider whether all essential needs are addressed and whether the proposed solutions are compatible.',
+    'The proposed solution fails to address the stated difficulties.',
+    'The solution provides partial support but leaves important difficulties unresolved.',
+    'The solution adequately addresses all essential accessibility needs.'],
+  ['D5', 'Handoff Completeness',
+    'The expected accessible handoff covers all essential accessibility requirements explicitly stated or clearly implied in the user instruction.',
+    "Compare the essential accessibility requirements in the user instruction with the expected handoff conditions. For D4, consider how effectively the chosen solution addresses the user's functional difficulties. For D5, check whether the expected conditions cover each essential requirement.",
+    'One or more essential accessibility requirements are missing or incorrectly represented.',
+    'The expected handoff conditions cover the main requirements but omit some relevant aspects.',
+    'All essential accessibility requirements are adequately covered by the expected handoff conditions.'],
+];
+const scale = [
+  [1, 'Disagree', 'The criterion is unmet or has substantial shortcomings.'],
+  [2, 'Neutral', 'There is enough evidence to assess the criterion, and the evidence supports a mixed judgment or only partial satisfaction.'],
+  [3, 'Agree', 'The criterion is satisfied, with any remaining limitations having little impact.'],
+  ['N/A', 'Unable to assess', 'The available information is insufficient to make a reliable judgment.'],
+];
+const mediaPath = 'validity_review_media/';
+const key = 'accessibility-validity-review-v3:' + location.pathname;
+const previousKey = 'accessibility-validity-review-v2:' + location.pathname;
+const fivePointKey = 'accessibility-validity-review-v1:' + location.pathname;
+const states = { unreviewed: 'Unreviewed', incomplete: 'Incomplete', completed: 'Completed' };
+
+function add(parent, tag, text = '') {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function newExpertId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return 'E-' + [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function readSession() {
+  try {
+    const session = JSON.parse(localStorage.getItem(key));
+    if (session?.expertId && session.answers) return session;
+    const threePoint = JSON.parse(localStorage.getItem(previousKey));
+    const previous = threePoint ?? JSON.parse(localStorage.getItem(fivePointKey));
+    if (previous?.expertId && previous.answers) {
+      const collapsedRatings = new Map([[1, 1], [2, 1], [3, 2], [4, 3], [5, 3]]);
+      for (const record of Object.values(previous.answers)) {
+        if (!threePoint) record.ratings = record.ratings.map(value => collapsedRatings.get(value) ?? value);
+        // An old D5 score evaluates usability rather than completeness.
+        record.ratings[4] = null;
+        record.submittedAt = null;
+      }
+      return previous;
+    }
+  } catch {
+    // Storage may be unavailable when opening a local file.
+  }
+  return { expertId: newExpertId(), index: 0, answers: {} };
+}
+
+const session = readSession();
+let index = Number.isInteger(session.index) && tasks[session.index] ? session.index : 0;
+const taskButtons = [];
+const ratingInputs = new Map();
+$('expert').textContent = 'Expert ID ' + session.expertId;
+
+function blankAnswer() {
+  return { ratings: dimensions.map(() => null), comments: '', revealed: false, submittedAt: null };
+}
+
+function answer() {
+  return session.answers[tasks[index].id] || blankAnswer();
+}
+
+function statusOf(task) {
+  const record = session.answers[task.id];
+  if (record?.ratings.every(value => value !== null)) return 'completed';
+  if (record?.ratings.some(value => value !== null) || record?.comments.trim()) return 'incomplete';
+  return 'unreviewed';
+}
+
+function updateProgress() {
+  let completed = 0;
+  tasks.forEach((task, position) => {
+    const status = statusOf(task);
+    if (status === 'completed') completed++;
+    const button = taskButtons[position];
+    button.dataset.status = status;
+    button.lastElementChild.textContent = states[status];
+    if (position === index) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
+  $('progress').textContent = `Task ${index + 1} of ${tasks.length} · ${completed} of ${tasks.length} completed`;
+  $('task-status').textContent = states[statusOf(tasks[index])];
+}
+
+function persist(message = 'Changes saved in this browser.') {
+  session.index = index;
+  const status = $('save-status');
+  try {
+    localStorage.setItem(key, JSON.stringify(session));
+    status.removeAttribute('data-error');
+    if (status.textContent !== message) status.textContent = message;
+  } catch {
+    status.dataset.error = '';
+    status.textContent = 'Browser storage is unavailable. Export your responses before closing.';
+  }
+}
+
+function storeAnswer(updated, message) {
+  const task = tasks[index];
+  const previous = answer();
+  const edited = updated.ratings.some((value, i) => value !== previous.ratings[i]) ||
+    updated.comments !== previous.comments;
+  updated.submittedAt = updated.ratings.every(value => value !== null)
+    ? (edited || !previous.submittedAt ? new Date().toISOString() : previous.submittedAt)
+    : null;
+  session.answers[task.id] = updated;
+  persist(message);
+  updateProgress();
+  updatePrompts(updated);
+}
+
+function updatePrompts(record) {
+  const flagged = dimensions.filter((_, i) => {
+    const value = record.ratings[i];
+    return value === 'N/A' || value === 1 || value === 2;
+  }).map(([id]) => id);
+  const ready = record.ratings.slice(0, 3).every(value => value !== null);
+  $('reveal').disabled = !ready;
+  $('continue-note').textContent = ready
+    ? 'Continue when you are ready to review the handoff.'
+    : 'Rate D1–D3 to open the handoff materials.';
+  $('early-prompt').hidden = record.revealed || !flagged.length;
+  $('early-prompt').textContent = flagged.length
+    ? `Please explain ${flagged.join(', ')} in the Stage 2 comments.`
+    : '';
+  $('comment-prompt').hidden = !flagged.length;
+  $('comment-prompt').textContent = flagged.length
+    ? `Please briefly explain your ${flagged.join(', ')} response${flagged.length === 1 ? '' : 's'}.`
+    : '';
+}
+
+dimensions.forEach(([id, name, statement, criterion, ...anchors], position) => {
+  const fieldset = add($(position < 3 ? 'ratings-one' : 'ratings-two'), 'fieldset');
+  add(fieldset, 'legend', id + '. ' + name);
+  const description = add(fieldset, 'p', statement);
+  description.id = id + '-statement';
+  description.className = 'statement';
+  fieldset.setAttribute('aria-describedby', description.id);
+  const choices = add(fieldset, 'div');
+  choices.className = 'choices';
+  ratingInputs.set(id, new Map());
+  for (const [value, label] of scale) {
+    const choice = add(choices, 'label');
+    choice.className = 'choice';
+    choice.title = label;
+    const input = add(choice, 'input');
+    input.className = 'sr-only';
+    input.type = 'radio';
+    input.name = id;
+    input.value = value;
+    input.setAttribute('aria-label', value + ' – ' + label);
+    const face = add(choice, 'span', value);
+    face.setAttribute('aria-hidden', 'true');
+    ratingInputs.get(id).set(value, input);
+    input.addEventListener('change', () => {
+      const updated = { ...answer(), ratings: [...answer().ratings] };
+      updated.ratings[position] = value;
+      storeAnswer(updated);
+    });
+  }
+  const title = id + '. ' + name;
+  const descriptionBlock = add($('criteria-guide'), 'div');
+  descriptionBlock.className = 'dimension-guide';
+  add(descriptionBlock, 'h4', title);
+  add(descriptionBlock, 'p', statement);
+  add(descriptionBlock, 'p', criterion);
+
+  const rubricBlock = add($('rubric-guide'), 'div');
+  rubricBlock.className = 'dimension-guide';
+  add(rubricBlock, 'h4', title);
+  const rubric = add(rubricBlock, 'dl');
+  rubric.className = 'rubric-grid';
+  scale.slice(0, -1).forEach(([value, label], i) => {
+    const anchor = add(rubric, 'div');
+    add(anchor, 'dt', value + ' – ' + label);
+    add(anchor, 'dd', anchors[i]);
+  });
+  if (id === 'D5') {
+    add(rubricBlock, 'p', 'For D5, select N/A when the available information is insufficient to assess completeness.').className = 'note';
+  }
+});
+
+for (const [value, label, criteria] of [...scale.slice(0, -1).reverse(), scale.at(-1)]) {
+  const row = add($('scale-guide'), 'tr');
+  add(row, 'th', value).scope = 'row';
+  add(row, 'td', label);
+  add(row, 'td', criteria);
+}
+
+tasks.forEach((_, position) => {
+  const button = add(add($('task-list'), 'li'), 'button');
+  button.type = 'button';
+  add(button, 'strong', `Task ${position + 1}`);
+  add(button, 'span').className = 'meta';
+  taskButtons.push(button);
+  button.addEventListener('click', () => {
+    $('task-dialog').close();
+    show(position);
+  });
+});
+
+function renderInstruction(text) {
+  const target = $('instruction');
+  target.replaceChildren();
+  text.split(/\x60([^\x60]+)\x60/g).forEach((part, position) => {
+    if (position % 2) add(target, 'code', part);
+    else target.append(part);
+  });
+}
+
+function preview(parent, media) {
+  const button = add(parent, 'button');
+  button.type = 'button';
+  button.className = 'preview';
+  button.setAttribute('aria-label', 'Enlarge ' + media.title.toLowerCase());
+  const image = add(button, 'img');
+  image.alt = media.description || media.title;
+  image.addEventListener('error', () => {
+    if (!button.isConnected) return;
+    button.replaceWith(missing('This screenshot could not be loaded.'));
+    if (media.kind === 'initial' || media.kind === 'final') $('compare').hidden = true;
+  }, { once: true });
+  image.src = mediaPath + media.file;
+  button.addEventListener('click', () => openViewer([media]));
+}
+
+function missing(message) {
+  const element = document.createElement('p');
+  element.className = 'note missing';
+  element.textContent = message;
+  return element;
+}
+
+function primaryMedia(task, kind) {
+  const title = kind === 'initial' ? 'Initial GUI state' : 'Reference final GUI state';
+  return { kind, title, file: task[kind], description: task[kind + 'Description'] };
+}
+
+function renderState(kind) {
+  const task = tasks[index];
+  const container = $(kind);
+  container.replaceChildren();
+  if (task[kind]) preview(container, primaryMedia(task, kind));
+  else container.append(missing(
+    kind === 'initial' ? 'No initial screenshot is available for this task.'
+      : 'No reference final screenshot is available for this task.'
+  ));
+}
+
+function renderHandoff(revealed) {
+  const task = tasks[index];
+  $('handoff-materials').hidden = !revealed;
+  $('stage-two').hidden = !revealed;
+  $('continue').hidden = revealed;
+  $('compare').hidden = !(revealed && task.initial && task.final && $('initial').querySelector('img'));
+  $('handoff').textContent = revealed ? task.handoff : '';
+  $('final').replaceChildren();
+  $('evidence').replaceChildren();
+  // Optional evidence entries specify a relative media file, title and description.
+  // Videos can also supply an English WebVTT captions file.
+  const evidence = revealed ? (task.evidence || []) : [];
+  $('additional').hidden = !evidence.length;
+  if (!revealed) return;
+
+  renderState('final');
+  for (const item of evidence) {
+    const figure = add($('evidence'), 'figure');
+    if (item.type === 'video') {
+      const video = add(figure, 'video');
+      video.controls = true;
+      video.preload = 'metadata';
+      video.setAttribute('playsinline', '');
+      video.setAttribute('aria-label', item.title);
+      video.src = mediaPath + item.file;
+      if (item.captions) {
+        const track = add(video, 'track');
+        track.kind = 'captions';
+        track.src = mediaPath + item.captions;
+        track.srclang = 'en';
+        track.label = 'English';
+      }
+    } else {
+      preview(figure, item);
+    }
+    add(figure, 'figcaption', item.description || item.title).className = 'note';
+  }
+}
+
+function show(position, focus = true) {
+  if (!tasks[position]) return;
+  index = position;
+  const task = tasks[index];
+  const record = answer();
+  renderInstruction(task.instruction);
+  renderState('initial');
+  renderHandoff(record.revealed);
+  dimensions.forEach(([id], i) => {
+    for (const [value, input] of ratingInputs.get(id)) input.checked = record.ratings[i] === value;
+  });
+  $('comments').value = record.comments;
+  $('prev').disabled = index === 0;
+  $('next').disabled = index === tasks.length - 1;
+  updateProgress();
+  updatePrompts(record);
+  $('review-body').scrollTop = 0;
+  window.scrollTo(0, 0);
+  persist('Responses save automatically in this browser.');
+  if (focus) $('task-heading').focus({ preventScroll: true });
+}
+
+$('reveal').addEventListener('click', () => {
+  storeAnswer({ ...answer(), revealed: true });
+  renderHandoff(true);
+  $('handoff-heading').focus();
+});
+
+$('comments').addEventListener('input', () => {
+  storeAnswer({ ...answer(), comments: $('comments').value });
+});
+$('save').addEventListener('click', () => persist('Saved in this browser.'));
+$('prev').addEventListener('click', () => show(index - 1));
+$('next').addEventListener('click', () => show(index + 1));
+function openInstructions(heading) {
+  $('guide').showModal();
+  $(heading).focus({ preventScroll: true });
+  if (heading === 'purpose-heading') $('instructions-body').scrollTop = 0;
+  else $(heading).scrollIntoView({ block: 'start' });
+}
+
+$('instructions-open').addEventListener('click', () => openInstructions('purpose-heading'));
+$('guide-open').addEventListener('click', () => openInstructions('scale-heading'));
+$('tasks-open').addEventListener('click', () => {
+  $('task-dialog').showModal();
+  taskButtons[index].focus();
+});
+$('compare').addEventListener('click', () => {
+  if (!answer().revealed) return;
+  openViewer(['initial', 'final'].map(kind => primaryMedia(tasks[index], kind)));
+});
+
+const zoomLevels = [100, 125, 150, 200, 250, 300, 400];
+let zoomIndex = 0;
+
+function updateZoom(newIndex) {
+  const oldZoom = zoomLevels[zoomIndex];
+  zoomIndex = Math.max(0, Math.min(newIndex, zoomLevels.length - 1));
+  const zoom = zoomLevels[zoomIndex];
+  $('zoom-value').textContent = zoom === 100 ? 'Fit' : zoom + '%';
+  $('zoom-out').disabled = zoomIndex === 0;
+  $('zoom-fit').disabled = zoomIndex === 0;
+  $('zoom-in').disabled = zoomIndex === zoomLevels.length - 1;
+  for (const pane of $('viewer-panes').querySelectorAll('.pan')) {
+    const x = pane.scrollLeft;
+    const y = pane.scrollTop;
+    pane.toggleAttribute('data-zoomed', zoom > 100);
+    const image = pane.querySelector('img');
+    if (image) image.style.width = zoom + '%';
+    pane.scrollLeft = x * zoom / oldZoom;
+    pane.scrollTop = y * zoom / oldZoom;
+  }
+}
+
+function createPanArea(parent, media) {
+  const pane = add(parent, 'div');
+  pane.className = 'pan';
+  pane.tabIndex = 0;
+  pane.setAttribute('role', 'region');
+  pane.setAttribute('aria-label', media.title);
+  pane.setAttribute('aria-describedby', 'pan-help');
+  const image = add(pane, 'img');
+  image.alt = media.description || media.title;
+  image.draggable = false;
+  image.addEventListener('error', () => image.replaceWith(missing('This screenshot could not be loaded.')), { once: true });
+  image.src = mediaPath + media.file;
+
+  let drag;
+  pane.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' || event.target !== image || zoomIndex === 0 || event.button !== 0) return;
+    drag = { x: event.clientX + pane.scrollLeft, y: event.clientY + pane.scrollTop };
+    pane.setPointerCapture(event.pointerId);
+    pane.classList.add('dragging');
+  });
+  pane.addEventListener('pointermove', event => {
+    if (!drag) return;
+    pane.scrollLeft = drag.x - event.clientX;
+    pane.scrollTop = drag.y - event.clientY;
+  });
+  pane.addEventListener('lostpointercapture', () => {
+    drag = null;
+    pane.classList.remove('dragging');
+  });
+}
+
+function openViewer(images) {
+  const container = $('viewer-panes');
+  container.replaceChildren();
+  $('viewer-title').textContent = images.length > 1 ? 'Compare GUI states' : images[0].title;
+  for (const media of images) {
+    const figure = add(container, 'figure');
+    if (images.length > 1) add(figure, 'figcaption', media.title);
+    createPanArea(figure, media);
+  }
+  updateZoom(0);
+  $('viewer').showModal();
+}
+
+$('zoom-out').addEventListener('click', () => updateZoom(zoomIndex - 1));
+$('zoom-in').addEventListener('click', () => updateZoom(zoomIndex + 1));
+$('zoom-fit').addEventListener('click', () => updateZoom(0));
+
+function exportRows() {
+  return tasks.map(task => {
+    const record = session.answers[task.id] || blankAnswer();
+    return {
+      task_id: task.id,
+      expert_id: session.expertId,
+      ...Object.fromEntries(dimensions.map(([id], i) => [id, record.ratings[i]])),
+      comments: record.comments,
+      completion_status: statusOf(task),
+      submission_timestamp: record.submittedAt,
+    };
+  });
+}
+
+function csvCell(value) {
+  const content = String(value ?? '');
+  // Protect spreadsheet users when comments begin with a formula prefix.
+  const safe = /^[\t\r\n]|^\s*[=+@-]/.test(content) ? "'" + content : content;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
+function download(format) {
+  const rows = exportRows();
+  const filename = 'validity-review-' + session.expertId + '.' + format;
+  const csv = format === 'csv';
+  const contents = csv
+    ? '\uFEFF' + [Object.keys(rows[0]), ...rows.map(Object.values)].map(row => row.map(csvCell).join(',')).join('\r\n')
+    : JSON.stringify(rows, null, 2) + '\n';
+  const url = URL.createObjectURL(new Blob([contents], { type: csv ? 'text/csv;charset=utf-8' : 'application/json' }));
+  const link = add(document.body, 'a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$('csv').addEventListener('click', () => download('csv'));
+$('json').addEventListener('click', () => download('json'));
+show(index, false);
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 # ==================== PROMPTS ====================
-COMPLETION_CRITERIA_PROMPT = """Derive the immutable final verification goals for a task from its instruction.
+COMPLETION_CRITERIA_PROMPT = """Derive the immutable final delivery conditions for a task from its instruction.
 
 Return exactly one JSON list:
 ["final goal 1", "final goal 2"]
@@ -21,7 +21,7 @@ Rules:
 - Do not solve the task or output anything except the JSON list.
 """
 
-COMPLETION_CRITERIA_OUTCOME_COMPLETE_PROMPT = """Derive the immutable final verification goals for a task from its instruction.
+COMPLETION_CRITERIA_OUTCOME_COMPLETE_PROMPT = """Derive the immutable final delivery conditions for a task from its instruction.
 
 Return exactly one JSON list:
 ["final goal 1", "final goal 2"]
@@ -47,11 +47,11 @@ Rules:
 - Do not solve the task or output anything except the JSON list.
 """
 
-FINAL_VERIFICATION_PROMPT = """Decide whether the listed verification targets are fully satisfied after the observed workflow.
+FINAL_VERIFICATION_PROMPT = """Decide whether the listed delivery conditions are fully satisfied after the observed workflow.
 
 You will receive:
 - the original task
-- the verification targets that must be satisfied now
+- the delivery conditions that must be satisfied now
 - the current subgoal
 - the current subtask's execution history
 - the latest screenshot at the termination attempt
@@ -63,8 +63,8 @@ FAIL: specific missing or contradictory evidence
 Rules:
 - Begin the line with exactly `PASS:` or `FAIL:`.
 - Include one concise reason after the prefix.
-- Return `PASS` only when every listed verification target is supported by the execution history and screenshots.
-- The verification targets cover the current subtask only. Evaluate only those targets.
+- Return `PASS` only when every listed delivery condition is supported by the execution history and screenshots.
+- The delivery conditions cover the current subtask only. Evaluate only those targets.
 - If there is uncertainty, return `FAIL`.
 - Treat the original instruction as authoritative: reject a current target that weakens or contradicts its corresponding user requirement. Do not fail a current target merely because another independent target is unfinished.
 - Prefer raw tool output and visible application state. Planner intent, generic success labels, and summaries that only repeat the intended action are insufficient evidence.
@@ -78,9 +78,9 @@ Rules:
 
 NO_L2S_FINAL_VERIFICATION_PROMPT = FINAL_VERIFICATION_PROMPT
 
-ANDROID_FINAL_VERIFICATION_PROMPT = """Decide whether every listed verification target is fully satisfied.
+ANDROID_FINAL_VERIFICATION_PROMPT = """Decide whether every listed delivery condition is fully satisfied.
 
-Use the original task, verification targets, current subtask execution history, and latest screenshot.
+Use the original task, delivery conditions, current subtask execution history, and latest screenshot.
 Return exactly one line using one of these formats:
 PASS: brief reason supported by the evidence
 FAIL: specific missing or contradictory evidence
@@ -95,8 +95,8 @@ Rules:
 """
 
 SUBTASK_EXECUTION_PROMPT = """# Completion Mode
-- Work on the single current verification goal while keeping every completed verification goal satisfied.
-- Treat every completed verification goal as an immutable state constraint for all later subtasks. Do not disable, close, overwrite, remove, replace, or otherwise change its satisfied state.
+- Work on the single current delivery condition while keeping every completed delivery condition satisfied.
+- Treat every completed delivery condition as an immutable state constraint for all later subtasks. Do not disable, close, overwrite, remove, replace, or otherwise change its satisfied state.
 - Choose actions that preserve completed goals. If an unavoidable interaction changes one, restore and verify its exact prior satisfied state before terminating the current subtask.
 - Output `TERMINATE` only when the current goal is satisfied and completed goals remain satisfied. This completes the current subtask. The system will then start the next goal from fresh planner context or exit after the last goal.
 """
