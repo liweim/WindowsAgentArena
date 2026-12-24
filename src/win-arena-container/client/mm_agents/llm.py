@@ -786,6 +786,9 @@ class LocalLLM(BaseLLMClient):
         top_k: int = 20,
     ):
         super().__init__(model_name, temperature, max_tokens, seed, top_p, top_k)
+        api_key = os.getenv("LOCAL_API_KEY", "").strip()
+        if not api_key:
+            raise ValueError("Set LOCAL_API_KEY to the API key for the local vLLM server.")
         if model_name in ["gta1-7b"]:
             base_url = GTA1_API_URL
         elif model_name in ["uitars-1.5-7b"]:
@@ -794,7 +797,7 @@ class LocalLLM(BaseLLMClient):
             base_url = LOCAL_API_URL
         else:
             raise Exception("model not support")
-        self.client = OpenAI(base_url=base_url, api_key='empty')
+        self.client = OpenAI(base_url=base_url, api_key=api_key)
 
         # For uitars-1.5-7b, use OpenAI-compatible local server
         if "uitars" in model_name:

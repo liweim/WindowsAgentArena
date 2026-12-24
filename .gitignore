@@ -13,6 +13,7 @@ paper/acl2027/figs/cases/*
 !paper/acl2027/figs/evidence_sources/
 paper/acl2027/figs/evidence_sources/*
 !paper/acl2027/figs/evidence_sources/task_gallery/
+paper/validity_review_media
 OSWorld
 assets
 *.patch

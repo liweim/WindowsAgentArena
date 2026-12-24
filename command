@@ -19,8 +19,14 @@ python run_human.py \
     --rdp-port 3400
 
 llm服务：
+source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server --served-model-name uitars-1.5-7b --model /home/weimingli/models/UI-TARS-1.5-7B --gpu-memory-utilization 0.25 --max-model-len 8192 --host 0.0.0.0 --port 1235 > uitars.log 2>&1 &
+source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server --served-model-name gta1-7b --model /home/weimingli/models/GTA1-7B --gpu-memory-utilization 0.25 --max-model-len 8192 --host 0.0.0.0 --port 1234 > gta1.log 2>&1 &
+source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
     --served-model-name qwen3.8-27b \
     --model /home/weimingli/models/Qwen3.8-27B \
@@ -31,14 +37,42 @@ nohup python -m vllm.entrypoints.openai.api_server \
     --host 0.0.0.0 \
     --port 30000 \
     > qwen.log 2>&1 &
+source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
   --served-model-name qwen3.5-9b \
   --model /home/weimingli/models/Qwen3.5-9B \
-  --gpu-memory-utilization 0.6 \
+  --gpu-memory-utilization 0.5 \
+  --max-model-len 131072 \
+  --max-num-seqs 8 \
   --reasoning-parser qwen3 \
   --host 0.0.0.0 \
   --port 30000 \
   > qwen.log 2>&1 &
+source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
+nohup python -m vllm.entrypoints.openai.api_server \
+    --served-model-name qwen3.6-27b \
+    --model /home/weimingli/models/Qwen3.6-27B \
+    --gpu-memory-utilization 0.7 \
+    --max-model-len 131072 \
+    --max-num-seqs 8 \
+    --reasoning-parser qwen3 \
+    --host 0.0.0.0 \
+    --port 30000 \
+    > qwen.log 2>&1 &
+source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
+nohup python -m vllm.entrypoints.openai.api_server \
+  --served-model-name gemma-4-26b\
+  --model /home/weimingli/models/gemma-4-26B-A4B-it \
+  --gpu-memory-utilization 0.7 \
+  --max-model-len 131072 \
+  --max-num-seqs 8 \
+  --reasoning-parser gemma4 \
+  --host 0.0.0.0 \
+  --port 30000 \
+  > gemma.log 2>&1 &
 
 测试llm: cd ~/projects/WindowsAgentArena/src/win-arena-container/client && python -m mm_agents.llm
 

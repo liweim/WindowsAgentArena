@@ -88,6 +88,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+if [[ -z ${LOCAL_API_KEY:-} && -r "$SCRIPT_DIR/../.env.qwen-vllm" ]]; then
+    source "$SCRIPT_DIR/../.env.qwen-vllm"
+    export LOCAL_API_KEY
+fi
+
 task_execution=false
 if [ "$start_client" = true ] && [ "$prepare_image" = false ] && \
    [ "$connect" = false ] && [ "$interactive" = false ]; then
@@ -331,6 +336,7 @@ invoke_docker_container() {
     docker_command+=" -v ${locallstc_root_path}/.:/locallstc -e PYTHONPATH=/locallstc:/client"
     docker_command+=" --add-host=host.docker.internal:host-gateway"
     docker_command+=" -e LOCAL_API_URL=http://host.docker.internal:30000/v1 -e GTA1_API_URL=http://host.docker.internal:1234/v1 -e UITARS_API_URL=http://host.docker.internal:1235/v1"
+    docker_command+=" -e LOCAL_API_KEY"
     docker_command+=" -e WAA_TASK_CONFIG_BASE_DIR"
     if [ -n "${MM_AGENTS_EXTRA_ARGS:-}" ]; then docker_command+=" -e MM_AGENTS_EXTRA_ARGS"; fi
     if [ -n "${LOCALLSTC_EXTRA_ARGS:-}" ]; then docker_command+=" -e LOCALLSTC_EXTRA_ARGS"; fi

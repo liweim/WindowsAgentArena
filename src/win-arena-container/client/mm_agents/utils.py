@@ -1217,7 +1217,7 @@ if __name__ == "__main__":
     # summary('/home/weimingli/projects/WindowsAgentArena/results/prompt_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/navi_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/coact_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
-    summary('/home/weimingli/projects/WindowsAgentArena/results/hisa_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/hisa_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/agents3_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
@@ -1229,6 +1229,12 @@ if __name__ == "__main__":
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_preservation_monitoring', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_verification', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_explicit', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/coact_qwen3.8-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_all.json')
+
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/hisa_qwen3.6-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/agents3_qwen3.6-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc_qwen3.6-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
+    summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.6-27b', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
 
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc_qwen3.8-27b_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
     # summary('/home/weimingli/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_2', '/home/weimingli/projects/WindowsAgentArena/src/win-arena-container/client/evaluation_examples_windows/test_small.json')
