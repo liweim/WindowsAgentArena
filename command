@@ -1,5 +1,7 @@
 sudo npm install -g @openai/codex@latest
 
+通过防火墙限制 1234、1235、30000 端口，仅允许本机和 Docker 网络访问，同时保留 API key：sudo iptables -I INPUT 1 -i enp130s0 -p tcp -m multiport --dports 1234,1235,30000 -j DROP
+
 给权限：sudo chmod -R a+rwX /home/weimingli/projects/WindowsAgentArena
 
 cd /home/weimingli/projects/LocalLSTC/benchmarks/WindowsAgentArena/scripts
@@ -22,9 +24,11 @@ llm服务：
 source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server --served-model-name uitars-1.5-7b --model /home/weimingli/models/UI-TARS-1.5-7B --gpu-memory-utilization 0.25 --max-model-len 8192 --host 0.0.0.0 --port 1235 > uitars.log 2>&1 &
+
 source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server --served-model-name gta1-7b --model /home/weimingli/models/GTA1-7B --gpu-memory-utilization 0.25 --max-model-len 8192 --host 0.0.0.0 --port 1234 > gta1.log 2>&1 &
+
 source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
@@ -37,18 +41,20 @@ nohup python -m vllm.entrypoints.openai.api_server \
     --host 0.0.0.0 \
     --port 30000 \
     > qwen.log 2>&1 &
+
 source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
   --served-model-name qwen3.5-9b \
   --model /home/weimingli/models/Qwen3.5-9B \
-  --gpu-memory-utilization 0.5 \
+  --gpu-memory-utilization 0.6 \
   --max-model-len 131072 \
   --max-num-seqs 8 \
   --reasoning-parser qwen3 \
   --host 0.0.0.0 \
   --port 30000 \
   > qwen.log 2>&1 &
+
 source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
@@ -61,6 +67,7 @@ nohup python -m vllm.entrypoints.openai.api_server \
     --host 0.0.0.0 \
     --port 30000 \
     > qwen.log 2>&1 &
+
 source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \

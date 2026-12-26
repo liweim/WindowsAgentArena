@@ -1,0 +1,42 @@
+{
+    "motor": [
+        "access-enable_filter_keys",
+        "access-enable_sticky_keys",
+        "communication-filter_keys_volunteer_email",
+        "consumption-half_price_body_wash",
+        "consumption-running_shoe_release_comparison",
+        "consumption-shopping_list_cart",
+        "consumption-wireless_mouse_search_result",
+        "health-parkinsons_medication_reminders",
+        "health-sticky_keys_emergency_contact_card",
+        "health-wheelchair_charging_timer",
+        "information-psychology_coursework_upload_limit",
+        "information-singapore_real_gdp_comparison",
+        "information-ucla_economics_premajor_gpa",
+        "management-monthly_expenses_total",
+        "management-student_gradebook",
+        "service-bank_investigation_period"
+    ],
+    "visual": [
+        "access-windows_narrator_open",
+        "communication-community_event_rsvp",
+        "consumption-guest_bathroom_towel_holders",
+        "consumption-keto_bread",
+        "consumption-lavender_coupon",
+        "consumption-marshmallow_bunnies",
+        "consumption-saute_pan",
+        "consumption-toothbrush_price_comparison",
+        "information-apple_q3_operating_margin",
+        "information-cta_rail_map_alt_text",
+        "information-metal_density_comparison",
+        "information-second_gold_rush",
+        "information-town_southeast_of_brisbane",
+        "information-wikipedia_image_person",
+        "management-cardiology_appointment_reminder",
+        "management-package_delivery_calendar",
+        "management-utility_bill_summary",
+        "mobility-nearest_pharmacy_marina_bay_sands",
+        "mobility-transit_route_grand_central_to_liberty",
+        "mobility-walking_route_wat_arun"
+    ]
+}

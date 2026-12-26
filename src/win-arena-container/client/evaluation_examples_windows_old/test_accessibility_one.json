@@ -1,0 +1,12 @@
+{
+  "visual": [
+    "access-windows_narrator_open",
+    "communication-community_event_rsvp"
+  ], 
+  "motor": [
+      "access-enable_filter_keys",
+      "access-enable_sticky_keys",
+      "communication-filter_keys_volunteer_email",
+      "consumption-half_price_body_wash"
+    ]
+}

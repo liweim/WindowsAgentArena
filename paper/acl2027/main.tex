@@ -135,7 +135,7 @@
 \maketitle
 
 \begin{abstract}
-More than 1.3 billion people worldwide experience significant disability. For many of them, graphical user interface (GUI) agents can improve digital access by enabling task delegation through natural language. Yet existing benchmarks rarely assess whether users with diverse accessibility needs can resume work after handoff. We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. It separately evaluates task success and handoff success across 159 Windows tasks covering 14 accessibility needs. Three annotators devoted over 800 person-hours to task construction and quality control, including four rounds of manual validation. Across four GUI agent frameworks, only 45.1--55.6\% of completed tasks met users' accessibility requirements. Manual analysis of failed trajectories revealed five categories of delivery failures. These findings inspired \method, a training-free framework that decomposes requests into verifiable conditions and supports condition-level verification and repair. Built on the strongest baseline, \method raises joint success from 28.8\% to 48.1\% and narrows the handoff gap from 23.0 to 12.8 percentage points. It also improves success rates on OSWorld and WindowsAgentArena, demonstrating the broader potential of accessibility-oriented evaluation.
+More than 1.3 billion people worldwide experience significant disability. For many of them, graphical user interface (GUI) agents can improve digital access by enabling task delegation through natural language. Yet existing benchmarks rarely assess whether users with diverse accessibility needs can resume work after handoff. We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. It separately evaluates task success and handoff success across 159 Windows tasks covering 14 accessibility needs. Three annotators devoted over 800 person-hours to task construction and quality control, including four rounds of manual validation. Across four GUI agent frameworks, only 46.3--55.6\% of completed tasks met users' accessibility requirements. Manual analysis of failed trajectories revealed five categories of delivery failures. These findings inspired \method, a training-free framework that decomposes requests into verifiable conditions and supports condition-level verification and repair. Built on the strongest baseline, \method raises joint success from 28.3\% to 48.1\% and narrows the handoff gap from 22.6 to 12.6 percentage points. It also improves success rates on OSWorld and WindowsAgentArena, demonstrating the broader potential of accessibility-oriented evaluation.
 \end{abstract}
 
 \section{Introduction}
@@ -153,9 +153,9 @@ To address this gap, we introduce \bench\footnote{Benchmark and code available a
     \label{fig:benchmark-gallery}
 \end{figure*}
 
-We evaluate four representative GUI agent frameworks on \bench, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLSTC \citep{locallstc}. Only 45.1--55.6\% of completed tasks also satisfied the user's accessibility requirements at handoff. To better understand how these failures arise, three annotators independently examined 156 failed trajectories from these four baselines. Our analysis identified five categories of delivery failures involving requirement interpretation, information acquisition, implementation, preservation, and verification.
+We evaluate four representative GUI agent frameworks on \bench, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLSTC \citep{locallstc}. Only 46.3--55.6\% of completed tasks also satisfied the user's accessibility requirements at handoff. To better understand how these failures arise, three annotators independently examined 156 failed trajectories from these four baselines. Our analysis identified five categories of delivery failures involving requirement interpretation, information acquisition, implementation, preservation, and verification.
 
-Motivated by these findings, we introduce \method, a training-free framework that decomposes user instructions into individually verifiable conditions covering both task goals and accessibility requirements. For each condition, \method selects relevant tools and execution history while retaining shared facts and previously verified conditions. When the agent proposes completion, \method checks the active condition and provides feedback on any discrepancies. Building on LocalLSTC, the strongest baseline, \method improves joint success from 28.8\% to 48.1\%. It also improves success rates on OSWorld and WindowsAgentArena, suggesting that insights from accessibility-oriented evaluation can benefit general-purpose GUI agents.
+Motivated by these findings, we introduce \method, a training-free framework that decomposes user instructions into individually verifiable conditions covering both task goals and accessibility requirements. For each condition, \method selects relevant tools and execution history while retaining shared facts and previously verified conditions. When the agent proposes completion, \method checks the active condition and provides feedback on any discrepancies. Building on LocalLSTC, the strongest baseline, \method improves joint success from 28.3\% to 48.1\%. It also improves success rates on OSWorld and WindowsAgentArena, suggesting that insights from accessibility-oriented evaluation can benefit general-purpose GUI agents.
 
 We make three contributions.
 \begin{itemize}[leftmargin=*, nosep]
@@ -312,7 +312,7 @@ During validation, we checked that each accessibility requirement addressed a fu
 
 To complement our internal validation, an accessibility expert evaluated 51 tasks across five dimensions: scenario realism, accessibility need plausibility, need--task relevance, accessibility solution adequacy, and handoff completeness. The mean rating was 2.83/3 (Appendix~\ref{app:expert-results}).
 
-We illustrate this process with an appointment scheduling task grounded in accessibility need H1 (Table~\ref{tab:method-needs}), which serves as a running example throughout the paper. Figure~\ref{fig:benchmark-pipeline} illustrates the construction and validation process for this task. The task evaluator checks the title, date, start time, and duration of the saved Thunderbird Calendar event. The handoff evaluator independently checks whether Chrome Live Caption remains enabled when the agent finishes. Appendix~\ref{app:task-construction} gives the complete task record, environment configuration, and evaluation specifications.
+We illustrate this process with an appointment scheduling task grounded in accessibility need H1 (Table~\ref{tab:method-needs}), which serves as a running example throughout the paper. Figure~\ref{fig:benchmark-pipeline} illustrates the construction and validation process for this task. The task evaluator checks the title, date, start time, and duration of the saved Thunderbird Calendar event. The handoff evaluator independently checks whether Chrome Live Caption remains enabled when the agent finishes. Appendix~\ref{app:task-construction} details the task specification, initialization, and evaluation.
 
 \begin{figure*}[!t]
 \centering
@@ -325,7 +325,7 @@ We illustrate this process with an appointment scheduling task grounded in acces
 
 The resulting benchmark contains 159 tasks across 8 desktop and web applications. Of these, 129 span multiple applications and 61 address multiple accessibility needs. The four functional groups are similar in size, with 39 visual, 39 hearing, 39 motor, and 42 cognitive tasks. Figure~\ref{fig:benchmark-overview} shows coverage by workflow domain, accessibility need, and application.
 
-All tasks involve text, and 16 involve images, 39 audio, and 16 video. Tasks span one, two, or three applications in 30, 78, and 51 cases, respectively. The 25 easy, 102 medium, and 32 hard tasks took median human reference times of 66, 151, and 239 seconds, respectively. Across all tasks, the medians were 15 steps and 153 seconds. Appendix Figure~\ref{fig:benchmark-distributions} shows the full distributions, and Appendix~\ref{app:task-gallery} illustrates 16 examples.
+All tasks involve text, and 16 involve images, 39 audio, and 16 video. Tasks span one, two, or three applications in 30, 78, and 51 cases, respectively. The 25 easy, 102 medium, and 32 hard tasks took median human reference times of 66, 151, and 239 seconds, respectively. Across all tasks, the medians were 15 steps and 153 seconds. Appendix~\ref{app:human-reference} reports the full distributions, and Appendix~\ref{app:task-gallery} presents 16 examples.
 
 \begin{figure*}[!tb]
 \centering
@@ -392,7 +392,7 @@ We compute each metric per run and average the two results. For efficiency, we r
 
 \subsection{Benchmark Evaluation}
 
-As shown in Table~\ref{tab:main-accessneed}, HiSA narrowly leads LocalLSTC in TSR, and LocalLSTC achieves the highest HSR and SR among the baselines. However, only 45.1–55.6\% of completed tasks satisfy the handoff contract (Appendix~\ref{app:joint-outcomes}).
+As shown in Table~\ref{tab:main-accessneed}, HiSA narrowly leads LocalLSTC in TSR, and LocalLSTC achieves the highest HSR and SR among the baselines. However, only 46.3–55.6\% of completed tasks satisfy the handoff contract (Appendix~\ref{app:joint-outcomes}).
 
 \begin{table*}[!t]
 \centering
@@ -405,12 +405,12 @@ As shown in Table~\ref{tab:main-accessneed}, HiSA narrowly leads LocalLSTC in TS
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}\cmidrule(lr){13-13}
 Method & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{HG} & \metricup{CHR} & \metricup{Cog.} & \metricup{Hear.} & \metricup{Motor} & \metricup{Visual} & \metricdown{Tokens (k)} & \metricdown{Steps} & 95\% CI for $\Delta$SR \\
 \midrule
-CoAct-1 & 9.0{\tiny $\pm$1.6} & 19.2{\tiny $\pm$2.2} & 33.7{\tiny $\pm$2.3} & \textbf{10.2}{\tiny $\pm$0.6} & 46.5{\tiny $\pm$2.9} & 2.4{\tiny $\pm$3.4} & 8.0{\tiny $\pm$0.5} & 10.9{\tiny $\pm$8.2} & 15.4{\tiny $\pm$10.9} & 384.4{\tiny $\pm$32.2} & 34.8{\tiny $\pm$2.5} & $[29.7,\,48.6]$ \\
-Agent S3 & 19.9{\tiny $\pm$0.4} & 44.2{\tiny $\pm$4.2} & 50.7{\tiny $\pm$5.9} & 24.3{\tiny $\pm$3.9} & 45.1{\tiny $\pm$3.5} & 13.1{\tiny $\pm$1.7} & 22.8{\tiny $\pm$3.2} & 18.6{\tiny $\pm$2.7} & 25.6{\tiny $\pm$3.6} & 698.0{\tiny $\pm$8.6} & 33.9{\tiny $\pm$0.8} & $[20.5,\,36.3]$ \\
-HiSA & 24.7{\tiny $\pm$1.1} & 53.0{\tiny $\pm$5.5} & 50.3{\tiny $\pm$1.8} & 28.3{\tiny $\pm$4.4} & 46.8{\tiny $\pm$2.8} & 34.5{\tiny $\pm$1.7} & 28.2{\tiny $\pm$7.3} & 17.3{\tiny $\pm$0.9} & 17.9{\tiny $\pm$3.6} & \textbf{251.4}{\tiny $\pm$11.2} & \textbf{27.4}{\tiny $\pm$1.0} & $[13.1,\,33.7]$ \\
-LocalLSTC & 28.8{\tiny $\pm$1.9} & 51.9{\tiny $\pm$4.0} & 55.5{\tiny $\pm$4.7} & 23.0{\tiny $\pm$2.1} & 55.6{\tiny $\pm$0.6} & 35.7{\tiny $\pm$0.0} & 26.6{\tiny $\pm$2.3} & 27.9{\tiny $\pm$4.1} & 24.4{\tiny $\pm$1.8} & 280.0{\tiny $\pm$23.9} & 29.4{\tiny $\pm$2.2} & $[10.4,\,28.4]$ \\
+CoAct-1 & 8.8{\tiny $\pm$1.8} & 18.9{\tiny $\pm$2.7} & 34.9{\tiny $\pm$4.0} & \textbf{10.1}{\tiny $\pm$0.9} & 46.5{\tiny $\pm$2.9} & 2.4{\tiny $\pm$3.4} & 7.7{\tiny $\pm$0.0} & 10.3{\tiny $\pm$7.3} & 15.4{\tiny $\pm$10.9} & 378.8{\tiny $\pm$40.1} & 34.5{\tiny $\pm$3.0} & $[29.9,\,48.7]$ \\
+Agent S3 & 20.4{\tiny $\pm$0.4} & 44.3{\tiny $\pm$4.0} & 51.6{\tiny $\pm$7.1} & 23.9{\tiny $\pm$4.4} & 46.3{\tiny $\pm$5.2} & 13.1{\tiny $\pm$1.7} & 21.8{\tiny $\pm$1.8} & 21.8{\tiny $\pm$1.8} & 25.6{\tiny $\pm$3.6} & 689.0{\tiny $\pm$4.1} & 33.5{\tiny $\pm$1.4} & $[19.5,\,36.1]$ \\
+HiSA & 25.2{\tiny $\pm$1.8} & 52.8{\tiny $\pm$5.3} & 51.3{\tiny $\pm$0.4} & 27.7{\tiny $\pm$3.6} & 47.7{\tiny $\pm$1.5} & 34.5{\tiny $\pm$1.7} & 30.8{\tiny $\pm$10.9} & 16.7{\tiny $\pm$1.8} & 17.9{\tiny $\pm$3.6} & \textbf{248.3}{\tiny $\pm$6.9} & \textbf{27.1}{\tiny $\pm$0.5} & $[13.0,\,33.0]$ \\
+LocalLSTC & 28.3{\tiny $\pm$2.7} & 50.9{\tiny $\pm$5.3} & 55.3{\tiny $\pm$4.4} & 22.6{\tiny $\pm$2.7} & 55.6{\tiny $\pm$0.6} & 35.7{\tiny $\pm$0.0} & 25.6{\tiny $\pm$3.6} & 26.9{\tiny $\pm$5.4} & 24.4{\tiny $\pm$1.8} & 275.9{\tiny $\pm$18.2} & 29.0{\tiny $\pm$1.6} & $[11.1,\,28.9]$ \\
 \midrule
-\method & \textbf{48.1}{\tiny $\pm$1.3} & \textbf{60.9}{\tiny $\pm$0.2} & \textbf{70.2}{\tiny $\pm$2.2} & 12.8{\tiny $\pm$1.5} & \textbf{79.0}{\tiny $\pm$2.4} & \textbf{47.6}{\tiny $\pm$6.7} & \textbf{45.5}{\tiny $\pm$6.3} & \textbf{45.5}{\tiny $\pm$6.3} & \textbf{53.8}{\tiny $\pm$0.0} & 425.2{\tiny $\pm$30.6} & 28.4{\tiny $\pm$1.7} & -- \\
+\method & \textbf{48.1}{\tiny $\pm$1.3} & \textbf{60.7}{\tiny $\pm$0.4} & \textbf{70.8}{\tiny $\pm$1.3} & 12.6{\tiny $\pm$1.8} & \textbf{79.3}{\tiny $\pm$2.8} & \textbf{47.6}{\tiny $\pm$6.7} & \textbf{47.4}{\tiny $\pm$9.1} & \textbf{43.6}{\tiny $\pm$3.6} & \textbf{53.8}{\tiny $\pm$0.0} & 420.6{\tiny $\pm$24.1} & 28.1{\tiny $\pm$1.3} & -- \\
 \bottomrule
 \end{tabular}}
 \caption{Performance on \bench with Qwen3.8-27B (mean $\pm$ sample SD over two runs). Success rates are percentages. Efficiency is per task. The last column gives 95\% paired bootstrap CIs for SR gains (\method minus baseline, pp). Best results are in bold throughout all tables.}
@@ -427,14 +427,14 @@ LocalLSTC & 28.8{\tiny $\pm$1.9} & 51.9{\tiny $\pm$4.0} & 55.5{\tiny $\pm$4.7} &
 \toprule
 Configuration & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{Tokens (k)} & \metricdown{Steps} & 95\% CI for $\Delta$SR \\
 \midrule
-\method & \textbf{48.1} & \textbf{60.9} & \textbf{70.2} & 425.2 & 28.4 & -- \\
-w/o JEV API selection & 42.9 & 57.7 & 69.2 & \textbf{347.9} & 28.5 & $[-1.6,\,12.5]$ \\
-w/o additional APIs & 41.2 & 56.9 & 67.6 & 436.7 & 31.7 & $[-3.2,\,17.2]$ \\
-w/o JEV memory filtering & 39.8 & 54.5 & 67.6 & 356.7 & 28.0 & $[1.1,\,15.8]$ \\
-w/o condition-level verification & 39.2 & 57.8 & 68.6 & 365.5 & \textbf{26.0} & $[0.3,\,17.5]$ \\
-w/o global fact map & 39.1 & 60.0 & 64.4 & 434.7 & 30.2 & $[1.2,\,17.3]$ \\
-w/o preservation monitoring & 38.2 & 57.8 & 65.7 & 402.4 & 28.1 & $[0.3,\,19.8]$ \\
-w/o condition decomposition & 33.9 & 52.2 & 63.2 & 400.1 & 27.2 & $[5.7,\,22.8]$ \\
+\method & \textbf{48.1} & \textbf{60.7} & \textbf{70.8} & 420.6 & 28.1 & -- \\
+w/o JEV API selection & 44.0 & 58.5 & 69.8 & \textbf{344.4} & 28.2 & $[-2.9,\,11.4]$ \\
+w/o additional APIs & 41.5 & 56.6 & 68.9 & 423.6 & 30.8 & $[-3.1,\,16.6]$ \\
+w/o condition-level verification & 39.6 & 57.5 & 69.8 & 355.5 & \textbf{25.3} & $[0.2,\,16.9]$ \\
+w/o global fact map & 39.3 & 59.7 & 65.1 & 428.4 & 29.8 & $[1.2,\,16.8]$ \\
+w/o JEV memory filtering & 39.0 & 53.5 & 68.2 & 352.0 & 27.7 & $[1.9,\,16.8]$ \\
+w/o preservation monitoring & 38.7 & 57.5 & 67.0 & 398.0 & 27.7 & $[0.2,\,19.1]$ \\
+w/o condition decomposition & 35.2 & 53.1 & 63.8 & 395.4 & 26.9 & $[4.3,\,21.6]$ \\
 \bottomrule
 \end{tabular}}
 \caption{Ablations of \method (two-run means). Success rates are percentages. Tokens and steps are per task. The last column gives 95\% paired bootstrap CIs for SR differences (full minus ablated, pp).}
@@ -452,25 +452,25 @@ w/o condition decomposition & 33.9 & 52.2 & 63.2 & 400.1 & 27.2 & $[5.7,\,22.8]$
 \subsection{Evaluation of \method}
 \label{sec:method-evaluation}
 
-\method outperforms LocalLSTC across all four functional groups. Joint success improves by 19.3 percentage points (95\% CI $[10.4,\,28.4]$), while the handoff gap narrows from 23.0 to 12.8 points and CHR rises from 55.6\% to 79.0\%. \method also improves success rates on OSWorld (+5.4 pp) and WindowsAgentArena (+1.7 pp) under the same 50-step budget (Appendix~\ref{app:cross-benchmark}).
+\method outperforms LocalLSTC across all four functional groups. Appendix~\ref{app:need-workflow} provides a finer-grained analysis across accessibility needs and workflow domains. Joint success improves by 19.8 percentage points (95\% CI $[11.1,\,28.9]$), reflecting gains in both task completion (TSR rises from 50.9\% to 60.7\%) and handoff quality (HG falls from 22.6 to 12.6 points and CHR rises from 55.6\% to 79.3\%). \method also improves success rates on OSWorld (+5.4 pp) and WindowsAgentArena (+1.7 pp) under the same 50-step budget (Appendix~\ref{app:cross-benchmark}).
 
 \subsection{Ablation Study}
 \label{sec:ablation}
 
-All seven ablations reduced mean SR (Table~\ref{tab:method-small}). Removing condition decomposition produced the largest decline (14.2 percentage points), substantially reducing both TSR and HSR. Removing preservation monitoring reduced SR by 9.9 points even though previously verified conditions remained available to the planner, highlighting the importance of tracking state changes during execution. Without the global fact map, SR fell by 9.0 points despite little change in TSR, suggesting that information acquired earlier is important for satisfying multiple requirements. Removing condition-level verification reduced SR by 8.9 points, underscoring the need to check outcomes before proceeding. Even without the audio transcription and PDF inspection APIs, \method achieved 41.2\% SR compared with 28.8\% for LocalLSTC. Appendices~\ref{app:ablation-settings} and~\ref{app:ablation-analysis} provide further details.
+All seven ablations reduced mean SR (Table~\ref{tab:method-small}). Removing condition decomposition produced the largest decline (12.9 percentage points), substantially reducing both TSR and HSR. Removing preservation monitoring reduced SR by 9.4 points even though previously verified conditions remained available to the planner, highlighting the importance of tracking state changes during execution. Without the global fact map, SR fell by 8.8 points despite little change in TSR, suggesting that information acquired earlier is important for satisfying multiple requirements. Removing condition-level verification reduced SR by 8.5 points, underscoring the need to check outcomes before proceeding. Even without the audio transcription and PDF inspection APIs, \method achieved 41.5\% SR compared with 28.3\% for LocalLSTC. Appendices~\ref{app:ablation-settings} provide further details.
 
 \subsection{Effect of Instruction Explicitness}
 \label{sec:instruction-explicitness}
 
 To investigate how explicitly naming assistive features affects agent performance, we rewrite each standard instruction to specify the intended feature while keeping the task goal unchanged. Since explicit instructions constrain the acceptable configurations, we adapt the handoff evaluator accordingly (Appendix~\ref{app:task-specification}).
 
-With explicit instructions, mean HSR rose from 70.2\% to 78.4\%, while joint success remained nearly unchanged (48.1\% vs.\ 48.0\%, Figure~\ref{fig:instruction-explicitness}). Most of the HSR gain came from episodes in which the agent satisfied the handoff contract but failed the task (Appendix~\ref{app:explicit-details}). Explicitly naming assistive features alone therefore appears insufficient to improve joint delivery.
+With explicit instructions, mean HSR rose from 70.8\% to 79.2\%, while joint success remained nearly unchanged (48.1\% vs.\ 47.2\%, Figure~\ref{fig:instruction-explicitness}). Most of the HSR gain came from episodes in which the agent satisfied the handoff contract but failed the task. Explicitly naming assistive features alone therefore appears insufficient to improve joint delivery.
 
 % Flush pending results before starting the conclusion.
 \FloatBarrier
 \section{Conclusion}
 
-We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Grounded in ISO/IEC 29138-1:2018, \bench separately evaluates task and handoff success across everyday workflows. Across four GUI agent frameworks, nearly half of completed tasks left users' accessibility requirements unmet. Our analysis of five delivery failure categories guided the design of \method, which raises joint success from 28.8\% to 48.1\% and improves performance on OSWorld and WindowsAgentArena. These findings highlight the value of accessibility-oriented evaluation for identifying unmet user requirements and developing more reliable GUI agents across diverse workflows.
+We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Grounded in ISO/IEC 29138-1:2018, \bench separately evaluates task and handoff success across everyday workflows. Across four GUI agent frameworks, nearly half of completed tasks left users' accessibility requirements unmet. Our analysis of five delivery failure categories guided the design of \method, which raises joint success from 28.3\% to 48.1\% and improves performance on OSWorld and WindowsAgentArena. These findings highlight the value of accessibility-oriented evaluation for identifying unmet user requirements and developing more reliable GUI agents across diverse workflows.
 
 \clearpage
 \section{Limitations}
@@ -1344,7 +1344,7 @@ Consecutive stalls before failure & 3 stalls \\
 \subsection{Ablation Configurations}
 \label{app:ablation-settings}
 
-Each of the seven ablations removes one component of \method while retaining the standard instruction and the 50-step budget. We describe how each ablation changes the information available to the planner or the way the controller handles execution. Appendix~\ref{app:ablation-analysis} reports the corresponding results.
+Each of the seven ablations removes one component of \method while retaining the standard instruction and the 50-step budget. We describe how each ablation changes the information available to the planner or the way the controller handles execution.
 
 \paragraph{Without condition decomposition.}
 The controller skips condition decomposition (Prompt~\ref{prompt:condition-generation}) and replaces Prompt~\ref{prompt:condition-execution} with Prompt~\ref{prompt:wo-subtask}. The planner works within a single context throughout the episode. When the planner issues a \texttt{TERMINATE} request, the verifier checks whether the agent has satisfied the entire instruction. The episode ends as soon as the verifier accepts a request.
@@ -1388,13 +1388,14 @@ The controller removes the audio transcription and PDF inspection APIs from the 
 \label{fig:joint-outcomes}
 \end{figure*}
 
-Figure~\ref{fig:joint-outcomes} shows the joint distribution of task and handoff outcomes across the five frameworks. The handoff gap depends in part on how frequently an agent completes the primary task. For example, CoAct-1 and HiSA achieve nearly identical conditional handoff rates (46.5\% and 46.8\%, respectively), yet their handoff gaps differ by 18.1 percentage points. HiSA completes 53.0\% of tasks, compared with 19.2\% for CoAct-1, resulting in a larger proportion of episodes in which the primary task is completed but the handoff requirements remain unmet.
+Figure~\ref{fig:joint-outcomes} shows the joint distribution of task and handoff outcomes across the five frameworks. The handoff gap depends in part on how frequently an agent completes the primary task. For example, CoAct-1 and HiSA achieve nearly identical conditional handoff rates (46.5\% and 47.7\%, respectively), yet their handoff gaps differ by 17.6 percentage points. HiSA completes 52.8\% of tasks, compared with 18.9\% for CoAct-1, resulting in a larger proportion of episodes in which the primary task is completed but the handoff requirements remain unmet.
 
 \subsection{Performance by Accessibility Need and Workflow Domain}
+\label{app:need-workflow}
 
 \paragraph{Accessibility needs.}
 
-Although \method outperforms LocalLSTC in all four functional groups, the gains vary across accessibility needs within each group. Table~\ref{tab:need-success-rates} reports joint success rates for the needs defined in Appendix~\ref{app:taxonomy}. \method achieves a higher SR than LocalLSTC for 12 of the 14 needs. The largest gains are in adaptable auditory presentation (H4, 9.1\% to 68.2\%), visual information in other modalities (V1, 20.3\% to 55.9\%), and self-paced actions (M2, 9.1\% to 43.2\%). The motor group illustrates how an overall gain can mask a decline for a specific need. Across motor tasks, SR rises from 27.9\% to 45.5\%, but for alternative input modalities (M1), it falls from 77.3\% to 52.3\%. For manageable text and caption presentation (H2), none of the frameworks achieves joint success.
+Although \method outperforms LocalLSTC in all four functional groups, the gains vary across accessibility needs within each group. Table~\ref{tab:need-success-rates} reports joint success rates for the needs defined in Appendix~\ref{app:taxonomy}. \method achieves a higher SR than LocalLSTC for 12 of the 14 needs. The largest gains are in adaptable auditory presentation (H4, 9.1\% to 68.2\%), visual information in other modalities (V1, 20.3\% to 55.9\%), and self-paced actions (M2, 9.1\% to 43.2\%). The motor group illustrates how an overall gain can mask a decline for a specific need. Across motor tasks, SR rises from 26.9\% to 43.6\%, but for alternative input modalities (M1), it falls from 77.3\% to 52.3\%. For manageable text and caption presentation (H2), none of the frameworks achieves joint success.
 
 \begin{table*}[!t]
 \centering
@@ -1410,14 +1411,14 @@ V1 & 29 & \needscore{18.8} & \needscore{28.8} & \needscore{13.6} & \needscore{20
 V2 & 11 & \needscore{4.5} & \needscore{13.6} & \needscore{30.7} & \needscore{30.7} & \needscore{\textbf{56.8}} \\
 V3 & 14 & \needscore{14.3} & \needscore{32.1} & \needscore{39.3} & \needscore{39.3} & \needscore{\textbf{50.0}} \\
 \addlinespace[3pt]
-H1 & 39 & \needscore{8.0} & \needscore{22.8} & \needscore{28.2} & \needscore{26.6} & \needscore{\textbf{45.5}} \\
+H1 & 39 & \needscore{7.7} & \needscore{21.8} & \needscore{30.8} & \needscore{25.6} & \needscore{\textbf{47.4}} \\
 H2 & 10 & \needscore{0.0} & \needscore{0.0} & \needscore{0.0} & \needscore{0.0} & \needscore{0.0} \\
 H3 & 7 & \needscore{0.0} & \needscore{0.0} & \needscore{7.1} & \needscore{7.1} & \needscore{\textbf{14.3}} \\
 H4 & 11 & \needscore{0.0} & \needscore{4.5} & \needscore{34.1} & \needscore{9.1} & \needscore{\textbf{68.2}} \\
 \addlinespace[3pt]
 M1 & 11 & \needscore{4.5} & \needscore{13.6} & \needscore{13.6} & \needscore{\textbf{77.3}} & \needscore{52.3} \\
 M2 & 11 & \needscore{4.5} & \needscore{4.5} & \needscore{9.1} & \needscore{9.1} & \needscore{\textbf{43.2}} \\
-M3 & 8 & \needscore{33.3} & \needscore{35.4} & \needscore{29.2} & \needscore{35.4} & \needscore{\textbf{58.3}} \\
+M3 & 8 & \needscore{25.0} & \needscore{43.8} & \needscore{25.0} & \needscore{31.2} & \needscore{\textbf{50.0}} \\
 M4 & 9 & \needscore{0.0} & \needscore{22.2} & \needscore{16.7} & \needscore{5.6} & \needscore{\textbf{27.8}} \\
 \addlinespace[3pt]
 C1 & 9 & \needscore{0.0} & \needscore{11.1} & \needscore{11.1} & \needscore{33.3} & \needscore{\textbf{55.6}} \\
@@ -1430,7 +1431,7 @@ C3 & 26 & \needscore{0.0} & \needscore{16.8} & \needscore{31.6} & \needscore{40.
 \end{table*}
 
 \paragraph{Workflow domains.}
-We assign each task to a single workflow domain based on the user's primary activity (Table~\ref{tab:workflow-success-rates}). \method outperforms LocalLSTC in six of the seven domains, with the largest gains in consumption (10.4\% to 52.1\%) and management (35.0\% to 65.3\%). Mobility is the only domain in which SR declines, from 24.3\% to 17.1\%. 
+We assign each task to a single workflow domain based on the user's primary activity (Table~\ref{tab:workflow-success-rates}). \method outperforms LocalLSTC in six of the seven domains, with the largest gains in consumption (10.4\% to 52.1\%) and management (35.0\% to 65.3\%). Mobility is the only domain in which SR remains unchanged (21.1\%).
 
 \begin{table*}[tbp]
 \centering
@@ -1446,7 +1447,7 @@ Consumption & 24 & \domainscore{0.0} & \domainscore{22.9} & \domainscore{12.5} &
 Health & 24 & \domainscore{13.9} & \domainscore{31.2} & \domainscore{37.5} & \domainscore{52.8} & \domainscore{\textbf{62.5}} \\
 Information & 32 & \domainscore{16.5} & \domainscore{13.4} & \domainscore{22.9} & \domainscore{22.7} & \domainscore{\textbf{44.1}} \\
 Management & 25 & \domainscore{2.0} & \domainscore{39.0} & \domainscore{28.3} & \domainscore{35.0} & \domainscore{\textbf{65.3}} \\
-Mobility & 15 & \domainscore{13.8} & \domainscore{10.5} & \domainscore{10.5} & \domainscore{\textbf{24.3}} & \domainscore{17.1} \\
+Mobility & 15 & \domainscore{12.2} & \domainscore{14.4} & \domainscore{14.4} & \domainscore{\textbf{21.1}} & \domainscore{\textbf{21.1}} \\
 Service & 16 & \domainscore{6.2} & \domainscore{15.6} & \domainscore{35.6} & \domainscore{51.9} & \domainscore{\textbf{58.1}} \\
 \bottomrule
 \end{tabular}
@@ -1459,9 +1460,9 @@ Service & 16 & \domainscore{6.2} & \domainscore{15.6} & \domainscore{35.6} & \do
 
 To examine how the controller performs beyond the accessibility tasks that motivated its design, we compare \method and LocalLSTC across benchmarks using the same planning model (Qwen3.8-27B) and a 50-step budget. We use the November 2, 2026 revision of OSWorld-Verified \citep{osworld}. After excluding Google Drive tasks, we evaluate 360 Linux tasks.\footnote{OSWorld revision \href{https://github.com/xlang-ai/OSWorld/commit/0c2f18a4a07c92f25dd0c212882db5e51db09183}{\texttt{0c2f18a4}}.} WindowsAgentArena (WAA) contains 154 Windows tasks \citep{waa}.
 
-As shown in Figure~\ref{fig:cross-benchmark-comparison}, \bench poses a greater challenge to both frameworks than OSWorld and WAA. LocalLSTC achieves an SR of only 28.8\% on \bench, compared with 71.1\% on OSWorld and 65.7\% on WAA. A similar pattern holds for \method, with corresponding success rates of 48.1\%, 76.5\%, and 67.4\%. Both frameworks also require substantially more interaction steps on \bench, averaging 28.4--29.4 steps per task, roughly twice as many as on the other two benchmarks. The combination of lower success rates and longer execution trajectories highlights the difficulty of completing tasks while satisfying accessibility requirements.
+As shown in Figure~\ref{fig:cross-benchmark-comparison}, \bench poses a greater challenge to both frameworks than OSWorld and WAA. LocalLSTC achieves an SR of only 28.3\% on \bench, compared with 71.1\% on OSWorld and 65.7\% on WAA. A similar pattern holds for \method, with corresponding success rates of 48.1\%, 76.5\%, and 67.4\%. Both frameworks also require substantially more interaction steps on \bench, averaging 28.1--29.0 steps per task, roughly twice as many as on the other two benchmarks. The combination of lower success rates and longer execution trajectories highlights the difficulty of completing tasks while satisfying accessibility requirements.
 
-\method consistently improves SR across all three benchmarks, with the largest gain on \bench (19.3 percentage points), followed by OSWorld (5.4 points) and WAA (1.7 points). The effect on interaction steps varies across benchmarks. The average number of steps per task decreases from 13.3 to 10.4 on OSWorld and from 29.4 to 28.4 on \bench, but increases from 14.1 to 15.7 on WAA. These results suggest that the benefits of \method extend beyond accessibility-oriented tasks.
+\method consistently improves SR across all three benchmarks, with the largest gain on \bench (19.8 percentage points), followed by OSWorld (5.4 points) and WAA (1.7 points). The effect on interaction steps varies across benchmarks. The average number of steps per task decreases from 13.3 to 10.4 on OSWorld and from 29.0 to 28.1 on \bench, but increases from 14.1 to 15.7 on WAA. These results suggest that the benefits of \method extend beyond accessibility-oriented tasks.
 
 \begin{figure*}[!t]
 \centering

@@ -24,6 +24,7 @@
     "information-apartment_maintenance",
     "information-ftc_florida_fraud_data",
     "information-ftc_washington_q4_fraud",
+    "mobility-opera_house_street_view",
     "mobility-walking_route_alhambra",
     "mobility-zion_large_group_route",
     "service-irs_ip_pin_alternative_form",
@@ -40,6 +41,7 @@
     "information-psychology_coursework_upload_limit",
     "information-singapore_real_gdp_comparison",
     "management-student_gradebook",
+    "mobility-mouse_keys_dubai_shortest_walking_route",
     "service-bank_investigation_period",
     "service-passport_application_post_office"
   ],

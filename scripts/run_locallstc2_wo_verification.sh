@@ -27,8 +27,8 @@ nohup setsid env \
     --som-origin oss \
     --a11y-backend uia \
     --clean-results false \
-    --num-workers 3 \
-    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_verification_2 \
+    --num-workers 2 \
+    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc2_qwen3.8-27b_wo_verification \
     --json-name evaluation_examples_windows/test_small.json \
     --remove-container true \
     --wo-verification \

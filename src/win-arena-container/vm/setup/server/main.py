@@ -3,11 +3,19 @@ import os
 import re
 import logging
 import glob
+import tempfile
 from send2trash import send2trash
 from logging import FileHandler
 from logging.handlers import RotatingFileHandler
 from contextlib import redirect_stdout
 from io import StringIO
+
+# The logon task can inherit \\host.lan\Data as its working directory. Keep
+# relative paths used by agent code and subprocesses on the guest instead.
+if os.name == "nt":
+    workspace = os.path.join(tempfile.gettempdir(), "winarena")
+    os.makedirs(workspace, exist_ok=True)
+    os.chdir(workspace)
 
 # Redirect stdout and stderr to log file
 class Logger(object):

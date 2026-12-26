@@ -13,11 +13,13 @@ import sys
 import math
 import re
 import ast
+import uuid
 from io import BytesIO
 from mm_agents.utils import smart_resize, postprocess_action
 from typing import Callable
 
 DEFAULT_THINKING_TOKEN_BUDGET = 2048
+MIN_ANSWER_TOKEN_BUDGET = 2048
 
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", None)
 # LOCAL_API_URL = "http://129.94.173.199:30001/v1"
@@ -848,17 +850,102 @@ class LocalLLM(BaseLLMClient):
 
     def _create_chat_completion(self, messages: list, **kwargs: Any) -> Any:
         """Format messages and dispatch a chat completion request."""
+        if self.model_type in {"qwen", "gemma"}:
+            extra_body = dict(kwargs.get("extra_body") or {})
+            template_kwargs = extra_body.get("chat_template_kwargs") or {}
+            enable_thinking = template_kwargs.get(
+                "enable_thinking", self.model_type == "qwen"
+            )
+            if enable_thinking and extra_body.get("thinking_token_budget") is None:
+                extra_body["thinking_token_budget"] = DEFAULT_THINKING_TOKEN_BUDGET
+            if (
+                enable_thinking
+                and kwargs.get("max_tokens") is None
+                and kwargs.get("max_completion_tokens") is None
+            ):
+                # The completion limit includes reasoning as well as the final answer.
+                kwargs["max_tokens"] = max(
+                    self.max_tokens,
+                    extra_body["thinking_token_budget"] + MIN_ANSWER_TOKEN_BUDGET,
+                )
+            kwargs["extra_body"] = extra_body
         formatted_messages = self._format_messages(messages)
-        return self.client.chat.completions.create(
-            model=self.model_name,
-            messages=formatted_messages,
-            **kwargs,
+        logger = self.logger or logging.getLogger(__name__)
+        request_id = uuid.uuid4().hex
+        extra_body = kwargs.get("extra_body") or {}
+        start_time = time.monotonic()
+        logger.info(
+            "vLLM request: model=%s request_id=%s thinking_token_budget=%s max_tokens=%s",
+            self.model_name, request_id, extra_body.get("thinking_token_budget"),
+            kwargs.get("max_tokens"),
         )
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model_name,
+                messages=formatted_messages,
+                **kwargs,
+            )
+        except Exception as exc:
+            logger.error(
+                "vLLM request failed: model=%s request_id=%s elapsed=%.2fs error=%r",
+                self.model_name, request_id, time.monotonic() - start_time, exc,
+            )
+            raise
+
+        elapsed = time.monotonic() - start_time
+        usage = getattr(response, "usage", None)
+        if not response.choices:
+            logger.warning(
+                "vLLM response has no choices: model=%s request_id=%s elapsed=%.2fs usage=%s",
+                self.model_name, request_id, elapsed, usage,
+            )
+        for choice in response.choices:
+            message = choice.message
+            content = message.content
+            reasoning = getattr(message, "reasoning", None)
+            if reasoning is None:
+                reasoning = getattr(message, "reasoning_content", None)
+            finish_reason = getattr(choice, "finish_reason", None)
+            incomplete = not (content and content.strip()) or finish_reason == "length"
+            log = logger.warning if incomplete else logger.info
+            log(
+                "vLLM response: model=%s request_id=%s response_id=%s elapsed=%.2fs "
+                "finish_reason=%s stop_reason=%r content_is_none=%s content_chars=%s "
+                "usage=%s reasoning=%r",
+                self.model_name, request_id, getattr(response, "id", None), elapsed,
+                finish_reason, getattr(choice, "stop_reason", None), content is None,
+                len(content) if content is not None else None, usage, reasoning,
+            )
+        return response
 
     def _extract_response_content(self, response: Any, enable_thinking: bool) -> str:
         """Normalize response text across local model families."""
-        content = response.choices[0].message.content
+        choice = response.choices[0]
+        message = choice.message
+        content = message.content
         if self.model_type in {"qwen", "gemma"}:
+            if (
+                enable_thinking
+                and not (content and content.strip())
+                and getattr(choice, "finish_reason", None) == "stop"
+            ):
+                reasoning = getattr(message, "reasoning", None) or getattr(
+                    message, "reasoning_content", None
+                )
+                if isinstance(reasoning, str) and reasoning.strip():
+                    # A missing </think> can cause vLLM to classify the entire answer as reasoning.
+                    recovered = re.split(
+                        r"</(?:think|thinking|thoughts)>", reasoning, flags=re.IGNORECASE
+                    )[-1]
+                    recovered = re.split(r"<answer>", recovered, flags=re.IGNORECASE)[-1]
+                    recovered = re.sub(r"</answer>", "", recovered, flags=re.IGNORECASE).strip()
+                    if recovered:
+                        logger = self.logger or logging.getLogger(__name__)
+                        logger.warning(
+                            "vLLM recovered empty content from reasoning: model=%s response_id=%s content_chars=%d",
+                            self.model_name, getattr(response, "id", None), len(recovered),
+                        )
+                        content = recovered
             return self._strip_thinking_content(content, enable_thinking=enable_thinking)
         return content.strip()
 
@@ -1873,17 +1960,22 @@ class AbstractLLM:
                     return self.client(messages, **client_kwargs)
                 
                 response = call_llm()
+                if response is None:
+                    self.logger.warning(
+                        "LLM returned None: model=%s attempt=%s/%s",
+                        self.model_name, attempts_made, max_retries,
+                    )
                 return response
             
             except TimeoutError:
-                self.logger.error(f"Attempt {attempt + 1}/{max_retries}: LLM call timed out after {self.timeout_seconds} seconds")
+                self.logger.error(f"Attempt {attempt + 1}/{max_retries}: LLM call timed out after {self.timeout_seconds} seconds (model={self.model_name})")
                 if attempt < max_retries - 1:
                     wait_time = (attempt + 1) * 5
                     self.logger.error(f"Waiting {wait_time} seconds before retry...")
                     time.sleep(wait_time)
             
             except Exception as e:
-                self.logger.error(f"Attempt {attempt + 1}/{max_retries}: LLM call failed with error: {e}")
+                self.logger.error(f"Attempt {attempt + 1}/{max_retries}: LLM call failed with error: {e} (model={self.model_name})")
 
                 if self._is_context_length_error(e):
                     self.logger.error("Context length exceeded; not retrying this request.")
