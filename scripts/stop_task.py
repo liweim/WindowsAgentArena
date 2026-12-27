@@ -8,8 +8,8 @@ import sys
 import time
 
 script_dir = Path(__file__).resolve().parent
-parser = argparse.ArgumentParser(description="Stop run_locallstc and let its cleanup remove disposable VM storage.")
-parser.add_argument("--container-name", default="a11yarena-locallstc", help="Container name of the batch to stop")
+parser = argparse.ArgumentParser(description="Stop run_localloop and let its cleanup remove disposable VM storage.")
+parser.add_argument("--container-name", default="a11yarena-localloop", help="Container name of the batch to stop")
 parser.add_argument("--dry-run", action="store_true", help="Show matching batches without stopping them")
 args = parser.parse_args()
 
@@ -18,7 +18,7 @@ def matches(pid):
     try:
         proc = Path("/proc") / str(pid)
         argv = (proc / "cmdline").read_bytes().decode().strip("\0").split("\0")
-        # run_locallstc uses setsid: only its session leader owns batch cleanup.
+        # run_localloop uses setsid: only its session leader owns batch cleanup.
         if os.getsid(pid) != pid or os.getpgid(pid) != pid:
             return False
         cwd = (proc / "cwd").resolve()

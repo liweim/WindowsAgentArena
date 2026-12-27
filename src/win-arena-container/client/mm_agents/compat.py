@@ -20,10 +20,10 @@ AGENT_ALIASES = {
     "agent_s3": "agents3",
     "s3": "agents3",
     "gta1_agent": "gta1",
-    "local-lstc": "locallstc",
-    "local_lstc": "locallstc",
-    "local-lstc2": "locallstc2",
-    "local_lstc2": "locallstc2",
+    "local-loop": "localloop",
+    "local_loop": "localloop",
+    "condi-gui": "condigui",
+    "condi_gui": "condigui",
     "tars_agent": "tars",
     "os-symphony": "os_symphony",
     "os-symphony-issue-1-fix-2": "os_symphony_issue_1_fix_2",
@@ -34,7 +34,7 @@ AGENT_ALIASES = {
 }
 STEP_AGENT_NAMES = frozenset({"prompt", "gta1", "agents3"})
 FRAMEWORK_AGENT_NAMES = frozenset(
-    {"locallstc", "locallstc2", "hisa", "coact", "tars", "os_symphony", "os_symphony_fix", "os_symphony_issue_1_fix", "os_symphony_issue_1_fix_1", "os_symphony_issue_1_fix_2", "os_symphony_qwen"}
+    {"localloop", "condigui", "hisa", "coact", "tars", "os_symphony", "os_symphony_fix", "os_symphony_issue_1_fix", "os_symphony_issue_1_fix_1", "os_symphony_issue_1_fix_2", "os_symphony_qwen"}
 )
 SUPPORTED_AGENT_NAMES = frozenset(
     {"navi", "claude"} | STEP_AGENT_NAMES | FRAMEWORK_AGENT_NAMES
@@ -45,8 +45,8 @@ FRAMEWORK_DEFAULT_MODELS = {
     "gta1": "qwen3.8-27b",
     "agents3": "qwen3.8-27b",
     "hisa": "qwen3.8-27b",
-    "locallstc": "qwen3.8-27b",
-    "locallstc2": "qwen3.8-27b",
+    "localloop": "qwen3.8-27b",
+    "condigui": "qwen3.8-27b",
     "tars": "qwen3.8-27b",
     "os_symphony": "qwen3.8-27b",
     "os_symphony_issue_1_fix": "qwen3.8-27b",
@@ -239,15 +239,15 @@ def run_step_agent_example(
     return scores[-1] if len(scores) > score_count else 0.0
 
 
-def _run_locallstc(env, example, args, example_result_dir) -> Optional[float]:
-    if args.agent_name == "locallstc2":
-        from mm_agents.locallstc2.main import LocalLSTC
-    elif args.agent_name == "locallstc":
-        from mm_agents.locallstc.main import LocalLSTC
+def _run_localloop(env, example, args, example_result_dir) -> Optional[float]:
+    if args.agent_name == "condigui":
+        from mm_agents.condigui.main import LocalLoop
+    elif args.agent_name == "localloop":
+        from mm_agents.localloop.main import LocalLoop
 
     model = args.global_planner_model or args.model
     agent_options = {}
-    if args.agent_name == "locallstc2":
+    if args.agent_name == "condigui":
         agent_options = {
             "wo_global_facts": args.wo_global_facts,
             "wo_jev_memory": args.wo_jev_memory,
@@ -264,8 +264,8 @@ def _run_locallstc(env, example, args, example_result_dir) -> Optional[float]:
     else:
         agent_options = {
             "wo_roi": args.wo_roi,
-            "wo_l2s": args.wo_l2s,
-            "wo_s2l": args.wo_s2l,
+            "wo_p": args.wo_p,
+            "wo_c": args.wo_c,
             "wo_cp": args.wo_cp,
             "wo_al": args.wo_al,
             "wo_sls": args.wo_sls,
@@ -282,7 +282,7 @@ def _run_locallstc(env, example, args, example_result_dir) -> Optional[float]:
             "additional_api": getattr(args, "additional_api", False),
         }
 
-    framework = LocalLSTC(
+    framework = LocalLoop(
         env=env,
         global_planner_model=model,
         visual_grounder_model=args.visual_grounder_model,
@@ -412,8 +412,8 @@ def run_framework_example(
     scores,
 ) -> Optional[float]:
     """Run a framework that owns its complete task execution loop."""
-    if args.agent_name in {"locallstc", "locallstc2"}:
-        score = _run_locallstc(env, example, args, example_result_dir)
+    if args.agent_name in {"localloop", "condigui"}:
+        score = _run_localloop(env, example, args, example_result_dir)
     elif args.agent_name == "hisa":
         score = _run_hisa(env, example, args, example_result_dir)
     elif args.agent_name == "coact":
@@ -437,7 +437,7 @@ def run_framework_example(
 
         score = run_task(env, example, args, example_result_dir)
     elif args.agent_name == "os_symphony_fix":
-        from mm_agents.os_symphony_fix.main import run_task
+        from mm_agents.os_symphony.main import run_task
 
         score = run_task(env, example, args, example_result_dir)
     elif args.agent_name == "os_symphony":

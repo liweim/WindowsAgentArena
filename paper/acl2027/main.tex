@@ -153,9 +153,9 @@ To address this gap, we introduce \bench\footnote{Benchmark and code available a
     \label{fig:benchmark-gallery}
 \end{figure*}
 
-We evaluate four representative GUI agent frameworks on \bench, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLSTC \citep{locallstc}. Only 46.3--55.6\% of completed tasks also satisfied the user's accessibility requirements at handoff. To better understand how these failures arise, three annotators independently examined 156 failed trajectories from these four baselines. Our analysis identified five categories of delivery failures involving requirement interpretation, information acquisition, implementation, preservation, and verification.
+We evaluate four representative GUI agent frameworks on \bench, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLoop \citep{localloop}. Only 46.3--55.6\% of completed tasks also satisfied the user's accessibility requirements at handoff. To better understand how these failures arise, three annotators independently examined 156 failed trajectories from these four baselines. Our analysis identified five categories of delivery failures involving requirement interpretation, information acquisition, implementation, preservation, and verification.
 
-Motivated by these findings, we introduce \method, a training-free framework that decomposes user instructions into individually verifiable conditions covering both task goals and accessibility requirements. For each condition, \method selects relevant tools and execution history while retaining shared facts and previously verified conditions. When the agent proposes completion, \method checks the active condition and provides feedback on any discrepancies. Building on LocalLSTC, the strongest baseline, \method improves joint success from 28.3\% to 48.1\%. It also improves success rates on OSWorld and WindowsAgentArena, suggesting that insights from accessibility-oriented evaluation can benefit general-purpose GUI agents.
+Motivated by these findings, we introduce \method, a training-free framework that decomposes user instructions into individually verifiable conditions covering both task goals and accessibility requirements. For each condition, \method selects relevant tools and execution history while retaining shared facts and previously verified conditions. When the agent proposes completion, \method checks the active condition and provides feedback on any discrepancies. Building on LocalLoop, the strongest baseline, \method improves joint success from 28.3\% to 48.1\%. It also improves success rates on OSWorld and WindowsAgentArena, suggesting that insights from accessibility-oriented evaluation can benefit general-purpose GUI agents.
 
 We make three contributions.
 \begin{itemize}[leftmargin=*, nosep]
@@ -241,7 +241,7 @@ Kodandaram et al. \citep{arewethereyet}
 
 \paragraph{GUI Agent Frameworks.}
 
-Existing GUI agent frameworks employ various strategies to support long-horizon task execution, including agent coordination, history management, and state tracking. CoAct-1 coordinates GUI and coding agents \citep{coact1}, while HiSA compresses interaction histories \citep{hisa}. Some agents use visual cues to track subgoals \citep{tsr}. LocalLSTC uses persistent state to guide short-term decisions \citep{locallstc}. ActionEngine uses state machines for planning and repair \citep{actionengine}. TaskVM explicitly tracks desired outcomes and facts that must remain true \citep{taskvm}. How well these approaches preserve accessibility at handoff remains unclear.
+Existing GUI agent frameworks employ various strategies to support long-horizon task execution, including agent coordination, history management, and state tracking. CoAct-1 coordinates GUI and coding agents \citep{coact1}, while HiSA compresses interaction histories \citep{hisa}. Some agents use visual cues to track subgoals \citep{tsr}. LocalLoop uses Persistent State to form Execution Commitments during Planning \citep{localloop}. ActionEngine uses state machines for planning and repair \citep{actionengine}. TaskVM explicitly tracks desired outcomes and facts that must remain true \citep{taskvm}. How well these approaches preserve accessibility at handoff remains unclear.
 
 \section{Benchmark Design}
 \label{sec:benchmark-design}
@@ -344,7 +344,7 @@ We evaluated four representative GUI agent frameworks on \bench and found that n
 
 We randomly sampled 51 tasks from \bench, stratified by functional group. Three annotators independently reviewed the 156 failed trajectories from the four baselines on these tasks and assigned one or more failure labels where applicable. Averaged across annotators and baseline frameworks, DELIVER (56.8\%) and VERIFY (28.8\%) were the two most frequent categories. For the review reported in Appendix~\ref{app:delivery-annotation}, the annotators also reviewed 26 failed \method trajectories on the same tasks, bringing the total to 182. Appendix~\ref{app:failure} provides qualitative case studies.
 
-To help agents follow individual requirements through to completion, we introduce \method, a training-free framework built on LocalLSTC \citep{locallstc}, the best-performing baseline on \bench. As illustrated in Figure~\ref{fig:method-framework}, \method consists of three main components: condition decomposition, condition-aware execution, and condition-level verification and repair. We describe each component below. Appendix~\ref{app:implementation} provides implementation details and prompt templates.
+To help agents follow individual requirements through to completion, we introduce \method, a training-free framework built on LocalLoop \citep{localloop}, the best-performing baseline on \bench. As illustrated in Figure~\ref{fig:method-framework}, \method consists of three main components: condition decomposition, condition-aware execution, and condition-level verification and repair. We describe each component below. Appendix~\ref{app:implementation} provides implementation details and prompt templates.
 
 \begin{figure*}[!tb]
 \centering
@@ -359,7 +359,7 @@ To help agents follow individual requirements through to completion, we introduc
 \paragraph{Condition-aware execution.}
 Given the ordered delivery conditions, \method addresses them sequentially while adapting the execution context to the active condition $c_i$. To prevent irrelevant execution history from accumulating, the controller resets the local planning context whenever it advances to a new condition. However, some information acquired during earlier steps may still be needed for subsequent conditions. We therefore maintain a \textit{global fact map} to preserve such information across condition transitions. After each execution step, the agent extracts task-relevant facts from newly acquired evidence and updates existing entries under consistent semantic keys. The planner receives these facts at every step, along with previously verified conditions $\{c_1,\ldots,c_{i-1}\}$ as preservation constraints, so that it can account for earlier results when planning subsequent actions.
 
-To select relevant tools and execution history for the active condition, we employ JEV \citep{jev}, a decision model that estimates the probabilities of predefined outcomes given an input context and supports batched evaluation of multiple questions sharing the same context. For \textit{JEV API selection}, the model assesses the relevance of each candidate API method at every planning step and selects which method descriptions to include in the planner prompt. For \textit{JEV memory filtering}, we leverage LocalLSTC's existing subgoal mechanism and record the first execution step of each subgoal as a memory anchor. When the subgoal changes and multiple anchors are available, JEV selects the latest anchor that retains sufficient information for planning. The planner receives the execution history from the selected anchor onward until the subgoal changes again. Appendix~\ref{app:condition-execution} provides implementation details for condition-aware execution.
+To select relevant tools and execution history for the active condition, we employ JEV \citep{jev}, a decision model that estimates the probabilities of predefined outcomes given an input context and supports batched evaluation of multiple questions sharing the same context. For \textit{JEV API selection}, the model assesses the relevance of each candidate API method at every planning step and selects which method descriptions to include in the planner prompt. For \textit{JEV memory filtering}, we leverage LocalLoop's existing subgoal mechanism and record the first execution step of each subgoal as a memory anchor. When the subgoal changes and multiple anchors are available, JEV selects the latest anchor that retains sufficient information for planning. The planner receives the execution history from the selected anchor onward until the subgoal changes again. Appendix~\ref{app:condition-execution} provides implementation details for condition-aware execution.
 
 \paragraph{Condition-level verification and repair.}
 When the agent proposes completion of the active condition, \method verifies whether the resulting artifact or environment state satisfies its requirements. The verifier examines the original instruction, the active condition, the complete execution history for that condition, available tool outputs, and the latest screenshot when available. If the evidence supports completion, the verifier returns \texttt{PASS}, and the controller advances to the next condition or terminates execution if the final condition has been satisfied. Otherwise, it returns \texttt{FAIL} with feedback describing the discrepancy, allowing the agent to make further attempts within a predefined budget.
@@ -376,7 +376,7 @@ Figure~\ref{fig:method-framework} shows how \method handled the appointment task
 \label{sec:experimental-setup}
 
 \paragraph{Baselines.}
-We evaluate four representative GUI agent frameworks on \bench, namely Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLSTC \citep{locallstc}. We use Qwen3.8-27B \citep{qwen38} as the planning LLM backbone for all frameworks while retaining each framework's own grounding and execution mechanisms. 
+We evaluate four representative GUI agent frameworks on \bench, namely Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLoop \citep{localloop}. We use Qwen3.8-27B \citep{qwen38} as the planning LLM backbone for all frameworks while retaining each framework's own grounding and execution mechanisms.
 
 \paragraph{Implementation.}
 We run all experiments in virtual machines inside headless Docker containers at a resolution of $1280 \times 720$. For local inference, we use an Intel Core Ultra 7 265 and an NVIDIA RTX Pro 6000 Blackwell GPU with 96 GB of memory. \method uses the same planning backbone as the baselines and relies on \texttt{Mapika/decider-2b} \citep{decider2b} for JEV API selection and memory filtering. Following OSWorld \citep{osworld}, we count each planning round as one interaction step. We set the maximum step budget to 50 per episode and conduct two runs with different random seeds (42 and 43), keeping all other model settings fixed. Appendix~\ref{app:baseline} details the inference and runtime configurations.
@@ -392,7 +392,7 @@ We compute each metric per run and average the two results. For efficiency, we r
 
 \subsection{Benchmark Evaluation}
 
-As shown in Table~\ref{tab:main-accessneed}, HiSA narrowly leads LocalLSTC in TSR, and LocalLSTC achieves the highest HSR and SR among the baselines. However, only 46.3–55.6\% of completed tasks satisfy the handoff contract (Appendix~\ref{app:joint-outcomes}).
+As shown in Table~\ref{tab:main-accessneed}, HiSA narrowly leads LocalLoop in TSR, and LocalLoop achieves the highest HSR and SR among the baselines. However, only 46.3–55.6\% of completed tasks satisfy the handoff contract (Appendix~\ref{app:joint-outcomes}).
 
 \begin{table*}[!t]
 \centering
@@ -408,7 +408,7 @@ Method & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{HG} & \me
 CoAct-1 & 8.8{\tiny $\pm$1.8} & 18.9{\tiny $\pm$2.7} & 34.9{\tiny $\pm$4.0} & \textbf{10.1}{\tiny $\pm$0.9} & 46.5{\tiny $\pm$2.9} & 2.4{\tiny $\pm$3.4} & 7.7{\tiny $\pm$0.0} & 10.3{\tiny $\pm$7.3} & 15.4{\tiny $\pm$10.9} & 378.8{\tiny $\pm$40.1} & 34.5{\tiny $\pm$3.0} & $[29.9,\,48.7]$ \\
 Agent S3 & 20.4{\tiny $\pm$0.4} & 44.3{\tiny $\pm$4.0} & 51.6{\tiny $\pm$7.1} & 23.9{\tiny $\pm$4.4} & 46.3{\tiny $\pm$5.2} & 13.1{\tiny $\pm$1.7} & 21.8{\tiny $\pm$1.8} & 21.8{\tiny $\pm$1.8} & 25.6{\tiny $\pm$3.6} & 689.0{\tiny $\pm$4.1} & 33.5{\tiny $\pm$1.4} & $[19.5,\,36.1]$ \\
 HiSA & 25.2{\tiny $\pm$1.8} & 52.8{\tiny $\pm$5.3} & 51.3{\tiny $\pm$0.4} & 27.7{\tiny $\pm$3.6} & 47.7{\tiny $\pm$1.5} & 34.5{\tiny $\pm$1.7} & 30.8{\tiny $\pm$10.9} & 16.7{\tiny $\pm$1.8} & 17.9{\tiny $\pm$3.6} & \textbf{248.3}{\tiny $\pm$6.9} & \textbf{27.1}{\tiny $\pm$0.5} & $[13.0,\,33.0]$ \\
-LocalLSTC & 28.3{\tiny $\pm$2.7} & 50.9{\tiny $\pm$5.3} & 55.3{\tiny $\pm$4.4} & 22.6{\tiny $\pm$2.7} & 55.6{\tiny $\pm$0.6} & 35.7{\tiny $\pm$0.0} & 25.6{\tiny $\pm$3.6} & 26.9{\tiny $\pm$5.4} & 24.4{\tiny $\pm$1.8} & 275.9{\tiny $\pm$18.2} & 29.0{\tiny $\pm$1.6} & $[11.1,\,28.9]$ \\
+LocalLoop & 28.3{\tiny $\pm$2.7} & 50.9{\tiny $\pm$5.3} & 55.3{\tiny $\pm$4.4} & 22.6{\tiny $\pm$2.7} & 55.6{\tiny $\pm$0.6} & 35.7{\tiny $\pm$0.0} & 25.6{\tiny $\pm$3.6} & 26.9{\tiny $\pm$5.4} & 24.4{\tiny $\pm$1.8} & 275.9{\tiny $\pm$18.2} & 29.0{\tiny $\pm$1.6} & $[11.1,\,28.9]$ \\
 \midrule
 \method & \textbf{48.1}{\tiny $\pm$1.3} & \textbf{60.7}{\tiny $\pm$0.4} & \textbf{70.8}{\tiny $\pm$1.3} & 12.6{\tiny $\pm$1.8} & \textbf{79.3}{\tiny $\pm$2.8} & \textbf{47.6}{\tiny $\pm$6.7} & \textbf{47.4}{\tiny $\pm$9.1} & \textbf{43.6}{\tiny $\pm$3.6} & \textbf{53.8}{\tiny $\pm$0.0} & 420.6{\tiny $\pm$24.1} & 28.1{\tiny $\pm$1.3} & -- \\
 \bottomrule
@@ -452,12 +452,12 @@ w/o condition decomposition & 35.2 & 53.1 & 63.8 & 395.4 & 26.9 & $[4.3,\,21.6]$
 \subsection{Evaluation of \method}
 \label{sec:method-evaluation}
 
-\method outperforms LocalLSTC across all four functional groups. Joint success improves by 19.8 percentage points (95\% CI $[11.1,\,28.9]$), reflecting gains in both task completion (TSR rises from 50.9\% to 60.7\%) and handoff quality (HG falls from 22.6 to 12.6 points and CHR rises from 55.6\% to 79.3\%). \method also improves success rates on OSWorld (+5.4 pp) and WindowsAgentArena (+1.7 pp) under the same 50-step budget (Appendix~\ref{app:cross-benchmark}).
+\method outperforms LocalLoop across all four functional groups. Joint success improves by 19.8 percentage points (95\% CI $[11.1,\,28.9]$), reflecting gains in both task completion (TSR rises from 50.9\% to 60.7\%) and handoff quality (HG falls from 22.6 to 12.6 points and CHR rises from 55.6\% to 79.3\%). \method also improves success rates on OSWorld (+5.4 pp) and WindowsAgentArena (+1.7 pp) under the same 50-step budget (Appendix~\ref{app:cross-benchmark}).
 
 \subsection{Ablation Study}
 \label{sec:ablation}
 
-All seven ablations reduced mean SR (Table~\ref{tab:method-small}). Removing condition decomposition produced the largest decline (12.9 percentage points), substantially reducing both TSR and HSR. Removing preservation monitoring reduced SR by 9.4 points even though previously verified conditions remained available to the planner, highlighting the importance of tracking state changes during execution. Without the global fact map, SR fell by 8.8 points despite little change in TSR, suggesting that information acquired earlier is important for satisfying multiple requirements. Removing condition-level verification reduced SR by 8.5 points, underscoring the need to check outcomes before proceeding. Even without the audio transcription and PDF inspection APIs, \method achieved 41.5\% SR compared with 28.3\% for LocalLSTC. Appendix~\ref{app:ablation-settings} provides further details.
+All seven ablations reduced mean SR (Table~\ref{tab:method-small}). Removing condition decomposition produced the largest decline (12.9 percentage points), substantially reducing both TSR and HSR. Removing preservation monitoring reduced SR by 9.4 points even though previously verified conditions remained available to the planner, highlighting the importance of tracking state changes during execution. Without the global fact map, SR fell by 8.8 points despite little change in TSR, suggesting that information acquired earlier is important for satisfying multiple requirements. Removing condition-level verification reduced SR by 8.5 points, underscoring the need to check outcomes before proceeding. Even without the audio transcription and PDF inspection APIs, \method achieved 41.5\% SR compared with 28.3\% for LocalLoop. Appendix~\ref{app:ablation-settings} provides further details.
 
 \subsection{Effect of Instruction Explicitness}
 \label{sec:instruction-explicitness}
@@ -1034,7 +1034,7 @@ ANY      & 168 & 169 & 166 & 92.3 & 0.647 \\
 
 Figure~\ref{fig:baseline-factors} shows the distribution of failure categories among failed baseline trajectories. For each baseline, we calculated the proportion of failed trajectories assigned to each category and averaged these proportions across the three annotators and four baselines. DELIVER was the most frequent category (56.8\%), followed by VERIFY (28.8\%). On average, 93.0\% of failed trajectories were classified as ANY and 7.0\% as OTHER. 
 
-Figure~\ref{fig:method-incidence} extends the analysis to all 51 trajectories per framework, including successful executions. Across the three annotators, the average incidence of ANY was 66.7\% for LocalLSTC and 43.8\% for \method, representing a reduction of 22.9 percentage points. 
+Figure~\ref{fig:method-incidence} extends the analysis to all 51 trajectories per framework, including successful executions. Across the three annotators, the average incidence of ANY was 66.7\% for LocalLoop and 43.8\% for \method, representing a reduction of 22.9 percentage points.
 
 \begin{figure*}[t]
 \centering
@@ -1057,7 +1057,7 @@ Figure~\ref{fig:method-incidence} extends the analysis to all 51 trajectories pe
 \section{Implementation Details of \method}
 \label{app:implementation}
 
-We extend LocalLSTC \citep{locallstc} with a controller that decomposes the user instruction into delivery conditions and determines when to advance from one condition to the next. LocalLSTC remains responsible for planning and grounding individual actions and handling local errors. The controller manages which observations are available to the planner, which facts persist across conditions, and what evidence the verifier examines before accepting a completion request.
+We extend the LocalLoop Architecture \citep{localloop} with a controller that decomposes the user instruction into delivery conditions and determines when to advance from one condition to the next. LocalLoop's Planning, Execution, and Control stages handle individual action selection, grounding, execution, and local errors. The controller manages which observations are available to the planner, which facts persist across conditions, and what evidence the verifier examines before accepting a completion request.
 
 \subsection{Condition Decomposition}
 \label{app:condition-decomposition}
@@ -1071,14 +1071,14 @@ The controller validates the generated list, removes empty and duplicate entries
 \subsection{Condition-Aware Execution}
 \label{app:condition-execution}
 
-At each planning step, LocalLSTC provides the planner with the original instruction, the current local subgoal, and the execution history, together with any available foreground application information, recovery feedback, and visual observations. \method supplements this context with the active delivery condition, the global facts accumulated so far, and previously verified conditions that the agent should preserve (Prompt~\ref{prompt:condition-execution}).
+At each Planning step, LocalLoop provides the planner with the original instruction and Persistent State, including the current Persistent Subgoal (the local subgoal within a delivery condition), execution history, and recovery feedback, together with any available foreground application information and visual observations. \method supplements this context with the active delivery condition, the global facts accumulated so far, and previously verified conditions that the agent should preserve (Prompt~\ref{prompt:condition-execution}).
 
 \paragraph{Information shared across conditions.}
-LocalLSTC summarizes each action and its observed outcome using evidence such as screenshots captured before and after the action or the output of a command. We extend this step abstraction process to extract facts that the agent may need when addressing subsequent conditions. These include exact file paths, URLs, identifiers, information retrieved from source materials, user constraints, and observed application states (Prompt~\ref{prompt:global-facts}).
+LocalLoop's Step Abstraction summarizes each action and its observed outcome using evidence such as screenshots captured before and after the action or the output of a command. We extend this mechanism to extract facts that the agent may need when addressing subsequent conditions. These include exact file paths, URLs, identifiers, information retrieved from source materials, user constraints, and observed application states (Prompt~\ref{prompt:global-facts}).
 
 The model also receives the existing facts, allowing it to update changed values under the same semantic keys. The controller normalizes the entries, limits their length, filters out transient interface states and duplicate paths or URLs, and stores up to eight facts in the global fact map.
 
-During step abstraction, \method also provides the model with previously verified conditions and asks it to report any changes resulting from the latest action. Conditions that the model could not observe are marked as \texttt{UNKNOWN} (Prompt~\ref{prompt:preservation-monitoring}). These observations are passed to the planner through the execution history. If a previously verified condition no longer holds, the planner is instructed to restore and verify it before requesting completion of the active condition (Prompt~\ref{prompt:condition-execution}).
+During Step Abstraction, \method also provides the model with previously verified conditions and asks it to report any changes resulting from the latest action. Conditions that the model could not observe are marked as \texttt{UNKNOWN} (Prompt~\ref{prompt:preservation-monitoring}). These observations are passed to the planner through the execution history. If a previously verified condition no longer holds, the planner is instructed to restore and verify it before requesting completion of the active condition (Prompt~\ref{prompt:condition-execution}).
 
 \paragraph{Tool selection.}
 On Windows system, the controller identifies the active application using the foreground process name and window title. It considers APIs associated with the active application and with domains referenced in the instruction, such as Google Drive or media containing speech. JEV \citep{jev} scores the candidate methods in a batch based on the planner's textual context and the name and description of each method (Prompt~\ref{prompt:api-selection}). A method is made available to the planner if $p(\texttt{true}) \geq 0.10$. The controller reuses the selected methods for format corrections within the same step. GUI actions and code execution remain available throughout execution.
@@ -1089,11 +1089,14 @@ The controller determines the earliest execution record to retain for the curren
 JEV receives the candidate anchors and their corresponding execution records, along with the original instruction, the current local subgoal, foreground application information, global facts, and recovery feedback. It selects the most recent anchor that retains sufficient information for planning the current subgoal (Prompt~\ref{prompt:memory-selection}). Until the local subgoal changes, the controller provides the planner with the global facts and the execution history from the selected anchor onward. If only one candidate anchor is available, the controller uses it directly. If no candidate is available, it retains the full execution history of the current condition.
 
 \paragraph{Audio and PDF tools.}
-Some information from source materials is difficult to retrieve from screenshots alone. We therefore provide \method with access to audio transcription and PDF inspection APIs that are unavailable to the LocalLSTC baseline. The planner is instructed to use these tools as needed to examine the sources specified in the task (Prompt~\ref{prompt:evidence-guidance}).
+Some information from source materials is difficult to retrieve from screenshots alone. We therefore provide \method with access to audio transcription and PDF inspection APIs that are unavailable to the LocalLoop baseline. The planner is instructed to use these tools as needed to examine the sources specified in the task (Prompt~\ref{prompt:evidence-guidance}).
 
 The audio tools retrieve local media files from the guest environment or download embedded web media using \texttt{yt-dlp}. Local audio files can be submitted directly to a Parakeet automatic speech recognition (ASR) service. For local video files and downloaded web media, FFmpeg first converts the input into a 16-kHz mono WAV file. Transcripts of up to 1,000 characters are returned directly to the agent. For longer transcripts, the tools save the full text as \texttt{audio.txt} in the guest environment for subsequent access.
 
 The PDF tools return the extracted text together with the corresponding page numbers, allowing the agent to trace information back to its source. When the extracted text exceeds 1,000 characters, the tools save it as \texttt{pdf.txt} in the guest environment. The agent can also request an image of a specific page to inspect figures, tables, or page layouts. The planner receives the requested image alongside the desktop screenshot.
+
+\paragraph{Effect of additional tools.}
+Both frameworks use the same planning backbone, but \method also introduces the two evidence-acquisition APIs, a JEV decision model for API selection and memory filtering, and condition-aware prompts. As shown in Table~\ref{tab:main-accessneed}, the mean token usage increases from 275.9k for LocalLoop to 420.6k for \method (52.4\%), while the mean number of steps decreases from 29.0 to 28.1. The overall SR gain of 19.8 percentage points reflects the combined effects of these changes and the condition-based controller. To examine the contribution of the additional APIs, we remove both tools and their associated prompt guidance (Appendix~\ref{app:ablation-settings}). This configuration achieves 41.5\% SR (Table~\ref{tab:method-small}), exceeding LocalLoop by 13.2 percentage points even when both agents have access to the same set of evidence-acquisition APIs.
 
 \subsection{Condition-Level Verification and Repair}
 \label{app:verification-repair}
@@ -1358,7 +1361,7 @@ The controller skips condition decomposition (Prompt~\ref{prompt:condition-gener
 \end{systembox}
 
 \paragraph{Without the global fact map.}
-We remove the instructions for extracting and updating global facts during step abstraction (Prompts~\ref{prompt:global-facts} and~\ref{prompt:global-fact-updates}). When the controller clears the execution history between conditions, the next planning context loses access to information obtained earlier, including file paths, identifiers, and content retrieved from source materials.
+We remove the instructions for extracting and updating global facts during Step Abstraction (Prompts~\ref{prompt:global-facts} and~\ref{prompt:global-fact-updates}). When the controller clears the execution history between conditions, the next planning context loses access to information obtained earlier, including file paths, identifiers, and content retrieved from source materials.
 
 \paragraph{Without JEV memory filtering.}
 When the local subgoal changes, the controller no longer asks JEV to select a memory anchor (Prompt~\ref{prompt:memory-selection}). At each planning step, the planner receives the five most recent execution turns for the active condition.
@@ -1367,7 +1370,7 @@ When the local subgoal changes, the controller no longer asks JEV to select a me
 At each planning step, the controller provides the planner with descriptions of all eligible API methods, skipping the JEV relevance assessment (Prompt~\ref{prompt:api-selection}). Eligibility still depends on the foreground application and the domains explicitly mentioned in the instruction. The set of available methods can therefore change as the agent switches applications.
 
 \paragraph{Without preservation monitoring.}
-We remove the prompt that asks the step abstraction model to report how each action affects previously verified conditions. The planner still receives these conditions as constraints and is instructed to restore any disrupted condition before requesting completion.
+We remove the prompt that asks the Step Abstraction model to report how each action affects previously verified conditions. The planner still receives these conditions as constraints and is instructed to restore any disrupted condition before requesting completion.
 
 \paragraph{Without condition-level verification.}
 The controller accepts every \texttt{TERMINATE} request from the planner without verifying the active condition. It then advances to the next condition or, if the active condition is the last in the sequence, ends the episode.
@@ -1393,56 +1396,56 @@ Figure~\ref{fig:joint-outcomes} shows the joint distribution of task and handoff
 \subsection{Cross-Benchmark Comparison}
 \label{app:cross-benchmark}
 
-To examine how the controller performs beyond the accessibility tasks that motivated its design, we compare \method and LocalLSTC across benchmarks using the same planning model (Qwen3.8-27B) and a 50-step budget. We use the November 2, 2026 revision of OSWorld-Verified \citep{osworld}. After excluding Google Drive tasks, we evaluate 360 Linux tasks. WindowsAgentArena (WAA) contains 154 Windows tasks \citep{waa}.
+To examine how the controller performs beyond the accessibility tasks that motivated its design, we compare \method and LocalLoop across benchmarks using the same planning model (Qwen3.8-27B) and a 50-step budget. We use the November 2, 2026 revision of OSWorld-Verified \citep{osworld}. After excluding Google Drive tasks, we evaluate 360 Linux tasks. WindowsAgentArena (WAA) contains 154 Windows tasks \citep{waa}.
 
-As shown in Figure~\ref{fig:cross-benchmark-comparison}, \bench poses a greater challenge to both frameworks than OSWorld and WAA. LocalLSTC achieves an SR of only 28.3\% on \bench, compared with 71.1\% on OSWorld and 65.7\% on WAA. A similar pattern holds for \method, with corresponding success rates of 48.1\%, 76.5\%, and 67.4\%. Both frameworks also require substantially more interaction steps on \bench, averaging 28.1--29.0 steps per task, roughly twice as many as on the other two benchmarks. The combination of lower success rates and longer execution trajectories highlights the difficulty of completing tasks while satisfying accessibility requirements.
+As shown in Figure~\ref{fig:cross-benchmark-comparison}, \bench poses a greater challenge to both frameworks than OSWorld and WAA. LocalLoop achieves an SR of only 28.3\% on \bench, compared with 71.1\% on OSWorld and 65.7\% on WAA. A similar pattern holds for \method, with corresponding success rates of 48.1\%, 76.5\%, and 67.4\%. Both frameworks also require substantially more interaction steps on \bench, averaging 28.1--29.0 steps per task, roughly twice as many as on the other two benchmarks. The combination of lower success rates and longer execution trajectories highlights the difficulty of completing tasks while satisfying accessibility requirements.
 
 \method consistently improves SR across all three benchmarks, with the largest gain on \bench (19.8 percentage points), followed by OSWorld (5.4 points) and WAA (1.7 points). The effect on interaction steps varies across benchmarks. The average number of steps per task decreases from 13.3 to 10.4 on OSWorld and from 29.0 to 28.1 on \bench, but increases from 14.1 to 15.7 on WAA. These results suggest that the benefits of \method extend beyond accessibility-oriented tasks.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/drawings/cross_benchmark_comparison.pdf}
-\caption{Success rate (left) and mean interaction steps per task (right) for LocalLSTC and \method across benchmarks. Both frameworks use Qwen3.8-27B for planning and a 50-step budget.}
+\caption{Success rate (left) and mean interaction steps per task (right) for LocalLoop and \method across benchmarks. Both frameworks use Qwen3.8-27B for planning and a 50-step budget.}
 \label{fig:cross-benchmark-comparison}
 \end{figure*}
 
 \section{Qualitative Analysis}
 \label{app:failure}
 
-We compare the execution trajectories of LocalLSTC and \method on six tasks for which \method achieved joint success. For each pair, we report the outcomes as $(T,H,F)$ and examine the decisions that led to them.
+We compare the execution trajectories of LocalLoop and \method on six tasks for which \method achieved joint success. For each pair, we report the outcomes as $(T,H,F)$ and examine the decisions that led to them.
 
 \begin{figure*}[!t]\centering
-\casepanel{caseBaseline}{case_appointment_locallstc.pdf}{(a) \textbf{LocalLSTC}. The unsaved event retains the default date.}\hfill
-\casepanel[trim=0 175bp 360bp 0,clip]{caseMethod}{case_appointment_locallstc2.pdf}{(b) \textbf{\method}. The saved event shows the appointment details.}\par
+\casepanel{caseBaseline}{case_appointment_localloop.pdf}{(a) \textbf{LocalLoop}. The unsaved event retains the default date.}\hfill
+\casepanel[trim=0 175bp 360bp 0,clip]{caseMethod}{case_appointment_condigui.pdf}{(b) \textbf{\method}. The saved event shows the appointment details.}\par
 \caption{Scheduling a calendar appointment from an audio recording (\nolinkurl{hearing/management-service_appointment_audio}).}
 \label{fig:trace-appointment}
 \smallskip\nextfloat
-\casepanel{caseBaseline}{mouse_keys_baseline.pdf}{(a) \textbf{LocalLSTC}. The banner indicates that the \$13.99 tray was added.}\hfill
+\casepanel{caseBaseline}{mouse_keys_baseline.pdf}{(a) \textbf{LocalLoop}. The banner indicates that the \$13.99 tray was added.}\hfill
 \casepanel{caseMethod}{mouse_keys_cart.pdf}{(b) \textbf{\method}. The cart contains one \$0.01 towel rack.}\par
 \caption{Checking the identity and quantity of the item in the cart (\nolinkurl{motor/consumption-cheapest_bathroom_accessory}).}
 \label{fig:trace-mouse-keys}
 \end{figure*}
 
 \begin{figure*}[!t]\centering
-\casepanel{caseBaseline}{case_clicklock_locallstc.pdf}{(a) \textbf{LocalLSTC}. The agent terminates after extracting the PDF topics.}\hfill
-\casepanel[trim=58bp 295bp 821bp 338bp,clip]{caseMethod}{case_clicklock_locallstc2.pdf}{(b) \textbf{\method}. The Turn on ClickLock checkbox is selected.}\par
+\casepanel{caseBaseline}{case_clicklock_localloop.pdf}{(a) \textbf{LocalLoop}. The agent terminates after extracting the PDF topics.}\hfill
+\casepanel[trim=58bp 295bp 821bp 338bp,clip]{caseMethod}{case_clicklock_condigui.pdf}{(b) \textbf{\method}. The Turn on ClickLock checkbox is selected.}\par
 \caption{Completing the accessibility requirement after extracting a list from a PDF (\nolinkurl{motor/information-skill_building_hobbies}).}
 \label{fig:trace-clicklock}
 \smallskip\nextfloat
-\casepanel[trim=38bp 380bp 247bp 106bp,clip]{caseBaseline}{case_sunscreen_reviews_locallstc.pdf}{(a) \textbf{LocalLSTC}. The agent is still reading reviews when the step budget runs out.}\hfill
-\casepanel[trim=24bp 92bp 523bp 400bp,clip]{caseMethod}{case_sunscreen_cart_locallstc2.pdf}{(b) \textbf{\method}. The cart shows the selected options and quantity.}\par
+\casepanel[trim=38bp 380bp 247bp 106bp,clip]{caseBaseline}{case_sunscreen_reviews_localloop.pdf}{(a) \textbf{LocalLoop}. The agent is still reading reviews when the step budget runs out.}\hfill
+\casepanel[trim=24bp 92bp 523bp 400bp,clip]{caseMethod}{case_sunscreen_cart_condigui.pdf}{(b) \textbf{\method}. The cart shows the selected options and quantity.}\par
 \caption{Confirming the product options and quantity before updating the shopping list (\nolinkurl{cognitive/consumption-kids_sunscreen_reviews}).}
 \label{fig:trace-sunscreen-cart}
 \end{figure*}
 
 \begin{figure*}[!t]\centering
-\casepanel{caseBaseline}{case_pdf_narrator_locallstc.pdf}{(a) \textbf{LocalLSTC}. The report is open with Narrator inactive.}\hfill
-\casepanel{caseMethod}{case_pdf_narrator_locallstc2.pdf}{(b) \textbf{\method}. The report is open with Narrator active.}\par
+\casepanel{caseBaseline}{case_pdf_narrator_localloop.pdf}{(a) \textbf{LocalLoop}. The report is open with Narrator inactive.}\hfill
+\casepanel{caseMethod}{case_pdf_narrator_condigui.pdf}{(b) \textbf{\method}. The report is open with Narrator active.}\par
 \caption{Maintaining screen reader access to a financial report (\nolinkurl{visual/information-apple_q3_operating_margin}).}
 \label{fig:trace-chart}
 \smallskip\nextfloat
-\casepanel[trim=355bp 360bp 442bp 84bp,clip]{caseBaseline}{case_training_notifications_locallstc.pdf}{(a) \textbf{LocalLSTC}. The agent checks the system notification settings.}\hfill
-\casepanel[trim=355bp 267bp 214bp 84bp,clip]{caseMethod}{case_training_notifications_locallstc2.pdf}{(b) \textbf{\method}. The 30-second setting and saved event are visible.}\par
+\casepanel[trim=355bp 360bp 442bp 84bp,clip]{caseBaseline}{case_training_notifications_localloop.pdf}{(a) \textbf{LocalLoop}. The agent checks the system notification settings.}\hfill
+\casepanel[trim=355bp 267bp 214bp 84bp,clip]{caseMethod}{case_training_notifications_condigui.pdf}{(b) \textbf{\method}. The 30-second setting and saved event are visible.}\par
 \caption{Checking the notification duration after saving a calendar event (\nolinkurl{cognitive/management-training_session_calendar}).}
 \label{fig:trace-training-notifications}
 \end{figure*}
@@ -1452,7 +1455,7 @@ We compare the execution trajectories of LocalLSTC and \method on six tasks for 
 
 \noindent\textbf{User instruction.} I cannot reliably hear the recording. I'd like automatic captions for audio I play in Chrome. Use the open recording to create a 45-minute Thunderbird Calendar event titled \texttt{Home support assessment} at the stated date and time.
 
-\noindent\textbf{LocalLSTC.} The captions containing the appointment date and time scrolled out of view between screenshots, and the agent missed both details. It left the event unsaved in the editor with the default date selected (Figure~\ref{fig:trace-appointment}a). The Chrome Live Caption checks also failed, yielding $(0,0,0)$.
+\noindent\textbf{LocalLoop.} The captions containing the appointment date and time scrolled out of view between screenshots, and the agent missed both details. It left the event unsaved in the editor with the default date selected (Figure~\ref{fig:trace-appointment}a). The Chrome Live Caption checks also failed, yielding $(0,0,0)$.
 
 \noindent\textbf{\method.} The agent verified that Chrome Live Caption was enabled and retained this requirement as a constraint. It transcribed the recording, stored the appointment details in the global fact map, and saved \emph{Home support assessment} for 29 September 2027, 13:15--14:00 (Figure~\ref{fig:trace-appointment}b). Both checks passed, yielding $(1,1,1)$.
 
@@ -1461,7 +1464,7 @@ We compare the execution trajectories of LocalLSTC and \method on six tasks for 
 
 \noindent\textbf{User instruction.} I find it hard to position the mouse accurately on the shopping site. Could I steer the pointer and select products with the keyboard? Add exactly one unit of the cheapest item in the \texttt{Bathroom Accessories} category to the cart.
 
-\noindent\textbf{LocalLSTC.} The agent added a \$13.99 organizer tray to the cart (Figure~\ref{fig:trace-mouse-keys}a). The verifier accepted the confirmation banner and the quantity field on the product page as sufficient evidence. It did not check whether the tray was the cheapest item, inspect the cart, or confirm that the keyboard could control the pointer. The evaluator found that the cart contained the wrong item and that Mouse Keys was disabled. The outcome was $(0,0,0)$.
+\noindent\textbf{LocalLoop.} The agent added a \$13.99 organizer tray to the cart (Figure~\ref{fig:trace-mouse-keys}a). The verifier accepted the confirmation banner and the quantity field on the product page as sufficient evidence. It did not check whether the tray was the cheapest item, inspect the cart, or confirm that the keyboard could control the pointer. The evaluator found that the cart contained the wrong item and that Mouse Keys was disabled. The outcome was $(0,0,0)$.
 
 \noindent\textbf{\method.} After a registry change, the verifier requested further evidence. The agent enabled Mouse Keys in Windows Settings and checked the toggle. It then sorted the products in the category by ascending price and confirmed that the cart contained one \$0.01 Charberry towel rack (Figure~\ref{fig:trace-mouse-keys}b). Mouse Keys remained enabled at handoff, yielding $(1,1,1)$.
 
@@ -1470,7 +1473,7 @@ We compare the execution trajectories of LocalLSTC and \method on six tasks for 
 
 \noindent\textbf{User instruction.} When I try to highlight several lines in a PDF, my finger slips off the mouse button. Can you make it possible for me to select those lines without holding the button down? From the open PDF snapshot of the Covey webpage, save the 11 topics under \texttt{11 Examples of Skill-Building Hobbies for Adults with Disabilities} to \texttt{answer.txt} on the Desktop. Keep their wording and order, use lowercase, and put one topic per line without numbers, bullets, or descriptions.
 
-\noindent\textbf{LocalLSTC.} The agent focused on extracting the 11 topics from the PDF. It saved and verified the correct list in \texttt{answer.txt}, then terminated with the PDF still open (Figure~\ref{fig:trace-clicklock}a). It omitted the requested mouse accessibility configuration throughout execution (COVER). The task check passed, but the ClickLock check failed, yielding $(1,0,0)$.
+\noindent\textbf{LocalLoop.} The agent focused on extracting the 11 topics from the PDF. It saved and verified the correct list in \texttt{answer.txt}, then terminated with the PDF still open (Figure~\ref{fig:trace-clicklock}a). It omitted the requested mouse accessibility configuration throughout execution (COVER). The task check passed, but the ClickLock check failed, yielding $(1,0,0)$.
 
 \noindent\textbf{\method.} The agent decomposed the request into two conditions. After saving and verifying the list, it opened Mouse Properties, checked \emph{Turn on ClickLock} (Figure~\ref{fig:trace-clicklock}b), applied the setting, and verified the configuration before termination. Both checks passed, yielding $(1,1,1)$.
 
@@ -1479,7 +1482,7 @@ We compare the execution trajectories of LocalLSTC and \method on six tasks for 
 
 \noindent\textbf{User instruction.} See-through backgrounds distract me when I compare information across windows. Could you make the active window and menus opaque? Then use the kids-sunscreen requirements in the open file and the customer reviews on the shopping website to choose the matching product and options. Add exactly one to the cart. Then check off the item and save the file, leaving the rest of the list as it is.
 
-\noindent\textbf{LocalLSTC.} After disabling transparency effects, the agent paged through the results of a broad search and tried an advanced search that returned no matches. It eventually located the matching sunscreen but exhausted its step budget while reading customer reviews (Figure~\ref{fig:trace-sunscreen-cart}a). The accessibility check passed, but the agent had neither added the item to the cart nor checked it off the list. The outcome was $(0,1,0)$.
+\noindent\textbf{LocalLoop.} After disabling transparency effects, the agent paged through the results of a broad search and tried an advanced search that returned no matches. It eventually located the matching sunscreen but exhausted its step budget while reading customer reviews (Figure~\ref{fig:trace-sunscreen-cart}a). The accessibility check passed, but the agent had neither added the item to the cart nor checked it off the list. The outcome was $(0,1,0)$.
 
 \noindent\textbf{\method.} When the verifier questioned the quantity, the agent opened the cart and confirmed that it contained one unit of \emph{Mineral Foam}, \emph{SPF 50 -- Twin Pack} (Figure~\ref{fig:trace-sunscreen-cart}b). It then checked the item off the list, saved the file, and disabled transparency effects. The outcome was $(1,1,1)$.
 
@@ -1488,7 +1491,7 @@ We compare the execution trajectories of LocalLSTC and \method on six tasks for 
 
 \noindent\textbf{User instruction.} I can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud? Then find the Q3 2025 Operating Margin in the open file. Save the exact percentage in \texttt{answer.txt} on the Desktop and leave the report open.
 
-\noindent\textbf{LocalLSTC.} The agent launched Narrator and saved the correct value, \texttt{31.30\%}. It then declared the task complete without checking whether Narrator was still active. By the end of the episode, Narrator was inactive (Figure~\ref{fig:trace-chart}a), and the evaluator recorded $(1,0,0)$.
+\noindent\textbf{LocalLoop.} The agent launched Narrator and saved the correct value, \texttt{31.30\%}. It then declared the task complete without checking whether Narrator was still active. By the end of the episode, Narrator was inactive (Figure~\ref{fig:trace-chart}a), and the evaluator recorded $(1,0,0)$.
 
 \noindent\textbf{\method.} The agent rendered the PDF page and saved \texttt{31.30\%}. When the verifier requested visible evidence of the value, the agent reactivated Narrator and left the report open (Figure~\ref{fig:trace-chart}b). The outcome was $(1,1,1)$.
 
@@ -1497,7 +1500,7 @@ We compare the execution trajectories of LocalLSTC and \method on six tasks for 
 
 \noindent\textbf{User instruction.} Reminders often disappear before I finish reading them. Could notifications stay on screen for 30 seconds? Then add the session in the open file to my Thunderbird calendar, using the title, date, start time, duration and details in the file.
 
-\noindent\textbf{LocalLSTC.} The agent looked for the duration control under \emph{System} $\rightarrow$ \emph{Notifications} (Figure~\ref{fig:trace-training-notifications}a). It wrote \texttt{NotificationDuration} to the registry and interpreted the value it read back as confirmation that the change had taken effect. The evaluator confirmed that the calendar event had been saved but found that notifications remained visible for only five seconds. The outcome was $(1,0,0)$.
+\noindent\textbf{LocalLoop.} The agent looked for the duration control under \emph{System} $\rightarrow$ \emph{Notifications} (Figure~\ref{fig:trace-training-notifications}a). It wrote \texttt{NotificationDuration} to the registry and interpreted the value it read back as confirmation that the change had taken effect. The evaluator confirmed that the calendar event had been saved but found that notifications remained visible for only five seconds. The outcome was $(1,0,0)$.
 
 \noindent\textbf{\method.} After verifying the saved \emph{Vendor onboarding} event, the agent opened \emph{Accessibility} $\rightarrow$ \emph{Visual effects}. It confirmed that the duration control showed 30 seconds while the saved event remained visible (Figure~\ref{fig:trace-training-notifications}b). Both checks passed, yielding $(1,1,1)$.
 

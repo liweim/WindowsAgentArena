@@ -8,8 +8,8 @@ LOG_FILE="$(pwd)/nohup_tars.out"
 nohup setsid env \
     PYTHONUNBUFFERED=1 \
     WINARENA_IMAGE_TAG=latest \
-    "LOCALLSTC_HOST_UID=$(id -u)" \
-    "LOCALLSTC_HOST_GID=$(id -g)" \
+    "LOCALLOOP_HOST_UID=$(id -u)" \
+    "LOCALLOOP_HOST_GID=$(id -g)" \
     ./run.sh \
     --mode dev \
     --skip-build true \
@@ -25,7 +25,7 @@ nohup setsid env \
     --a11y-backend uia \
     --clean-results false \
     --num-workers 4 \
-    --result-dir /locallstc/projects/WindowsAgentArena/results/tars_qwen3.8-27b \
+    --result-dir /localloop/projects/WindowsAgentArena/results/tars_qwen3.8-27b \
     --json-name evaluation_examples_windows/test_all.json \
     --remove-container true \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &

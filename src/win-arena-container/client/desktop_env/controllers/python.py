@@ -246,7 +246,7 @@ class PythonController:
         modules (for example LibreOffice PyUNO) require a matching Python ABI.
         """
         script_path = (
-            r"C:\Users\Docker\AppData\Local\Temp\locallstc_task_"
+            r"C:\Users\Docker\AppData\Local\Temp\localloop_task_"
             + uuid.uuid4().hex
             + ".py"
         )
@@ -257,7 +257,7 @@ class PythonController:
                 data={"file_path": script_path},
                 files={
                     "file_data": (
-                        "locallstc_task.py",
+                        "localloop_task.py",
                         script.encode("utf-8"),
                         "text/x-python",
                     )

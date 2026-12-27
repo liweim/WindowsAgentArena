@@ -137,7 +137,7 @@
         "frames": [
           {
             "preview": "acl2027/figs/tmp/information-noaa_pillow_lava.png",
-            "source": "results/locallstc_qwen3.8-27b/hearing/information-noaa_pillow_lava/operations/step_0.png, initial NOAA video page cropped to [16, 9, 1054, 737]"
+            "source": "results/localloop_qwen3.8-27b/hearing/information-noaa_pillow_lava/operations/step_0.png, initial NOAA video page cropped to [16, 9, 1054, 737]"
           }
         ]
       }

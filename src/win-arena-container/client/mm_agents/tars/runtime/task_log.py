@@ -74,7 +74,7 @@ def _sanitize_trace(value):
 
 
 def dump_model_trace(stage, payload, *, agent, model, attempt=None):
-    """Append the actual request/response at the model boundary, like LocalLSTC."""
+    """Append the actual request/response at the model boundary, like LocalLoop."""
     if _registry.output_dir is None:
         return
     _registry.trace_index += 1

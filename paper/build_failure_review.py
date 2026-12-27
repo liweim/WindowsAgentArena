@@ -14,7 +14,7 @@ else:
 
 
 PAPER = Path(__file__).resolve().parent
-METHODS = ["CoAct-1", "AgentS3", "HiSA", "LocalLSTC", "CondiGUI"]
+METHODS = ["CoAct-1", "AgentS3", "HiSA", "LocalLoop", "CondiGUI"]
 
 
 def clean_text(text: str) -> str:

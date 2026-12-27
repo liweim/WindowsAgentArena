@@ -39,7 +39,7 @@ print("Waiting for the server to start...")
 
 #  Logger Configs {{{ #
 def _resolve_log_timezone():
-    tz_name = os.environ.get("LOCALLSTC_LOG_TZ") or os.environ.get("TZ") or "Australia/Sydney"
+    tz_name = os.environ.get("LOCALLOOP_LOG_TZ") or os.environ.get("TZ") or "Australia/Sydney"
     if ZoneInfo is not None:
         try:
             return ZoneInfo(tz_name)
@@ -315,7 +315,7 @@ def test(
                 error_traceback = traceback.format_exc()
                 logger.error(error_traceback)
                 # Keep fatal task failures visible to both the batch scheduler
-                # and summary(), matching the LocalLSTC error artifact format.
+                # and summary(), matching the LocalLoop error artifact format.
                 if args.agent_name in {"os_symphony_fix", "os_symphony_issue_1_fix", "os_symphony_issue_1_fix_1", "os_symphony_issue_1_fix_2", "os_symphony_qwen"}:
                     if args.agent_name == "os_symphony_qwen":
                         from mm_agents.os_symphony_qwen.execution import record_task_failure
@@ -326,7 +326,7 @@ def test(
                     elif args.agent_name == "os_symphony_issue_1_fix":
                         from mm_agents.os_symphony_issue_1_fix.execution import record_task_failure
                     else:
-                        from mm_agents.os_symphony_fix.execution import record_task_failure
+                        from mm_agents.os_symphony.execution import record_task_failure
                     record_task_failure(example_result_dir, example, e, error_traceback)
                 else:
                     with open(os.path.join(example_result_dir, "result.txt"), "w", encoding="utf-8") as f:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prompt-only evaluation for the current LocalLSTC2 completion-criteria prompt."""
+"""Prompt-only evaluation for the current CondiGUI completion-criteria prompt."""
 
 import argparse
 import concurrent.futures
@@ -18,7 +18,7 @@ sys.path.insert(0, str(CLIENT_ROOT))
 
 from json_repair import repair_json  # noqa: E402
 from mm_agents.llm import AbstractLLM  # noqa: E402
-from mm_agents.locallstc2.prompt import COMPLETION_CRITERIA_PROMPT  # noqa: E402
+from mm_agents.condigui.prompt import COMPLETION_CRITERIA_PROMPT  # noqa: E402
 
 JUDGE_PROMPT = """Evaluate whether candidate final goals faithfully cover the required outcomes and are ordered for reliable execution.
 

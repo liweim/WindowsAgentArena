@@ -293,7 +293,7 @@ def _add_planner_options(
     parser.add_argument("--bash_timeout", "--bash-timeout", type=int, default=60)
 
 
-def _add_locallstc_options(
+def _add_localloop_options(
     parser: argparse.ArgumentParser,
     *,
     include_wo_fv: bool = True,
@@ -323,8 +323,8 @@ def _add_locallstc_options(
             help="Enable additional audio transcription and PDF APIs.",
         )
         ablation_options = [
-            "wo_l2s",
-            "wo_s2l",
+            "wo_p",
+            "wo_c",
             "wo_cp",
             "wo_al",
             "wo_sls",
@@ -341,6 +341,10 @@ def _add_locallstc_options(
                 "--{}".format(option),
                 "--{}".format(option.replace("_", "-")),
                 action="store_true",
+                help={
+                    "wo_p": "Basic Planning: use single-action planning instead of full Planning.",
+                    "wo_c": "Basic Control: use recent raw execution history instead of full Control.",
+                }.get(option),
             )
         parser.add_argument(
             "--react",
@@ -370,8 +374,8 @@ def _add_locallstc_options(
     )
 
 
-def _add_locallstc2_options(parser: argparse.ArgumentParser) -> None:
-    _add_locallstc_options(
+def _add_condigui_options(parser: argparse.ArgumentParser) -> None:
+    _add_localloop_options(
         parser,
         include_wo_fv=False,
         include_core_ablations=False,
@@ -584,8 +588,8 @@ METHOD_CONFIGURERS: Dict[str, Optional[ParserConfigurer]] = {
     "claude": None,
     "gta1": _add_gta1_options,
     "agents3": _add_agents3_options,
-    "locallstc": _add_locallstc_options,
-    "locallstc2": _add_locallstc2_options,
+    "localloop": _add_localloop_options,
+    "condigui": _add_condigui_options,
     "hisa": _add_hisa_options,
     "coact": _add_coact_options,
     "tars": _add_tars_options,
@@ -632,16 +636,16 @@ def _validate_method_options(args: argparse.Namespace, parser: argparse.Argument
         args.grounding_width = args.grounding_width or args.screen_width
         args.grounding_height = args.grounding_height or args.screen_height
 
-    if args.agent_name in {"locallstc", "locallstc2"}:
+    if args.agent_name in {"localloop", "condigui"}:
         if args.global_planner_model:
             args.model = args.global_planner_model
 
-    if args.agent_name == "locallstc":
+    if args.agent_name == "localloop":
         enabled = [
             name
             for name in (
-                "wo_l2s",
-                "wo_s2l",
+                "wo_p",
+                "wo_c",
                 "wo_cp",
                 "wo_al",
                 "wo_sls",
@@ -654,10 +658,10 @@ def _validate_method_options(args: argparse.Namespace, parser: argparse.Argument
             )
             if getattr(args, name, False)
         ]
-        if len(enabled) > 1 and set(enabled) != {"wo_l2s", "wo_s2l"}:
+        if len(enabled) > 1 and set(enabled) != {"wo_p", "wo_c"}:
             parser.error(
-                "LocalLSTC ablation flags are mutually exclusive except "
-                "--wo_l2s and --wo_s2l."
+                "LocalLoop ablation flags are mutually exclusive except "
+                "Basic Planning (--wo_p) and Basic Control (--wo_c)."
             )
         if args.react_max_trajectory_length < 0:
             parser.error("--react-max-trajectory-length must be nonnegative")
@@ -688,10 +692,10 @@ def parse_agent_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         raw_argv.extend(extra_argv)
 
     selected = _extract_agent_name(raw_argv)
-    if selected in {"locallstc", "locallstc2"}:
+    if selected in {"localloop", "condigui"}:
         env_name = {
-            "locallstc": "LOCALLSTC_EXTRA_ARGS",
-            "locallstc2": "LOCALLSTC2_EXTRA_ARGS",
+            "localloop": "LOCALLOOP_EXTRA_ARGS",
+            "condigui": "CONDIGUI_EXTRA_ARGS",
         }[selected]
         extra_args = os.environ.get(env_name, "").strip()
         if extra_args:

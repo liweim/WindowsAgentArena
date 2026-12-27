@@ -48,7 +48,7 @@ Environment variables:
 - `DECIDER_SHARED_FORK_GB`: temporary GPU-memory budget used by Decider when
   forking a shared state prefix. Decider defaults to 8 GiB; `1` is a
   conservative setting for a memory-constrained deployment.
-- `DECIDER_URL`: endpoint used by LocalLSTC2; the container default is
+- `DECIDER_URL`: endpoint used by CondiGUI; the container default is
   `http://129.94.173.199:18766/v1/systemone`. Override it when the service is
   deployed at a different address.
 - `DECIDER_TIMEOUT`: client request timeout in seconds; defaults to 300.

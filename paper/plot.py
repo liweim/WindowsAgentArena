@@ -57,7 +57,7 @@ def failure_factor_counts(annotation_path: Path | None = None) -> pd.DataFrame:
     else:
         from analyze import annotation_manifest, read_ratings
 
-    methods = ["CoAct-1", "AgentS3", "HiSA", "LocalLSTC", "CondiGUI"]
+    methods = ["CoAct-1", "AgentS3", "HiSA", "LocalLoop", "CondiGUI"]
     manifest = annotation_manifest(Path(__file__).parent)
     totals = Counter(row["method"] for row in manifest.values())
     if set(totals) != set(methods):
@@ -288,8 +288,8 @@ RESULT_METHODS = {
     "Agent S3": "agents3_qwen3.8-27b",
     "CoAct": "coact_qwen3.8-27b",
     "HISA": "hisa_qwen3.8-27b",
-    "LocalLSTC": "locallstc_qwen3.8-27b",
-    "Ours": "locallstc2_qwen3.8-27b",
+    "LocalLoop": "localloop_qwen3.8-27b",
+    "Ours": "condigui_qwen3.8-27b",
 }
 METRIC_FILL_COLORS = {
     "F": DISTRIBUTION_BAR_COLORS[0],
@@ -312,8 +312,8 @@ def benchmark_comparison() -> pd.DataFrame:
     else:
         from analyze import COMPARABLE_RUNS, available_run_means
 
-    # LocalLSTC external baselines are from the prior benchmark comparison.
-    rows = [("OSWorld", "LocalLSTC", 71.1, 13.3), ("WAA", "LocalLSTC", 65.7, 14.1)]
+    # LocalLoop external baselines are from the prior benchmark comparison.
+    rows = [("OSWorld", "LocalLoop", 71.1, 13.3), ("WAA", "LocalLoop", 65.7, 14.1)]
     external_runs = {}
     section = ""
     with (REPO_ROOT / "result.csv").open(encoding="utf-8-sig", newline="") as handle:
@@ -331,7 +331,7 @@ def benchmark_comparison() -> pd.DataFrame:
         rows.append((benchmark, "CondiGUI", float(run["score_50"]), float(run["steps"])))
 
     methods = available_run_means()["methods"]
-    for method in ("LocalLSTC", "CondiGUI"):
+    for method in ("LocalLoop", "CondiGUI"):
         rows.append(("A11yNeedBench", method, methods[method]["SR_percent"],
                      methods[method]["mean_steps"]))
     return pd.DataFrame(rows, columns=["benchmark", "method", "sr_50", "steps"])
@@ -954,8 +954,8 @@ def plot_app_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
 
 
 def plot_cross_benchmark_comparison(output_dir: Path) -> Path:
-    """Compare LocalLSTC and CondiGUI across three benchmarks."""
-    colors = {"LocalLSTC": PLOT_FILLS[0], "CondiGUI": PLOT_FILLS[4]}
+    """Compare LocalLoop and CondiGUI across three benchmarks."""
+    colors = {"LocalLoop": PLOT_FILLS[0], "CondiGUI": PLOT_FILLS[4]}
     panels = (("sr_50", r"$\mathrm{SR}_{50}$ (%)", 90), ("steps", "Avg. steps", 35))
     fig, axes = plt.subplots(1, 2, figsize=(7.1, 1.65))
     data = benchmark_comparison()

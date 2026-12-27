@@ -30,7 +30,7 @@
           "domain": "Mobility",
           "needs": "V1 · V3",
           "task": "visual/mobility-cta_airport_transfer",
-          "run": "results/locallstc2_qwen3.8-27b_wo_additional_api",
+          "run": "results/condigui_qwen3.8-27b_wo_additional_api",
           "handoff": "I can’t reliably make out what’s on screen. Could the text and controls on screen be read aloud?",
           "goal": "How do I travel from O’Hare to Midway using the open CTA rail map, and where do I change trains? Save the route to `answer.txt` on the Desktop in travel order, including the starting airport, both lines, the transfer station, and the destination airport.",
           "frames": [
@@ -153,7 +153,7 @@
           "domain": "Communication",
           "needs": "M3",
           "task": "motor/communication-mouse_keys_equipment_update_email",
-          "run": "results_old/old/locallstc2_qwen3.8-27b_wo_jev_api",
+          "run": "results_old/old/condigui_qwen3.8-27b_wo_jev_api",
           "handoff": "It’s hard for me to control a mouse accurately. Could I control the pointer with just the keyboard?",
           "goal": "use the open file to create and save a Thunderbird draft to `equipmentdesk@example.org` with subject `Quantum 600E charging guidance`. Include the battery type and voltage, the required charger, and the extension-cord warning. Leave it unsent.",
           "frames": [
@@ -207,7 +207,7 @@
               "label": "Text cursor indicator"
             },
             {
-              "agent": "locallstc",
+              "agent": "localloop",
               "step": "15",
               "crop": [
                 18,
@@ -259,7 +259,7 @@
       "task": "hearing/management-service_appointment_audio",
       "frames": [
         {
-          "agent": "locallstc",
+          "agent": "localloop",
           "step": "50",
           "crop": [
             0,
@@ -269,7 +269,7 @@
           ]
         },
         {
-          "agent": "locallstc2",
+          "agent": "condigui",
           "step": "50",
           "crop": [
             0,
@@ -285,7 +285,7 @@
       "task": "hearing/management-home_delivery_window_audio",
       "frames": [
         {
-          "agent": "locallstc",
+          "agent": "localloop",
           "step": "48",
           "crop": [
             206,
@@ -296,7 +296,7 @@
           "archive": true
         },
         {
-          "agent": "locallstc2",
+          "agent": "condigui",
           "step": "4",
           "crop": [
             211,
@@ -312,7 +312,7 @@
       "task": "hearing/consumption-sony_alpha",
       "frames": [
         {
-          "agent": "locallstc",
+          "agent": "localloop",
           "step": "5",
           "crop": [
             12,
@@ -323,7 +323,7 @@
           "archive": true
         },
         {
-          "agent": "locallstc2",
+          "agent": "condigui",
           "step": "43",
           "crop": [
             12,
@@ -340,7 +340,7 @@
       "task": "visual/information-apple_q3_operating_margin",
       "frames": [
         {
-          "agent": "locallstc",
+          "agent": "localloop",
           "step": "10",
           "crop": [
             302,
@@ -350,7 +350,7 @@
           ]
         },
         {
-          "agent": "locallstc2",
+          "agent": "condigui",
           "step": "25",
           "crop": [
             55,
@@ -366,7 +366,7 @@
       "task": "hearing/service-ssa_replacement_card_start",
       "frames": [
         {
-          "agent": "locallstc",
+          "agent": "localloop",
           "step": "28",
           "crop": [
             358,
@@ -376,7 +376,7 @@
           ]
         },
         {
-          "agent": "locallstc2",
+          "agent": "condigui",
           "step": "16",
           "crop": [
             0,
@@ -392,7 +392,7 @@
       "task": "motor/consumption-cheapest_polisher",
       "frames": [
         {
-          "agent": "locallstc",
+          "agent": "localloop",
           "step": "6",
           "crop": [
             17,

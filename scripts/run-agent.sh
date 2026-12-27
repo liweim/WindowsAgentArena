@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 LOG_FILE="$(pwd)/nohup.out"
 
-method="${1:-locallstc}"
+method="${1:-localloop}"
 if [ "$#" -gt 0 ]; then
     shift
 fi
@@ -13,8 +13,8 @@ fi
 nohup setsid env \
     PYTHONUNBUFFERED=1 \
     WINARENA_IMAGE_TAG=latest \
-    "LOCALLSTC_HOST_UID=$(id -u)" \
-    "LOCALLSTC_HOST_GID=$(id -g)" \
+    "LOCALLOOP_HOST_UID=$(id -u)" \
+    "LOCALLOOP_HOST_GID=$(id -g)" \
     ./run.sh \
     --mode dev \
     --skip-build true \
@@ -32,7 +32,7 @@ nohup setsid env \
     --num-workers 1 \
     --browser-port 18113 \
     --rdp-port 13392 \
-    --result-dir /locallstc/projects/WindowsAgentArena/results/locallstc_qwen3.5-9b \
+    --result-dir /localloop/projects/WindowsAgentArena/results/localloop_qwen3.5-9b \
     --json-name evaluation_examples_windows/test_one.json \
     --remove-container true \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &

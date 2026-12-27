@@ -92,7 +92,7 @@ class LLMClient:
 
     @staticmethod
     def _parse_uitars_grounding_point(response, width, height):
-        """Parse UI-TARS's pixel-space point using the LocalLSTC2 contract."""
+        """Parse UI-TARS's pixel-space point using the CondiGUI contract."""
         import re
 
         numericals = re.findall(r"\d+", str(response or ""))

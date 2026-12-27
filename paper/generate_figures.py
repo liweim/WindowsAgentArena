@@ -138,7 +138,7 @@ def gallery_frame(results, card, frame):
             return source.convert("RGB")
     if "asset_pdf" in frame:
         return load_pdf_crop(frame)
-    agent = frame.get("agent", "locallstc2")
+    agent = frame.get("agent", "condigui")
     run = ROOT / card["run"] if "run" in card else results / f"{agent}_qwen3.8-27b"
     task = frame.get("source_task", card["task"])
     if outcome(run, task) != (1, 1, 1):

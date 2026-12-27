@@ -235,7 +235,7 @@ else
 fi
 server_mount_path=$(getrealpath "$SCRIPT_DIR/../src/win-arena-container/vm/setup")
 client_mount_path=$(getrealpath "$SCRIPT_DIR/../src/win-arena-container/client")
-locallstc_root_path=$(getrealpath "$SCRIPT_DIR/../../..")
+localloop_root_path=$(getrealpath "$SCRIPT_DIR/../../..")
 entry_script_path=$(getrealpath "$SCRIPT_DIR/../src/win-arena-container/entry.sh")
 entry_setup_script_path=$(getrealpath "$SCRIPT_DIR/../src/win-arena-container/entry_setup.sh")
 start_client_script_path=$(getrealpath "$SCRIPT_DIR/../src/win-arena-container/start_client.sh")
@@ -332,19 +332,19 @@ invoke_docker_container() {
     if [ "$mount_server" = true ]; then docker_command+=" -v ${server_mount_path}/.:/shared"; fi
     if [ "$mount_client" = true ]; then docker_command+=" -v ${client_mount_path}/.:/client"; fi
     docker_command+=" -v ${entry_script_path}:/entry.sh:ro -v ${entry_setup_script_path}:/entry_setup.sh:ro -v ${start_client_script_path}:/start_client.sh:ro -v ${network_script_path}:/run/network.sh:ro"
-    docker_command+=" -v ${locallstc_root_path}/.:/locallstc -e PYTHONPATH=/locallstc:/client"
+    docker_command+=" -v ${localloop_root_path}/.:/localloop -e PYTHONPATH=/localloop:/client"
     docker_command+=" --add-host=host.docker.internal:host-gateway"
     docker_command+=" -e LOCAL_API_URL=http://host.docker.internal:30000/v1 -e GTA1_API_URL=http://host.docker.internal:1234/v1 -e UITARS_API_URL=http://host.docker.internal:1235/v1"
     docker_command+=" -e LOCAL_API_KEY"
     docker_command+=" -e WAA_TASK_CONFIG_BASE_DIR"
     if [ -n "${MM_AGENTS_EXTRA_ARGS:-}" ]; then docker_command+=" -e MM_AGENTS_EXTRA_ARGS"; fi
-    if [ -n "${LOCALLSTC_EXTRA_ARGS:-}" ]; then docker_command+=" -e LOCALLSTC_EXTRA_ARGS"; fi
+    if [ -n "${LOCALLOOP_EXTRA_ARGS:-}" ]; then docker_command+=" -e LOCALLOOP_EXTRA_ARGS"; fi
     if [ -n "${PARAKEET_ASR_URL:-}" ]; then docker_command+=" -e PARAKEET_ASR_URL"; fi
     if [ -n "${PARAKEET_ASR_TIMEOUT:-}" ]; then docker_command+=" -e PARAKEET_ASR_TIMEOUT"; fi
     if [ -n "${DECIDER_URL:-}" ]; then docker_command+=" -e DECIDER_URL"; fi
     if [ -n "${DECIDER_TIMEOUT:-}" ]; then docker_command+=" -e DECIDER_TIMEOUT"; fi
-    if [ -n "${LOCALLSTC_HOST_UID:-}" ]; then docker_command+=" -e LOCALLSTC_HOST_UID"; fi
-    if [ -n "${LOCALLSTC_HOST_GID:-}" ]; then docker_command+=" -e LOCALLSTC_HOST_GID"; fi
+    if [ -n "${LOCALLOOP_HOST_UID:-}" ]; then docker_command+=" -e LOCALLOOP_HOST_UID"; fi
+    if [ -n "${LOCALLOOP_HOST_GID:-}" ]; then docker_command+=" -e LOCALLOOP_HOST_GID"; fi
     docker_command+=" --cap-add NET_ADMIN --stop-timeout 120 --entrypoint /bin/bash"
     if [ "$gpu_enabled" = true ] && [ "$(command -v nvidia-smi)" ]; then docker_command+=" --gpus all"; fi
     if [ -n "$OPENAI_API_KEY" ]; then
@@ -361,7 +361,7 @@ invoke_docker_container() {
         client_worker_id=0
         client_num_workers=1
     fi
-    entrypoint_args=" -c 'bash /entry.sh --prepare-image $prepare_image --start-client $start_client --agent $agent --model $model --temperature $temperature --seed $seed --top-p $top_p --top-k $top_k --som-origin $som_origin --a11y-backend $a11y_backend --clean-results $clean_results --worker-id $client_worker_id --num-workers $client_num_workers --result-dir $result_dir --json-name $json_name --diff-lvl $diff_lvl; status=\$?; if [ -n "\${LOCALLSTC_HOST_UID:-}" ] && [ -n "\${LOCALLSTC_HOST_GID:-}" ] && [ -d "$result_dir" ]; then chown -R \"\$LOCALLSTC_HOST_UID:\$LOCALLSTC_HOST_GID\" "$result_dir"; fi; exit \$status'"
+    entrypoint_args=" -c 'bash /entry.sh --prepare-image $prepare_image --start-client $start_client --agent $agent --model $model --temperature $temperature --seed $seed --top-p $top_p --top-k $top_k --som-origin $som_origin --a11y-backend $a11y_backend --clean-results $clean_results --worker-id $client_worker_id --num-workers $client_num_workers --result-dir $result_dir --json-name $json_name --diff-lvl $diff_lvl; status=\$?; if [ -n "\${LOCALLOOP_HOST_UID:-}" ] && [ -n "\${LOCALLOOP_HOST_GID:-}" ] && [ -d "$result_dir" ]; then chown -R \"\$LOCALLOOP_HOST_UID:\$LOCALLOOP_HOST_GID\" "$result_dir"; fi; exit \$status'"
     if [ "$interactive" = true ]; then entrypoint_args=""; fi
     docker_command+=$entrypoint_args
     echo "Invoking Docker Container with the command:"
@@ -439,11 +439,11 @@ summarize_batch() {
     echo "Batch finished. Summarizing all tasks from the original task list..."
     # Reuse the client dependencies without starting another Windows VM.
     docker run --rm --network none --entrypoint python3 \
-        --user "${LOCALLSTC_HOST_UID:-$(id -u)}:${LOCALLSTC_HOST_GID:-$(id -g)}" \
+        --user "${LOCALLOOP_HOST_UID:-$(id -u)}:${LOCALLOOP_HOST_GID:-$(id -g)}" \
         -v "$client_mount_path:/client" \
-        -v "$locallstc_root_path:/locallstc" \
+        -v "$localloop_root_path:/localloop" \
         -v "$batch_json:/winarena-batch.json:ro" \
-        -w /client -e PYTHONPATH=/client:/locallstc \
+        -w /client -e PYTHONPATH=/client:/localloop \
         "$winarena_full_image_name:$winarena_image_tag" \
         -c 'import sys; from mm_agents.utils import summary; summary(sys.argv[1], "/winarena-batch.json")' \
         "$result_dir"
@@ -496,8 +496,8 @@ PY
     fi
 
     result_host_dir=""
-    if [[ "$result_dir" == /locallstc/* ]]; then
-        result_host_dir="$locallstc_root_path/${result_dir#/locallstc/}"
+    if [[ "$result_dir" == /localloop/* ]]; then
+        result_host_dir="$localloop_root_path/${result_dir#/localloop/}"
     elif [[ "$result_dir" == /client/* ]]; then
         result_host_dir="$client_mount_path/${result_dir#/client/}"
     elif [[ "$result_dir" != /* ]]; then
@@ -509,7 +509,7 @@ PY
     cp -- "$source_json_path" "$storage_run_root/batch.json"
     source_json_path="$storage_run_root/batch.json"
     manifest_path="$storage_run_root/tasks.tsv"
-    python3 - "$source_json_path" "$manifest_path" "$service_manifest_path" "$result_host_dir" "${LOCALLSTC_EXTRA_ARGS:-}" "${MM_AGENTS_EXTRA_ARGS:-}" "$clean_results" "$task_config_root" "$diff_lvl" "$SCRIPT_DIR" <<'PY'
+    python3 - "$source_json_path" "$manifest_path" "$service_manifest_path" "$result_host_dir" "${LOCALLOOP_EXTRA_ARGS:-}" "${MM_AGENTS_EXTRA_ARGS:-}" "$clean_results" "$task_config_root" "$diff_lvl" "$SCRIPT_DIR" <<'PY'
 import json
 import os
 import shlex

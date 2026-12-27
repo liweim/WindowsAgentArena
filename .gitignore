@@ -18,6 +18,7 @@ OSWorld
 assets
 *.patch
 *.zip
+old
 
 # LaTeX compilation intermediates (keep generated PDFs trackable)
 *.aux

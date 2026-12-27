@@ -4,8 +4,8 @@
     "Agent S3": "agents3_qwen3.8-27b",
     "CoAct": "coact_qwen3.8-27b",
     "HISA": "hisa_qwen3.8-27b",
-    "LocalLSTC": "locallstc_qwen3.8-27b",
-    "Ours": "locallstc2_qwen3.8-27b"
+    "LocalLoop": "localloop_qwen3.8-27b",
+    "Ours": "condigui_qwen3.8-27b"
   },
   "total_metadata_tasks": 159,
   "groups": {
@@ -90,7 +90,7 @@
       "medium": 150.555
     }
   },
-  "result_status": "Current-contract results incomplete: {'Agent S3': 156, 'CoAct': 156, 'HISA': 117, 'LocalLSTC': 29, 'Ours': 35}; common=29/159",
+  "result_status": "Current-contract results incomplete: {'Agent S3': 156, 'CoAct': 156, 'HISA': 117, 'LocalLoop': 29, 'Ours': 35}; common=29/159",
   "outputs": [
     "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_app.pdf",
     "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/group_category_fan.pdf",

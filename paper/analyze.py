@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Analyze LocalLSTC2 result directories and JEV routing behavior.
+"""Analyze CondiGUI result directories and JEV routing behavior.
 
 Examples:
     python paper/analyze.py
-    python paper/analyze.py results/locallstc2_qwen3.8-27b_2
+    python paper/analyze.py results/condigui_qwen3.8-27b_2
     python paper/analyze.py RESULTS --baseline BASELINE
     python paper/analyze.py RESULTS --baseline BASELINE --json
     python paper/analyze.py --comparable
@@ -36,30 +36,30 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK_ROOT = (
     REPO_ROOT / "src" / "win-arena-container" / "client" / "evaluation_examples_windows"
 )
-DEFAULT_RESULT = REPO_ROOT / "results" / "locallstc2_qwen3.8-27b_2"
-DEFAULT_BASELINE = REPO_ROOT / "results" / "locallstc2_qwen3.8-27b"
+DEFAULT_RESULT = REPO_ROOT / "results" / "condigui_qwen3.8-27b_2"
+DEFAULT_BASELINE = REPO_ROOT / "results" / "condigui_qwen3.8-27b"
 COMPARABLE_RUNS = {
     "Agent S3": "agents3_qwen3.8-27b",
     "CoAct-1": "coact_qwen3.8-27b",
     "HiSA": "hisa_qwen3.8-27b",
-    "LocalLSTC": "locallstc_qwen3.8-27b",
-    "CondiGUI": "locallstc2_qwen3.8-27b",
+    "LocalLoop": "localloop_qwen3.8-27b",
+    "CondiGUI": "condigui_qwen3.8-27b",
 }
 SECOND_RUNS = {
     label: f"{directory}_2" for label, directory in COMPARABLE_RUNS.items()
 }
 SUBSET_ABLATIONS = {
-    "w/o additional APIs": "locallstc2_qwen3.8-27b_wo_additional_api",
-    "w/o preservation monitoring": "locallstc2_qwen3.8-27b_wo_preservation_monitoring",
-    "w/o condition-level verification": "locallstc2_qwen3.8-27b_wo_verification",
+    "w/o additional APIs": "condigui_qwen3.8-27b_wo_additional_api",
+    "w/o preservation monitoring": "condigui_qwen3.8-27b_wo_preservation_monitoring",
+    "w/o condition-level verification": "condigui_qwen3.8-27b_wo_verification",
 }
-EXPLICIT_RUN = "locallstc2_qwen3.8-27b_explicit"
+EXPLICIT_RUN = "condigui_qwen3.8-27b_explicit"
 BOOTSTRAP_COMPARISONS = {
     **{label: directory for label, directory in COMPARABLE_RUNS.items() if label != "CondiGUI"},
-    "w/o subtask decomposition": "locallstc2_qwen3.8-27b_wo_subtask",
-    "w/o JEV API routing": "locallstc2_qwen3.8-27b_wo_jev_api",
-    "w/o JEV memory filtering": "locallstc2_qwen3.8-27b_wo_jev_memory",
-    "w/o global fact memory": "locallstc2_qwen3.8-27b_wo_global_facts",
+    "w/o subtask decomposition": "condigui_qwen3.8-27b_wo_subtask",
+    "w/o JEV API routing": "condigui_qwen3.8-27b_wo_jev_api",
+    "w/o JEV memory filtering": "condigui_qwen3.8-27b_wo_jev_memory",
+    "w/o global fact memory": "condigui_qwen3.8-27b_wo_global_facts",
 }
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 TASK_ID_RE = re.compile(r"\[Example ID\]:\s*(\S+)")

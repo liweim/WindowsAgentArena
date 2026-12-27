@@ -21,16 +21,16 @@ The entry scripts for different agent frameworks are located at:
 scripts/run_*.sh
 ```
 
-For example, run the LocalLSTC framework with:
+For example, run the LocalLoop framework with:
 
 ```bash
-bash scripts/run_locallstc.sh
+bash scripts/run_localloop.sh
 ```
 
 Its log is written to:
 
 ```text
-nohup_locallstc.out
+nohup_localloop.out
 ```
 
 To monitor task results in real time, run:

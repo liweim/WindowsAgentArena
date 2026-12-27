@@ -74,7 +74,7 @@ py7zr==1.0.0
 anthropic==0.107.1
 einops==0.8.2
 scipy==1.13.1
-# Additional mm_agents frameworks (Agent-S3, CoAct, HiSA, LocalLSTC)
+# Additional mm_agents frameworks (Agent-S3, CoAct, HiSA, LocalLoop)
 qdrant-client==1.15.1
 FlagEmbedding==1.3.5
 fastapi==0.115.6

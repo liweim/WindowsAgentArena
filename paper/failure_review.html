@@ -210,7 +210,7 @@ function show(k){
 }
 function download(wide){
  const fields=__FIELDS__;
- const methods=['CoAct-1','AgentS3','HiSA','LocalLSTC','CondiGUI'],rows=new Map(__TASK_ROWS__),detail=[fields];
+ const methods=['CoAct-1','AgentS3','HiSA','LocalLoop','CondiGUI'],rows=new Map(__TASK_ROWS__),detail=[fields];
  for(const r of cases){const a=answers[r.id]||{},labels=a.labels?.join(';')||'PENDING';
  const data={...r,labels,note:a.note||''};detail.push(fields.map(f=>data[f]));
  if(!rows.has(r.task_id))rows.set(r.task_id,[r.task_no,r.group,r.task_id,...methods.map(()=> '')]);
