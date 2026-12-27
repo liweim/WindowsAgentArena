@@ -104,7 +104,7 @@
           "goal": "find the area shown in the video, then look it up on the Census data website.",
           "frames": [
             {
-              "preview": "acl2027/figs/screenshots/benchmark_live_caption_preview.png",
+              "preview": "acl2027/figs/tmp/benchmark_live_caption_preview.png",
               "label": "Chrome Accessibility settings with Live Caption enabled, from the home delivery audio task",
               "source": "Chrome Live Caption preview embedded in the previous benchmark_gallery.svg"
             },

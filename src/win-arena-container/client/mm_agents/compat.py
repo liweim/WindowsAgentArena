@@ -279,6 +279,7 @@ def _run_locallstc(env, example, args, example_result_dir) -> Optional[float]:
                 args, "react_max_trajectory_length", 3
             ),
             "wo_think": args.wo_think,
+            "additional_api": getattr(args, "additional_api", False),
         }
 
     framework = LocalLSTC(

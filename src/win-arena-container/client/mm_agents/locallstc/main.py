@@ -127,6 +127,7 @@ class LocalLSTC:
         seed: Optional[int] = 42,
         top_p: float = 0.95,
         top_k: int = 20,
+        additional_api: bool = False,
     ):
         self.env = env
         self.global_planner_model = global_planner_model
@@ -210,7 +211,11 @@ class LocalLSTC:
 
         self.logger = logging.getLogger("desktopenv")
         self.skills_dir = os.path.join(os.path.dirname(__file__), "skills")
-        self.api_registry = APIRegistry(os.path.dirname(__file__))
+        self.additional_api = bool(additional_api)
+        self.api_registry = APIRegistry(
+            os.path.dirname(__file__),
+            disabled_domains=() if self.additional_api and not self.gui_only else ("audio", "pdf"),
+        )
 
         # Initialize LLM clients
         self.global_planner_llm = AbstractLLM(
@@ -274,6 +279,7 @@ class LocalLSTC:
         self.current_foreground_window_title = ""
         self.current_foreground_app = ""
         self.instruction_api_domains: List[str] = []
+        self.pending_api_image: Optional[bytes] = None
         self.current_action_index = 1
         self.current_action_count = 1
         self.react_trajectory: List[Dict[str, str]] = []
@@ -377,6 +383,7 @@ class LocalLSTC:
         self.current_action_index = 1
         self.current_action_count = 1
         self.react_trajectory = []
+        self.pending_api_image = None
 
     def _step_screenshot_file(self, step: int) -> str:
         if self.current_action_count > 1:
@@ -672,6 +679,13 @@ print(output)
         domains: List[str] = []
         if should_add_google_drive:
             domains.append("google_drive")
+        if self.api_registry.has_domain("audio") and re.search(
+            r"\b(?:audio|recordings?|recorded|videos?|speech|spoken|voice|voicemails?|transcri(?:be|ption))\b"
+            r"|\baudio[\s-]+captcha\b|\blive[\s-]+captions?\b"
+            r"|录音|视频|语音|音频验证码|实时字幕",
+            task_text,
+        ):
+            domains.append("audio")
         return domains
 
     def _get_effective_app_domains(self) -> List[str]:
@@ -682,7 +696,12 @@ print(output)
             if normalized and normalized not in seen:
                 seen.add(normalized)
                 domains.append(normalized)
-        return domains
+        if self.api_registry.has_domain("pdf") and "pdf" not in seen:
+            domains.append("pdf")
+        return [
+            domain for domain in domains
+            if self.api_registry.normalize_domain(domain) not in self.api_registry.disabled_domains
+        ]
 
     def _skill_file_exists(self, name: str) -> bool:
         if not name:
@@ -787,6 +806,21 @@ print(output)
         )
         if api_prompt:
             sections.append(api_prompt)
+        if self.additional_api:
+            artifact_dir = (
+                "C:/Users/Docker/Desktop"
+                if self.guest_platform.startswith("win")
+                else "/home/user"
+            )
+            sections.append(
+                "Additional API guidance:\n"
+                "- If an appropriate AudioTools API is listed and speech content is needed, "
+                "use it to acquire evidence. Preserve any accessibility feature requested by the user.\n"
+                f"- Long audio transcripts and PDF text are saved to {artifact_dir}/audio.txt "
+                f"and {artifact_dir}/pdf.txt, respectively. Search them with targeted shell commands.\n"
+                "- Use PdfTools.render_page as the final action of a decision. Inspect the "
+                "returned page image before committing a result derived from the PDF."
+            )
         return sections
 
     def _build_recovery_planner_sections(self) -> List[str]:
@@ -1880,6 +1914,7 @@ print(output)
         self.logger.info(f"wo_sr: {self.wo_sr}")
         self.logger.info(f"react: {self.react}")
         self.logger.info(f"gui_only: {self.gui_only}")
+        self.logger.info(f"additional_api: {self.additional_api}")
         if self.react:
             self.logger.info(
                 "react_max_trajectory_length: %s",
@@ -2280,6 +2315,13 @@ print(output)
                         ]
                     })
 
+                if self.pending_api_image:
+                    image_b64 = base64.b64encode(self.pending_api_image).decode("utf-8")
+                    messages[-1]["content"].extend([
+                        {"type": "input_text", "text": "PDF page returned by PdfTools.render_page. Inspect this page as verification evidence."},
+                        {"type": "input_image", "image_url": f"data:image/png;base64,{image_b64}"},
+                    ])
+
                 if attempt > 0:
                     self.logger.warning(f"Retry attempt {attempt}/{self.max_parse_retries}")
 
@@ -2378,7 +2420,18 @@ print(output)
                             )
                             action_text = repaired_action
                     elif tool == API_TOOL:
-                        self._parse_api_input(action_text)
+                        parsed_api_action = self._parse_api_input(action_text)
+                        if parsed_api_action["class_name"] in {"AudioTools", "PdfTools"}:
+                            self.api_registry.choose_domain_for_call(
+                                self._get_effective_app_domains(),
+                                parsed_api_action["class_name"],
+                                parsed_api_action["method_name"],
+                            )
+                            if parsed_api_action["name"] == "PdfTools.render_page" and index != len(actions) - 1:
+                                raise ValueError(
+                                    "PdfTools.render_page must be the final action so the "
+                                    "model can inspect the returned image before continuing."
+                                )
                     elif tool == "bash_execution":
                         try:
                             self._normalize_bash_command(action_text)
@@ -2433,6 +2486,7 @@ print(output)
 
                 # Clear stale recovery feedback after a successful re-plan.
                 self._clear_active_recovery_feedback()
+                self.pending_api_image = None
                 
                 return decision
                 
@@ -3503,10 +3557,20 @@ print(output)
             else:
                 raise ValueError(f"Unsupported api execution mode: {execution_mode}")
 
-            after_screenshot, env_changed, wait_elapsed = self._wait_for_environment_change(
-                before_screenshot,
-                timeout_seconds=self.post_action_wait_timeout,
-                initial_after_screenshot=observed_screenshot,
+            model_image = execution.get("model_image")
+            if model_image:
+                self.pending_api_image = model_image
+                after_screenshot, env_changed, wait_elapsed = before_screenshot, False, 0.0
+            else:
+                after_screenshot, env_changed, wait_elapsed = self._wait_for_environment_change(
+                    before_screenshot,
+                    timeout_seconds=self.post_action_wait_timeout,
+                    initial_after_screenshot=observed_screenshot,
+                )
+            wait_description = (
+                "skipped; PDF page image returned directly to model"
+                if model_image
+                else f"{'changed' if env_changed else 'timeout/no visible change'} after {wait_elapsed:.1f}s"
             )
             with open(os.path.join(self.operations_dir, screenshot_file), "wb") as f:
                 f.write(after_screenshot)
@@ -3514,7 +3578,7 @@ print(output)
             recovery_hint = ""
             if execution_mode == "vm" and vm_status != "success":
                 recovery_hint = vm_logs or f"status={vm_status}"
-            elif not env_changed:
+            elif not env_changed and not model_image:
                 recovery_hint = f"no_visible_change after {wait_elapsed:.1f}s"
 
             if self.wo_sa:
@@ -3566,6 +3630,7 @@ print(output)
                         "helper_observation": helper_observation,
                         "vm_status": vm_status,
                         "vm_logs": vm_logs,
+                        **({"model_image_hash": self._hash_bytes(model_image)} if model_image else {}),
                     },
                     sort_keys=True,
                     ensure_ascii=False,
@@ -3591,8 +3656,8 @@ print(output)
                     success=success,
                     detail=detail_text,
                     verification=(
-                        (step_abstraction_summary.replace("Result: ", "") + f" Wait: {'changed' if env_changed else 'timeout/no visible change'} after {wait_elapsed:.1f}s.")
-                        if step_abstraction_summary else f"mode={execution_mode}; wait={'changed' if env_changed else 'timeout'} after {wait_elapsed:.1f}s"
+                        (step_abstraction_summary.replace("Result: ", "") + f" Wait: {wait_description}.")
+                        if step_abstraction_summary else f"mode={execution_mode}; wait={wait_description}"
                     ),
                     next_hint="Use another peer tool only if this app API path does not cover the next missing step."
                 ),
@@ -3624,7 +3689,7 @@ print(output)
                 f"api Call: {call_desc}",
                 f"Mode: {execution_mode}",
                 f"Status: {status_text}",
-                f"Wait: {'changed' if env_changed else 'timeout/no visible change'} after {wait_elapsed:.1f}s",
+                f"Wait: {wait_description}",
             ]
             if helper_observation:
                 output_lines.append(f"Observation: {helper_observation}")
@@ -4523,6 +4588,7 @@ except subprocess.TimeoutExpired as e:
                 "react": self.react,
                 "react_max_trajectory_length": self.react_max_trajectory_length,
                 "gui_only": self.gui_only,
+                "additional_api": self.additional_api,
                 "wo_l2s": self.wo_l2s,
                 "wo_s2l": self.wo_s2l,
                 "wo_cp": self.wo_cp,

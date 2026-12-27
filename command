@@ -105,7 +105,7 @@ PARAKEET_DEVICE=auto nohup python -m uvicorn \
 
 跑框架：cd scripts & ./run_locallstc.sh
 杀进程：./stop_run.sh a11yarena-locallstc
-看结果：watch -n 60 python -m src.win-arena-container.client.mm_agents.utils
+看结果：python -m src.win-arena-container.client.mm_agents.utils
 
 git部分添加：git -C /home/weimingli/projects/WindowsAgentArena add -A -- . ':(exclude)src/win-arena-container/client/evaluation_examples_windows/examples/motor/**' ':(exclude)src/win-arena-container/client/evaluation_examples_windows/examples/visual/**'
 

@@ -63,7 +63,7 @@
     "V3": 14
   },
   "source_modalities_annotated_tasks": 159,
-  "overview_panel_c": "tasks_by_modality.png",
+  "overview_panel_c": "tasks_by_app.pdf",
   "tasks_with_recorded_operation_time": 159,
   "reference_steps_source": "Task JSON gt_steps; not observed human interaction counts",
   "source_modality_counts": {
@@ -92,21 +92,11 @@
   },
   "result_status": "Current-contract results incomplete: {'Agent S3': 156, 'CoAct': 156, 'HISA': 117, 'LocalLSTC': 29, 'Ours': 35}; common=29/159",
   "outputs": [
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_group.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_category.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_app.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/group_category_fan.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_need.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_modality.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_difficulty.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_app_count.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/operation_time_ecdf.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/difficulty_operation_time.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/difficulty_human_steps.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/complexity_analysis.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/handoff_gap.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/need_analysis.png",
-    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/cross_benchmark_comparison.png",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_app.pdf",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/group_category_fan.pdf",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/tasks_by_need.pdf",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/difficulty_operation_time.pdf",
+    "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/cross_benchmark_comparison.pdf",
     "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/failure_factors.pdf",
     "/home/weimingli/projects/WindowsAgentArena/paper/acl2027/figs/drawings/failure_incidence.pdf"
   ]

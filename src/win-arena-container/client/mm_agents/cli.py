@@ -318,6 +318,10 @@ def _add_locallstc_options(
         "--force_refine_period", "--force-refine-period", type=int, default=20
     )
     if include_core_ablations:
+        parser.add_argument(
+            "--additional_api", "--additional-api", action="store_true",
+            help="Enable additional audio transcription and PDF APIs.",
+        )
         ablation_options = [
             "wo_l2s",
             "wo_s2l",

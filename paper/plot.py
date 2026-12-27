@@ -570,7 +570,7 @@ def plot_user_groups(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_axisbelow(True)
     add_vertical_labels(ax, bars)
     fig.tight_layout()
-    return save(fig, output_dir, "tasks_by_group.png")
+    return save(fig, output_dir, "tasks_by_group.pdf")
 
 
 def plot_categories(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -593,7 +593,7 @@ def plot_categories(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_axisbelow(True)
     add_vertical_labels(ax, bars)
     fig.tight_layout()
-    return save(fig, output_dir, "tasks_by_category.png")
+    return save(fig, output_dir, "tasks_by_category.pdf")
 
 
 def plot_applications(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -625,7 +625,7 @@ def plot_applications(metadata: pd.DataFrame, output_dir: Path) -> Path:
         bottom=0.23,
         top=0.96,
     )
-    return save(fig, output_dir, "tasks_by_app.png")
+    return save(fig, output_dir, "tasks_by_app.pdf")
 
 
 def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -736,7 +736,7 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_xlim(-1.08, 1.08)
     ax.set_ylim(-1.08, 1.08)
     fig.subplots_adjust(left=0.01, right=0.99, bottom=0.02, top=0.90)
-    return save(fig, output_dir, "group_category_fan.png")
+    return save(fig, output_dir, "group_category_fan.pdf")
 
 
 def plot_needs(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -760,7 +760,7 @@ def plot_needs(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_axisbelow(True)
     add_horizontal_labels(ax, bars)
     fig.tight_layout(pad=0.4)
-    return save(fig, output_dir, "tasks_by_need.png")
+    return save(fig, output_dir, "tasks_by_need.pdf")
 
 
 def plot_modalities(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -795,7 +795,7 @@ def plot_modalities(metadata: pd.DataFrame, output_dir: Path) -> Path:
         bottom=0.23,
         top=0.96,
     )
-    return save(fig, output_dir, "tasks_by_modality.png")
+    return save(fig, output_dir, "tasks_by_modality.pdf")
 
 
 def plot_need_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -819,7 +819,7 @@ def plot_need_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_axisbelow(True)
     add_vertical_labels(ax, bars)
     fig.tight_layout()
-    return save(fig, output_dir, "tasks_by_need_count.png")
+    return save(fig, output_dir, "tasks_by_need_count.pdf")
 
 
 def plot_difficulty(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -839,7 +839,7 @@ def plot_difficulty(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_axisbelow(True)
     add_vertical_labels(ax, bars)
     fig.tight_layout()
-    return save(fig, output_dir, "tasks_by_difficulty.png")
+    return save(fig, output_dir, "tasks_by_difficulty.pdf")
 
 
 def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -866,20 +866,20 @@ def plot_operation_time_ecdf(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="lower right")
     fig.tight_layout()
-    return save(fig, output_dir, "operation_time_ecdf.png")
+    return save(fig, output_dir, "operation_time_ecdf.pdf")
 
 
 def plot_difficulty_time(metadata: pd.DataFrame, output_dir: Path) -> Path:
     return plot_measurement_by_difficulty(
         metadata, output_dir, "operation_time", "Recorded operating time (s)",
-        "Recorded time by annotated difficulty", "difficulty_operation_time.png",
+        "Recorded time by annotated difficulty", "difficulty_operation_time.pdf",
     )
 
 
 def plot_human_steps(metadata: pd.DataFrame, output_dir: Path) -> Path:
     return plot_measurement_by_difficulty(
         metadata, output_dir, "human_steps", "Human interaction steps",
-        "Human steps by annotated difficulty", "difficulty_human_steps.png",
+        "Human steps by annotated difficulty", "difficulty_human_steps.pdf",
     )
 
 
@@ -950,7 +950,7 @@ def plot_app_count(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_axisbelow(True)
     add_vertical_labels(ax, bars)
     fig.tight_layout()
-    return save(fig, output_dir, "tasks_by_app_count.png")
+    return save(fig, output_dir, "tasks_by_app_count.pdf")
 
 
 def plot_cross_benchmark_comparison(output_dir: Path) -> Path:
@@ -980,7 +980,7 @@ def plot_cross_benchmark_comparison(output_dir: Path) -> Path:
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.88), w_pad=1.4)
-    return save(fig, output_dir, "cross_benchmark_comparison.png")
+    return save(fig, output_dir, "cross_benchmark_comparison.pdf")
 
 
 def plot_instruction_explicitness(output_dir: Path) -> Path:
@@ -1258,7 +1258,7 @@ def plot_complexity_analysis(
         handlelength=2.0,
     )
     fig.tight_layout(w_pad=0.8)
-    return save(fig, output_dir, "complexity_analysis.png")
+    return save(fig, output_dir, "complexity_analysis.pdf")
 
 
 def plot_handoff_gap(
@@ -1325,7 +1325,7 @@ def plot_handoff_gap(
         fontweight="bold",
     )
     fig.tight_layout()
-    return save(fig, output_dir, "handoff_gap.png")
+    return save(fig, output_dir, "handoff_gap.pdf")
 
 
 def plot_need_analysis(
@@ -1377,7 +1377,7 @@ def plot_need_analysis(
         f"Full success across access needs (common completed tasks: n={common_n})",
         fontweight="bold",
     )
-    return save(fig, output_dir, "need_analysis.png")
+    return save(fig, output_dir, "need_analysis.pdf")
 
 
 def parse_args() -> argparse.Namespace:
@@ -1480,9 +1480,7 @@ def main() -> None:
         "instruction_length": instruction_length_stats(metadata["instruction"]),
         "need_counts": {need: need_counts[need] for need in sorted(documented_needs())},
         "source_modalities_annotated_tasks": int(annotated.sum()),
-        "overview_panel_c": (
-            "tasks_by_modality.png" if annotated.all() else "tasks_by_need_count.png"
-        ),
+        "overview_panel_c": "tasks_by_app.pdf",
         "tasks_with_recorded_operation_time": int(metadata["operation_time"].notna().sum()),
         "reference_steps_source": "Task JSON gt_steps; not observed human interaction counts",
     }
@@ -1516,7 +1514,7 @@ def main() -> None:
     except ValueError as error:
         manifest["result_status"] = str(error)
         # Replace stale figures with an explicit pending state, not old-version scores.
-        for filename in ("complexity_analysis.png", "handoff_gap.png", "need_analysis.png"):
+        for filename in ("complexity_analysis.pdf", "handoff_gap.pdf", "need_analysis.pdf"):
             fig, ax = plt.subplots(figsize=(7.1, 1.4))
             ax.axis("off")
             ax.text(0.5, 0.5,

@@ -52,7 +52,7 @@
             "source": "Center audio player cropped from the recording page screenshot."
           },
           {
-            "preview": "acl2027/figs/screenshots/consumption-sony_alpha.png",
+            "preview": "acl2027/figs/tmp/consumption-sony_alpha.png",
             "source": "User-provided screenshot of the initial One Stop Market homepage, before searching for Sony Alpha."
           }
         ]
@@ -122,7 +122,7 @@
         ],
         "frames": [
           {
-            "preview": "acl2027/figs/screenshots/information-ftc_2024_fraud_reports.png"
+            "preview": "acl2027/figs/tmp/information-ftc_2024_fraud_reports.png"
           }
         ]
       },
@@ -136,7 +136,7 @@
         ],
         "frames": [
           {
-            "preview": "acl2027/figs/screenshots/information-noaa_pillow_lava.png",
+            "preview": "acl2027/figs/tmp/information-noaa_pillow_lava.png",
             "source": "results/locallstc_qwen3.8-27b/hearing/information-noaa_pillow_lava/operations/step_0.png, initial NOAA video page cropped to [16, 9, 1054, 737]"
           }
         ]

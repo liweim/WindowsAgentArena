@@ -2,6 +2,7 @@
 """Rebuild the benchmark gallery and crop the appendix screenshots."""
 import argparse
 import json
+from io import BytesIO
 from pathlib import Path
 import re
 
@@ -299,7 +300,14 @@ def main():
             image = load_crop(run, case["task"], frame)
             destination = args.output / "screenshots"
             destination.mkdir(parents=True, exist_ok=True)
-            image.save(destination / f'{case["file"]}_{agent}.png')
+            import fitz
+
+            buffer = BytesIO()
+            image.save(buffer, format="PNG")
+            with fitz.open() as document:
+                page = document.new_page(width=image.width, height=image.height)
+                page.insert_image(page.rect, stream=buffer.getvalue())
+                document.save(destination / f'{case["file"]}_{agent}.pdf', deflate=True)
 
 
 if __name__ == "__main__":
