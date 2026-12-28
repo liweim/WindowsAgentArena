@@ -1,398 +1,329 @@
+# A11yNeedBench
 
-<div align="center">
-    
-![Banner](img/banner.png)
-[![Website](https://img.shields.io/badge/Website-red)](https://microsoft.github.io/WindowsAgentArena)
-[![arXiv](https://img.shields.io/badge/Paper-green)](https://arxiv.org/abs/2409.08264)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![PRs](https://img.shields.io/badge/AI-Podcast-blue.svg?logo=data:image/svg%2bxml;base64,PHN2ZyBmaWxsPSIjZmZmZmZmIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgaWQ9IlNWR1JlcG9fYmdDYXJyaWVyIiBzdHJva2Utd2lkdGg9IjAiPjwvZz48ZyBpZD0iU1ZHUmVwb190cmFjZXJDYXJyaWVyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvZz48ZyBpZD0iU1ZHUmVwb19pY29uQ2FycmllciI+PHBhdGggZD0iTTEzLDRWMjBhMSwxLDAsMCwxLTIsMFY0YTEsMSwwLDAsMSwyLDBaTTgsNUExLDEsMCwwLDAsNyw2VjE4YTEsMSwwLDAsMCwyLDBWNkExLDEsMCwwLDAsOCw1Wk00LDdBMSwxLDAsMCwwLDMsOHY4YTEsMSwwLDAsMCwyLDBWOEExLDEsMCwwLDAsNCw3Wk0xNiw1YTEsMSwwLDAsMC0xLDFWMThhMSwxLDAsMCwwLDIsMFY2QTEsMSwwLDAsMCwxNiw1Wm00LDJhMSwxLDAsMCwwLTEsMXY4YTEsMSwwLDAsMCwyLDBWOEExLDEsMCwwLDAsMjAsN1oiPjwvcGF0aD48L2c+PC9zdmc+)](https://microsoft.github.io/WindowsAgentArena/static/files/waa_podcast.wav)
+**Benchmarking GUI Agents for Users with Diverse Accessibility Needs**
 
-</div>
+A11yNeedBench is, to our knowledge, the first executable GUI agent benchmark focused on accessibility needs. Built on [Windows Agent Arena (WAA)](https://github.com/microsoft/WindowsAgentArena), it evaluates whether GUI agents accomplish everyday tasks and enable users with diverse accessibility needs to continue working independently after handoff.
 
-**Windows Agent Arena (WAA) 🪟** is a scalable Windows AI agent platform for testing and benchmarking multi-modal, desktop AI agents. WAA provides researchers and developers with a reproducible and realistic Windows OS environment for AI research, where agentic AI workflows can be tested across a diverse range of tasks.
+This repository provides the benchmark tasks, Windows execution environment, deterministic evaluators, and **CondiGUI**, our training-free condition-driven GUI agent framework.
 
-WAA supports the deployment of agents **at scale** using the Azure ML cloud infrastructure, allowing for the parallel running of multiple agents and delivering quick benchmark results for hundreds of tasks in minutes, not days.
+## A11yNeedBench
 
-<div align="center">
-    <video src="https://github.com/user-attachments/assets/e0a8d88d-d28a-493d-b74f-2455f36c21f1" alt="waa_intro">
-</div>
+A11yNeedBench contains **159 executable Windows tasks** covering **14 accessibility needs** grounded in ISO/IEC 29138-1:2018, across four functional groups (visual, hearing, motor, and cognitive), seven workflow domains, and eight desktop and web applications. Each task pairs an everyday goal with a *handoff contract* specifying the observable accessibility requirements that must hold when the agent returns control to the user.
 
-## 📢 Updates
-- 2024-11-10: We added a new difficulty mode for Windows Agent Arena! You can try the new harder difficulty mode by changing the default `diff_lvl="normal"` to `diff_lvl="hard"` in `src/win-arena-container/start_client.sh`. Under the harder difficulty, in many tasks, agents must also learn to initialize/set up the task themselves (e.g., finding and opening the right program/application for the task) rather than have the task "set up" for them by the task config.
-- 2024-10-30: We released the code for our Navi agent with Omniparser! For the top performing mode in the paper, run `./run-local.sh --som-origin mixed-omni --gpu-enabled true`
-- 2024-10-23: Microsoft open-sourced [Omniparser](https://github.com/microsoft/OmniParser), the current top performing screen understanding model in our benchmark.
-- 2024-09-13: We released our [paper](https://arxiv.org/abs/2409.08264), [code](https://github.com/microsoft/WindowsAgentArena), [project page](https://microsoft.github.io/WindowsAgentArena), and [blog post](https://www.microsoft.com/applied-sciences/projects/windows-agent-arena). Check it out!
+![A11yNeedBench task gallery showing eight representative tasks and their handoff contracts](misc/benchmark_gallery.png)
 
-## 📚 Citation
-Our technical report paper can be found [here](https://arxiv.org/abs/2409.08264).
-If you find this environment useful, please consider citing our work:
-```
-@article{bonatti2024windows,
-author = { Bonatti, Rogerio and Zhao, Dan and Bonacci, Francesco and Dupont, Dillon, and Abdali, Sara and Li, Yinheng and Wagle, Justin and Koishida, Kazuhito and Bucker, Arthur and Jang, Lawrence and Hui, Zack},
-title = {Windows Agent Arena: Evaluating Multi-Modal OS Agents at Scale},
-institution = {Microsoft},
-year = {2024},
-month = {September}, 
-}
-```
+*Benchmark task gallery. Eight representative tasks span all four functional groups and seven workflow domains.*
 
-## ☝️ Pre-requisites:
+- **Functional groups:** 39 visual, 39 hearing, 39 motor, and 42 cognitive tasks.
+- **Workflow domains:** communication, consumption, health, information, management, mobility, and service.
+- **Evaluation:** two deterministic evaluators independently check the task goal and the handoff contract. Joint success requires both checks to pass.
+- **Validation:** over 800 person-hours of construction and quality control, four rounds of manual validation, and an accessibility expert review of 51 tasks with a mean rating of 2.93/3.
 
-<div align="center">
-    <img src="img/main.png" alt="main" height="200"/>
-</div>
+## CondiGUI
 
-- Docker daemon installed and running. On Windows, we recommend using [Docker with WSL 2](https://docs.docker.com/desktop/wsl/).
-- An [OpenAI](https://platform.openai.com/docs/introduction) or [Azure OpenAI](https://azure.microsoft.com/en-us/products/ai-services/openai-service) API Key.
-- Python 3.9 - we recommend using [Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/getting-started.html) and creating an adhoc python environment for running the scripts. For creating a new environment run `conda create -n winarena python=3.9`.
+Across four representative GUI agent frameworks, only 46.3–55.6% of completed tasks satisfy the handoff contract. Our analysis of failed trajectories identifies five categories of delivery failures involving requirement interpretation, information acquisition, implementation, preservation, and verification.
 
-Clone the repository and install dependencies:
+CondiGUI is a training-free framework built on LocalLoop that addresses these failures through three components.
+
+![CondiGUI framework illustrated through an appointment scheduling task](misc/method.png)
+
+*Overview of CondiGUI, illustrated through an appointment scheduling task.*
+
+1. **Condition decomposition.** Decompose the instruction into an ordered sequence of individually verifiable delivery conditions covering both task goals and accessibility requirements.
+2. **Condition-aware execution.** Select relevant APIs and execution history using JEV, retain shared information in a global fact map, and carry previously verified conditions forward as preservation constraints.
+3. **Condition-level verification and repair.** Verify each condition when completion is proposed, provide feedback for repair, and monitor previously satisfied conditions for unintended changes.
+
+## Main Results
+
+All frameworks use Qwen3.8-27B as the planning backbone with a 50-step interaction budget. Results are means ± sample standard deviations over two runs (seeds 42 and 43), as reported in the paper.
+
+| Framework | SR (%) ↑ | TSR (%) ↑ | HSR (%) ↑ | HG (pp) ↓ | CHR (%) ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CoAct-1 | 8.8 ± 1.8 | 18.9 ± 2.7 | 34.9 ± 4.0 | **10.1 ± 0.9** | 46.5 ± 2.9 |
+| Agent S3 | 20.4 ± 0.4 | 44.3 ± 4.0 | 51.6 ± 7.1 | 23.9 ± 4.4 | 46.3 ± 5.2 |
+| HiSA | 25.2 ± 1.8 | 52.8 ± 5.3 | 51.3 ± 0.4 | 27.7 ± 3.6 | 47.7 ± 1.5 |
+| LocalLoop | 28.3 ± 2.7 | 50.9 ± 5.3 | 55.3 ± 4.4 | 22.6 ± 2.7 | 55.6 ± 0.6 |
+| **CondiGUI** | **48.1 ± 1.3** | **60.7 ± 0.4** | **70.8 ± 1.3** | 12.6 ± 1.8 | **79.3 ± 2.8** |
+
+CondiGUI improves joint success from 28.3% to 48.1% over LocalLoop (+19.8 percentage points) and reduces the handoff gap from 22.6 to 12.6 percentage points. It also improves success rates on OSWorld-Verified (+5.4 pp) and WindowsAgentArena (+1.7 pp).
+
+## Browse the supplementary task gallery
+
+The review repository includes a self-contained website with task screenshots, complete user instructions, and a sortable benchmark results table. It can be viewed locally without setting up the benchmark environment.
+
+From the root of the downloaded or extracted repository, start a local HTTP server:
+
 ```bash
-git clone https://github.com/microsoft/WindowsAgentArena.git
-cd WindowsAgentArena
-# Install the required dependencies in your python environment
-# conda activate winarena
+python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
+```
+
+Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) in your browser. Select a task screenshot to view the original image and full instruction. Use the Previous and Next buttons to browse the gallery, or return to the homepage to filter tasks and sort the results table.
+
+Press Ctrl+C in the terminal to stop the server.
+
+## Getting Started
+
+The deployment workflow consists of preparing the Windows VM, starting the self-hosted websites and model services, and running the benchmark.
+
+### 1. Prerequisites
+
+- A Linux host (or WSL 2) with Docker installed and running, preferably with KVM acceleration.
+- Python 3.9 for host-side benchmark scripts, with `qemu-img` (from `qemu-utils`) and `flock` (from `util-linux`) installed.
+- At least 8 GB of RAM and 8 CPU cores available per Windows VM by default, plus sufficient disk space for the Windows image, task overlays, and self-hosted website assets.
+- A Windows 11 Enterprise Evaluation ISO (English, United States).
+- An OpenAI-compatible model server and the auxiliary inference services described below for running CondiGUI. GPU memory requirements depend on the models and the number of concurrent inference requests.
+
+From the root of the downloaded repository, create a Python environment and install the host dependencies.
+
+```bash
+conda create -n winarena python=3.9 -y
+conda activate winarena
 pip install -r requirements.txt
 ```
 
-## 💻 Local deployment (WSL or Linux)
+On Ubuntu or Debian, install the VM isolation utilities if they are missing.
 
-
-### 1. Configuration file
-Create a new `config.json` at the root of the project with the necessary keys (from OpenAI or Azure endpoints):
-
-```json
-{
-    "OPENAI_API_KEY": "<OPENAI_API_KEY>", // if you are using OpenAI endpoint
-    "AZURE_API_KEY": "<AZURE_API_KEY>",  // if you are using Azure endpoint
-    "AZURE_ENDPOINT": "https://yourendpoint.openai.azure.com/", // if you are using Azure endpoint
-}
+```bash
+sudo apt-get install qemu-utils util-linux
 ```
 
-### 2. Prepare the Windows Arena Docker Image
+### 2. Build the Docker Image
 
-#### 2.1 Pull the WinArena-Base Image from Docker Hub
-
-To get started, pull the base image from Docker Hub:
+A11yNeedBench uses the WAA Docker and QEMU infrastructure. Pull the base image and build the development image with the benchmark code and dependencies.
 
 ```bash
 docker pull windowsarena/winarena-base:latest
+(cd scripts && ./build-container-image.sh --mode dev)
 ```
 
-This image includes all the necessary dependencies (such as packages and models) required to run the code in the `src` directory.
+The resulting image is `windowsarena/winarena-dev:latest`. If you need to rebuild the base image as well, use `--build-base-image true`.
 
-#### 2.2 Build the WinArena Image Locally
+### 3. Prepare the Windows VM
 
-Next, build the WinArena image locally:
+1. Download the Windows 11 Enterprise Evaluation ISO from the [Microsoft Evaluation Center](https://info.microsoft.com/ww-landing-windows-11-enterprise.html).
+2. Rename it to `setup.iso` and place it under `src/win-arena-container/vm/image/`.
+3. Run the automated provisioning command once. This installs Windows, benchmark applications, and the Python server used to execute GUI actions and evaluate tasks.
 
 ```bash
-cd scripts
-./build-container-image.sh
-
-# If there are any changes in 'Dockerfile-WinArena-Base', use the --build-base-image flag to build also the base image locally
-# ./build-container-image.sh --build-base-image true
-
-# For other build options:
-# ./build-container-image.sh --help
+mkdir -p src/win-arena-container/vm/storage
+(cd scripts && ./run.sh --mode dev --prepare-image true \
+  --skip-build true --start-client false --browser-port 8006 \
+  --container-name winarena)
 ```
 
-This will create the `windowsarena/winarena:latest` image with the latest code from the `src` directory.
+Monitor the installation at <http://localhost:8006>. Let the provisioning process complete and shut down automatically. The golden VM image is saved under `src/win-arena-container/vm/storage/`, including `data.img` and its associated VM state files.
 
-### 3. Prepare the Windows 11 VM
+Each benchmark task runs with an isolated VM storage overlay backed by the golden image. Keep a backup of the prepared storage to reuse across experiments. If Windows-side installation scripts change, prepare a new golden image after backing up the existing storage.
 
-<div align="center">
-    <video src="https://github.com/user-attachments/assets/6d55b9b5-3242-49af-be20-64f2086108b9" height="500" alt="local_prepare_golden_image">
-</div>
+## Self-Hosted Services
 
-#### 3.1 Download Windows 11 Evaluation .iso file:
-1. Visit [Microsoft Evaluation Center](https://info.microsoft.com/ww-landing-windows-11-enterprise.html), accept the Terms of Service, and download a **Windows 11 Enterprise Evaluation (90-day trial, English, United States)** ISO file [~6GB]
-2. After downloading, rename the file to `setup.iso` and copy it to the directory `WindowsAgentArena/src/win-arena-container/vm/image`
+To reproduce web-based tasks consistently, A11yNeedBench uses local website snapshots inherited from [WebArena](https://github.com/web-arena-x/webarena). Start these services on the host running the Windows VM.
 
-#### 3.2 Automatic Setup of the Windows 11 golden image:
-Before running the arena, you need to prepare a new WAA snapshot (also referred as WAA golden image). This 30GB snapshot represents a fully functional Windows 11 VM with all the programs needed to run the benchmark. This VM additionally hosts a Python server which receives and executes agent commands. To learn more about the components at play, see our [local](/img/architecture-local.png) and [cloud](/img/architecture-azure.png) components diagrams.
+| Service | URL inside the Windows VM | Required asset |
+| --- | --- | --- |
+| OneStopShop | `http://host.docker.internal:7770/` | `shopping_final_0712.tar` |
+| E-commerce CMS | `http://host.docker.internal:7780/admin` | `shopping_admin_final_0719.tar` |
+| Wikipedia | `http://host.docker.internal:8888/` | `wikipedia_en_all_maxi_2022-05.zim` |
+| Reddit-style forum | `http://host.docker.internal:9999/` | `postmill-populated-exposed-withimg.tar` |
 
-To prepare the gold snapshot, run **once**:
-```bash
-cd ./scripts
-./run-local.sh --prepare-image true
-```
-You can monitor progress at `http://localhost:8006`. The preparation process is fully automated and will take ~20 minutes.
+The shopping service also exposes MySQL on port `13306` for task-specific cart resets. The CMS benchmark login is `admin` / `admin1234`.
 
-**Please do not interfere with the VM while it is being prepared. It will automatically shut down when the provisioning process is complete.**
+### 1. Obtain the Website Assets
 
-<div align="center">
-    <img src="img/local_prepare_screen_unattend.png" alt="local_prepare_screen_unattend" height="500"/>
-</div>
+Obtain the listed Docker image archives and the Wikipedia ZIM snapshot using WebArena's self-hosting resources. Place the four files in `~/docker-images/` (or another directory of your choice).
 
-<div align="center">
-    <img src="img/local_prepare_screen_setup.png" alt="local_prepare_screen_setup" height="500"/>
-</div>
+### 2. Start the Services
 
-At the end, you should expect the Docker container named `winarena` to gracefully terminate as shown from the below logs.
-
-<div align="center">
-    <img src="img/local_prepare_logs_successful.png" alt="local_prepare_logs_successful" height="200"/>
-</div>
-
-<br/>
-
-You will find the 30GB WAA golden image in `WindowsAgentArena/src/win-arena-container/vm/storage`, consisting of the following files:
-
-<div align="center">
-    <img src="img/local_prepare_storage_successful.png" alt="run_local_prepare_storage_successful" height="200"/>
-</div>
-
-<br/>
-
-##### Additional Notes
-- During development, if you want to include any changes made in the `src/win-arena-container` directory in the WAA golden image, please ensure to specify the flag `--skip-build false` to the `run-local.sh` script (default to true). This will ensure that a new container image is built instead than using the prebuilt `windowsarena/winarena:latest` image.
-- If you have previously run an installation process and want to do it again from scratch, make sure to delete the content of `storage`.
-- We recommend copying this `storage` folder to a safe location outside of the repository in case you or the agent accidentally corrupt the VM at some point and you want to avoid a fresh setup.
-- Depending on your docker settings, you might have to run the above command with `sudo`.
-- Running on WSL2? If you encounter the error `/bin/bash: bad interpreter: No such file or directory`, we recommend converting the bash scripts from DOS/Windows format to Unix format:
-```bash
-cd ./scripts
-find . -maxdepth 1 -type f -exec dos2unix {} +
-```
-
-### 4. Deploying the agent in the arena
-
-#### 4.1 Running the base benchmark
-
-You're now ready to launch the evaluation. To run the baseline agent on all benchmark tasks, do:
+Deploy the four website services using the commands below. Run them from the directory containing the website assets.
 
 ```bash
-cd scripts
-./run-local.sh
-# For client/agent options:
-# ./run-local.sh --help
+cd ~/docker-images
+
+# OneStopShop
+docker load --input shopping_final_0712.tar
+docker run --name shopping -p 7770:80 -p 13306:3306 -d shopping_final_0712
+
+# E-commerce CMS
+docker load --input shopping_admin_final_0719.tar
+docker run --name shopping_admin -p 7780:80 -d shopping_admin_final_0719
+
+# Wikipedia
+docker run --name wikipedia -d -v "$PWD:/data:ro" -p 8888:80 \
+  ghcr.io/kiwix/kiwix-serve:3.3.0 wikipedia_en_all_maxi_2022-05.zim
+
+# Reddit-style forum
+docker load --input postmill-populated-exposed-withimg.tar
+docker run --name forum -p 9999:80 -d postmill-populated-exposed-withimg
 ```
 
-Open http://localhost:8006 to see the Windows VM with the agent running. If you have a beefy PC, you can instead run the strongest agent configuration in our paper by doing:
-```bash
-./run-local.sh --gpu-enabled true --som-origin mixed-omni --a11y-backend uia
-```
-
-At the end of the run you can display the results using the command:
-```bash
-cd src/win-arena-container/client
-python show_results.py --result_dir <path_to_results_folder>
-```
-
-#### Available Configurations
-
-Below is a comparison of various combinations of hyperparameters used by the Navi agent in our study, which can be overridden by specifying `--som-origin <som_origin> --a11y-backend <a11y_backend>` when running the `run-local.sh` script:
-
-| Command | Description | Notes |
-|---------|-------------|--------|
-| `./run-local.sh --som-origin mixed-omni --a11y-backend uia` | Combines Omniparser with accessibility tree information | ⭐**Recommended for best results** |
-| `./run-local.sh --som-origin omni` | Uses Omniparser for screen understanding | |
-| `./run-local.sh --som-origin oss` | Uses webparse, groundingdino, and OCR (TesseractOCR) | 🌲Baseline |
-| `./run-local.sh --som-origin a11y --a11y-backend uia` | Uses slower, more accurate accessibility tree | |
-| `./run-local.sh --som-origin a11y --a11y-backend win32` | Uses faster, less accurate accessibility tree | 🐇Fastest |
-| `./run-local.sh --som-origin mixed-oss --a11y-backend uia` | Combines oss detections with accessibility tree |  |
-
-- `--som-origin` determines how the Navi agent detects screen elements
-- `--a11y-backend` specifies the Accessibility backend type (when using `a11y` or mixed modes)
-
-#### 4.2 Local development tips
-
-At first sight it might seem challenging to develop/debug code running inside the docker container. However, we provide a few tips to make this process easier. Check the [Development-Tips Doc](./docs/Development-Tips.md) for more details such as:
-- How to attach a VSCode window (with debugger) to the running container
-- How to change the agent and Windows server code from your local machine and see the changes reflected in real time in the container
-
-#### 4.3 Task authoring notes
-
-- Use Sticky Notes for note-taking tasks.
-- Use Notepad for direct question-answering tasks, saving the answer in a text file.
-
-## 🌐 Azure Deployment -> Parallelizing the benchmark 
-
-We offer a seamless way to run the Windows Agent Arena on Azure ML Compute VMs. This option will significantly reduce the time needed to test your agent in all benchmark tasks from hours/days to minutes.
-
-### 1. Set up the Azure resource group:
-
-- If you don't already have an Azure subscription, you can start a [free trial](https://azure.microsoft.com/en-us/free/). Take note of the subscription id, we will use it as `AZURE_SUBSCRIPTION_ID` in Section 3.
-- In the [Azure portal](https://portal.azure.com/), create a new resource group (e.g. `agents`) in the region of your choice. Take note of the resource group name, we will use it as `AZURE_ML_RESOURCE_GROUP` in Section 3.
-- Within this resource group, create an Azure Machine Learning resource (e.g. name it `agents_ml`). Take note of the ML workspace name, we will use it as `AZURE_ML_WORKSPACE_NAME` in Section 3. During the creation wizard, make sure to check the boxes for automatically creating new:
-    - Storage Account. **Note:** Take note of the Storage Account name, we will use it to upload the golden image in Section 2.
-    - Key vault.
-    - Application Insights.
-    - [optional] Container Registry. You can use the Azure Container Registry to privately store your custom docker images without the need to push them to the public Docker Hub.
-
-<div align="center">
-    <img src="img/azure_create_ml.png" alt="azure_create_ml" height="300"/>
-</div>
-
-- Once creation is complete, navigate to the [Azure Machine Learning portal](https://ml.azure.com/home) and click on your workspace (`agents`)
-
-<div align="center">
-    <img src="img/azure_ml_portal.png" alt="azure_ml_portal" height="200"/>
-</div>
-
-- In the workspace, navigate to the `Notebooks` tab. In your user-assigned folder (as shown in the figure below), create a new bash (.sh) file named `compute-instance-startup.sh`. Copy the content of `scripts/azure_files/compute-instance-startup.sh` into this file and save it. This script will be used every time a new VM is launched in Azure to apply some base configurations. Take note of the path where you save the file (in the form of `Users/<YOUR_USER>/compute-instance-startup.sh`), we will use it to run the script in Section 3.
-
-<div align="center">
-    <img src="img/azure_notebook.png" alt="azure_notebook" height="200"/>
-</div>
-
-- [Optional] You might want to ask for more compute quota for your region depending on your needs. You can do so by navigating to the [Azure Quota page](https://ml.azure.com/quota/). As a reference, we currently use the `Standard_D8_v3` VM size for our benchmarking, which falls under the `Standard Dv3 Family Cluster Dedicated vCPUs` category. Each VM uses 8 cores. Make sure the machine type you use supports [nested virtualization](https://learn.microsoft.com/en-us/answers/questions/813416/how-do-i-know-what-size-azure-vm-supports-nested-v).
-
-<div align="center">
-    <img src="img/azure_quota.png" alt="azure_quota" height="200"/>
-</div>
-
-
-### 2. Uploading Windows 11 and Docker images to Azure
-
-- Upload the Windows 11 storage folder to the Blob container associated with your default datastore. By default, the Azure ML Workspace's underlying data is backed by a Storage Account through one or more ML datastores. The default datastore, named `workspaceblobstore`, is created during the workspace setup and linked to a Blob container under the Azure Storage Account. You can review the association between the datastores and containers by visiting [Azure ML Datastore](https://ml.azure.com/data/datastore). Once found, you can then upload the storage folder in different ways:
-    - Download the [Azure Storage Explorer](https://azure.microsoft.com/en-us/features/storage-explorer/) program, log in, and select the blob container. Upload the `WindowsAgentArena/src/win-arena-container/vm/storage` folder from your local machine after running the local setup steps.<div align="center"><img src="img/azure_blobstore.png" alt="azure_blobstore" height="100"/></div>
-    - Alternatively, you can use the Azure CLI to upload the folder. To install the CLI, follow the steps provided [here](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli). Once installed, you can use the following command:
-        ```bash
-        az login --use-device-code # Only needed if prompted
-        az storage blob upload-batch --account-name <STORAGE_ACCOUNT_NAME> --destination <CONTAINER_NAME> --source <LOCAL_FOLDER>
-        # For a list of parameters check: https://docs.microsoft.com/en-us/cli/azure/storage/blob?view=azure-cli-latest
-        ```
-    - Alternatively, use the [Azure portal](https://portal.azure.com/) interface to upload the folder. Navigate to the storage account, click on `Storage browser->Blob containers`, select your container, and upload the folder. This option is not recommended for large files as connections might get unstable.
-    
-- [Optional] If you are not using the default `windowsarena/winarena:latest` image, you can upload your custom image to the Azure Container Registry. You can do so by following the [Azure Container Registry documentation](https://docs.microsoft.com/en-us/azure/container-registry/container-registry-get-started-portal)
-    ```bash
-    az login --use-device-code
-    # potentially needed if commands below don't work: az acr login --name <ACR_NAME>
-    docker login # you will be prompted to enter your ACR credentials (username + password which can be found in the Azure portal)
-    docker tag <IMAGE_NAME> <ACR_NAME>.azurecr.io/<IMAGE_NAME>:<TAG>
-    docker push <ACR_NAME>.azurecr.io/<IMAGE_NAME>:<TAG>
-    ```
-
-### 3. Environment configurations and deployment
-
-- Add the additional keys to the `config.json` file at the root of the project:
-```json
-{
-    ... // Your previous configs
-
-    "AZURE_SUBSCRIPTION_ID": "<YOUR_AZURE_SUBSCRIPTION_ID>", 
-    "AZURE_ML_RESOURCE_GROUP": "<YOUR_AZURE_ML_RESOURCE_GROUP>",
-    "AZURE_ML_WORKSPACE_NAME": "<YOUR_AZURE_ML_WORKSPACE_NAME>"
-}
-```
-
-- Create a new file named `experiments.json` to specify any parameters needed for each experiment run, including the agent to deploy and the underlying LLM model to use. You can find a reference `experiments.json` consisting of multiple experiments to run at [`scripts/experiments.json`](scripts\experiments.json):
-```json
-{
-  "experiment_1": {
-    "ci_startup_script_path": "Users/<YOUR_USER>/compute-instance-startup.sh", // As seen in Section 1
-    "agent": "navi",
-    "datastore_input_path": "storage",
-    "docker_img_name": "windowsarena/winarena:latest",
-    "exp_name": "experiment_1",
-    "num_workers": 4,
-    "use_managed_identity": false,
-    "json_name": "evaluation_examples_windows/test_all.json",
-    "model_name": "gpt-4-1106-vision-preview",
-    "som_origin": "oss", // or a11y, or mixed-oss
-    "a11y_backend": "win32" // or uia
-  }
-  // ...
-}
-```
-- (Optional) You can also generate the `experiments.json` by using both the `--experiments_json` and `--update_json` parameters of `run_azure.py`, the above JSON is equivalent to the following command:
-```bash
-cd scripts
-python run_azure.py --experiments_json "experiments.json" --update_json --exp_name "experiment_1" --ci_startup_script_path "Users/<YOUR_USER>/compute-instance-startup.sh" --agent "navi" --json_name "evaluation_examples_windows/test_all.json" --num_workers 4 --som_origin oss --a11y_backend win32
-```
-
-- Deploy the agent on Azure ML Compute by running:
-```bash
-az login --use-device-code # https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
-# If multiple tenants or subscriptions, make sure to select the right ones with:
-# az login --use-device-code --tenant "<YOUR_AZURE_AD_TENANT_ID>"
-# az account set --subscription "<YOUR_AZURE_AD_TENANT_ID>"
-
-# Make sure you have installed the python requirements in your conda environment
-# conda activate winarena
-# pip install -r requirements.txt
-
-# From your activated conda environment:
-cd scripts
-python run_azure.py --experiments_json "experiments.json"
-```
-
-For any unfinished experiments in `experiments.json`, the script will: 
-1. Create `<num_workers` Azure Compute Instance VMs.
-2. Run one ML Training Job named `<exp_name>` per VM.
-3. Dispose the VMs once the jobs are completed.
-
-The logs from the run will be saved in a `agent_outputs` folder in the same blob container where you uploaded the Windows 11 image. You can download the `agent_outputs` folder to your local machine and run the `show_azure.py` script to see the results from every experiment as a markdown table.
+Once Magento has initialized (allow approximately one minute), run these commands from the repository root to configure both Magento services for the VM and enable cart resets.
 
 ```bash
-cd scripts
-python show_azure.py --json_config "experiments.json" --result_dir <path_to_downloaded_agent_outputs_folder>
+bash scripts/magento-base-url.sh shopping 7770
+bash scripts/magento-base-url.sh shopping_admin 7780
+
+docker exec shopping mysql -uroot -p1234567890 -e \
+  "GRANT ALL ON magentodb.* TO 'magentouser'@'%' IDENTIFIED BY 'MyPassword'; FLUSH PRIVILEGES;"
 ```
 
-## 🤖 BYOA: Bring Your Own Agent
-Want to test your own agents in Windows Agent Arena? You can use our default agent as a template and create your own folder under `src/win-arena-container/client/mm_agents`. You just need to make sure that your `agent.py` file features `predict()` and `reset()` functions. For more information on agent development check out the [BYOA Doc](./docs/Develop-Agent.md).
+Verify that the services are reachable from the Windows guest using the URLs in the table. The Magento base URLs use `host.docker.internal` so that redirects remain accessible inside the VM. For the full setup reference, see [Self-Hosted Services](paper/README.md#self-hosted-services).
 
-## 👩‍💻 Open-source contributions
+## Model Services
 
-We welcome contributions to the Windows Agent Arena project. In particular, we welcome:
-- New open-sourced agents to be added to the benchmark
-- New tasks to be added to our existing categories, or new categories altogether
+CondiGUI uses Qwen3.8-27B for global planning, visual grounding, and state management. It also uses Parakeet for audio transcription and Decider for JEV API selection and memory filtering.
 
-If you are interested in contributing, please check out our [Task Development Guidelines](./docs/Develop-Tasks.md).
-
-## ❓ FAQ
-### What are approximate running times and costs for the benchmark?
-| Component | Cost | Time |
-|----------|----------|----------|
-| Azure Standard_D8_v3 VM    | ~$8 ($0.38/h * 40 * 0.5h)   |    |
-| GPT-4V    | $100   |  ~35min with 40 VMs  |
-| GPT-4o    | $100   | ~35min with 40 VMs   |
-| GPT-4o-mini    | $15   | ~30min with 40 VMs   |
-
-
-### How can I customizing resource allocation for local runs?
-
-By default, the `run-local.sh` script attempts to create a QEMU VM with 8 GB of RAM and 8 CPU cores. If your system has limited resources, you can override these defaults by specifying the desired RAM and CPU allocation:
+Create a separate inference environment on the host (or use an existing compatible environment) and install the model service dependencies.
 
 ```bash
-./run-local.sh --ram-size 4G --cpu-cores 4
+conda create -n winarena-inference python=3.11 -y
+conda activate winarena-inference
+pip install -r requirements-vllm.txt
 ```
 
-### How can I toggle support for KVM acceleration?
+### 1. Qwen3.8-27B
 
-If your system does not support [KVM acceleration](https://github.com/dockur/windows?tab=readme-ov-file#how-do-i-verify-if-my-system-supports-kvm), you can disable it by specifying the `--use-kvm false` flag:
+Serve the planning model through an OpenAI-compatible vLLM endpoint on port `30000`, using the model name expected by the agent. Set `LOCAL_API_KEY` to a key of your choice and keep the server running in a separate terminal.
 
 ```bash
-./run-local.sh --use-kvm false
+export LOCAL_API_KEY='<your-local-api-key>'
+vllm serve Qwen/Qwen3.8-27B \
+  --served-model-name qwen3.8-27b \
+  --host 0.0.0.0 --port 30000 --api-key "$LOCAL_API_KEY"
 ```
 
-Note that running the benchmark locally without KVM acceleration is not recommended due to performance issues. In this case, we recommend preparing the golden image for later running the benchmark on Azure. 
+Adjust the vLLM deployment options to suit your GPU configuration. The benchmark container accesses this service at `http://host.docker.internal:30000/v1`.
 
+### 2. Parakeet ASR and Decider
 
-## 👏 Acknowledgements
+Download the `parakeet-tdt-0.6b-v2.nemo` checkpoint from [NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) and the [Mapika/decider-2b](https://huggingface.co/Mapika/decider-2b) model into local directories. From the repository root, start the following services in separate terminals with the inference environment activated.
 
-- [OS World](https://github.com/xlang-ai/OSWorld) for the original benchmark task framework.
-- [Dockur](https://github.com/dockur/windows) for the Docker infrastructure underlying WAA.
-- [GroundingDINO](https://github.com/IDEA-Research/GroundingDINO) for the object detection module in our Navi Agent.
-- [NotebookLM](https://notebooklm.google.com) for our AI-generated podcast.
+```bash
+PARAKEET_MODEL=/path/to/parakeet-tdt-0.6b-v2.nemo \
+PARAKEET_DEVICE=auto \
+python -m uvicorn mm_agents.parakeet_asr.server:app \
+  --app-dir src/win-arena-container/client --host 0.0.0.0 --port 18765
+```
 
-## 🤝 Contributing
+```bash
+DECIDER_MODEL=/path/to/decider-2b \
+DECIDER_DEVICE=auto \
+DECIDER_USE_GRAPHS=false DECIDER_SHARED_FORK_GB=1 \
+python -m uvicorn mm_agents.decider_service.server:app \
+  --app-dir src/win-arena-container/client --host 0.0.0.0 --port 18766
+```
 
-This project welcomes contributions and suggestions.  Most contributions require you to agree to a
-Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us
-the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
+Check the inference endpoints before starting an experiment.
 
-When you submit a pull request, a CLA bot will automatically determine whether you need to provide
-a CLA and decorate the PR appropriately (e.g., status check, comment). Simply follow the instructions
-provided by the bot. You will only need to do this once across all repos using our CLA.
+```bash
+curl -f http://localhost:30000/v1/models -H "Authorization: Bearer $LOCAL_API_KEY"
+curl -f http://localhost:18765/healthz
+curl -f http://localhost:18766/healthz
+```
 
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
-contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
+See the [Parakeet ASR](src/win-arena-container/client/mm_agents/parakeet_asr/README.md) and [Decider](src/win-arena-container/client/mm_agents/decider_service/README.md) service documentation for additional options, including device and GPU memory settings.
 
-## 🛡️ Trademarks
+## Run the Benchmark
 
-This project may contain trademarks or logos for projects, products, or services. Authorized use of Microsoft trademarks or logos is subject to and must follow [Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
-Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or imply Microsoft sponsorship.
-Any use of third-party trademarks or logos are subject to those third-party's policies.
+### 1. Select a Task Set
+
+Task manifests reside in [`evaluation_examples_windows/`](src/win-arena-container/client/evaluation_examples_windows/).
+
+| Manifest | Tasks | Usage |
+| --- | ---: | --- |
+| `test_one.json` | 1 | Smoke test |
+| `test_small.json` | 53 | Smaller evaluation subset |
+| `test_all.json` | 159 | Full A11yNeedBench evaluation |
+
+### 2. Run CondiGUI
+
+Use [`scripts/run_condigui.sh`](scripts/run_condigui.sh), which selects CondiGUI and configures all three model roles, a 2,048-token thinking budget, and a 50-step interaction budget. By default, it evaluates `test_small.json` with one worker and preserves existing results.
+
+From the repository root, activate the host environment and export the API key used by your vLLM server (alternatively, put `LOCAL_API_KEY` in `.env.vllm` in the repository root).
+
+```bash
+conda activate winarena
+export LOCAL_API_KEY='<your-local-api-key>'
+
+# Single-task smoke test
+bash scripts/run_condigui.sh \
+  --json-name evaluation_examples_windows/test_one.json \
+  --result-dir /client/results/condigui_smoke \
+  --browser-port 8006
+```
+
+To reproduce the full benchmark run, select `test_all.json` and a fresh result directory.
+
+```bash
+bash scripts/run_condigui.sh \
+  --json-name evaluation_examples_windows/test_all.json \
+  --result-dir /client/results/condigui_full
+```
+
+Both commands launch a background process. Monitor progress with `tail -f scripts/nohup_condigui.out`. Wait for the smoke test to finish before launching the full run. The smoke test VM is visible at <http://localhost:8006> while running.
+
+Results under `/client/results/` are stored on the host in `src/win-arena-container/client/results/`. The commands explicitly set this path so that they work regardless of the repository's location.
+
+### 3. Parallel Runs and Other Agents
+
+The launcher accepts `--num-workers <N>` for concurrent tasks, `--ram-size` and `--cpu-cores` for VM resource allocation, and `--clean-results false` to resume a run from the selected result directory. Each worker uses a fresh task overlay. The scheduler coordinates tasks that share mutable self-hosted services.
+
+For example, to run the full benchmark with four workers:
+
+```bash
+bash scripts/run_condigui.sh \
+  --json-name evaluation_examples_windows/test_all.json \
+  --result-dir /client/results/condigui_full --num-workers 4
+```
+
+The repository also includes launch scripts for the evaluated baseline frameworks ([Agent S3](scripts/run_agents3.sh), [CoAct-1](scripts/run_coact.sh), [HiSA](scripts/run_hisa.sh), and [LocalLoop](scripts/run_localloop.sh)) and CondiGUI ablations in [`scripts/`](scripts/). Set up the corresponding model endpoints and override `--json-name` and `--result-dir` as needed.
+
+For agent development and the underlying VM and cloud infrastructure, see the [WAA agent development guide](docs/Develop-Agent.md) and [WAA deployment documentation](https://github.com/microsoft/WindowsAgentArena). Self-hosted services must be reachable from the workers when deploying on other hosts.
+
+## Evaluation Results
+
+The benchmark reports five success and handoff metrics.
+
+- **TSR** (task success rate) measures the proportion of tasks whose goal is achieved.
+- **HSR** (handoff success rate) measures the proportion of tasks whose handoff contract is satisfied.
+- **SR** (joint success rate) measures the proportion of tasks for which both checks pass in the same episode. This is the primary metric.
+- **HG** (handoff gap = TSR − SR) measures the proportion of all evaluated tasks completed without satisfying the handoff contract, expressed in percentage points.
+- **CHR** (conditional handoff rate = SR / TSR) measures the proportion of completed tasks that also satisfy the handoff contract.
+
+Each task produces a `result.txt` score and an `execution_log.json` containing the evaluation results, trajectory, and available execution statistics. Results are grouped by user group and task ID.
+
+To aggregate task outcome, accessibility requirement satisfaction, overall success rate, and efficiency statistics, use the benchmark's `summary` function. The following command runs it with the dependencies installed in the Docker image.
+
+```bash
+docker run --rm -v "$PWD/src/win-arena-container/client:/client" \
+  -w /client --entrypoint python3 windowsarena/winarena-dev:latest \
+  -c 'from mm_agents.utils import summary; summary("results/condigui_full", "evaluation_examples_windows/test_all.json")'
+```
+
+Use the same manifest and result directory as the experiment being summarized. The summary also reports remaining tasks and execution errors.
+
+## Repository Structure
+
+```text
+misc/                                         # Benchmark task gallery and CondiGUI method figure
+docs/                                         # Supplementary task gallery website
+scripts/                                      # Build, deployment, and experiment launchers
+src/win-arena-container/
+├── client/
+│   ├── evaluation_examples_windows/          # Task definitions and manifests
+│   │   └── examples/                         # Visual, hearing, motor, and cognitive tasks
+│   ├── desktop_env/                          # Execution environment and deterministic evaluators
+│   └── mm_agents/                            # Agent implementations
+│       ├── condigui/                          # CondiGUI
+│       ├── parakeet_asr/                      # Audio transcription service
+│       └── decider_service/                   # Decider inference service
+└── vm/                                      # Windows VM provisioning and server
+paper/                                       # Benchmark annotations and construction guidelines
+```
+
+## Acknowledgements
+
+A11yNeedBench builds on [Windows Agent Arena](https://github.com/microsoft/WindowsAgentArena), [OSWorld](https://github.com/xlang-ai/OSWorld), and [WebArena](https://github.com/web-arena-x/webarena). We thank the authors of these projects for their open-source infrastructure.
+
+## License
+
+This repository is distributed under the [MIT License](LICENSE).

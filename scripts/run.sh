@@ -88,8 +88,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ -z ${LOCAL_API_KEY:-} && -r "$SCRIPT_DIR/../.env.qwen-vllm" ]]; then
-    source "$SCRIPT_DIR/../.env.qwen-vllm"
+if [[ -z ${LOCAL_API_KEY:-} && -r "$SCRIPT_DIR/../.env.vllm" ]]; then
+    source "$SCRIPT_DIR/../.env.vllm"
     export LOCAL_API_KEY
 fi
 

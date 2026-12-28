@@ -2771,8 +2771,10 @@ print(output)
         self.logger.warning("Removed invalid bash_execution wrapper from planner action")
         return payload
 
-    def _expand_escaped_newlines_outside_strings(self, code: str) -> str:
-        """Convert literal escaped newlines between statements, not inside strings."""
+    def _expand_escaped_newlines_outside_strings(
+        self, code: str, repair_string_newlines: bool = False
+    ) -> str:
+        """Normalize statement separators and optionally repair string literals."""
         result: List[str] = []
         quote_char = ""
         triple_quote = False
@@ -2782,6 +2784,10 @@ print(output)
             char = code[index]
 
             if quote_char:
+                if repair_string_newlines and not triple_quote and not escaped and char in "\r\n":
+                    result.append("\\r" if char == "\r" else "\\n")
+                    index += 1
+                    continue
                 result.append(char)
                 if escaped:
                     escaped = False
@@ -2795,6 +2801,14 @@ print(output)
                 elif not triple_quote and char == quote_char:
                     quote_char = ""
                 index += 1
+                continue
+
+            if char == "#":
+                # Ignore quotes in comments while preserving escaped statement separators.
+                separator = re.search(r"\r\n|\r|\n|\\r\\n|\\n|\\r", code[index:])
+                end = index + separator.start() if separator else len(code)
+                result.append(code[index:end])
+                index = end
                 continue
 
             if char in {"'", '"'}:
@@ -2898,6 +2912,19 @@ print(output)
             return code
         except SyntaxError:
             pass
+
+        # JSON decoding can turn a planner's text escapes into actual line
+        # breaks inside single- or double-quoted Python string literals.
+        escaped_newlines = self._expand_escaped_newlines_outside_strings(
+            code, repair_string_newlines=True
+        )
+        if escaped_newlines != code:
+            try:
+                ast.parse(escaped_newlines)
+                self.logger.warning("Escaped literal newlines inside pyautogui string arguments")
+                return escaped_newlines
+            except SyntaxError:
+                pass
 
         uncommented = self._strip_comments_outside_strings(code).strip()
         if uncommented != code:

@@ -21,15 +21,15 @@ python run_human.py \
     --rdp-port 3400
 
 llm服务：
-source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+source /home/weimingli/projects/WindowsAgentArena/.env.vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server --served-model-name uitars-1.5-7b --model /home/weimingli/models/UI-TARS-1.5-7B --gpu-memory-utilization 0.25 --max-model-len 8192 --host 0.0.0.0 --port 1235 > uitars.log 2>&1 &
 
-source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+source /home/weimingli/projects/WindowsAgentArena/.env.vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server --served-model-name gta1-7b --model /home/weimingli/models/GTA1-7B --gpu-memory-utilization 0.25 --max-model-len 8192 --host 0.0.0.0 --port 1234 > gta1.log 2>&1 &
 
-source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+source /home/weimingli/projects/WindowsAgentArena/.env.vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
     --served-model-name qwen3.8-27b \
@@ -42,7 +42,7 @@ nohup python -m vllm.entrypoints.openai.api_server \
     --port 30000 \
     > qwen.log 2>&1 &
 
-source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+source /home/weimingli/projects/WindowsAgentArena/.env.vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
   --served-model-name qwen3.5-9b \
@@ -55,7 +55,7 @@ nohup python -m vllm.entrypoints.openai.api_server \
   --port 30000 \
   > qwen.log 2>&1 &
 
-source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+source /home/weimingli/projects/WindowsAgentArena/.env.vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
     --served-model-name qwen3.6-27b \
@@ -68,7 +68,20 @@ nohup python -m vllm.entrypoints.openai.api_server \
     --port 30000 \
     > qwen.log 2>&1 &
 
-source /home/weimingli/projects/WindowsAgentArena/.env.qwen-vllm && \
+source /home/weimingli/projects/WindowsAgentArena/.env.vllm && \
+VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
+nohup python -m vllm.entrypoints.openai.api_server \
+  --served-model-name gemma-4-4b\
+  --model /home/weimingli/models/gemma-4-E4B-it \
+  --gpu-memory-utilization 0.6 \
+  --max-model-len 131072 \
+  --max-num-seqs 8 \
+  --reasoning-parser gemma4 \
+  --host 0.0.0.0 \
+  --port 30000 \
+  > gemma.log 2>&1 &
+
+source /home/weimingli/projects/WindowsAgentArena/.env.vllm && \
 VLLM_API_KEY="${LOCAL_API_KEY:?LOCAL_API_KEY is required}" \
 nohup python -m vllm.entrypoints.openai.api_server \
   --served-model-name gemma-4-26b\
@@ -114,3 +127,7 @@ ssh -N -L 13400:127.0.0.1:3400 -L 19005:127.0.0.1:9005 weimingli@129.94.175.253
 编译pdf：cd /home/weimingli/projects/WindowsAgentArena/paper/acl2027 && latexmk -pdf main.tex
 
 打包轨迹：zip -r results.zip results_new/localloop_qwen3.8-27b results_new/condigui_qwen3.8-27b -x "*.png"
+
+创建 GitHub Pages 发布工作流，仅发布 website/ 目录。在匿名 GitHub 仓库中：
+1. 在原 GitHub 仓库的 Settings → Pages 中选择 Deploy from a branch → main → /docs。
+2. 在 Anonymous GitHub 的匿名仓库设置中勾选 GitHub Pages，保持匿名分支为 main。

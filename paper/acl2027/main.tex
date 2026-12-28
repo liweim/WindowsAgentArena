@@ -457,20 +457,18 @@ w/o condition decomposition & 35.2 & 53.1 & 63.8 & 395.4 & 26.9 & $[4.3,\,21.6]$
 \subsection{Ablation Study}
 \label{sec:ablation}
 
-All seven ablations reduced mean SR (Table~\ref{tab:method-small}). Removing condition decomposition produced the largest decline (12.9 percentage points), substantially reducing both TSR and HSR. Removing preservation monitoring reduced SR by 9.4 points even though previously verified conditions remained available to the planner, highlighting the importance of tracking state changes during execution. Without the global fact map, SR fell by 8.8 points despite little change in TSR, suggesting that information acquired earlier is important for satisfying multiple requirements. Removing condition-level verification reduced SR by 8.5 points, underscoring the need to check outcomes before proceeding. Even without the audio transcription and PDF inspection APIs, \method achieved 41.5\% SR compared with 28.3\% for LocalLoop. Appendix~\ref{app:ablation-settings} provides further details.
+All seven ablations reduced mean SR (Table~\ref{tab:method-small}). Removing condition decomposition caused the largest decline (12.9 pp), substantially reducing both TSR and HSR. Removing preservation monitoring reduced SR by 9.4 pp even though previously verified conditions remained available to the planner, highlighting the importance of tracking state changes during execution. Without the global fact map, SR fell by 8.8 pp despite little change in TSR, suggesting that information acquired earlier is important for satisfying multiple requirements. Removing condition-level verification reduced SR by 8.5 pp, underscoring the need to check outcomes before proceeding. Without the audio transcription and PDF inspection APIs, \method achieves 41.5\% SR compared with 28.3\% for LocalLoop. With both APIs, the respective SRs are 48.1\% and 35.8\%. These gains of 13.2 and 12.3 pp under matched tool availability support the effectiveness of condition-driven execution (Appendix~\ref{app:condition-execution}). Appendices~\ref{app:ablation-settings} and~\ref{app:jev-evaluation} detail the ablations and JEV efficiency.
 
 \subsection{Effect of Instruction Explicitness}
 \label{sec:instruction-explicitness}
 
-To investigate how explicitly naming assistive features affects agent performance, we rewrite each standard instruction to specify the intended feature while keeping the task goal unchanged. Since explicit instructions constrain the acceptable configurations, we adapt the handoff evaluator accordingly (Appendix~\ref{app:task-specification}).
-
-With explicit instructions, mean HSR rose from 70.8\% to 79.2\%, while joint success remained nearly unchanged (48.1\% vs.\ 47.2\%, Figure~\ref{fig:instruction-explicitness}). Most of the HSR gain came from episodes in which the agent satisfied the handoff contract but failed the task. Explicitly naming assistive features alone therefore appears insufficient to improve joint delivery.
+We rewrite standard instructions to name the intended assistive features explicitly while keeping task goals unchanged. Since explicit instructions constrain the acceptable configurations, we adapt the handoff evaluator accordingly (Appendix~\ref{app:task-specification}). Explicit instructions raise mean HSR from 70.8\% to 79.2\%, while SR remains similar (48.1\% vs.\ 47.2\%, Figure~\ref{fig:instruction-explicitness}). Most of the HSR gain comes from episodes in which the agent satisfied the handoff contract but failed the task. This highlights the added challenge of interpreting user intent and selecting suitable assistive features.
 
 % Flush pending results before starting the conclusion.
 \FloatBarrier
 \section{Conclusion}
 
-We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Grounded in ISO/IEC 29138-1:2018, \bench separately evaluates task and handoff success across everyday workflows. Across four GUI agent frameworks, nearly half of completed tasks left users' accessibility requirements unmet. Our analysis of five delivery failure categories guided the design of \method, which raises joint success from 28.3\% to 48.1\% and improves performance on OSWorld and WindowsAgentArena. These findings highlight the value of accessibility-oriented evaluation for identifying unmet user requirements and developing more reliable GUI agents across diverse workflows.
+We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Grounded in ISO/IEC 29138-1:2018, \bench separately evaluates task and handoff success across everyday workflows. Across four GUI agent frameworks, nearly half of completed tasks left users' accessibility requirements unmet. Our analysis of five delivery failure categories guided the design of \method, which raises joint success from 28.3\% to 48.1\% and improves performance on OSWorld and WindowsAgentArena. These findings highlight the value of accessibility-oriented evaluation for identifying unmet user requirements and developing more reliable GUI agents.
 
 \clearpage
 \section{Limitations}
@@ -563,7 +561,9 @@ To improve reproducibility, we maintain local copies of selected documents and m
 
 We use the appointment scheduling task introduced in Figure~\ref{fig:benchmark-pipeline} to illustrate the structure of a task specification in \bench. The complete JSON record below follows the WindowsAgentArena task format \citep{waa} and extends it with accessibility annotations and separate evaluation criteria for task and handoff success. In addition to the user instruction, the record specifies the functional group, accessibility needs, workflow domain, source modalities, and task difficulty. The \texttt{gt\_steps} field provides a reference execution, while \texttt{config} specifies how to initialize the environment. The evaluators inspect the resulting artifacts and application settings, allowing agents to follow alternative execution paths that satisfy the same requirements.
 
-Each task includes two instruction variants that differ in how explicitly they specify the accessibility solution. The standard \texttt{instruction} describes the user's functional difficulties and desired outcomes, leaving the choice of assistive features to the agent. The corresponding \texttt{evaluator} accepts any configuration that satisfies the handoff contract. In contrast, the \texttt{explicit\_instruction} specifies the intended feature, and the \texttt{explicit\_evaluator} checks whether that feature is configured as requested. In the appointment scheduling example, the standard instruction requests automatic captions for audio played in Chrome, while the explicit instruction names Chrome Live Caption. Both variants use identical evaluation criteria because the requested caption support corresponds to the same feature in the evaluation environment. 
+Each task comprises two instruction variants designed to assess complementary agent capabilities. The explicit variant evaluates the agent's ability to configure and use specified assistive features while completing the task and satisfying the handoff contract. The standard variant additionally requires the agent to infer the user's accessibility intent and select appropriate features. Comparing the two variants under identical task goals (Section~\ref{sec:instruction-explicitness}) assesses how instruction explicitness affects agent performance.
+
+The standard \texttt{instruction} describes the user's functional difficulties and desired outcomes, leaving feature selection to the agent. Since multiple features or configurations may address the same accessibility need, the corresponding \texttt{evaluator} accepts any valid configuration that satisfies the handoff contract. By contrast, the \texttt{explicit\_instruction} specifies a particular feature, and the \texttt{explicit\_evaluator} verifies its use. Distinct evaluation criteria are therefore necessary whenever the standard instruction admits multiple valid solutions. In the appointment scheduling example, the standard instruction requests automatic captions for audio played in Chrome, whereas the explicit instruction specifies Chrome Live Caption. The evaluation criteria coincide in this case because the requested functionality corresponds to a single feature in the evaluation environment.
 
 \begin{taskrecordbox}[title={Task Record: Appointment Scheduling}]
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily, columns=fullflexible, breaklines=true, breakindent=0pt, frame=none, aboveskip=0pt, belowskip=0pt]
@@ -1096,7 +1096,26 @@ The audio tools retrieve local media files from the guest environment or downloa
 The PDF tools return the extracted text together with the corresponding page numbers, allowing the agent to trace information back to its source. When the extracted text exceeds 1,000 characters, the tools save it as \texttt{pdf.txt} in the guest environment. The agent can also request an image of a specific page to inspect figures, tables, or page layouts. The planner receives the requested image alongside the desktop screenshot.
 
 \paragraph{Effect of additional tools.}
-Both frameworks use the same planning backbone, but \method also introduces the two evidence-acquisition APIs, a JEV decision model for API selection and memory filtering, and condition-aware prompts. As shown in Table~\ref{tab:main-accessneed}, the mean token usage increases from 275.9k for LocalLoop to 420.6k for \method (52.4\%), while the mean number of steps decreases from 29.0 to 28.1. The overall SR gain of 19.8 percentage points reflects the combined effects of these changes and the condition-based controller. To examine the contribution of the additional APIs, we remove both tools and their associated prompt guidance (Appendix~\ref{app:ablation-settings}). This configuration achieves 41.5\% SR (Table~\ref{tab:method-small}), exceeding LocalLoop by 13.2 percentage points even when both agents have access to the same set of evidence-acquisition APIs.
+The overall SR gain of 19.8 pp reflects the combined effects of the condition-based controller, condition-aware prompts, JEV, and the two additional APIs. To examine the APIs' contribution, we remove both tools and their prompt guidance from \method (Appendix~\ref{app:ablation-settings}) and equip LocalLoop with both APIs and guidance on their use. Table~\ref{tab:additional-api-comparison} shows that these tools raise LocalLoop's SR by 7.5 pp to 35.8\%. With and without the APIs, \method leads LocalLoop by 12.3 and 13.2 pp, respectively. The augmented LocalLoop achieves 66.0\% TSR and 56.6\% HSR, compared with \method's 70.8\% HSR. These matched-tool gains support the effectiveness of condition-driven execution.
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{Steps} \\
+\midrule
+LocalLoop & 28.3 & 50.9 & 55.3 & 29.0 \\
+LocalLoop + Audio/PDF APIs & 35.8 & \textbf{66.0} & 56.6 & \textbf{27.6} \\
+\method w/o additional APIs & 41.5 & 56.6 & 68.9 & 30.8 \\
+\method & \textbf{48.1} & 60.7 & \textbf{70.8} & 28.1 \\
+\bottomrule
+\end{tabular}}
+\caption{Comparison with and without the audio transcription and PDF inspection APIs. Success rates are percentages. Interaction steps are per task.}
+\label{tab:additional-api-comparison}
+\end{table}
 
 \subsection{Condition-Level Verification and Repair}
 \label{app:verification-repair}
@@ -1297,10 +1316,10 @@ Declare that the task is objectively impossible to complete. Represent it as the
 \label{app:baseline-configurations}
 
 \paragraph{Service isolation.}
-Workers on the same host may share mutable resources, such as a shopping cart or a CMS account. Before resetting its Windows virtual machine, each worker acquires exclusive locks on the mutable services its task requires. Lock requests are processed in the order they arrive. Each worker holds its locks throughout initialization and execution, while read-only services remain available to other workers. 
+Before resetting its virtual machine, each worker acquires exclusive locks on the mutable services required by its task (e.g., shopping carts and CMS accounts). Requests are processed in arrival order, and locks are held throughout initialization and execution. Read-only services remain available to other workers.
 
 \paragraph{Inference and runtime settings.}
-Table~\ref{tab:method-inference-parameters} summarizes the inference and runtime settings for \method. At each planning step, the controller limits the number of action proposals and parsing attempts. To limit unsuccessful recovery attempts across steps, it tracks repeated actions, unchanged outcomes, and consecutive stalls. The controller applies separate thresholds to repeated GUI decisions, repeated GUI action--result pairs, and repeated Bash or API action--result pairs.
+Table~\ref{tab:method-inference-parameters} lists the inference settings and limits on action proposals and parsing attempts. The controller also tracks consecutive stalls and applies separate repetition thresholds to GUI decisions, GUI action--result pairs, and Bash or API action--result pairs to limit unsuccessful recovery.
 
 \begin{table}[!htb]
 \centering
@@ -1391,16 +1410,14 @@ The controller removes the audio transcription and PDF inspection APIs from the 
 \label{fig:joint-outcomes}
 \end{figure*}
 
-Figure~\ref{fig:joint-outcomes} shows the joint distribution of task and handoff outcomes across the five frameworks. The handoff gap depends in part on how frequently an agent completes the primary task. For example, CoAct-1 and HiSA achieve nearly identical conditional handoff rates (46.5\% and 47.7\%, respectively), yet their handoff gaps differ by 17.6 percentage points. HiSA completes 52.8\% of tasks, compared with 18.9\% for CoAct-1, resulting in a larger proportion of episodes in which the primary task is completed but the handoff requirements remain unmet.
+The handoff gap depends partly on task completion frequency (Figure~\ref{fig:joint-outcomes}). CoAct-1 and HiSA have similar conditional handoff rates (46.5\% and 47.7\%), and their handoff gaps differ by 17.6 pp because HiSA completes 52.8\% of tasks compared with CoAct-1's 18.9\%.
 
 \subsection{Cross-Benchmark Comparison}
 \label{app:cross-benchmark}
 
-To examine how the controller performs beyond the accessibility tasks that motivated its design, we compare \method and LocalLoop across benchmarks using the same planning model (Qwen3.8-27B) and a 50-step budget. We use the November 2, 2026 revision of OSWorld-Verified \citep{osworld}. After excluding Google Drive tasks, we evaluate 360 Linux tasks. WindowsAgentArena (WAA) contains 154 Windows tasks \citep{waa}.
+We compare \method and LocalLoop on \bench, OSWorld-Verified, and WindowsAgentArena (WAA) using Qwen3.8-27B and a 50-step budget. We evaluate the November 2, 2026 revision of OSWorld-Verified \citep{osworld} (360 Linux tasks after excluding Google Drive tasks) and all 154 WAA tasks \citep{waa}.
 
-As shown in Figure~\ref{fig:cross-benchmark-comparison}, \bench poses a greater challenge to both frameworks than OSWorld and WAA. LocalLoop achieves an SR of only 28.3\% on \bench, compared with 71.1\% on OSWorld and 65.7\% on WAA. A similar pattern holds for \method, with corresponding success rates of 48.1\%, 76.5\%, and 67.4\%. Both frameworks also require substantially more interaction steps on \bench, averaging 28.1--29.0 steps per task, roughly twice as many as on the other two benchmarks. The combination of lower success rates and longer execution trajectories highlights the difficulty of completing tasks while satisfying accessibility requirements.
-
-\method consistently improves SR across all three benchmarks, with the largest gain on \bench (19.8 percentage points), followed by OSWorld (5.4 points) and WAA (1.7 points). The effect on interaction steps varies across benchmarks. The average number of steps per task decreases from 13.3 to 10.4 on OSWorld and from 29.0 to 28.1 on \bench, but increases from 14.1 to 15.7 on WAA. These results suggest that the benefits of \method extend beyond accessibility-oriented tasks.
+Both frameworks achieve their lowest SRs on \bench and require 28.1--29.0 interaction steps per task, roughly twice as many as on OSWorld and WAA (Figure~\ref{fig:cross-benchmark-comparison}). \method improves SR across all three benchmarks, by 19.8 pp on \bench, 5.4 pp on OSWorld, and 1.7 pp on WAA. Mean steps decrease from 13.3 to 10.4 on OSWorld and from 29.0 to 28.1 on \bench, and increase from 14.1 to 15.7 on WAA. These results demonstrate the difficulty of accessibility-oriented tasks and the broader benefits of \method.
 
 \begin{figure*}[!t]
 \centering
@@ -1408,6 +1425,29 @@ As shown in Figure~\ref{fig:cross-benchmark-comparison}, \bench poses a greater 
 \caption{Success rate (left) and mean interaction steps per task (right) for LocalLoop and \method across benchmarks. Both frameworks use Qwen3.8-27B for planning and a 50-step budget.}
 \label{fig:cross-benchmark-comparison}
 \end{figure*}
+
+\subsection{JEV Evaluation}
+\label{app:jev-evaluation}
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Configuration & Steps & \shortstack{Qwen\\tokens (k)} & \shortstack{JEV\\tokens (k)} & \shortstack{JEV\\latency (s)} & \shortstack{End-to-end\\time (s)} \\
+\midrule
+\method & 28.1 & 322.3 & 98.3 & 9.3 & 1,864.3 \\
+w/o JEV API selection & 28.2 & 328.2 & \textbf{16.2} & \textbf{0.9} & 1,828.2 \\
+w/o JEV memory filtering & \textbf{27.7} & \textbf{292.1} & 59.9 & 4.8 & \textbf{1,746.9} \\
+\bottomrule
+\end{tabular}}
+\caption{Mean interaction steps, token consumption, and execution time per task for \method and its two JEV ablations (two-run means). JEV latency is the cumulative duration of API selection and memory filtering calls.}
+\label{tab:jev-efficiency}
+\end{table}
+
+Table~\ref{tab:jev-efficiency} reports separate token usage for Qwen3.8-27B and the JEV model (\texttt{Mapika/decider-2b}). The 420.6k tokens per task in Table~\ref{tab:main-accessneed} comprise 322.3k Qwen tokens and 98.3k JEV input tokens. JEV API selection reduces Qwen token usage from 328.2k to 322.3k per task while improving SR by 4.1 pp, and JEV memory filtering improves SR by 9.1 pp. Both mechanisms require only 9.3 seconds of JEV latency per task (0.33 seconds per interaction step), accounting for 0.5\% of end-to-end execution time.
 
 \section{Qualitative Analysis}
 \label{app:failure}

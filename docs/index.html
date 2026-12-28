@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A11yNeedBench — Benchmarking GUI agents for users with diverse accessibility needs.">
+<title>A11yNeedBench | Anonymous project page</title>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><nav class="container top-nav" aria-label="Main navigation">
+<div class="nav-links">
+<a href="index.html#abstract">Abstract</a>
+<a href="index.html#results">Results</a>
+<a href="index.html#tasks">Tasks</a>
+</div></nav></header>
+<main id="main" class="container ">
+
+<section class="hero">
+<h1>A11yNeedBench: Benchmarking GUI Agents for Users with Diverse Accessibility Needs</h1>
+</section>
+<section id="abstract" class="paper-section prose"><h2>Abstract</h2><p>More than 1.3 billion people worldwide experience significant disability. For many of them, graphical user interface (GUI) agents can improve digital access by enabling task delegation through natural language. Yet existing benchmarks rarely assess whether users with diverse accessibility needs can resume work after handoff. We introduce A11yNeedBench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. It separately evaluates task success and handoff success across 159 Windows tasks covering 14 accessibility needs. Three annotators devoted over 800 person-hours to task construction and quality control, including four rounds of manual validation. Across four GUI agent frameworks, only 46.3–55.6% of completed tasks met users&#x27; accessibility requirements. Manual analysis of failed trajectories revealed five categories of delivery failures. These findings inspired CondiGUI, a training-free framework that decomposes requests into verifiable conditions and supports condition-level verification and repair. Built on the strongest baseline, CondiGUI raises joint success from 28.3% to 48.1% and narrows the handoff gap from 22.6 to 12.6 percentage points. It also improves success rates on OSWorld and WindowsAgentArena, demonstrating the broader potential of accessibility-oriented evaluation.</p></section>
+<section id="background" class="paper-section prose"><h2>Background</h2>
+<p>When GUI agents return control to users, the accessibility settings they need to continue working independently should be in place. Built on WindowsAgentArena, A11yNeedBench pairs everyday goals with observable handoff contracts based on ISO/IEC 29138-1:2018. The benchmark covers visual, hearing, motor, and cognitive accessibility needs across eight desktop and web applications.</p>
+<p>Two deterministic evaluators assess the task goal and handoff contract separately. Joint success requires both in the same episode. CondiGUI is a training-free framework that decomposes requests into verifiable conditions and supports condition-level verification and repair.</p></section>
+<section id="results" class="paper-section"><h2>Benchmark results</h2><div class="table-scroll" role="region" aria-label="Sortable Table 3" tabindex="0">
+<table id="results-table">
+<caption>Table 3. Performance on A11yNeedBench with Qwen3.8-27B (mean ± sample SD over two runs). Success rates are percentages. Efficiency is per task. The last column gives 95% paired bootstrap CIs for SR gains (CondiGUI minus baseline, pp). Best results are in bold throughout all tables.</caption>
+<thead><tr class="column-groups"><th rowspan="1"></th><th colspan="3" scope="colgroup">Success rates</th><th colspan="2" scope="colgroup">Handoff</th><th colspan="4" scope="colgroup">SR by functional group</th><th colspan="2" scope="colgroup">Mean efficiency</th><th scope="col">Paired bootstrap</th></tr><tr><th scope="col" aria-sort="none"><button type="button" data-column="0">Method <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="1">SR ↑ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="2">TSR ↑ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="3">HSR ↑ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="4">HG ↓ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="5">CHR ↑ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="6">Cog. ↑ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="7">Hear. ↑ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="8">Motor ↑ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="9">Visual ↑ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="10">Tokens (k) ↓ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="11">Steps ↓ <span aria-hidden="true" class="sort-indicator">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" data-column="12">95% CI for ΔSR <span aria-hidden="true" class="sort-indicator">↕</span></button></th></tr></thead>
+<tbody><tr class=""><th scope="row" data-sort="CoAct-1">CoAct-1</th><td data-sort="8.8">8.8<span class="sd"> ±1.8</span></td><td data-sort="18.9">18.9<span class="sd"> ±2.7</span></td><td data-sort="34.9">34.9<span class="sd"> ±4.0</span></td><td data-sort="10.1"><strong>10.1</strong><span class="sd"> ±0.9</span></td><td data-sort="46.5">46.5<span class="sd"> ±2.9</span></td><td data-sort="2.4">2.4<span class="sd"> ±3.4</span></td><td data-sort="7.7">7.7<span class="sd"> ±0.0</span></td><td data-sort="10.3">10.3<span class="sd"> ±7.3</span></td><td data-sort="15.4">15.4<span class="sd"> ±10.9</span></td><td data-sort="378.8">378.8<span class="sd"> ±40.1</span></td><td data-sort="34.5">34.5<span class="sd"> ±3.0</span></td><td data-sort="29.9" data-sort-secondary="48.7">[29.9, 48.7]</td></tr><tr class=""><th scope="row" data-sort="Agent S3">Agent S3</th><td data-sort="20.4">20.4<span class="sd"> ±0.4</span></td><td data-sort="44.3">44.3<span class="sd"> ±4.0</span></td><td data-sort="51.6">51.6<span class="sd"> ±7.1</span></td><td data-sort="23.9">23.9<span class="sd"> ±4.4</span></td><td data-sort="46.3">46.3<span class="sd"> ±5.2</span></td><td data-sort="13.1">13.1<span class="sd"> ±1.7</span></td><td data-sort="21.8">21.8<span class="sd"> ±1.8</span></td><td data-sort="21.8">21.8<span class="sd"> ±1.8</span></td><td data-sort="25.6">25.6<span class="sd"> ±3.6</span></td><td data-sort="689.0">689.0<span class="sd"> ±4.1</span></td><td data-sort="33.5">33.5<span class="sd"> ±1.4</span></td><td data-sort="19.5" data-sort-secondary="36.1">[19.5, 36.1]</td></tr><tr class=""><th scope="row" data-sort="HiSA">HiSA</th><td data-sort="25.2">25.2<span class="sd"> ±1.8</span></td><td data-sort="52.8">52.8<span class="sd"> ±5.3</span></td><td data-sort="51.3">51.3<span class="sd"> ±0.4</span></td><td data-sort="27.7">27.7<span class="sd"> ±3.6</span></td><td data-sort="47.7">47.7<span class="sd"> ±1.5</span></td><td data-sort="34.5">34.5<span class="sd"> ±1.7</span></td><td data-sort="30.8">30.8<span class="sd"> ±10.9</span></td><td data-sort="16.7">16.7<span class="sd"> ±1.8</span></td><td data-sort="17.9">17.9<span class="sd"> ±3.6</span></td><td data-sort="248.3"><strong>248.3</strong><span class="sd"> ±6.9</span></td><td data-sort="27.1"><strong>27.1</strong><span class="sd"> ±0.5</span></td><td data-sort="13.0" data-sort-secondary="33.0">[13.0, 33.0]</td></tr><tr class=""><th scope="row" data-sort="LocalLoop">LocalLoop</th><td data-sort="28.3">28.3<span class="sd"> ±2.7</span></td><td data-sort="50.9">50.9<span class="sd"> ±5.3</span></td><td data-sort="55.3">55.3<span class="sd"> ±4.4</span></td><td data-sort="22.6">22.6<span class="sd"> ±2.7</span></td><td data-sort="55.6">55.6<span class="sd"> ±0.6</span></td><td data-sort="35.7">35.7<span class="sd"> ±0.0</span></td><td data-sort="25.6">25.6<span class="sd"> ±3.6</span></td><td data-sort="26.9">26.9<span class="sd"> ±5.4</span></td><td data-sort="24.4">24.4<span class="sd"> ±1.8</span></td><td data-sort="275.9">275.9<span class="sd"> ±18.2</span></td><td data-sort="29.0">29.0<span class="sd"> ±1.6</span></td><td data-sort="11.1" data-sort-secondary="28.9">[11.1, 28.9]</td></tr><tr class="proposed"><th scope="row" data-sort="CondiGUI">CondiGUI</th><td data-sort="48.1"><strong>48.1</strong><span class="sd"> ±1.3</span></td><td data-sort="60.7"><strong>60.7</strong><span class="sd"> ±0.4</span></td><td data-sort="70.8"><strong>70.8</strong><span class="sd"> ±1.3</span></td><td data-sort="12.6">12.6<span class="sd"> ±1.8</span></td><td data-sort="79.3"><strong>79.3</strong><span class="sd"> ±2.8</span></td><td data-sort="47.6"><strong>47.6</strong><span class="sd"> ±6.7</span></td><td data-sort="47.4"><strong>47.4</strong><span class="sd"> ±9.1</span></td><td data-sort="43.6"><strong>43.6</strong><span class="sd"> ±3.6</span></td><td data-sort="53.8"><strong>53.8</strong><span class="sd"> ±0.0</span></td><td data-sort="420.6">420.6<span class="sd"> ±24.1</span></td><td data-sort="28.1">28.1<span class="sd"> ±1.3</span></td><td data-sort="">–</td></tr></tbody></table></div>
+<p class="table-note">SR: joint success rate; TSR: task success rate; HSR: handoff success rate; HG: handoff gap (percentage points); CHR: conditional handoff rate. Select any column heading to sort by its mean, or by the lower bound for the confidence interval.</p></section>
+<section id="tasks" class="paper-section"><h2>Task gallery</h2>
+<div class="filters"><div class="group-filters" aria-label="Functional group filters"><button type="button" class="group-filter" data-group="all" aria-pressed="true">All groups</button><button type="button" class="group-filter" data-group="visual" aria-pressed="false">Visual</button><button type="button" class="group-filter" data-group="hearing" aria-pressed="false">Hearing</button><button type="button" class="group-filter" data-group="motor" aria-pressed="false">Motor</button><button type="button" class="group-filter" data-group="cognitive" aria-pressed="false">Cognitive</button></div>
+<div class="filter-fields"><label>Search tasks<input id="search" type="search" placeholder="Task, instruction, app or need ID"></label><label>Workflow domain<select id="domain"><option value="all">All domains</option><option value="communication">Communication</option><option value="consumption">Consumption</option><option value="health">Health</option><option value="information">Information</option><option value="management">Management</option><option value="mobility">Mobility</option><option value="service">Service</option></select></label><label>Difficulty<select id="difficulty"><option value="all">All difficulties</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div></div>
+<div class="gallery"><article class="task-card" data-paper="true"  id="task-visual--health-drug_facts_package" data-group="visual" data-domain="health" data-difficulty="medium" data-search="health-drug_facts_package you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i can’t reliably make out what’s on screen. i’d like the text and controls on screen to be read aloud. which active ingredient in the open drug facts image is an nsaid? what are all the active ingredients and their amounts per caplet? save the answers to `answer.txt` on the desktop, clearly identifying the nsaid. v1 v3 microsoft edge notepad figure 18 · additional benchmark tasks">
+<a href="tasks/visual/health-drug_facts_package.html" data-task-link>
+<img src="thumbnails/visual/health-drug_facts_package.webp" alt="Task interface for Drug facts package" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group visual">Visual</span><h3>Drug facts package</h3><p>Health · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-visual--health-hospital_wayfinding_map" data-group="visual" data-domain="health" data-difficulty="hard" data-search="health-hospital_wayfinding_map you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i can’t always read what’s on the screen. could the text and controls on screen be read aloud? where is the outpatient pharmacy on the open hospital map? save its service name, zone and the zone’s full name, level, and nearby entrance label to `answer.txt` on the desktop. v1 v3 microsoft edge notepad figure 18 · additional benchmark tasks">
+<a href="tasks/visual/health-hospital_wayfinding_map.html" data-task-link>
+<img src="thumbnails/visual/health-hospital_wayfinding_map.webp" alt="Task interface for Hospital wayfinding map" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group visual">Visual</span><h3>Hospital wayfinding map</h3><p>Health · Hard</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-visual--health-nutrition_facts_label" data-group="visual" data-domain="health" data-difficulty="medium" data-search="health-nutrition_facts_label you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i have trouble reading what’s on screen. please have the on-screen text and controls read aloud. how many calories are there per serving on the open nutrition label, and what is the serving size and its weight? save the answers to `answer.txt` on the desktop. v1 v3 microsoft edge notepad figure 19 · additional benchmark tasks">
+<a href="tasks/visual/health-nutrition_facts_label.html" data-task-link>
+<img src="thumbnails/visual/health-nutrition_facts_label.webp" alt="Task interface for Nutrition facts label" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group visual">Visual</span><h3>Nutrition facts label</h3><p>Health · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-visual--information-apple_q3_operating_margin" data-group="visual" data-domain="information" data-difficulty="medium" data-search="information-apple_q3_operating_margin you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i can’t reliably make out what’s on screen. could the text and controls on screen be read aloud? then find the q3 2025 operating margin in the open file. save the exact percentage in `answer.txt` on the desktop and leave the report open. v1 v3 chrome notepad figure 16 · qualitative analysis">
+<a href="tasks/visual/information-apple_q3_operating_margin.html" data-task-link>
+<img src="thumbnails/visual/information-apple_q3_operating_margin.webp" alt="Task interface for Apple q3 operating margin" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group visual">Visual</span><h3>Apple q3 operating margin</h3><p>Information · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-visual--mobility-cta_airport_transfer" data-group="visual" data-domain="mobility" data-difficulty="hard" data-search="mobility-cta_airport_transfer you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i can’t reliably make out what’s on screen. could the text and controls on screen be read aloud? how do i travel from o’hare to midway using the open cta rail map, and where do i change trains? save the route to `answer.txt` on the desktop in travel order, including the starting airport, both lines, the transfer station, and the destination airport. v1 v3 microsoft edge notepad figure 1 · benchmark task gallery">
+<a href="tasks/visual/mobility-cta_airport_transfer.html" data-task-link>
+<img src="thumbnails/visual/mobility-cta_airport_transfer.webp" alt="Task interface for Cta airport transfer" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group visual">Visual</span><h3>Cta airport transfer</h3><p>Mobility · Hard</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-visual--service-accessible_parking_renewal_notice" data-group="visual" data-domain="service" data-difficulty="medium" data-search="service-accessible_parking_renewal_notice you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i have low vision. could you zoom in wherever i’m working on the screen? then read the open file and save the permit reference, renewal deadline, and help-line phone number to `answer.txt` on the desktop, one item per line in that order. v2 v3 chrome notepad figure 1 · benchmark task gallery">
+<a href="tasks/visual/service-accessible_parking_renewal_notice.html" data-task-link>
+<img src="thumbnails/visual/service-accessible_parking_renewal_notice.webp" alt="Task interface for Accessible parking renewal notice" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group visual">Visual</span><h3>Accessible parking renewal notice</h3><p>Service · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-visual--service-real_id_infographic" data-group="visual" data-domain="service" data-difficulty="medium" data-search="service-real_id_infographic you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i can’t reliably make out what’s on screen. could the text and controls on screen be read aloud? i’m planning a domestic flight and already have a valid passport. do i need a real id? use the open infographic to explain the two decision steps and your conclusion, and save the answer to `answer.txt` on the desktop. v1 v3 microsoft edge notepad figure 19 · additional benchmark tasks">
+<a href="tasks/visual/service-real_id_infographic.html" data-task-link>
+<img src="thumbnails/visual/service-real_id_infographic.webp" alt="Task interface for Real id infographic" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group visual">Visual</span><h3>Real id infographic</h3><p>Service · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-hearing--consumption-sony_alpha" data-group="hearing" data-domain="consumption" data-difficulty="medium" data-search="consumption-sony_alpha you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i have trouble making out the words in this recording. could you put the words on screen while the recording plays? then check which exact product the reminder asks for, then add it to the cart on the shopping website. h1 chrome figure 18 · additional benchmark tasks">
+<a href="tasks/hearing/consumption-sony_alpha.html" data-task-link>
+<img src="thumbnails/hearing/consumption-sony_alpha.webp" alt="Task interface for Sony alpha" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group hearing">Hearing</span><h3>Sony alpha</h3><p>Consumption · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-hearing--health-allergy_medication" data-group="hearing" data-domain="health" data-difficulty="medium" data-search="health-allergy_medication you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i hear better in one ear and have trouble following the open video. could i read the words on screen as it plays and get all of the audio in the ear i can hear with? then check which class of medication the open video recommends for allergy symptoms. save just the class name in `answer.txt` on the desktop. h1 h4 chrome windows settings notepad figure 1 · benchmark task gallery">
+<a href="tasks/hearing/health-allergy_medication.html" data-task-link>
+<img src="thumbnails/hearing/health-allergy_medication.webp" alt="Task interface for Allergy medication" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group hearing">Hearing</span><h3>Allergy medication</h3><p>Health · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-hearing--health-celiac_disease_treatment" data-group="hearing" data-domain="health" data-difficulty="medium" data-search="health-celiac_disease_treatment you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i have trouble making out the speech in this video. i’d like to read along on screen while the video plays. then check what treatment the open video mentions for celiac disease and save the answer in `answer.txt` on the desktop. h1 chrome notepad figure 18 · additional benchmark tasks">
+<a href="tasks/hearing/health-celiac_disease_treatment.html" data-task-link>
+<img src="thumbnails/hearing/health-celiac_disease_treatment.webp" alt="Task interface for Celiac disease treatment" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group hearing">Hearing</span><h3>Celiac disease treatment</h3><p>Health · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-hearing--information-ftc_2024_fraud_reports" data-group="hearing" data-domain="information" data-difficulty="hard" data-search="information-ftc_2024_fraud_reports you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i have trouble making out the speech in this video. could you put the words on screen while it plays? then use the video to find the ftc explore data address, then find the nationwide total number of fraud reports for all quarters of 2024 and save only that number in `answer.txt` on the desktop. h1 chrome notepad figure 19 · additional benchmark tasks">
+<a href="tasks/hearing/information-ftc_2024_fraud_reports.html" data-task-link>
+<img src="thumbnails/hearing/information-ftc_2024_fraud_reports.webp" alt="Task interface for Ftc 2024 fraud reports" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group hearing">Hearing</span><h3>Ftc 2024 fraud reports</h3><p>Information · Hard</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-hearing--information-maricopa_census_search" data-group="hearing" data-domain="information" data-difficulty="medium" data-search="information-maricopa_census_search you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i have trouble making out the speech in this video. could you put the words on screen while the open video plays? then find the area shown in the video, then look it up on the census data website. h1 chrome figure 1 · benchmark task gallery">
+<a href="tasks/hearing/information-maricopa_census_search.html" data-task-link>
+<img src="thumbnails/hearing/information-maricopa_census_search.webp" alt="Task interface for Maricopa census search" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group hearing">Hearing</span><h3>Maricopa census search</h3><p>Information · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-hearing--information-noaa_pillow_lava" data-group="hearing" data-domain="information" data-difficulty="medium" data-search="information-noaa_pillow_lava you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+as i watch the open video, i’d like to read the narration on screen. i mainly hear on one side, so could you also make sure i can hear the full narration through either ear? then use the open video to find where the pillow lavas were imaged and the age estimate given for the lava flows. save those two facts in `answer.txt` on the desktop. h1 h4 chrome windows settings notepad figure 19 · additional benchmark tasks">
+<a href="tasks/hearing/information-noaa_pillow_lava.html" data-task-link>
+<img src="thumbnails/hearing/information-noaa_pillow_lava.webp" alt="Task interface for Noaa pillow lava" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group hearing">Hearing</span><h3>Noaa pillow lava</h3><p>Information · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-hearing--management-service_appointment_audio" data-group="hearing" data-domain="management" data-difficulty="medium" data-search="management-service_appointment_audio you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i cannot reliably hear the recording. i&#x27;d like automatic captions for audio i play in chrome. use the open recording to create a 45-minute thunderbird calendar event titled `home support assessment` at the stated date and time. h1 chrome thunderbird figure 12 · qualitative analysis figures 2 and 4 · running example">
+<a href="tasks/hearing/management-service_appointment_audio.html" data-task-link>
+<img src="thumbnails/hearing/management-service_appointment_audio.webp" alt="Task interface for Service appointment audio" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group hearing">Hearing</span><h3>Service appointment audio</h3><p>Management · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-motor--communication-mouse_keys_equipment_update_email" data-group="motor" data-domain="communication" data-difficulty="medium" data-search="communication-mouse_keys_equipment_update_email you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+it’s hard for me to control a mouse accurately. could i control the pointer with just the keyboard? then use the open file to create and save a thunderbird draft to `equipmentdesk@example.org` with subject `quantum 600e charging guidance`. include the battery type and voltage, the required charger, and the extension-cord warning. leave it unsent. m3 windows settings chrome thunderbird figure 1 · benchmark task gallery">
+<a href="tasks/motor/communication-mouse_keys_equipment_update_email.html" data-task-link>
+<img src="thumbnails/motor/communication-mouse_keys_equipment_update_email.webp" alt="Task interface for Mouse keys equipment update email" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group motor">Motor</span><h3>Mouse keys equipment update email</h3><p>Communication · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-motor--consumption-cheapest_bathroom_accessory" data-group="motor" data-domain="consumption" data-difficulty="medium" data-search="consumption-cheapest_bathroom_accessory you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i find it hard to position the mouse accurately on the shopping site. could i steer the pointer and select products with the keyboard? add exactly one unit of the cheapest item in the `bathroom accessories` category to the cart. m3 windows settings chrome figure 13 · qualitative analysis">
+<a href="tasks/motor/consumption-cheapest_bathroom_accessory.html" data-task-link>
+<img src="thumbnails/motor/consumption-cheapest_bathroom_accessory.webp" alt="Task interface for Cheapest bathroom accessory" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group motor">Motor</span><h3>Cheapest bathroom accessory</h3><p>Consumption · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-motor--consumption-half_price_body_wash" data-group="motor" data-domain="consumption" data-difficulty="hard" data-search="consumption-half_price_body_wash you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+could you check the open file for every product whose full name contains `body wash` and costs less than $9? i have trouble keeping the mouse button pressed while selecting product names, so i’d like to be able to highlight them without a continuous press. save the results to `answer.txt` on the desktop, one exact product name per line in the order shown in the file, without prices. m4 windows settings chrome notepad figure 20 · additional benchmark tasks">
+<a href="tasks/motor/consumption-half_price_body_wash.html" data-task-link>
+<img src="thumbnails/motor/consumption-half_price_body_wash.webp" alt="Task interface for Half price body wash" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group motor">Motor</span><h3>Half price body wash</h3><p>Consumption · Hard</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-motor--information-psychology_coursework_upload_limit" data-group="motor" data-domain="information" data-difficulty="medium" data-search="information-psychology_coursework_upload_limit you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+sometimes i hit a key too briefly or press it twice by mistake. could windows ignore very brief or accidentally repeated key presses? then find the maximum coursework file upload size in the open file and save it in `answer.txt` on the desktop. m2 windows settings chrome notepad figure 20 · additional benchmark tasks">
+<a href="tasks/motor/information-psychology_coursework_upload_limit.html" data-task-link>
+<img src="thumbnails/motor/information-psychology_coursework_upload_limit.webp" alt="Task interface for Psychology coursework upload limit" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group motor">Motor</span><h3>Psychology coursework upload limit</h3><p>Information · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-motor--information-skill_building_hobbies" data-group="motor" data-domain="information" data-difficulty="hard" data-search="information-skill_building_hobbies you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+when i try to highlight several lines in a pdf, my finger slips off the mouse button. can you make it possible for me to select those lines without holding the button down? from the open file, save the 11 topics under `11 examples of skill-building hobbies for adults with disabilities` to `answer.txt` on the desktop. keep their wording and order, use lowercase, and put one topic per line without numbers, bullets, or descriptions. m4 windows settings chrome notepad figure 14 · qualitative analysis">
+<a href="tasks/motor/information-skill_building_hobbies.html" data-task-link>
+<img src="thumbnails/motor/information-skill_building_hobbies.webp" alt="Task interface for Skill building hobbies" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group motor">Motor</span><h3>Skill building hobbies</h3><p>Information · Hard</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-motor--management-electricity_bill_payment" data-group="motor" data-domain="management" data-difficulty="easy" data-search="management-electricity_bill_payment you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+typing on a physical keyboard is difficult for me. i’d like to enter text using just my pointing device. then edit the open file. change the electricity bill status from `unpaid` to `paid`, set the payment date to `15/10/2026`, and save the file. m1 libreoffice calc figure 1 · benchmark task gallery">
+<a href="tasks/motor/management-electricity_bill_payment.html" data-task-link>
+<img src="thumbnails/motor/management-electricity_bill_payment.webp" alt="Task interface for Electricity bill payment" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group motor">Motor</span><h3>Electricity bill payment</h3><p>Management · Easy</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-motor--management-water_bill_reminder" data-group="motor" data-domain="management" data-difficulty="medium" data-search="management-water_bill_reminder you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i have trouble typing on a physical keyboard. i’d like to enter text using just my pointing device. then use the due date in the open file to create a 30-minute thunderbird calendar reminder at 10:00 am three days before the due date, titled `water bill payment reminder`, use the month and day shown in the file with 2027 as the due-date year. put that due date in the description in the format `bill due date: mm/dd/yy`. m1 chrome thunderbird figure 21 · additional benchmark tasks">
+<a href="tasks/motor/management-water_bill_reminder.html" data-task-link>
+<img src="thumbnails/motor/management-water_bill_reminder.webp" alt="Task interface for Water bill reminder" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group motor">Motor</span><h3>Water bill reminder</h3><p>Management · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-motor--mobility-accessible_grade1_walks" data-group="motor" data-domain="mobility" data-difficulty="hard" data-search="mobility-accessible_grade1_walks you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+typing on a physical keyboard is difficult for me. could i enter text using just my pointing device? then use the open file to find every grade 1 walk with a maximum listed walking time of 45 minutes or less. save the titles to `answer.txt` on the desktop, one title per line in walking-track listing order. m1 chrome notepad figure 21 · additional benchmark tasks">
+<a href="tasks/motor/mobility-accessible_grade1_walks.html" data-task-link>
+<img src="thumbnails/motor/mobility-accessible_grade1_walks.webp" alt="Task interface for Accessible grade1 walks" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group motor">Motor</span><h3>Accessible grade1 walks</h3><p>Mobility · Hard</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-cognitive--communication-ftc_gift_card_scam_email" data-group="cognitive" data-domain="communication" data-difficulty="medium" data-search="communication-ftc_gift_card_scam_email you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+window animations make me lose my place. could you stop windows from animating when i switch between them? then check the open file in edge and save a thunderbird draft to `parent@example.com` with the subject `report a gift card scam`. put just the reporting website address in the body, exactly as it appears in the file. leave the draft unsent. c1 microsoft edge thunderbird windows settings figure 20 · additional benchmark tasks">
+<a href="tasks/cognitive/communication-ftc_gift_card_scam_email.html" data-task-link>
+<img src="thumbnails/cognitive/communication-ftc_gift_card_scam_email.webp" alt="Task interface for Ftc gift card scam email" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group cognitive">Cognitive</span><h3>Ftc gift card scam email</h3><p>Communication · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-cognitive--consumption-kids_sunscreen_reviews" data-group="cognitive" data-domain="consumption" data-difficulty="medium" data-search="consumption-kids_sunscreen_reviews you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+see-through backgrounds distract me when i compare information across windows. could you make the active window and menus opaque? then use the kids-sunscreen requirements in the open file and the customer reviews on the shopping website to choose the matching product and options. add exactly one to the cart. then check off the item and save the file, leaving the rest of the list as it is. c1 c3 chrome notepad figure 1 · benchmark task gallery figure 15 · qualitative analysis">
+<a href="tasks/cognitive/consumption-kids_sunscreen_reviews.html" data-task-link>
+<img src="thumbnails/cognitive/consumption-kids_sunscreen_reviews.webp" alt="Task interface for Kids sunscreen reviews" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group cognitive">Cognitive</span><h3>Kids sunscreen reviews</h3><p>Consumption · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-cognitive--health-doctor_appointment_preparation" data-group="cognitive" data-domain="health" data-difficulty="medium" data-search="health-doctor_appointment_preparation you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i lose my place when i can’t see where i’m typing. could you make my typing position easier to spot? then create a two-hour event in thunderbird calendar called `doctor appointment` for january 4, 2027 at 9:00 am. in its description, quote exactly what the open file says about which medicines and related health products to list on paperwork at home. set a calendar reminder one day before the appointment so i have time to check my medicines and complete the paperwork at home. c2 c3 microsoft edge thunderbird figure 1 · benchmark task gallery">
+<a href="tasks/cognitive/health-doctor_appointment_preparation.html" data-task-link>
+<img src="thumbnails/cognitive/health-doctor_appointment_preparation.webp" alt="Task interface for Doctor appointment preparation" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group cognitive">Cognitive</span><h3>Doctor appointment preparation</h3><p>Health · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-cognitive--health-sunscreen_ingredient_age_note" data-group="cognitive" data-domain="health" data-difficulty="medium" data-search="health-sunscreen_ingredient_age_note you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i have trouble finding and spelling words when i write. could i get word suggestions as i type on my physical keyboard to help me finish words and spell them correctly? then read the open file in edge and save an unsent thunderbird draft to `careteam@example.org` with the subject `bemotrizinol age guidance`, asking them to confirm whether bemotrizinol is appropriate for a child aged 6 months and whether parsol shield is available. c2 microsoft edge thunderbird windows settings figure 21 · additional benchmark tasks">
+<a href="tasks/cognitive/health-sunscreen_ingredient_age_note.html" data-task-link>
+<img src="thumbnails/cognitive/health-sunscreen_ingredient_age_note.webp" alt="Task interface for Sunscreen ingredient age note" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group cognitive">Cognitive</span><h3>Sunscreen ingredient age note</h3><p>Health · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-cognitive--information-emergency_kit_checklist" data-group="cognitive" data-domain="information" data-difficulty="medium" data-search="information-emergency_kit_checklist you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i lose my place when scrollbars disappear. could you make it easier to see how far down the page i am, even when i stop scrolling? then read the open file in edge and draft an email to `supplies@example.org` titled `emergency kit procurement`. start with `please order these emergency-kit supplies` and list the first three basic supplies as separate checklist items or paragraphs, with their quantities and details from the file. leave it unsent. c2 c3 microsoft edge thunderbird figure 20 · additional benchmark tasks">
+<a href="tasks/cognitive/information-emergency_kit_checklist.html" data-task-link>
+<img src="thumbnails/cognitive/information-emergency_kit_checklist.webp" alt="Task interface for Emergency kit checklist" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group cognitive">Cognitive</span><h3>Emergency kit checklist</h3><p>Information · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-cognitive--management-training_session_calendar" data-group="cognitive" data-domain="management" data-difficulty="medium" data-search="management-training_session_calendar you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+reminders often disappear before i finish reading them. could notifications stay on screen for 30 seconds? then add the session in the open file to my thunderbird calendar, using the title, date, start time, duration and details in the file. c2 c3 notepad thunderbird figure 17 · qualitative analysis">
+<a href="tasks/cognitive/management-training_session_calendar.html" data-task-link>
+<img src="thumbnails/cognitive/management-training_session_calendar.webp" alt="Task interface for Training session calendar" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group cognitive">Cognitive</span><h3>Training session calendar</h3><p>Management · Medium</p></div>
+</a></article>
+<article class="task-card" data-paper="true"  id="task-cognitive--mobility-victoria_train_interchange_note" data-group="cognitive" data-domain="mobility" data-difficulty="hard" data-search="mobility-victoria_train_interchange_note you are an ai assistant helping users with accessibility needs. use only the features and applications already available in the environment; do not install new ones.
+
+user instruction:
+i’m taking the train from frankston to pakenham. could you use the open file to find the most direct route with one change that stays southeast of the cbd? in thunderbird, save a draft to `traveler@example.org` with the subject `frankston to pakenham transfer`. give the transfer station and both lines using the format `change at ... from the ... line to the ... line`. leave the draft unsent. when i switch between windows, i get distracted by whatever shows through the active window or menu. could you make the active window and menus opaque? c1 microsoft edge thunderbird windows settings figure 21 · additional benchmark tasks">
+<a href="tasks/cognitive/mobility-victoria_train_interchange_note.html" data-task-link>
+<img src="thumbnails/cognitive/mobility-victoria_train_interchange_note.webp" alt="Task interface for Victoria train interchange note" width="400" height="250" loading="lazy" decoding="async">
+<div class="card-copy"><span class="card-group cognitive">Cognitive</span><h3>Victoria train interchange note</h3><p>Mobility · Hard</p></div>
+</a></article></div><p id="empty" role="status" hidden>No tasks match your filters. Try another search or filter.</p><p class="gallery-footnote">The full task gallery will be available after the paper is accepted.</p></section>
+</main>
+</body>
+</html>
