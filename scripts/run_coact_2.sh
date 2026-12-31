@@ -16,11 +16,11 @@ nohup setsid env \
     --connect false \
     --start-client true \
     --agent coact \
-    --model qwen3.5-9b \
+    --model gemma-4-4b \
     --thinking_token_budget 2048 \
-    --orchestrator_model qwen3.5-9b \
-    --coding_model qwen3.5-9b \
-    --summarizer_model qwen3.5-9b \
+    --orchestrator_model gemma-4-4b \
+    --coding_model gemma-4-4b \
+    --summarizer_model gemma-4-4b \
     --cua_model uitars-1.5-7b \
     --orchestrator_max_steps 15 \
     --coding_max_steps 20 \
@@ -31,8 +31,8 @@ nohup setsid env \
     --a11y-backend uia \
     --clean-results false \
     --num-workers 8 \
-    --result-dir /localloop/projects/WindowsAgentArena/results/coact_qwen3.5-9b \
-    --json-name evaluation_examples_windows/test_small.json \
+    --result-dir /localloop/projects/WindowsAgentArena/results/coact_gemma-4-4b_2 \
+    --json-name evaluation_examples_windows/test_all.json \
     --remove-container true \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &
 

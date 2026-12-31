@@ -132,7 +132,9 @@ def _extract_json_object(text: str) -> dict:
 
     for candidate in candidates:
         try:
-            return json.loads(candidate)
+            obj = json.loads(candidate)
+            if isinstance(obj, dict):
+                return obj
         except Exception:
             pass
         start = candidate.find("{")
@@ -144,6 +146,18 @@ def _extract_json_object(text: str) -> dict:
             except Exception:
                 pass
             start = candidate.find("{", start + 1)
+
+    # Local models sometimes describe the blocker and emit a terminal action
+    # in plain text instead of the requested JSON object.
+    terminal_actions = re.findall(
+        r"^[ \t]*(?:[-*][ \t]+)?(?:action:[ \t]*)?[`*\"']*"
+        r"(INFEASIBLE|TERMINATE)[.!]?[`*\"']*[.!]?[ \t]*$",
+        text,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+    if terminal_actions:
+        return {"action": terminal_actions[-1].lower(), "message": text}
+
     raise ValueError(f"Failed to parse orchestrator JSON response: {text}")
 
 

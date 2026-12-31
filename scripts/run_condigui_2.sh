@@ -18,17 +18,17 @@ nohup setsid env \
     --connect false \
     --start-client true \
     --agent condigui \
-    --model gemma-4-4b \
-    --global_planner_model gemma-4-4b \
+    --model qwen3.5-9b \
+    --global_planner_model qwen3.5-9b \
     --visual_grounder_model gta1-7b \
-    --state_manager_model gemma-4-4b \
+    --state_manager_model qwen3.5-9b \
     --thinking_token_budget 2048 \
     --max_steps 50 \
     --som-origin oss \
     --a11y-backend uia \
     --clean-results false \
     --num-workers 1 \
-    --result-dir /localloop/projects/WindowsAgentArena/results/condigui_gemma-4-4b \
+    --result-dir /localloop/projects/WindowsAgentArena/results/condigui_qwen3.5-9b_2 \
     --json-name evaluation_examples_windows/test_all.json \
     --remove-container true \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &

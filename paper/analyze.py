@@ -716,7 +716,9 @@ def available_run_means() -> dict[str, Any]:
     return first
 
 
-def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, Any]:
+def paired_bootstrap_sr(
+    iterations: int = 20_000, seed: int = 42, backbone: str = "qwen3.8-27b"
+) -> dict[str, Any]:
     """Compare means and bootstrap intervals using each run's evaluated tasks.
 
     Resample first-run task IDs and retain every available outcome for each
@@ -732,6 +734,12 @@ def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, A
         **SUBSET_ABLATIONS,
         explicit: EXPLICIT_RUN,
     }
+    standard_backbone = backbone == "qwen3.8-27b"
+    if not standard_backbone:
+        directories = {
+            label: directory.replace("qwen3.8-27b", backbone)
+            for label, directory in COMPARABLE_RUNS.items()
+        }
     canonical = canonical_tasks()
     logs = {
         label: [
@@ -769,7 +777,10 @@ def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, A
         rows = []
         for task_id in ids:
             log = tasks[task_id]
-            steps = int(log["statistics"]["total_steps"])
+            steps = int(log["statistics"].get("total_steps", 0))
+            if Path(log["__path"]).with_name("err_reason.txt").exists():
+                rows.append([0.0] * len(score_columns))
+                continue
             rows.append([
                 100 * float(log["evaluation"][key]) * (steps <= budget)
                 for key, budget in score_columns
@@ -787,13 +798,28 @@ def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, A
     boot = {}
     for label, (first, second) in logs.items():
         first_ids = subset_ids if label in SUBSET_ABLATIONS or label == explicit else task_ids
-        if set(first) != set(first_ids) or set(second) != set(subset_ids):
-            raise ValueError(f"Unexpected task IDs for {label}")
+        second_ids = subset_ids
+        if standard_backbone:
+            if set(first) != set(first_ids) or set(second) != set(second_ids):
+                raise ValueError(f"Unexpected task IDs for {label}")
+        else:
+            second_ids = task_ids
+            for tasks, suffix in ((first, ""), (second, "_2")):
+                for task_id in set(task_ids) - set(tasks):
+                    result_path = (REPO_ROOT / "results" / (directories[label] + suffix)
+                                   / canonical[task_id]["user_group"] / task_id / "result.txt")
+                    if not result_path.is_file() or float(result_path.read_text()) != 0.0:
+                        raise ValueError(f"Missing execution log for {label}, {task_id}")
+                    tasks[task_id] = {
+                        "statistics": {"total_steps": 0},
+                        "evaluation": {key: 0.0 for key, _ in score_columns},
+                        "__path": str(result_path.with_name("execution_log.json")),
+                    }
         first_scores = scores(first, first_ids)
-        second_scores = scores(second, subset_ids)
+        second_scores = scores(second, second_ids)
         means[label] = (first_scores.mean(axis=0) + second_scores.mean(axis=0)) / 2
         boot[label] = (
-            resampled_means(first_scores, first_ids) + resampled_means(second_scores, subset_ids)
+            resampled_means(first_scores, first_ids) + resampled_means(second_scores, second_ids)
         ) / 2
 
     result: dict[str, Any] = {"iterations": iterations, "seed": seed, "comparisons": {}}
@@ -809,6 +835,8 @@ def paired_bootstrap_sr(iterations: int = 20_000, seed: int = 42) -> dict[str, A
             }
             for index, budget in enumerate(("50_step", "15_step"))
         }
+    if not standard_backbone:
+        return result
     instruction_bounds = np.quantile(boot[explicit] - boot[reference], (0.025, 0.975), axis=0)
     result["instruction_comparison"] = {
         metric: {
@@ -1053,6 +1081,11 @@ def main() -> int:
         "--bootstrap", action="store_true",
         help="Recompute bootstrap intervals for the paper's method and instruction comparisons",
     )
+    parser.add_argument(
+        "--backbone", default="qwen3.8-27b",
+        choices=("qwen3.8-27b", "qwen3.5-9b", "gemma-4-4b"),
+        help="Planning backbone for --bootstrap",
+    )
     parser.add_argument("--human-validation", action="store_true",
                         help="Report agreement across the three delivery failure annotations")
     args = parser.parse_args()
@@ -1069,7 +1102,7 @@ def main() -> int:
             print_human_validation(validation)
         return 0
     if args.bootstrap:
-        bootstrap = paired_bootstrap_sr()
+        bootstrap = paired_bootstrap_sr(backbone=args.backbone)
         if args.json:
             json.dump(bootstrap, sys.stdout, indent=2, ensure_ascii=False)
             print()
@@ -1079,8 +1112,9 @@ def main() -> int:
                 values = comparison["50_step"]
                 low, high = values["ci_95_pp"]
                 print(f"{label:28s} {values['gain_pp']:5.1f} [{low:5.1f}, {high:5.1f}]")
-            print("\nExplicit minus standard instructions (percentage points; 95% task bootstrap CI):")
-            for metric, values in bootstrap["instruction_comparison"].items():
+            if "instruction_comparison" in bootstrap:
+                print("\nExplicit minus standard instructions (percentage points; 95% task bootstrap CI):")
+            for metric, values in bootstrap.get("instruction_comparison", {}).items():
                 low, high = values["ci_95_pp"]
                 print(f"{metric:28s} {values['gain_pp']:5.1f} [{low:5.1f}, {high:5.1f}]")
         return 0

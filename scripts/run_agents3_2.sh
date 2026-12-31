@@ -16,7 +16,7 @@ nohup setsid env \
     --connect false \
     --start-client true \
     --agent agents3 \
-    --model qwen3.5-9b \
+    --model gemma-4-4b \
     --thinking_token_budget 2048 \
     --ground_model uitars-1.5-7b \
     --provider_name docker \
@@ -29,9 +29,9 @@ nohup setsid env \
     --som-origin oss \
     --a11y-backend uia \
     --clean-results false \
-    --num-workers 8 \
-    --result-dir /localloop/projects/WindowsAgentArena/results/agents3_qwen3.5-9b \
-    --json-name evaluation_examples_windows/test_small.json \
+    --num-workers 4 \
+    --result-dir /localloop/projects/WindowsAgentArena/results/agents3_gemma-4-4b_2 \
+    --json-name evaluation_examples_windows/test_all.json \
     --remove-container true \
     "$@" >"$LOG_FILE" 2>&1 < /dev/null &
 

@@ -99,6 +99,7 @@ def plot_failure_factors(
     outcomes = counts[list(failure_colors)].copy()
     outcomes["Joint success"] = counts["TOTAL"] - counts["FAILED"]
     outcomes = outcomes.div(counts["TOTAL"], axis=0) * 100
+    outcomes = outcomes.sort_values("ANY", ascending=False, kind="stable")
 
     factor_fig, factor_ax = plt.subplots(figsize=(6.0, 3.15))
     method_fig, method_ax = plt.subplots(figsize=(6.0, 3.15))
@@ -121,17 +122,17 @@ def plot_failure_factors(
         factor_ax.text(rate + 1, y, f"{rate:.1f}", va="center", fontsize=10)
 
     method_ax.set_xlabel("Share of All Trajectories (%)", fontsize=11)
-    method_ax.set_yticks(range(len(counts)), counts.index.str.replace("AgentS3", "Agent S3"))
+    method_ax.set_yticks(range(len(outcomes)), outcomes.index.str.replace("AgentS3", "Agent S3"))
     factor_ax.set_ylim(len(factors) - 0.5, -1.5)
-    method_ax.set_ylim(len(counts) - 0.5, -1.5)
+    method_ax.set_ylim(len(outcomes) - 0.5, -1.5)
     offset = 0.0
     for label, color in failure_colors.items():
         factor_ax.barh(-1, rates[label], left=offset, height=0.68, color=color, edgecolor="white")
         offset += rates[label]
-    left = np.zeros(len(counts))
+    left = np.zeros(len(outcomes))
     for label, color in outcome_colors.items():
         values = outcomes[label].to_numpy()
-        method_ax.barh(range(len(counts)), values, left=left, height=0.65,
+        method_ax.barh(range(len(outcomes)), values, left=left, height=0.65,
                     color=color, edgecolor="white", label=label)
         for y, (start, value) in enumerate(zip(left, values)):
             if value:
@@ -159,7 +160,10 @@ def plot_joint_outcomes(data: dict, output_path: Path | None = None) -> Path:
     labels = ["T=0, H=0", "T=0, H=1", "T=1, H=0", "T=1, H=1"]
     keys = ["T=0,H=0", "T=0,H=1", "T=1,H=0", "T=1,H=1"]
     colors = (GRID_COLOR, PLOT_FILLS[2], PLOT_FILLS[0], PLOT_FILLS[4])
-    names = list(data["methods"])
+    names = sorted(
+        data["methods"],
+        key=lambda name: data["methods"][name]["joint_percent"]["T=1,H=1"],
+    )
     fig, ax = plt.subplots(figsize=(8.1, 3.0))
     for y, name in enumerate(names):
         joint = data["methods"][name]["joint_percent"]
@@ -170,22 +174,21 @@ def plot_joint_outcomes(data: dict, output_path: Path | None = None) -> Path:
                     edgecolor="white", linewidth=0.8)
             if value >= 8:
                 ax.text(left + value / 2, y, f"{value:.1f}", ha="center",
-                        va="center", fontsize=8, color=TEXT_COLOR,
-                        fontweight="semibold")
+                        va="center", fontsize=11, color=TEXT_COLOR)
             left += value
     ax.set_yticks(range(len(names)), names)
     ax.invert_yaxis()
     ax.set_xlim(0, 100)
-    ax.set_xlabel("Share of evaluated tasks (%)", color=TEXT_COLOR)
+    ax.set_xlabel("Share of evaluated tasks (%)", fontsize=12, color=TEXT_COLOR)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.xaxis.grid(True, color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    ax.tick_params(axis="both", length=0, labelsize=9, labelcolor=TEXT_COLOR)
+    ax.tick_params(axis="both", length=0, labelsize=12, labelcolor=TEXT_COLOR)
     handles = [plt.Rectangle((0, 0), 1, 1, color=color) for color in colors]
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.55, 1.04),
-               ncol=4, frameon=False, fontsize=8, labelcolor=TEXT_COLOR)
+               ncol=4, frameon=False, fontsize=11, labelcolor=TEXT_COLOR)
     fig.tight_layout(rect=(0, 0, 1, 0.88))
     path = output_path or DEFAULT_OUTPUT_DIR / "joint_outcomes.pdf"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -620,12 +623,13 @@ def plot_applications(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.set_axisbelow(True)
     add_horizontal_labels(ax, bars, pad=1.0)
     fig.subplots_adjust(
-        left=0.20,
+        left=0.29,
         right=0.97,
-        bottom=0.23,
+        bottom=0.18,
         top=0.96,
     )
-    return save(fig, output_dir, "tasks_by_app.pdf")
+    with plt.rc_context({"savefig.bbox": None}):
+        return save(fig, output_dir, "tasks_by_app.pdf")
 
 
 def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
@@ -647,9 +651,9 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
         counterclock=False,
         center=(center_x, 0),
         autopct=lambda percentage: f"{round(percentage * total / 100):d}",
-        pctdistance=0.855,
-        wedgeprops={"width": 0.29, "edgecolor": "white", "linewidth": 0.45},
-        textprops={"fontsize": 5.8, "fontweight": "bold", "color": TEXT_COLOR},
+        pctdistance=0.875,
+        wedgeprops={"width": 0.25, "edgecolor": "white", "linewidth": 0.65},
+        textprops={"fontsize": 6.0, "color": TEXT_COLOR},
     )
     for text in outer_count_texts:
         text.set_ha("center")
@@ -672,29 +676,32 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ]
     inner_wedges, inner_texts = ax.pie(
         category_counts.to_numpy(),
-        radius=0.70,
+        radius=0.75,
         labels=inner_labels,
         labeldistance=0.62,
         colors=INNER_CATEGORY_COLORS,
         startangle=90,
         counterclock=False,
         center=(center_x, 0),
-        wedgeprops={"width": 0.38, "edgecolor": "white", "linewidth": 1.0},
+        wedgeprops={"width": 0.57, "edgecolor": "white", "linewidth": 0.8},
         textprops={
-            "fontsize": 4.8,
-            "fontweight": "bold",
+            "fontsize": 6.0,
+            "color": TEXT_COLOR,
             "ha": "center",
             "va": "center",
         },
     )
-    # Separate the two long labels that meet at the 12 o'clock boundary.
-    for index, label_radius in ((0, 0.54), (len(CATEGORIES) - 1, 0.42)):
+    # Fit the horizontal category labels inside their respective sectors.
+    for index, (label_radius, x_offset) in enumerate(
+        ((0.45, 0.10), (0.45, 0), (0.49, 0.05), (0.49, 0),
+         (0.47, 0), (0.48, 0), (0.46, 0))
+    ):
         angle = np.deg2rad(
             (inner_wedges[index].theta1 + inner_wedges[index].theta2) / 2
         )
         inner_texts[index].set_position(
             (
-                center_x + label_radius * np.cos(angle),
+                center_x + label_radius * np.cos(angle) + x_offset,
                 label_radius * np.sin(angle),
             )
         )
@@ -703,10 +710,10 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
     for cumulative in np.cumsum(category_counts.to_numpy())[:-1]:
         angle = np.deg2rad(90 - 360 * cumulative / total)
         ax.plot(
-            [center_x + 0.70 * np.cos(angle), center_x + 1.005 * np.cos(angle)],
-            [0.70 * np.sin(angle), 1.005 * np.sin(angle)],
+            [center_x + 0.75 * np.cos(angle), center_x + 1.005 * np.cos(angle)],
+            [0.75 * np.sin(angle), 1.005 * np.sin(angle)],
             color="white",
-            linewidth=1.5,
+            linewidth=1.0,
             solid_capstyle="butt",
             zorder=4,
         )
@@ -716,8 +723,8 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
         f"N={total}",
         ha="center",
         va="center",
-        fontsize=7.5,
-        fontweight="bold",
+        fontsize=6.5,
+        color=TEXT_COLOR,
     )
     legend_handles = [
         Patch(facecolor=color, edgecolor="white", label=group.title())
@@ -726,12 +733,13 @@ def plot_group_category(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.legend(
         handles=legend_handles,
         loc="lower center",
-        bbox_to_anchor=(0.5, 1.0),
+        bbox_to_anchor=(0.5, 0.97),
         ncol=len(legend_handles),
         frameon=False,
-        handlelength=1.2,
-        columnspacing=1.0,
-        fontsize=6.5,
+        handlelength=1.0,
+        handletextpad=0.45,
+        columnspacing=0.65,
+        fontsize=8.0,
     )
     ax.set_xlim(-1.08, 1.08)
     ax.set_ylim(-1.08, 1.08)
@@ -745,7 +753,7 @@ def plot_needs(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ordered = sorted(
         documented_needs(), key=lambda need: (group_rank[need[0]], int(need[1:]))
     )
-    fig, ax = plt.subplots(figsize=(3.4, 2.8))
+    fig, ax = plt.subplots(figsize=(3.8, 3.0))
     bars = ax.barh(
         ordered,
         [counts[need] for need in ordered],
@@ -759,8 +767,9 @@ def plot_needs(metadata: pd.DataFrame, output_dir: Path) -> Path:
     ax.grid(axis="x", color=GRID_COLOR, linewidth=0.6)
     ax.set_axisbelow(True)
     add_horizontal_labels(ax, bars)
-    fig.tight_layout(pad=0.4)
-    return save(fig, output_dir, "tasks_by_need.pdf")
+    fig.subplots_adjust(left=0.12, right=0.97, bottom=0.18, top=0.96)
+    with plt.rc_context({"savefig.bbox": None}):
+        return save(fig, output_dir, "tasks_by_need.pdf")
 
 
 def plot_modalities(metadata: pd.DataFrame, output_dir: Path) -> Path:

@@ -125,13 +125,13 @@ class LocalLoop:
     def __init__(
         self,
         env,
-        global_planner_model: str = "gpt-5",
-        visual_grounder_model: str = "uitars-1.5-7b",
+        global_planner_model: str = "qwen3.8-27b",
+        visual_grounder_model: str = "qwen3.8-27b",
         visual_grounder_scale: float = 1.0,
-        state_manager_model: str = "gpt-5-mini",
+        state_manager_model: str = "qwen3.8-27b",
         client_password: str = "password",
-        screen_width: int = 1920,
-        screen_height: int = 1080,
+        screen_width: int = 1280,
+        screen_height: int = 720,
         sleep_after_execution: float = 0.5,
         max_steps: int = 15,
         result_dir: str = "",
@@ -153,7 +153,7 @@ class LocalLoop:
         enable_thinking: bool = True,
         preserve_thinking: bool = True,
         reasoning_effort: Optional[str] = None,
-        temperature: float = 1,
+        temperature: float = 0,
         seed: Optional[int] = 42,
         top_p: float = 0.95,
         top_k: int = 20,
@@ -2736,8 +2736,8 @@ print(json.dumps(result, ensure_ascii=False))
                 # Continue with next iteration
                 # (screenshot will be fetched in next _get_global_planner_decision call)
 
-            # Check if reached max_steps without completion
-            if self.operation_count >= self.max_steps and not is_infeasible:
+            else:
+                # The loop exhausted max_steps without a terminal break.
                 is_infeasible = True
                 infeasible_reason = f"Reached maximum steps ({self.max_steps}) without completing the task. Task may be infeasible or requires a different approach."
                 self.logger.info(f"Reached max_steps ({self.max_steps}), marking as INFEASIBLE")
