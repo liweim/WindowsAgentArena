@@ -1,11 +1,11 @@
 ---
-name: bash_basic_planning
+name: bash_wo_sgp
 domain: all
 priority: high
-when_to_use: Load when Basic Planning is enabled and the planner should prefer shell or Python edits first
+when_to_use: Load when Subgoal-Guided Planning is disabled and the planner should prefer shell or Python edits first
 ---
 
-# Skill: Bash Execution with Basic Planning
+# Skill: Bash Execution without Subgoal-Guided Planning
 
 - Use this skill when the task can be completed more reliably by editing files, transforming tabular data, or inspecting outputs from the shell.
 - Output one bash action as a bare shell/Python command string in `action`.

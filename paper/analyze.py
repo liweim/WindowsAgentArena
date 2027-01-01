@@ -11,6 +11,7 @@ Examples:
     python paper/analyze.py --available --write-joint-figure
     python paper/analyze.py --human-validation
     python paper/analyze.py --bootstrap
+    python paper/analyze.py --failure-review-complement
 
 The API-routing labels are behavioral proxies: an API candidate is positive when
 the planner actually emits that method in the action list following the JEV
@@ -654,9 +655,24 @@ def benchmark_outcomes(
         for need in all_needs:
             ids = [i for i in selected if need in need_ids[i]]
             successes = sum(outcomes[i][2] for i in ids)
+            group_completed = sum(outcomes[i][0] for i in ids)
+            handoff = sum(outcomes[i][1] for i in ids)
+            n_group = len(ids)
             needs[need] = {
-                "n": len(ids), "success": successes,
-                "success_rate_percent": 100 * successes / len(ids) if ids else None,
+                "n": n_group, "success": successes,
+                "success_rate_percent": 100 * successes / n_group if ids else None,
+                "TSR_percent": 100 * group_completed / n_group if ids else None,
+                "HSR_percent": 100 * handoff / n_group if ids else None,
+                "HG_percent_points": 100 * (group_completed - successes) / n_group if ids else None,
+                "CHR_percent": 100 * successes / group_completed if group_completed else None,
+                "mean_tokens_k": mean(
+                    (float(tasks[i]["statistics"].get("prompt_tokens", 0))
+                     + float(tasks[i]["statistics"].get("completion_tokens", 0))) / 1000
+                    for i in ids
+                ) if ids else None,
+                "mean_steps": mean(
+                    int(tasks[i]["statistics"]["total_steps"]) for i in ids
+                ) if ids else None,
             }
         workflow = {}
         for category in all_workflows:
@@ -707,12 +723,18 @@ def available_run_means() -> dict[str, Any]:
             row[metric] = sum(values) / len(values) if values else None
         for breakdown in ("needs", "workflows"):
             for group, item in row[breakdown].items():
-                values = [
-                    run[breakdown][group]["success_rate_percent"] for run in runs
-                    if run[breakdown][group]["success_rate_percent"] is not None
-                ]
-                item["success_rate_percent"] = sum(values) / len(values) if values else None
-                item["runs_with_group"] = len(values)
+                metrics = ("success_rate_percent",)
+                if breakdown == "needs":
+                    metrics += ("TSR_percent", "HSR_percent", "HG_percent_points",
+                                "CHR_percent", "mean_tokens_k", "mean_steps")
+                for metric in metrics:
+                    values = [
+                        run[breakdown][group][metric] for run in runs
+                        if run[breakdown][group][metric] is not None
+                    ]
+                    item[metric] = sum(values) / len(values) if values else None
+                    if metric == "success_rate_percent":
+                        item["runs_with_group"] = len(values)
     return first
 
 
@@ -721,18 +743,20 @@ def paired_bootstrap_sr(
 ) -> dict[str, Any]:
     """Compare means and bootstrap intervals using each run's evaluated tasks.
 
-    Resample first-run task IDs and retain every available outcome for each
-    sampled ID across methods and runs. Give the two runs equal weight.
+    Resample the union of evaluated task IDs and retain every available outcome
+    for each sampled ID across methods and runs. Give available runs equal weight.
     """
     import numpy as np
 
     reference = "CondiGUI"
     explicit = "CondiGUI (explicit instructions)"
+    augmented_baseline = "LocalLoop + Audio/PDF APIs"
     directories = {
         reference: COMPARABLE_RUNS[reference],
         **BOOTSTRAP_COMPARISONS,
         **SUBSET_ABLATIONS,
         explicit: EXPLICIT_RUN,
+        augmented_baseline: "localloop_qwen3.8-27b_additional_api",
     }
     standard_backbone = backbone == "qwen3.8-27b"
     if not standard_backbone:
@@ -741,37 +765,50 @@ def paired_bootstrap_sr(
             for label, directory in COMPARABLE_RUNS.items()
         }
     canonical = canonical_tasks()
-    logs = {
-        label: [
-            {
-                task_id: log for task_id, log in
-                load_tasks(REPO_ROOT / "results" / (name + suffix)).items()
-                if task_id in canonical
-            }
-            for suffix in ("", "_2")
-        ]
-        for label, name in directories.items()
-    }
-
-    def path_order(task_id: str) -> tuple[str, str]:
-        return (canonical[task_id]["user_group"], task_id)
-
-    subset = json.loads((BENCHMARK_ROOT / "test_small.json").read_text())
-    task_ids = sorted(canonical, key=path_order)
-    subset_ids = sorted({task_id for ids in subset.values() for task_id in ids}, key=path_order)
-    rng = np.random.default_rng(seed)
-    sampled = rng.integers(0, len(task_ids), size=(iterations, len(task_ids)))
-    full_index = {task_id: index for index, task_id in enumerate(task_ids)}
-    subset_indices = np.asarray([full_index[task_id] for task_id in subset_ids])
-    subset_mask = np.zeros(len(task_ids), dtype=bool)
-    subset_mask[subset_indices] = True
-    sampled_subset_counts = subset_mask[sampled].sum(axis=1)[:, None]
     score_columns = (
         ("success_rate", 50),
         ("success_rate", 15),
         ("task_outcome", 50),
         ("access_requirement", 50),
     )
+    logs = {}
+    for label, name in directories.items():
+        runs = []
+        for suffix in ("", "_2"):
+            directory = REPO_ROOT / "results" / (name + suffix)
+            try:
+                run_logs = load_tasks(directory)
+            except FileNotFoundError:
+                run_logs = {}
+            tasks = {task_id: log for task_id, log in run_logs.items() if task_id in canonical}
+            # Some evaluated failures have a result.txt but no execution log.
+            for task_id in set(canonical) - set(tasks):
+                result_path = directory / canonical[task_id]["user_group"] / task_id / "result.txt"
+                if not result_path.is_file():
+                    continue
+                if float(result_path.read_text()) != 0.0:
+                    raise ValueError(f"Missing execution log for {label}, {task_id}")
+                tasks[task_id] = {
+                    "statistics": {"total_steps": 0},
+                    "evaluation": {key: 0.0 for key, _ in score_columns},
+                    "__path": str(result_path.with_name("execution_log.json")),
+                }
+            if tasks:
+                runs.append(tasks)
+        if not runs:
+            raise ValueError(f"No evaluated tasks for {label}")
+        logs[label] = runs
+
+    def path_order(task_id: str) -> tuple[str, str]:
+        return (canonical[task_id]["user_group"], task_id)
+
+    task_ids = sorted(
+        {task_id for runs in logs.values() for tasks in runs for task_id in tasks},
+        key=path_order,
+    )
+    rng = np.random.default_rng(seed)
+    sampled = rng.integers(0, len(task_ids), size=(iterations, len(task_ids)))
+    full_index = {task_id: index for index, task_id in enumerate(task_ids)}
 
     def scores(tasks: dict[str, dict[str, Any]], ids: list[str]) -> np.ndarray:
         rows = []
@@ -790,54 +827,53 @@ def paired_bootstrap_sr(
     def resampled_means(values: np.ndarray, ids: list[str]) -> np.ndarray:
         if ids == task_ids:
             return values[sampled].mean(axis=1)
+        indices = np.asarray([full_index[task_id] for task_id in ids])
         full = np.zeros((len(task_ids), values.shape[1]))
-        full[subset_indices] = values
-        return full[sampled].sum(axis=1) / sampled_subset_counts
+        full[indices] = values
+        available = np.zeros(len(task_ids), dtype=bool)
+        available[indices] = True
+        counts = available[sampled].sum(axis=1)[:, None]
+        totals = full[sampled].sum(axis=1)
+        return np.divide(
+            totals, counts, out=np.full_like(totals, np.nan), where=counts > 0
+        )
 
     means = {}
     boot = {}
-    for label, (first, second) in logs.items():
-        first_ids = subset_ids if label in SUBSET_ABLATIONS or label == explicit else task_ids
-        second_ids = subset_ids
-        if standard_backbone:
-            if set(first) != set(first_ids) or set(second) != set(second_ids):
-                raise ValueError(f"Unexpected task IDs for {label}")
-        else:
-            second_ids = task_ids
-            for tasks, suffix in ((first, ""), (second, "_2")):
-                for task_id in set(task_ids) - set(tasks):
-                    result_path = (REPO_ROOT / "results" / (directories[label] + suffix)
-                                   / canonical[task_id]["user_group"] / task_id / "result.txt")
-                    if not result_path.is_file() or float(result_path.read_text()) != 0.0:
-                        raise ValueError(f"Missing execution log for {label}, {task_id}")
-                    tasks[task_id] = {
-                        "statistics": {"total_steps": 0},
-                        "evaluation": {key: 0.0 for key, _ in score_columns},
-                        "__path": str(result_path.with_name("execution_log.json")),
-                    }
-        first_scores = scores(first, first_ids)
-        second_scores = scores(second, second_ids)
-        means[label] = (first_scores.mean(axis=0) + second_scores.mean(axis=0)) / 2
-        boot[label] = (
-            resampled_means(first_scores, first_ids) + resampled_means(second_scores, second_ids)
-        ) / 2
+    for label, runs in logs.items():
+        run_means = []
+        run_boot = []
+        for tasks in runs:
+            ids = sorted(tasks, key=path_order)
+            values = scores(tasks, ids)
+            run_means.append(values.mean(axis=0))
+            run_boot.append(resampled_means(values, ids))
+        means[label] = np.mean(run_means, axis=0)
+        boot[label] = np.mean(run_boot, axis=0)
 
-    result: dict[str, Any] = {"iterations": iterations, "seed": seed, "comparisons": {}}
-    for label in directories:
-        if label == reference:
-            continue
-        estimate = means[reference] - means[label]
-        bounds = np.quantile(boot[reference] - boot[label], (0.025, 0.975), axis=0)
-        result["comparisons"][label] = {
+    def sr_comparison(method: str, baseline: str) -> dict[str, Any]:
+        estimate = means[method] - means[baseline]
+        bounds = np.nanquantile(boot[method] - boot[baseline], (0.025, 0.975), axis=0)
+        return {
             budget: {
                 "gain_pp": float(estimate[index]),
                 "ci_95_pp": bounds[:, index].tolist(),
             }
             for index, budget in enumerate(("50_step", "15_step"))
         }
+
+    result: dict[str, Any] = {"iterations": iterations, "seed": seed, "comparisons": {}}
+    for label in directories:
+        if label in (reference, augmented_baseline):
+            continue
+        result["comparisons"][label] = sr_comparison(reference, label)
     if not standard_backbone:
         return result
-    instruction_bounds = np.quantile(boot[explicit] - boot[reference], (0.025, 0.975), axis=0)
+    result["matched_tool_comparisons"] = {
+        "with additional APIs": sr_comparison(reference, augmented_baseline),
+        "without additional APIs": sr_comparison("w/o additional APIs", "LocalLoop"),
+    }
+    instruction_bounds = np.nanquantile(boot[explicit] - boot[reference], (0.025, 0.975), axis=0)
     result["instruction_comparison"] = {
         metric: {
             "standard_percent": float(means[reference][index]),
@@ -905,6 +941,75 @@ def annotation_manifest(directory: Path) -> dict[str, dict[str, str]]:
         ):
             raise ValueError(f"Invalid manifest outcomes for {key}")
     return manifest
+
+
+def failure_review_complement(iterations: int = 20_000, seed: int = 42) -> dict[str, Any]:
+    """Evaluate the common first-run tasks outside the failure-analysis sample."""
+    import numpy as np
+
+    canonical = canonical_tasks()
+    reviewed = {row["task_id"] for row in annotation_manifest(Path(__file__).parent).values()}
+    if not reviewed <= set(canonical):
+        raise ValueError("Failure-review manifest contains noncanonical task IDs")
+    complement = set(canonical) - reviewed
+    if not complement:
+        raise ValueError("No tasks outside the failure-review sample")
+
+    runs = {
+        label: {
+            task_id: log for task_id, log in
+            load_tasks(REPO_ROOT / "results" / directory).items()
+            if task_id in complement
+        }
+        for label, directory in COMPARABLE_RUNS.items()
+    }
+    task_ids = sorted(
+        set.intersection(*(set(tasks) for tasks in runs.values())),
+        key=lambda task_id: (canonical[task_id]["user_group"], task_id),
+    )
+    if not task_ids:
+        raise ValueError("No common first-run tasks outside the failure-review sample")
+    sampled = np.random.default_rng(seed).integers(
+        0, len(task_ids), size=(iterations, len(task_ids))
+    )
+
+    metrics = ("SR", "TSR", "HSR")
+    score_keys = ("success_rate", "task_outcome", "access_requirement")
+    scores = {}
+    methods = {}
+    for label, tasks in runs.items():
+        values = np.asarray([
+            [
+                100 * float(tasks[task_id]["evaluation"][metric])
+                * (int(tasks[task_id]["statistics"]["total_steps"]) <= 50)
+                * (not Path(tasks[task_id]["__path"]).with_name("err_reason.txt").exists())
+                for metric in score_keys
+            ]
+            for task_id in task_ids
+        ])
+        scores[label] = values
+        methods[label] = {
+            "n": len(task_ids),
+            **{metric: float(value) for metric, value in zip(metrics, values.mean(axis=0))},
+        }
+
+    comparisons = {}
+    for label, values in scores.items():
+        if label == "CondiGUI":
+            continue
+        difference = scores["CondiGUI"][:, 0] - values[:, 0]
+        comparisons[label] = {
+            "gain_pp": float(difference.mean()),
+            "ci_95_pp": np.quantile(difference[sampled].mean(axis=1), (0.025, 0.975)).tolist(),
+        }
+
+    return {
+        "reviewed_tasks": len(reviewed),
+        "remaining_tasks": len(complement),
+        "evaluated_task_count": len(task_ids),
+        "methods": methods,
+        "comparisons": comparisons,
+    }
 
 
 def read_ratings(
@@ -1088,12 +1193,18 @@ def main() -> int:
     )
     parser.add_argument("--human-validation", action="store_true",
                         help="Report agreement across the three delivery failure annotations")
+    parser.add_argument("--failure-review-complement", action="store_true",
+                        help="Evaluate tasks outside the delivery failure review sample")
     args = parser.parse_args()
 
-    if sum((args.comparable, args.available, args.bootstrap, args.human_validation)) > 1:
-        parser.error("Choose one of --comparable, --available, --bootstrap, --human-validation")
+    if sum((args.comparable, args.available, args.bootstrap, args.human_validation,
+            args.failure_review_complement)) > 1:
+        parser.error("Choose one analysis mode")
     if args.write_joint_figure and not args.available:
         parser.error("--write-joint-figure requires --available")
+    if args.failure_review_complement:
+        print(json.dumps(failure_review_complement(), indent=2, allow_nan=False))
+        return 0
     if args.human_validation:
         validation = human_validation()
         if args.json:
@@ -1112,6 +1223,12 @@ def main() -> int:
                 values = comparison["50_step"]
                 low, high = values["ci_95_pp"]
                 print(f"{label:28s} {values['gain_pp']:5.1f} [{low:5.1f}, {high:5.1f}]")
+            if "matched_tool_comparisons" in bootstrap:
+                print("\nMatched-tool SR gains over LocalLoop (percentage points; 95% task bootstrap CI):")
+                for label, comparison in bootstrap["matched_tool_comparisons"].items():
+                    values = comparison["50_step"]
+                    low, high = values["ci_95_pp"]
+                    print(f"{label:28s} {values['gain_pp']:5.1f} [{low:5.1f}, {high:5.1f}]")
             if "instruction_comparison" in bootstrap:
                 print("\nExplicit minus standard instructions (percentage points; 95% task bootstrap CI):")
             for metric, values in bootstrap.get("instruction_comparison", {}).items():

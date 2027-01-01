@@ -32,15 +32,15 @@ from mm_agents.localloop.prompt import (
     FINAL_VERIFICATION_PROMPT,
     FIX_RESPONSE_PROMPT,
     GLOBAL_PLANNER_PROMPT,
-    GUI_ONLY_FIX_RESPONSE_PROMPT,
-    GUI_ONLY_GLOBAL_PLANNER_PROMPT,
-    GUI_ONLY_PLANNER_RESPONSE_FORMAT_PROMPT,
-    GUI_ONLY_RECOVERY_FEEDBACK_PROMPT,
+    WO_CIE_FIX_RESPONSE_PROMPT,
+    WO_CIE_GLOBAL_PLANNER_PROMPT,
+    WO_CIE_PLANNER_RESPONSE_FORMAT_PROMPT,
+    WO_CIE_RECOVERY_FEEDBACK_PROMPT,
     NO_AL_PLANNER_RESPONSE_FORMAT_PROMPT,
     NO_CP_PLANNER_RESPONSE_FORMAT_PROMPT,
-    BASIC_PLANNING_FINAL_VERIFICATION_PROMPT,
-    BASIC_PLANNING_PLANNER_RESPONSE_FORMAT_PROMPT,
-    BASIC_PLANNING_STEP_ABSTRACTION_PROMPT,
+    WO_SGP_FINAL_VERIFICATION_PROMPT,
+    WO_SGP_PLANNER_RESPONSE_FORMAT_PROMPT,
+    WO_SGP_STEP_ABSTRACTION_PROMPT,
     PLANNER_RESPONSE_FORMAT_PROMPT,
     REACT_PLANNER_RESPONSE_FORMAT_PROMPT,
     STEP_ABSTRACTION_PROMPT,
@@ -109,8 +109,8 @@ class LocalLoop:
         bash_timeout: int = 60,  # Timeout for bash script execution in seconds
         bash_working_dir: str = "~",  # Working directory for bash execution
         guest_platform: str = "linux",
-        wo_p: bool = False,  # Basic Planning: single-action planning
-        wo_c: bool = False,  # Basic Control: recent raw execution history
+        wo_sgp: bool = False,  # Without Subgoal-Guided Planning: single-action planning
+        wo_sbc: bool = False,  # Without State-Based Control: recent raw execution history
         wo_cp: bool = False,  # If True, disable candidate proposals in planner responses
         wo_al: bool = False,  # If True, disable action lists and require one action per step
         wo_sls: bool = False,  # If True, disable stall / loop suppression
@@ -120,7 +120,7 @@ class LocalLoop:
         wo_sr: bool = False,  # If True, assign states for logging but do not route on them
         react: bool = False,  # If True, use the basic OSWorld-style single-action ReAct loop
         react_max_trajectory_length: int = 3,
-        gui_only: bool = False,  # If True, expose only GUI planning guidance
+        wo_cie: bool = False,  # If True, expose only GUI planning guidance
         wo_think: bool = False,  # If True, disable thinking mode for all LocalLoop agent calls
         thinking_token_budget: Optional[int] = DEFAULT_THINKING_TOKEN_BUDGET,
         temperature: float = 0,
@@ -168,8 +168,8 @@ class LocalLoop:
                 "guest_platform must be one of: linux, windows, android"
             )
         self.guest_platform = platform_aliases[requested_platform]
-        self.basic_planning = wo_p
-        self.basic_control = wo_c
+        self.wo_sgp = bool(wo_sgp)
+        self.wo_sbc = bool(wo_sbc)
         self.wo_cp = bool(wo_cp)
         self.wo_al = bool(wo_al)
         self.wo_sls = bool(wo_sls)
@@ -179,13 +179,13 @@ class LocalLoop:
         self.wo_sr = bool(wo_sr)
         self.react = bool(react)
         self.react_max_trajectory_length = max(0, int(react_max_trajectory_length))
-        self.gui_only = bool(gui_only)
-        if self.gui_only:
+        self.wo_cie = bool(wo_cie)
+        if self.wo_cie:
             incompatible_ablations = [
                 name
                 for name, enabled in (
-                    ("wo_p", self.basic_planning),
-                    ("wo_c", self.basic_control),
+                    ("wo_sgp", self.wo_sgp),
+                    ("wo_sbc", self.wo_sbc),
                     ("wo_cp", self.wo_cp),
                     ("wo_al", self.wo_al),
                     ("wo_sls", self.wo_sls),
@@ -199,7 +199,7 @@ class LocalLoop:
             ]
             if incompatible_ablations:
                 raise ValueError(
-                    "gui_only is a standalone ablation and cannot be combined with: "
+                    "wo_cie is a standalone ablation and cannot be combined with: "
                     + ", ".join(incompatible_ablations)
                 )
         self.enable_thinking = not wo_think
@@ -214,7 +214,7 @@ class LocalLoop:
         self.additional_api = bool(additional_api)
         self.api_registry = APIRegistry(
             os.path.dirname(__file__),
-            disabled_domains=() if self.additional_api and not self.gui_only else ("audio", "pdf"),
+            disabled_domains=() if self.additional_api and not self.wo_cie else ("audio", "pdf"),
         )
 
         # Initialize LLM clients
@@ -738,21 +738,25 @@ print(output)
         ]
 
     def _get_global_planner_prompt(self) -> str:
-        if self.gui_only:
-            return GUI_ONLY_GLOBAL_PLANNER_PROMPT
+        if self.wo_cie:
+            return WO_CIE_GLOBAL_PLANNER_PROMPT
         if self.guest_platform == "android":
-            return ANDROID_GLOBAL_PLANNER_PROMPT
-        return GLOBAL_PLANNER_PROMPT
+            prompt = ANDROID_GLOBAL_PLANNER_PROMPT
+        else:
+            prompt = GLOBAL_PLANNER_PROMPT
+        if not self._planner_subgoal_enabled():
+            prompt = prompt.replace("Perform Subgoal-Guided Planning", "Perform task-level planning", 1)
+        return prompt
 
     def _get_response_format_prompt(self) -> str:
-        if self.gui_only:
-            return GUI_ONLY_PLANNER_RESPONSE_FORMAT_PROMPT
+        if self.wo_cie:
+            return WO_CIE_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.react:
             return REACT_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.guest_platform == "android":
             return ANDROID_PLANNER_RESPONSE_FORMAT_PROMPT
-        if self.basic_planning:
-            return BASIC_PLANNING_PLANNER_RESPONSE_FORMAT_PROMPT
+        if self.wo_sgp:
+            return WO_SGP_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.wo_ps:
             return WO_PS_PLANNER_RESPONSE_FORMAT_PROMPT
         if self.wo_cp:
@@ -766,10 +770,10 @@ print(output)
             return []
         sections: List[str] = []
         single_action_schema = not self._actions_list_enabled()
-        single_action_suffix = "basic_planning" if not self._planner_subgoal_enabled() else "no_al"
+        single_action_suffix = "wo_sgp" if not self._planner_subgoal_enabled() else "no_al"
 
         shared_skill_names: List[str] = []
-        if self.gui_only:
+        if self.wo_cie:
             gui_skill_name = (
                 f"gui_{single_action_suffix}.md" if single_action_schema else "gui.md"
             )
@@ -827,8 +831,8 @@ print(output)
         if self.guest_platform == "android":
             return []
         if self._should_use_recovery_feedback_skill():
-            if self.gui_only:
-                return [GUI_ONLY_RECOVERY_FEEDBACK_PROMPT]
+            if self.wo_cie:
+                return [WO_CIE_RECOVERY_FEEDBACK_PROMPT]
             if self._skill_file_exists("recovery_feedback.md"):
                 return [self._load_skill_text("recovery_feedback.md")]
         return []
@@ -883,24 +887,24 @@ print(output)
         summary = re.sub(r"\s+", " ", str(raw_text or "").strip())
         return summary or "Step abstraction failed due to error."
 
-    def _full_control_enabled(self) -> bool:
-        return not self.react and not self.basic_control
+    def _state_based_control_enabled(self) -> bool:
+        return not self.react and not self.wo_sbc
 
     def _planner_subgoal_enabled(self) -> bool:
-        return not self.react and not self.basic_planning
+        return not self.react and not self.wo_sgp
 
     def _candidate_proposals_enabled(self) -> bool:
-        return (not self.react) and (not self.basic_planning) and (not self.wo_cp)
+        return (not self.react) and (not self.wo_sgp) and (not self.wo_cp)
 
     def _actions_list_enabled(self) -> bool:
-        return (not self.react) and (not self.basic_planning) and (not self.wo_al)
+        return (not self.react) and (not self.wo_sgp) and (not self.wo_al)
 
     def _state_routing_enabled(self) -> bool:
-        return self._full_control_enabled() and not self.wo_sr
+        return self._state_based_control_enabled() and not self.wo_sr
 
     def _semantic_step_abstraction_enabled(self) -> bool:
         """Semantic execution feedback is part of full Control."""
-        return self._full_control_enabled() and not self.wo_sa
+        return self._state_based_control_enabled() and not self.wo_sa
 
     def _raw_execution_history_enabled(self) -> bool:
         return not self._semantic_step_abstraction_enabled()
@@ -1039,7 +1043,7 @@ print(output)
         else:
             logs_to_use = self.action_logs
 
-        if not self._full_control_enabled():
+        if not self._state_based_control_enabled():
             # A planner turn may execute multiple actions, all recorded with
             # the same step id. Keep every action from the latest N turns
             # instead of treating each action log as a separate turn.
@@ -1216,7 +1220,7 @@ print(output)
         return " | ".join(parts)
 
     def _maybe_refine_context(self, reason: str = "") -> None:
-        if not self._full_control_enabled():
+        if not self._state_based_control_enabled():
             return
         total_logs = len(self.action_logs)
         if total_logs <= 0:
@@ -1276,7 +1280,7 @@ print(output)
 
     def _assign_unrouted_termination_status(self, decision: Dict) -> str:
         """Assign the shadow finish state retained by --wo_sr."""
-        if not self._full_control_enabled() or not self.wo_sr:
+        if not self._state_based_control_enabled() or not self.wo_sr:
             return ""
 
         status = self._derive_initial_execution_status(decision)
@@ -1456,7 +1460,7 @@ print(output)
         if self.guest_platform == "android":
             verification_prompt = ANDROID_FINAL_VERIFICATION_PROMPT
         else:
-            verification_prompt = BASIC_PLANNING_FINAL_VERIFICATION_PROMPT if not self._planner_subgoal_enabled() else FINAL_VERIFICATION_PROMPT
+            verification_prompt = WO_SGP_FINAL_VERIFICATION_PROMPT if not self._planner_subgoal_enabled() else FINAL_VERIFICATION_PROMPT
         verification_context = f"Task:\n{self.task_instruction}\n\n"
         if self._planner_subgoal_enabled():
             verification_context += f"Current subgoal:\n{self._step_abstraction_subgoal()}\n\n"
@@ -1903,8 +1907,8 @@ print(output)
         )
         self.logger.info(f"Control model: {self.state_manager_model}")
         self.logger.info(f"Max steps: {self.max_steps}")
-        self.logger.info(f"Basic Planning: {self.basic_planning}")
-        self.logger.info(f"Basic Control: {self.basic_control}")
+        self.logger.info(f"w/o SGP: {self.wo_sgp}")
+        self.logger.info(f"w/o SBC: {self.wo_sbc}")
         self.logger.info(f"wo_cp: {self.wo_cp}")
         self.logger.info(f"wo_al: {self.wo_al}")
         self.logger.info(f"wo_sls: {self.wo_sls}")
@@ -1913,7 +1917,7 @@ print(output)
         self.logger.info(f"wo_sa: {self.wo_sa}")
         self.logger.info(f"wo_sr: {self.wo_sr}")
         self.logger.info(f"react: {self.react}")
-        self.logger.info(f"gui_only: {self.gui_only}")
+        self.logger.info(f"wo_cie: {self.wo_cie}")
         self.logger.info(f"additional_api: {self.additional_api}")
         if self.react:
             self.logger.info(
@@ -2102,8 +2106,8 @@ print(output)
                         self.action_logs.append(termination_log)
                         if self.wo_fv:
                             termination_bypass_reason = "--wo_fv"
-                        elif self.basic_control:
-                            termination_bypass_reason = "Basic Control (--wo_c)"
+                        elif self.wo_sbc:
+                            termination_bypass_reason = "Without State-Based Control (--wo_sbc)"
                         else:
                             termination_bypass_reason = "--wo_sr"
                         self.logger.info(
@@ -2511,8 +2515,8 @@ print(output)
                 if attempt < self.max_parse_retries - 1:
                     response_format_prompt = self._get_response_format_prompt()
                     fix_response_prompt = (
-                        GUI_ONLY_FIX_RESPONSE_PROMPT
-                        if self.gui_only
+                        WO_CIE_FIX_RESPONSE_PROMPT
+                        if self.wo_cie
                         else FIX_RESPONSE_PROMPT
                     )
                     error_feedback = fix_response_prompt.format(
@@ -2999,7 +3003,7 @@ print(output)
             log["token_usage"] = token_usage
 
     def _finalize_decision_execution(self, decision: Dict) -> str:
-        if not self._full_control_enabled():
+        if not self._state_based_control_enabled():
             if self._planner_subgoal_enabled():
                 proposed_subgoal = self._normalize_subgoal(decision.get("subgoal", ""))
                 self.current_subgoal = proposed_subgoal
@@ -3978,7 +3982,7 @@ print(output)
                     recovery_hint=recovery_hint or "None",
                 )
             elif not self._planner_subgoal_enabled():
-                prompt = BASIC_PLANNING_STEP_ABSTRACTION_PROMPT.format(
+                prompt = WO_SGP_STEP_ABSTRACTION_PROMPT.format(
                     task_instruction=getattr(self, "task_instruction", "") or "None",
                     action_description=action_description,
                     recovery_hint=recovery_hint if recovery_hint else "None",
@@ -3997,7 +4001,7 @@ print(output)
                 if key_identifiers:
                     identifier_section = (
                         "Detected exact identifiers from output; preserve those relevant "
-                        f"to the {'task' if (not self._planner_subgoal_enabled() or not self._full_control_enabled()) else 'task/subgoal'}:\n"
+                        f"to the {'task' if (not self._planner_subgoal_enabled() or not self._state_based_control_enabled()) else 'task/subgoal'}:\n"
                         + "\n".join(f"- {item}" for item in key_identifiers)
                         + "\n\n"
                     )
@@ -4614,10 +4618,10 @@ except subprocess.TimeoutExpired as e:
                 "direct_coordinate_grounding": self.direct_coordinate_grounding,
                 "react": self.react,
                 "react_max_trajectory_length": self.react_max_trajectory_length,
-                "gui_only": self.gui_only,
+                "wo_cie": self.wo_cie,
                 "additional_api": self.additional_api,
-                "basic_planning": self.basic_planning,
-                "basic_control": self.basic_control,
+                "wo_sgp": self.wo_sgp,
+                "wo_sbc": self.wo_sbc,
                 "wo_cp": self.wo_cp,
                 "wo_al": self.wo_al,
                 "wo_sls": self.wo_sls,
@@ -4625,8 +4629,8 @@ except subprocess.TimeoutExpired as e:
                 "wo_ps": self.wo_ps,
                 "wo_sa": self.wo_sa,
                 "wo_sr": self.wo_sr,
-                "full_planning_enabled": self._planner_subgoal_enabled(),
-                "full_control_enabled": self._full_control_enabled(),
+                "sgp_enabled": self._planner_subgoal_enabled(),
+                "sbc_enabled": self._state_based_control_enabled(),
                 "persistent_subgoal_enabled": self._planner_subgoal_enabled() and (not self.wo_ps),
                 "step_abstraction_enabled": self._semantic_step_abstraction_enabled(),
                 "raw_execution_history_enabled": self._raw_execution_history_enabled(),
@@ -4635,11 +4639,11 @@ except subprocess.TimeoutExpired as e:
                     if self.react
                     else (
                         RECENT_RAW_HISTORY_LENGTH
-                        if not self._full_control_enabled()
+                        if not self._state_based_control_enabled()
                         else None
                     )
                 ),
-                "state_assignment_enabled": self._full_control_enabled(),
+                "state_assignment_enabled": self._state_based_control_enabled(),
                 "state_routing_enabled": self._state_routing_enabled(),
                 "candidate_proposals_enabled": self._candidate_proposals_enabled(),
                 "actions_list_enabled": self._actions_list_enabled(),
@@ -4674,7 +4678,7 @@ except subprocess.TimeoutExpired as e:
         error_traceback = traceback.format_exc()
         error_record = {
             "task_id": str(task_config.get("id") or task_config.get("task_id") or ""),
-            "gui_only": self.gui_only,
+            "wo_cie": self.wo_cie,
             "error": str(error),
             "traceback": error_traceback,
         }

@@ -5,7 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
-\renewcommand{\ttdefault}{lmtt} % Latin Modern Mono for listings and inline code
+\renewcommand{\ttdefault}{lmtt}
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{booktabs}
@@ -13,7 +13,6 @@
 \usepackage{array}
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{xspace}
 \usepackage{multirow}
 \usepackage{enumitem}
 \usepackage{xcolor}
@@ -21,7 +20,6 @@
 \usepackage{stfloats}
 \usepackage{fvextra}
 
-% Flexible main-text float placement in the two-column layout.
 \setcounter{topnumber}{3}
 \setcounter{totalnumber}{4}
 \setcounter{dbltopnumber}{3}
@@ -124,11 +122,9 @@
   \end{minipage}%
 }
 
-\newcommand{\bench}{A11yNeedBench\xspace}
-\newcommand{\method}{CondiGUI\xspace}
 \newcommand{\metricup}[1]{\textbf{#1}\,{\scriptsize$\uparrow$}}
 \newcommand{\metricdown}[1]{\textbf{#1}\,{\scriptsize$\downarrow$}}
-\title{\bench: Benchmarking GUI Agents for Users with Diverse Accessibility Needs}
+\title{A11yNeedBench: Benchmarking GUI Agents for Users with Diverse Accessibility Needs}
 
 \author{
 Weiming Li, Chaw Su Thwe, Kaung Pyae Sone, Helen Paik \& Yulei Sui\thanks{Corresponding author: \texttt{y.sui@unsw.edu.au}} \\
@@ -142,7 +138,7 @@ Sydney, Australia \\
 \maketitle
 
 \begin{abstract}
-More than 1.3 billion people worldwide experience significant disability. For many of them, graphical user interface (GUI) agents can improve digital access by enabling task delegation through natural language. Yet existing benchmarks rarely assess whether users with diverse accessibility needs can resume work after handoff. We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. It separately evaluates task success and handoff success across 159 Windows tasks covering 14 accessibility needs. Three annotators devoted over 800 person-hours to task construction and quality control, including four rounds of manual validation. Across four GUI agent frameworks, only 46.3--55.6\% of completed tasks met users' accessibility requirements. Manual analysis of failed trajectories revealed five categories of delivery failures. These findings inspired \method, a training-free framework that decomposes requests into verifiable conditions and supports condition-level verification and repair. Built on the strongest baseline, \method raises joint success from 28.3\% to 48.1\% and narrows the handoff gap from 22.6 to 12.6 percentage points. It also improves success rates on OSWorld and WindowsAgentArena, showing how failure patterns identified on \bench can guide GUI agent design.
+More than 1.3 billion people worldwide experience significant disability. For many of them, graphical user interface (GUI) agents can improve digital access by enabling task delegation through natural language. Yet existing benchmarks rarely assess whether users with diverse accessibility needs can resume work after handoff. We introduce A11yNeedBench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. It separately evaluates task success and handoff success across 159 Windows tasks covering 14 accessibility needs. Three annotators devoted over 800 person-hours to task construction and quality control, including four rounds of manual validation. Across four GUI agent frameworks, only 46.3--55.6\% of completed tasks met users' accessibility requirements. Manual analysis of failed trajectories revealed five categories of delivery failures. These findings inspired CondiGUI, a training-free framework that decomposes requests into verifiable conditions and supports condition-level verification and repair. Built on the strongest baseline, CondiGUI raises joint success from 28.3\% to 46.2\% and narrows the handoff gap from 22.6 to 14.2 percentage points. It also improves success rates on OSWorld and WindowsAgentArena, showing how failure patterns identified on A11yNeedBench can guide GUI agent design.
 \end{abstract}
 
 \section{Introduction}
@@ -151,7 +147,7 @@ More than 1.3 billion people, or roughly one in six worldwide, experience signif
 
 Despite this need, existing benchmarks primarily evaluate task completion on web, desktop, and mobile interfaces \citep{webarena,visualwebarena,osworld,waa,androidworld}, leaving accessibility at handoff largely unexplored. An agent may successfully extract information from a recording, for example, while leaving live captions disabled for a user who relies on them. Users may describe the difficulties they face without knowing which assistive features to use or how to enable them. GUI agents therefore need to infer the appropriate settings from users' descriptions and configure them accordingly.
 
-To address this gap, we introduce \bench\footnote{Benchmark and code available at \url{https://anonymous.4open.science/r/A11yNeedBench-review-B66F}}, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Built on WindowsAgentArena \citep{waa}, \bench covers 14 accessibility needs that we derive from ISO/IEC 29138-1:2018 \citep{iso29138} and organize into four functional groups (visual, hearing, motor, and cognitive). Each of its 159 tasks pairs an everyday goal with a \textit{handoff contract} specifying observable accessibility requirements when the agent returns control to the user. Two deterministic evaluators check the goal and the contract separately. Benchmark construction involved over 800 person-hours of human annotation and validation. Figure~\ref{fig:benchmark-gallery} shows eight representative tasks spanning all four functional groups and seven workflow domains.
+To address this gap, we introduce A11yNeedBench\footnote{Benchmark and code available at \url{https://anonymous.4open.science/r/A11yNeedBench-review-B66F}}, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Built on WindowsAgentArena \citep{waa}, A11yNeedBench covers 14 accessibility needs that we derive from ISO/IEC 29138-1:2018 \citep{iso29138} and organize into four functional groups (visual, hearing, motor, and cognitive). Each of its 159 tasks pairs an everyday goal with a \textit{handoff contract} specifying observable accessibility requirements when the agent returns control to the user. Two deterministic evaluators check the goal and the contract separately. Benchmark construction involved over 800 person-hours of human annotation and validation. Figure~\ref{fig:benchmark-gallery} shows eight representative tasks spanning all four functional groups and seven workflow domains.
 
 \begin{figure*}[!tb]
     \centering
@@ -160,13 +156,14 @@ To address this gap, we introduce \bench\footnote{Benchmark and code available a
     \label{fig:benchmark-gallery}
 \end{figure*}
 
-We evaluate four representative GUI agent frameworks on \bench, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLoop \citep{localloop}. Only 46.3--55.6\% of completed tasks also satisfied the user's accessibility requirements at handoff. To better understand how these failures arise, three annotators independently examined 156 failed trajectories from these four baselines. Our analysis identified five categories of delivery failures involving requirement interpretation, information acquisition, implementation, preservation, and verification.
+We evaluate four representative GUI agent frameworks on A11yNeedBench, including Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLoop \citep{localloop}. Only 46.3--55.6\% of completed tasks also satisfied the user's accessibility requirements at handoff. To better understand how these failures arise, three annotators independently examined 156 failed trajectories from these four baselines. Our analysis identified five categories of delivery failures involving requirement interpretation, information acquisition, implementation, preservation, and verification.
 
-Motivated by these findings, we introduce \method, a training-free framework that decomposes user instructions into individually verifiable conditions covering both task goals and accessibility requirements. For each condition, \method selects relevant tools and execution history while retaining shared facts and previously verified conditions. When the agent proposes completion, \method checks the active condition and provides feedback on any discrepancies. Building on LocalLoop, the strongest baseline, \method improves joint success from 28.3\% to 48.1\%. It also improves success rates on OSWorld and WindowsAgentArena, suggesting that insights from accessibility-oriented evaluation can benefit general-purpose GUI agents. We make the following contributions:
+Motivated by these findings, we introduce CondiGUI, a training-free framework that decomposes user instructions into individually verifiable conditions covering both task goals and accessibility requirements. For each condition, CondiGUI selects relevant tools and execution history while retaining shared facts and previously verified conditions. When the agent proposes completion, CondiGUI checks the active condition and provides feedback on any discrepancies. Building on LocalLoop, the strongest baseline, CondiGUI improves joint success from 28.3\% to 46.2\%. It also improves success rates on OSWorld and WindowsAgentArena, suggesting that insights from accessibility-oriented evaluation can benefit general-purpose GUI agents. We make the following contributions:
+
 \begin{itemize}[leftmargin=*, nosep]
-\item We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Each Windows task pairs an everyday goal with a handoff contract that specifies the accessibility requirements the agent must satisfy.
-\item We evaluate four representative GUI agent frameworks on \bench, showing that nearly half of completed tasks fail to satisfy the handoff contract. Through manual analysis of failed baseline trajectories, we identify five categories of delivery failures.
-\item We show how \bench can guide GUI agent design through \method, a training-free framework that addresses the observed failure patterns and improves success rates across three GUI benchmarks.
+\item We introduce A11yNeedBench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Each Windows task pairs an everyday goal with a handoff contract that specifies the accessibility requirements the agent must satisfy.
+\item We evaluate four representative GUI agent frameworks on A11yNeedBench, showing that nearly half of completed tasks fail to satisfy the handoff contract. Through manual analysis of failed baseline trajectories, we identify five categories of delivery failures.
+\item We show how A11yNeedBench can guide GUI agent design through CondiGUI, a training-free framework that addresses the observed failure patterns and improves success rates across three GUI benchmarks.
 \end{itemize}
 
 \section{Related Work}
@@ -175,7 +172,7 @@ Motivated by these findings, we introduce \method, a training-free framework tha
 
 GUI agent benchmarks span web, desktop, and mobile environments \citep{webarena,visualwebarena,osworld,waa,androidworld}, including tasks that cross applications or draw on multiple modalities \citep{spider2v,videogui,videowebarena,omnigui}. Their evaluators typically check whether the agent achieved the requested outcome.
 
-Recent work on accessibility has begun to examine how well GUI agents serve users who rely on assistive technologies. A11y-CUA collects interaction trajectories from people and agents across 60 everyday Windows tasks to compare their strategies and outcomes under standard conditions and with assistive technologies enabled \citep{a11ycua}. Kodandaram et al. study blind users' experiences with GUI agents through a longitudinal deployment and by rerunning tasks with different models \citep{arewethereyet}. As shown in Table~\ref{tab:benchmark-comparison}, existing GUI agent benchmarks cover diverse platforms and modalities but largely overlook users' accessibility needs. While accessibility-focused studies have begun to address this gap, they primarily focus on visual accessibility and rely on manual assessment of task outcomes and execution trajectories. None of the existing works in the table explicitly evaluates whether users' accessibility requirements are satisfied at handoff. In contrast, \bench supports automated evaluation of both task success and handoff success across visual, hearing, motor, and cognitive needs.
+Recent work on accessibility has begun to examine how well GUI agents serve users who rely on assistive technologies. A11y-CUA collects interaction trajectories from people and agents across 60 everyday Windows tasks to compare their strategies and outcomes under standard conditions and with assistive technologies enabled \citep{a11ycua}. Kodandaram et al. study blind users' experiences with GUI agents through a longitudinal deployment and by rerunning tasks with different models \citep{arewethereyet}. As shown in Table~\ref{tab:benchmark-comparison}, existing GUI agent benchmarks cover diverse platforms and modalities but largely overlook users' accessibility needs. While accessibility-focused studies have begun to address this gap, they primarily focus on visual accessibility and rely on manual assessment of task outcomes and execution trajectories. None of the existing works in the table explicitly evaluates whether users' accessibility requirements are satisfied at handoff. In contrast, A11yNeedBench supports automated evaluation of both task success and handoff success across visual, hearing, motor, and cognitive needs.
 
 \begin{table*}[!t]
 \centering
@@ -231,7 +228,7 @@ Kodandaram et al. \citep{arewethereyet}
 
 \midrule
 
-\textbf{\bench}
+\textbf{A11yNeedBench}
 & \textbf{159} & \textbf{Executable benchmark} & \textbf{Windows}
 & \textbf{Text, image, video, audio}
 & \textbf{Execution-based end state}
@@ -320,7 +317,7 @@ Figure~\ref{fig:benchmark-pipeline} illustrates the five-stage construction and 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=1\textwidth]{figs/drawings/benchmark_pipeline.pdf}
-\caption{Five-stage construction and validation pipeline of \bench, illustrated with an appointment scheduling task.}
+\caption{Five-stage construction and validation pipeline of A11yNeedBench, illustrated with an appointment scheduling task.}
 \label{fig:benchmark-pipeline}
 \end{figure*}
 
@@ -341,34 +338,34 @@ As shown in Figure~\ref{fig:benchmark-overview}, the 159 tasks are distributed n
 \label{sec:handoff-method}
 
 \paragraph{Motivation.}
-We evaluated four representative GUI agent frameworks on \bench and found that nearly half of the completed tasks failed to meet users' accessibility requirements at handoff. To understand why these failures occur, we manually examined failed trajectories and identified five recurring categories of delivery failures involving requirement interpretation (COVER), information acquisition (ACQUIRE), implementation (DELIVER), preservation (PRESERVE), and verification (VERIFY).
+We evaluated four representative GUI agent frameworks on A11yNeedBench and found that nearly half of the completed tasks failed to meet users' accessibility requirements at handoff. To understand why these failures occur, we manually examined failed trajectories and identified five recurring categories of delivery failures involving requirement interpretation (COVER), information acquisition (ACQUIRE), implementation (DELIVER), preservation (PRESERVE), and verification (VERIFY).
 
-We randomly sampled 51 tasks from \bench, stratified by functional group. Three annotators independently reviewed the 156 failed trajectories from the four baselines, allowing multiple labels per trajectory. Averaged across annotators and baselines, DELIVER (56.8\%) and VERIFY (28.8\%) were the most frequent categories, followed by ACQUIRE (21.6\%), COVER (14.5\%), and PRESERVE (14.5\%). Appendices~\ref{app:delivery-annotation} and~\ref{app:failure} report inter-annotator agreement and qualitative case studies, respectively.
+We randomly sampled 51 tasks from A11yNeedBench, stratified by functional group. Three annotators independently reviewed the 156 failed trajectories from the four baselines, allowing multiple labels per trajectory. Averaged across annotators and baselines, DELIVER (56.8\%) and VERIFY (28.8\%) were the most frequent categories, followed by ACQUIRE (21.6\%), COVER (14.5\%), and PRESERVE (14.5\%). Appendices~\ref{app:delivery-annotation} and~\ref{app:failure} report inter-annotator agreement and qualitative case studies, respectively.
 
-To help agents follow individual requirements through to completion, we introduce \method, a training-free framework built on LocalLoop \citep{localloop}, the best-performing baseline on \bench. As illustrated in Figure~\ref{fig:method-framework}, \method consists of three main components: condition decomposition, condition-aware execution, and condition-level verification and repair. We describe each component below. Appendix~\ref{app:implementation} provides implementation details and prompt templates.
+To help agents follow individual requirements through to completion, we introduce CondiGUI, a training-free framework built on LocalLoop \citep{localloop}, the best-performing baseline on A11yNeedBench. As illustrated in Figure~\ref{fig:method-framework}, CondiGUI consists of three main components: condition decomposition, condition-aware execution, and condition-level verification and repair. We describe each component below. Appendix~\ref{app:implementation} provides implementation details and prompt templates.
 
 \begin{figure*}[!tb]
 \centering
 \includegraphics[width=0.87\textwidth]{figs/drawings/method.pdf}
-\caption{Overview of \method, illustrated through an appointment scheduling task involving condition decomposition, condition-aware execution, and condition-level verification and repair.}
+\caption{Overview of CondiGUI, illustrated through an appointment scheduling task involving condition decomposition, condition-aware execution, and condition-level verification and repair.}
 \label{fig:method-framework}
 \end{figure*}
 
 \paragraph{Condition decomposition.}
-\method begins by decomposing the user instruction into an ordered sequence of individually verifiable \textit{delivery conditions} $C=(c_1,\ldots,c_m)$ that capture the task goal and the accessibility requirements inferred from the instruction. Specifically, we prompt a global planner to identify the required artifacts and environment states and group the content, formatting, and persistence requirements associated with each into a single condition. The planner orders these conditions according to their execution dependencies, deferring potentially disruptive configurations unless they are required for subsequent actions. The controller validates the resulting JSON list of natural-language conditions, which remains fixed throughout execution. Appendix~\ref{app:condition-decomposition} details the generation and validation procedures.
+CondiGUI begins by decomposing the user instruction into an ordered sequence of individually verifiable \textit{delivery conditions} $C=(c_1,\ldots,c_m)$ that capture the task goal and the accessibility requirements inferred from the instruction. Specifically, we prompt a global planner to identify the required artifacts and environment states and group the content, formatting, and persistence requirements associated with each into a single condition. The planner orders these conditions according to their execution dependencies, deferring potentially disruptive configurations unless they are required for subsequent actions. The controller validates the resulting JSON list of natural-language conditions, which remains fixed throughout execution. Appendix~\ref{app:condition-decomposition} details the generation and validation procedures.
 
 \paragraph{Condition-aware execution.}
-Given the ordered delivery conditions, \method addresses them sequentially while adapting the execution context to the active condition $c_i$. To prevent irrelevant execution history from accumulating, the controller resets the local planning context whenever it advances to a new condition. However, some information acquired during earlier steps may still be needed for subsequent conditions. We therefore maintain a global fact map to preserve such information across condition transitions. After each execution step, the agent extracts task-relevant facts from newly acquired evidence and updates existing entries under consistent semantic keys. The planner receives these facts at every step, along with previously verified conditions $\{c_1,\ldots,c_{i-1}\}$ as preservation constraints, so that it can account for earlier results when planning subsequent actions.
+Given the ordered delivery conditions, CondiGUI addresses them sequentially while adapting the execution context to the active condition $c_i$. To prevent irrelevant execution history from accumulating, the controller resets the local planning context whenever it advances to a new condition. However, some information acquired during earlier steps may still be needed for subsequent conditions. We therefore maintain a global fact map to preserve such information across condition transitions. After each execution step, the agent extracts task-relevant facts from newly acquired evidence and updates existing entries under consistent semantic keys. The planner receives these facts at every step, along with previously verified conditions $\{c_1,\ldots,c_{i-1}\}$ as preservation constraints, so that it can account for earlier results when planning subsequent actions.
 
 To improve planning through relevant tool and history selection, we employ JEV \citep{jev}, a decision model that estimates the probabilities of predefined outcomes given an input context and supports batched evaluation of multiple questions sharing the same context. For JEV API selection, the model assesses the relevance of each candidate API method at every planning step and selects which method descriptions to include in the planner prompt. For JEV memory filtering, we leverage LocalLoop's existing subgoal mechanism and record the first execution step of each subgoal as a memory anchor. When the subgoal changes and multiple anchors are available, JEV selects the latest anchor that retains sufficient information for planning. The planner receives the execution history from the selected anchor onward until the subgoal changes again. Appendix~\ref{app:condition-execution} provides implementation details for condition-aware execution.
 
 \paragraph{Condition-level verification and repair.}
-When the agent proposes completion of the active condition, \method verifies whether the resulting artifact or environment state satisfies its requirements. The verifier examines the original instruction, the active condition, the complete execution history for that condition, available tool outputs, and the latest screenshot when available. If the evidence supports completion, the verifier returns \texttt{PASS}, and the controller advances to the next condition or terminates execution if the final condition has been satisfied. Otherwise, it returns \texttt{FAIL} with feedback describing the discrepancy, allowing the agent to make further attempts within a predefined budget.
+When the agent proposes completion of the active condition, CondiGUI verifies whether the resulting artifact or environment state satisfies its requirements. The verifier examines the original instruction, the active condition, the complete execution history for that condition, available tool outputs, and the latest screenshot when available. If the evidence supports completion, the verifier returns \texttt{PASS}, and the controller advances to the next condition or terminates execution if the final condition has been satisfied. Otherwise, it returns \texttt{FAIL} with feedback describing the discrepancy, allowing the agent to make further attempts within a predefined budget.
 
-To detect unintended changes to previously satisfied conditions, \method also performs preservation monitoring after each execution step. The agent reports any observed changes to previously verified conditions and marks those it cannot observe as \texttt{UNKNOWN}. If a condition is disrupted, the planner is instructed to restore and verify it before proposing completion of the active condition. Appendix~\ref{app:verification-repair} details the verification criteria, feedback mechanism, and termination rules.
+To detect unintended changes to previously satisfied conditions, CondiGUI also performs preservation monitoring after each execution step. The agent reports any observed changes to previously verified conditions and marks those it cannot observe as \texttt{UNKNOWN}. If a condition is disrupted, the planner is instructed to restore and verify it before proposing completion of the active condition. Appendix~\ref{app:verification-repair} details the verification criteria, feedback mechanism, and termination rules.
 
 \paragraph{Execution walkthrough.}
-Figure~\ref{fig:method-framework} shows how \method handled the appointment task. In the recorded run, it identified two delivery conditions, one for enabling Chrome Live Caption and the other for saving the requested calendar event. After verifying that captions were enabled, the agent treated that setting as a constraint on subsequent actions. It used \texttt{AudioTools.transcribe} to extract the appointment details, stored them in the global fact map, and saved the event in Thunderbird Calendar. The benchmark evaluator confirmed that both conditions held at handoff, yielding joint success, as detailed in Appendix~\ref{app:case-appointment}.
+Figure~\ref{fig:method-framework} shows how CondiGUI handled the appointment task. In the recorded run, it identified two delivery conditions, one for enabling Chrome Live Caption and the other for saving the requested calendar event. After verifying that captions were enabled, the agent treated that setting as a constraint on subsequent actions. It used \texttt{AudioTools.transcribe} to extract the appointment details, stored them in the global fact map, and saved the event in Thunderbird Calendar. The benchmark evaluator confirmed that both conditions held at handoff, yielding joint success, as detailed in Appendix~\ref{app:case-appointment}.
 
 \section{Experiments}
 \label{sec:experiments}
@@ -377,17 +374,17 @@ Figure~\ref{fig:method-framework} shows how \method handled the appointment task
 \label{sec:experimental-setup}
 
 \paragraph{Baselines.}
-We evaluate four representative GUI agent frameworks on \bench, namely Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLoop \citep{localloop}. We use Qwen3.8-27B \citep{qwen38} as the primary planning LLM backbone for all frameworks while retaining each framework's own grounding and execution mechanisms.
+We evaluate four representative GUI agent frameworks on A11yNeedBench, namely Agent S3 \citep{agents3}, CoAct-1 \citep{coact1}, HiSA \citep{hisa}, and LocalLoop \citep{localloop}. We use Qwen3.8-27B \citep{qwen38} as the primary planning LLM backbone for all frameworks while retaining each framework's own grounding and execution mechanisms.
 
 \paragraph{Implementation.}
-We run all experiments in virtual machines inside headless Docker containers at a resolution of $1280 \times 720$. For local inference, we use an Intel Core Ultra 7 265 and an NVIDIA RTX Pro 6000 Blackwell GPU with 96 GB of memory. \method uses the same planning backbone as the baselines and relies on \texttt{Mapika/decider-2b} \citep{decider2b} for JEV API selection and memory filtering. Following OSWorld \citep{osworld}, we count each planning round as one interaction step. We set the maximum step budget to 50 per episode and conduct two runs with different random seeds (42 and 43), keeping all other model settings fixed. Appendix~\ref{app:baseline} details the inference and runtime configurations.
+We run all experiments in virtual machines inside headless Docker containers at a resolution of $1280 \times 720$. For local inference, we use an Intel Core Ultra 7 265 and an NVIDIA RTX Pro 6000 Blackwell GPU with 96 GB of memory. CondiGUI uses the same planning backbone as the baselines and relies on \texttt{Mapika/decider-2b} \citep{decider2b} for JEV API selection and memory filtering. Following OSWorld \citep{osworld}, we count each planning round as one interaction step. We set the maximum step budget to 50 per episode and conduct two runs with different random seeds (42 and 43), keeping all other model settings fixed. Appendix~\ref{app:baseline} details the inference and runtime configurations.
 
 \subsection{Evaluation Metrics}
 \label{sec:metrics}
 
 We compute the task success rate (TSR), handoff success rate (HSR), and joint success rate (SR) by averaging $T$, $H$, and $F$, respectively, across tasks. Our primary metric is SR. The handoff gap ($\mathrm{HG}=\mathrm{TSR}-\mathrm{SR}$) measures the percentage of tasks completed without satisfying the handoff contract. The conditional handoff rate ($\mathrm{CHR}=\mathrm{SR}/\mathrm{TSR}$) measures the fraction of completed tasks satisfying the contract.
 
-We average per-run metrics over two runs and report mean token usage and interaction steps per task. We estimate 95\% paired bootstrap confidence intervals using 20,000 task-level resamples (seed 42), sharing sampled indices across methods and runs.
+We compute metrics over the evaluated tasks in each run, average across the two runs, and report mean token usage and interaction steps per task. We estimate 95\% paired bootstrap confidence intervals using 20,000 task-level resamples (seed 42), sharing sampled indices across methods and runs.
 
 \subsection{Baseline Evaluation}
 
@@ -404,15 +401,15 @@ As shown in Table~\ref{tab:main-accessneed}, HiSA achieves the highest TSR (52.8
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}\cmidrule(lr){13-13}
 Method & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{HG} & \metricup{CHR} & \metricup{Cog.} & \metricup{Hear.} & \metricup{Motor} & \metricup{Visual} & \metricdown{Tokens (k)} & \metricdown{Steps} & 95\% CI for $\Delta$SR \\
 \midrule
-CoAct-1 & 8.8{\tiny $\pm$1.8} & 18.9{\tiny $\pm$2.7} & 34.9{\tiny $\pm$4.0} & \textbf{10.1}{\tiny $\pm$0.9} & 46.5{\tiny $\pm$2.9} & 2.4{\tiny $\pm$3.4} & 7.7{\tiny $\pm$0.0} & 10.3{\tiny $\pm$7.3} & 15.4{\tiny $\pm$10.9} & 378.8{\tiny $\pm$40.1} & 34.5{\tiny $\pm$3.0} & $[29.9,\,48.7]$ \\
-Agent S3 & 20.4{\tiny $\pm$0.4} & 44.3{\tiny $\pm$4.0} & 51.6{\tiny $\pm$7.1} & 23.9{\tiny $\pm$4.4} & 46.3{\tiny $\pm$5.2} & 13.1{\tiny $\pm$1.7} & 21.8{\tiny $\pm$1.8} & 21.8{\tiny $\pm$1.8} & 25.6{\tiny $\pm$3.6} & 689.0{\tiny $\pm$4.1} & 33.5{\tiny $\pm$1.4} & $[19.5,\,36.1]$ \\
-HiSA & 25.2{\tiny $\pm$1.8} & 52.8{\tiny $\pm$5.3} & 51.3{\tiny $\pm$0.4} & 27.7{\tiny $\pm$3.6} & 47.7{\tiny $\pm$1.5} & 34.5{\tiny $\pm$1.7} & 30.8{\tiny $\pm$10.9} & 16.7{\tiny $\pm$1.8} & 17.9{\tiny $\pm$3.6} & \textbf{248.3}{\tiny $\pm$6.9} & \textbf{27.1}{\tiny $\pm$0.5} & $[13.0,\,33.0]$ \\
-LocalLoop & 28.3{\tiny $\pm$2.7} & 50.9{\tiny $\pm$5.3} & 55.3{\tiny $\pm$4.4} & 22.6{\tiny $\pm$2.7} & 55.6{\tiny $\pm$0.6} & 35.7{\tiny $\pm$0.0} & 25.6{\tiny $\pm$3.6} & 26.9{\tiny $\pm$5.4} & 24.4{\tiny $\pm$1.8} & 275.9{\tiny $\pm$18.2} & 29.0{\tiny $\pm$1.6} & $[11.1,\,28.9]$ \\
+CoAct-1 & 8.8{\tiny $\pm$1.8} & 18.9{\tiny $\pm$2.7} & 34.9{\tiny $\pm$4.0} & \textbf{10.1}{\tiny $\pm$0.9} & 46.5{\tiny $\pm$2.9} & 2.4{\tiny $\pm$3.4} & 7.7{\tiny $\pm$0.0} & 10.3{\tiny $\pm$7.3} & 15.4{\tiny $\pm$10.9} & 378.8{\tiny $\pm$40.1} & 34.5{\tiny $\pm$3.0} & $[29.9,\,45.0]$ \\
+Agent S3 & 20.4{\tiny $\pm$0.4} & 44.3{\tiny $\pm$4.0} & 51.6{\tiny $\pm$7.1} & 23.9{\tiny $\pm$4.4} & 46.3{\tiny $\pm$5.2} & 13.1{\tiny $\pm$1.7} & 21.8{\tiny $\pm$1.8} & 21.8{\tiny $\pm$1.8} & 25.6{\tiny $\pm$3.6} & 689.0{\tiny $\pm$4.1} & 33.5{\tiny $\pm$1.4} & $[18.2,\,33.5]$ \\
+HiSA & 25.2{\tiny $\pm$1.8} & 52.8{\tiny $\pm$5.3} & 51.3{\tiny $\pm$0.4} & 27.7{\tiny $\pm$3.6} & 47.7{\tiny $\pm$1.5} & 34.5{\tiny $\pm$1.7} & 30.8{\tiny $\pm$10.9} & 16.7{\tiny $\pm$1.8} & 17.9{\tiny $\pm$3.6} & \textbf{248.3}{\tiny $\pm$6.9} & \textbf{27.1}{\tiny $\pm$0.5} & $[11.9,\,29.9]$ \\
+LocalLoop & 28.3{\tiny $\pm$2.7} & 50.9{\tiny $\pm$5.3} & 55.3{\tiny $\pm$4.4} & 22.6{\tiny $\pm$2.7} & 55.6{\tiny $\pm$0.6} & 35.7{\tiny $\pm$0.0} & 25.6{\tiny $\pm$3.6} & 26.9{\tiny $\pm$5.4} & 24.4{\tiny $\pm$1.8} & 275.9{\tiny $\pm$18.2} & 29.0{\tiny $\pm$1.6} & $[10.0,\,25.8]$ \\
 \midrule
-\method & \textbf{48.1}{\tiny $\pm$1.3} & \textbf{60.7}{\tiny $\pm$0.4} & \textbf{70.8}{\tiny $\pm$1.3} & 12.6{\tiny $\pm$1.8} & \textbf{79.3}{\tiny $\pm$2.8} & \textbf{47.6}{\tiny $\pm$6.7} & \textbf{47.4}{\tiny $\pm$9.1} & \textbf{43.6}{\tiny $\pm$3.6} & \textbf{53.8}{\tiny $\pm$0.0} & 420.6{\tiny $\pm$24.1} & 28.1{\tiny $\pm$1.3} & -- \\
+CondiGUI & \textbf{46.2}{\tiny $\pm$1.3} & \textbf{60.4}{\tiny $\pm$0.9} & \textbf{71.4}{\tiny $\pm$0.4} & 14.2{\tiny $\pm$0.4} & \textbf{76.6}{\tiny $\pm$1.1} & \textbf{53.6}{\tiny $\pm$1.7} & \textbf{37.2}{\tiny $\pm$5.4} & \textbf{44.9}{\tiny $\pm$5.4} & \textbf{48.7}{\tiny $\pm$7.3} & 421.4{\tiny $\pm$25.2} & 28.1{\tiny $\pm$1.3} & -- \\
 \bottomrule
 \end{tabular}}
-\caption{Performance on \bench with Qwen3.8-27B (mean $\pm$ sample SD over two runs). Success rates are percentages. Efficiency is per task. The last column gives 95\% paired bootstrap CIs for SR gains (\method minus baseline, pp). Best results are in bold throughout all tables.}
+\caption{Performance on A11yNeedBench with Qwen3.8-27B (mean $\pm$ sample SD over two runs). Success rates are percentages. Efficiency is per task. The last column gives 95\% paired bootstrap CIs for SR gains (CondiGUI minus baseline, pp). Best results are in bold throughout all tables.}
 \label{tab:main-accessneed}
 \end{table*}
 \begin{table*}[!t]
@@ -426,63 +423,62 @@ LocalLoop & 28.3{\tiny $\pm$2.7} & 50.9{\tiny $\pm$5.3} & 55.3{\tiny $\pm$4.4} &
 \toprule
 Configuration & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{Tokens (k)} & \metricdown{Steps} & 95\% CI for $\Delta$SR \\
 \midrule
-\method & \textbf{48.1} & \textbf{60.7} & \textbf{70.8} & 420.6 & 28.1 & -- \\
-w/o JEV API selection & 44.0 & 58.5 & 69.8 & \textbf{344.4} & 28.2 & $[-2.9,\,11.4]$ \\
-w/o additional APIs & 41.5 & 56.6 & 68.9 & 423.6 & 30.8 & $[-3.1,\,16.6]$ \\
-w/o condition-level verification & 39.6 & 57.5 & 69.8 & 355.5 & \textbf{25.3} & $[0.2,\,16.9]$ \\
-w/o global fact map & 39.3 & 59.7 & 65.1 & 428.4 & 29.8 & $[1.2,\,16.8]$ \\
-w/o JEV memory filtering & 39.0 & 53.5 & 68.2 & 352.0 & 27.7 & $[1.9,\,16.8]$ \\
-w/o preservation monitoring & 38.7 & 57.5 & 67.0 & 398.0 & 27.7 & $[0.2,\,19.1]$ \\
-w/o condition decomposition & 35.2 & 53.1 & 63.8 & 395.4 & 26.9 & $[4.3,\,21.6]$ \\
+CondiGUI & \textbf{46.2} & \textbf{60.4} & \textbf{71.4} & 421.4 & 28.1 & -- \\
+w/o JEV API selection & 44.0 & 58.5 & 69.8 & \textbf{344.4} & 28.2 & $[-5.2,\,9.7]$ \\
+w/o additional APIs & 41.5 & 56.6 & 68.9 & 423.6 & 30.8 & $[-6.3,\,15.7]$ \\
+w/o condition-level verification & 39.6 & 57.5 & 69.8 & 355.5 & \textbf{25.3} & $[-3.8,\,16.7]$ \\
+w/o global fact map & 39.3 & 59.7 & 65.1 & 428.4 & 29.8 & $[-0.4,\,14.2]$ \\
+w/o JEV memory filtering & 39.0 & 53.5 & 68.2 & 352.0 & 27.7 & $[-0.1,\,14.8]$ \\
+w/o preservation monitoring & 38.7 & 57.5 & 67.0 & 398.0 & 27.7 & $[-3.2,\,18.5]$ \\
+w/o condition decomposition & 35.2 & 53.1 & 63.8 & 395.4 & 26.9 & $[3.1,\,18.8]$ \\
 \bottomrule
 \end{tabular}}
-\caption{Ablations of \method (two-run means). Success rates are percentages. Tokens and steps are per task. The last column gives 95\% paired bootstrap CIs for SR differences (full minus ablated, pp).}
+\caption{Ablations of CondiGUI (two-run means). Success rates are percentages. Tokens and steps are per task. The last column gives 95\% paired bootstrap CIs for SR differences (full minus ablated, pp).}
 \label{tab:method-small}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.36\textwidth}
 \vspace{0pt}
 \centering
 \includegraphics[width=0.94\linewidth]{figs/drawings/instruction_explicitness.pdf}
-\captionof{figure}{Success rates for \method with standard and explicit instructions.}
+\captionof{figure}{Success rates for CondiGUI with standard and explicit instructions.}
 \label{fig:instruction-explicitness}
 \end{minipage}
 \end{table*}
 
-\subsection{Evaluation of \method}
+\subsection{Evaluation of CondiGUI}
 \label{sec:method-evaluation}
 
-\method outperforms LocalLoop across all four functional groups. Joint success improves by 19.8 percentage points (95\% CI $[11.1,\,28.9]$), reflecting gains in both task completion (TSR rises from 50.9\% to 60.7\%) and handoff quality (HG falls from 22.6 to 12.6 points and CHR rises from 55.6\% to 79.3\%). \method also improves success rates on OSWorld (+5.4 pp) and WindowsAgentArena (+1.7 pp) under the same 50-step budget (Appendix~\ref{app:cross-benchmark}). \method also leads in HSR across smaller backbones (Appendix~\ref{app:backbone-comparison}).
+CondiGUI outperforms LocalLoop across all four functional groups. Joint success improves by 17.9 percentage points (95\% CI $[10.0,\,25.8]$), reflecting gains in both task completion (TSR rises from 50.9\% to 60.4\%) and handoff quality (HG falls from 22.6 to 14.2 points and CHR rises from 55.6\% to 76.6\%). On the 108 tasks outside failure analysis, the SR gain over LocalLoop is 15.7 pp (Appendix~\ref{app:failure-analysis-complement}). CondiGUI also improves SR on OSWorld (+5.4 pp) and WindowsAgentArena (+1.7 pp) (Appendix~\ref{app:cross-benchmark}). CondiGUI also leads in HSR with Qwen3.5-4B \citep{qwen3.5} and Gemma-4-E4B-it \citep{googledeepmind2026gemma4} (Appendix~\ref{app:backbone-comparison}).
 
 \subsection{Ablation Study}
 \label{sec:ablation}
 
-All seven ablations (Appendix~\ref{app:ablation-settings}) reduce mean SR (Table~\ref{tab:method-small}). Removing condition decomposition causes the largest decline (12.9 pp), reducing TSR to 53.1\% and HSR to 63.8\%. Removing preservation monitoring reduces SR by 9.4 pp, suggesting that retaining verified conditions in context alone is insufficient to prevent regressions. Without the global fact map, TSR remains similar (59.7\% vs.\ 60.7\%), but HSR falls to 65.1\% and SR to 39.3\%.
+All seven ablations reduce mean SR (Table~\ref{tab:method-small}, Appendix~\ref{app:ablation-settings}). Removing condition decomposition causes the largest decline (11.0 pp), with the only 95\% CI excluding zero. TSR and HSR fall to 53.1\% and 63.8\%. Removing preservation monitoring reduces SR by 7.5 pp, suggesting that retaining verified conditions in context alone is insufficient to prevent regressions. Without the global fact map, TSR remains similar (59.7\% vs.\ 60.4\%), but HSR falls to 65.1\% and SR to 39.3\%.
 
-Removing condition-level verification reduces mean steps from 28.1 to 25.3. Although TSR and HSR decline by only 3.2 and 1.0 pp, respectively, SR drops by 8.5 pp, suggesting that verification helps agents satisfy both requirements within the same episode. Disabling JEV memory filtering and API selection reduces SR by 9.1 and 4.1 pp, respectively. These gains incur modest additional execution time (Appendix~\ref{app:jev-evaluation}).
+Removing condition-level verification reduces mean steps from 28.1 to 25.3. Although TSR and HSR decline by only 2.8 and 1.6 pp, respectively, SR drops by 6.6 pp, suggesting that verification helps agents satisfy both requirements within the same episode. JEV memory filtering yields a larger mean SR gain than API selection (7.2 vs.\ 2.2 pp), with modest time overhead (Appendix~\ref{app:jev-evaluation}).
 
-\method outperforms LocalLoop with (48.1\% vs.\ 35.8\% SR) and without (41.5\% vs.\ 28.3\% SR) the audio transcription and PDF inspection APIs, demonstrating gains beyond additional tools (Appendix~\ref{app:additional-apis}).
+With matched tool access, CondiGUI improves mean SR over LocalLoop both with (+10.4 pp, 95\% CI $[-3.5,\,23.8]$) and without (+13.2 pp, $[2.0,\,24.5]$) the audio/PDF APIs (Appendix~\ref{app:additional-apis}).
 
 \subsection{Effect of Instruction Explicitness}
 \label{sec:instruction-explicitness}
 
 To distinguish feature inference from configuration ability, we name the intended assistive features while keeping task goals unchanged. Standard instructions may admit several configurations that address the same accessibility need. For explicit instructions, we use an additional handoff evaluator to verify the specified assistive feature (Appendix~\ref{app:task-specification}).
 
-Explicit instructions raise mean HSR from 70.8\% to 79.2\%, while TSR (60.7\% vs.\ 60.4\%) and SR (48.1\% vs.\ 47.2\%) remain similar (Figure~\ref{fig:instruction-explicitness}). Most of the HSR gain comes from episodes in which the agent satisfied the handoff contract but failed the task. This highlights the added challenge of interpreting user intent and selecting suitable assistive features.
+Explicit instructions raise mean HSR from 71.4\% to 79.2\%, while TSR (60.4\% for both) and SR (46.2\% vs.\ 47.2\%) remain similar (Figure~\ref{fig:instruction-explicitness}). Most of the HSR gain comes from episodes in which the agent satisfied the handoff contract but failed the task. This highlights the added challenge of interpreting user intent and selecting suitable assistive features.
 
-% Flush pending results before starting the conclusion.
 \FloatBarrier
 \section{Conclusion}
 
-We introduce \bench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Grounded in ISO/IEC 29138-1:2018, \bench separately evaluates task and handoff success across everyday workflows. Across four GUI agent frameworks, nearly half of completed tasks left users' accessibility requirements unmet. Our analysis of five delivery failure categories guided the design of \method, which raises joint success from 28.3\% to 48.1\% and improves performance on OSWorld and WindowsAgentArena. These findings highlight the value of accessibility-oriented evaluation for identifying unmet user requirements and developing more reliable GUI agents.
+Existing GUI agent benchmarks primarily evaluate task completion, overlooking users’ accessibility needs at handoff. We introduce A11yNeedBench, to our knowledge the first executable GUI agent benchmark focused on accessibility needs. Grounded in ISO/IEC 29138-1:2018, A11yNeedBench separately evaluates task and handoff success across everyday workflows. Across four GUI agent frameworks, nearly half of completed tasks left users' accessibility requirements unmet. Our analysis of five delivery failure categories guided the design of CondiGUI, which raises joint success from 28.3\% to 46.2\% and improves performance on OSWorld and WindowsAgentArena. Accessibility-oriented evaluation thus exposes unmet user needs and guides more reliable GUI agent design.
 
 \clearpage
 \section{Limitations}
 
-\bench is currently limited to Windows and a selected set of desktop and web applications. Accessibility features and their configuration procedures may differ across operating systems, applications, and even software versions. Extending \bench to other platforms and a broader range of applications would help assess whether the observed handoff gap and the improvements achieved by \method generalize to other computing environments.
+A11yNeedBench is currently limited to Windows and a selected set of desktop and web applications. Accessibility features and their configuration procedures may differ across operating systems, applications, and even software versions. Extending A11yNeedBench to other platforms and a broader range of applications would help assess whether the observed handoff gap and the improvements achieved by CondiGUI generalize to other computing environments.
 
-The accessibility requirements in \bench are grounded in ISO/IEC 29138-1:2018 and translated into observable conditions to enable consistent and reproducible evaluation. Satisfying these conditions does not necessarily ensure that users can resume their work independently. Users with similar functional difficulties may differ in their preferences for assistive features and configurations. Participatory user studies could further assess how well the prescribed handoff conditions meet individual users' needs.
+The accessibility requirements in A11yNeedBench are grounded in ISO/IEC 29138-1:2018 and translated into observable conditions to enable consistent and reproducible evaluation. Satisfying these conditions does not necessarily ensure that users can resume their work independently. Users with similar functional difficulties may differ in their preferences for assistive features and configurations. Participatory user studies could further assess how well the prescribed handoff conditions meet individual users' needs.
 
-We evaluate all four baseline frameworks and \method with three open-weight planning models, Qwen3.8-27B, Qwen3.5-9B, and Gemma 4 4B, using the same backbone across frameworks in each comparison. Due to budget constraints, we did not evaluate frontier proprietary models such as GPT and Claude, which may differ in their ability to interpret accessibility needs, reason about interface configurations, and verify execution outcomes. Evaluating a broader range of planning models would help characterize how model capabilities affect the handoff gap and the relative benefits of \method.
+We evaluate all four baseline frameworks and CondiGUI with three open-weight planning models, Qwen3.8-27B, Qwen3.5-4B, and Gemma-4-E4B-it, using the same backbone across frameworks in each comparison. Due to budget constraints, we did not evaluate frontier proprietary models such as GPT and Claude, which may differ in their ability to interpret accessibility needs, reason about interface configurations, and verify execution outcomes. Evaluating a broader range of planning models would help characterize how model capabilities affect the handoff gap and the relative benefits of CondiGUI.
 
 Finally, due to the time and resources required for manual trajectory analysis, we limited our failure review to 51 tasks, with one trajectory per framework for each task. To ensure balanced coverage of the four functional groups and minimize selection bias, we employed stratified random sampling. Nevertheless, agents may follow different execution paths across runs, and the sampled trajectories may not capture the full range of failure patterns. Reviewing a larger sample across multiple runs would help establish the prevalence of these failure patterns and their relationship to the handoff gap.
 
@@ -514,39 +510,39 @@ Beyond privacy concerns, the ability to modify accessibility settings also raise
 ID & \textbf{ISO-grounded need (ISO need ID)} & \textbf{Standard meaning and construction scope} & \textbf{Representative realizations} & \textbf{Evidence} \tabularnewline
 \midrule
 \multicolumn{5}{@{}l}{\textbf{Visual}}\tabularnewline*[1.5pt]
-V1 & Visual information in other modalities (\textbf{5-1-2}, Sec.~6.5.3) & Users may require visual content, controls, or interaction cues in auditory or tactile form. Tasks preserve speech or screen-reader support at handoff independent of the agent's observation channel. & Narrator-enabled documents, forms, GUI controls, and visual verification challenges. & \citep{iso29138,webaimsr,w3cvisual,w3cstories} \tabularnewline*
+V1 & Visual information in other modalities (\textbf{5-1-2}, Sec.~6.5.3) & Users may require visual content, controls, or interaction cues in auditory or tactile form. Tasks preserve speech or screen-reader support at handoff independent of the agent's observation channel. & Narrator-enabled documents, forms, GUI controls, and visual verification challenges. & \citep{webaimsr,w3cvisual,w3cstories} \tabularnewline*
 \addlinespace[2.5pt]
-V2 & Adaptable visual presentation (\textbf{5-2-1}, Sec.~6.5.10) & Visual properties align with individual perception needs, consolidating ISO instances \textbf{5-2-1-f} for magnification, \textbf{5-2-1-d/e} for contrast, and \textbf{5-2-1-c} for color-independent cues. & Zoom, text enlargement, contrast themes, visual palettes, and non-color labels or cues. & \citep{iso29138,webaimlv,w3cresize,w3ccolor,mscolor} \tabularnewline*
+V2 & Adaptable visual presentation (\textbf{5-2-1}, Sec.~6.5.10) & Visual properties align with individual perception needs, consolidating ISO instances \textbf{5-2-1-f} for magnification, \textbf{5-2-1-d/e} for contrast, and \textbf{5-2-1-c} for color-independent cues. & Zoom, text enlargement, contrast themes, visual palettes, and non-color labels or cues. & \citep{webaimlv,w3cresize,w3ccolor,mscolor} \tabularnewline*
 \addlinespace[2.5pt]
-V3 & Text alternatives for non-text content (\textbf{6-2-4}, Sec.~6.6.11) & Non-text content is made accessible through textual alternatives, grounded in ISO instances \textbf{6-2-4-a/b} for images, illustrations, charts, and scanned documents. & Optical character recognition (OCR) transcripts, chart or image descriptions, and text alternatives for visual challenges. & \citep{iso29138,webaimsr,w3cnontext,w3cstories} \tabularnewline
+V3 & Text alternatives for non-text content (\textbf{6-2-4}, Sec.~6.6.11) & Non-text content is made accessible through textual alternatives, grounded in ISO instances \textbf{6-2-4-a/b} for images, illustrations, charts, and scanned documents. & Optical character recognition (OCR) transcripts, chart or image descriptions, and text alternatives for visual challenges. & \citep{webaimsr,w3cnontext,w3cstories} \tabularnewline
 \midrule
 \multicolumn{5}{@{}l}{\textbf{Hearing}}\tabularnewline*[1.5pt]
-H1 & Audio information in other modalities (\textbf{5-1-4}, Sec.~6.5.5) & Speech and sound information are made available visually or tactilely through user-facing captioning or transcripts preserved for handoff. & Chrome or Windows Live Caption, transcripts, and audio verification support left usable at handoff. & \citep{iso29138,w3cmedia,afbcaptions,w3cauditory} \tabularnewline*
+H1 & Audio information in other modalities (\textbf{5-1-4}, Sec.~6.5.5) & Speech and sound information are made available visually or tactilely through user-facing captioning or transcripts preserved for handoff. & Chrome or Windows Live Caption, transcripts, and audio verification support left usable at handoff. & \citep{w3cmedia,afbcaptions,w3cauditory} \tabularnewline*
 \addlinespace[2.5pt]
-H2 & Manageable text and caption presentation (\textbf{5-2-2}, Sec.~6.5.11) & Readable text presentation supports adjustable size, style, contrast, and layout, alongside linguistic alignment linked to ISO \textbf{6-2-2} in caption scenarios. & Caption size, visual style, contrast, and language configuration where supported. & \citep{iso29138,mshearing,acmacaptions,w3cauditory} \tabularnewline*
+H2 & Manageable text and caption presentation (\textbf{5-2-2}, Sec.~6.5.11) & Readable text presentation supports adjustable size, style, contrast, and layout, alongside linguistic alignment linked to ISO \textbf{6-2-2} in caption scenarios. & Caption size, visual style, contrast, and language configuration where supported. & \citep{mshearing,acmacaptions,w3cauditory} \tabularnewline*
 \addlinespace[2.5pt]
-H3 & Perceivable important alerts (\textbf{5-6}) & System alerts attract user attention through visual or tactile cues corresponding to ISO instances \textbf{5-6-b/c}. & Windows screen flashes configured as visual cues for audio notifications. & \citep{iso29138,mshearing,w3cauditory} \tabularnewline*
+H3 & Perceivable important alerts (\textbf{5-6}) & System alerts attract user attention through visual or tactile cues corresponding to ISO instances \textbf{5-6-b/c}. & Windows screen flashes configured as visual cues for audio notifications. & \citep{mshearing,w3cauditory} \tabularnewline*
 \addlinespace[2.5pt]
-H4 & Adaptable auditory presentation (\textbf{5-2-5}, Sec.~6.5.14) & Audio characteristics match the user's usable listening channel, including volume and monaural downmixing under ISO instances \textbf{5-2-5-a/d}. & Mono audio, channel balance, volume, and intelligibility settings. & \citep{iso29138,mshearing} \tabularnewline
+H4 & Adaptable auditory presentation (\textbf{5-2-5}, Sec.~6.5.14) & Audio characteristics match the user's usable listening channel, including volume and monaural downmixing under ISO instances \textbf{5-2-5-a/d}. & Mono audio, channel balance, volume, and intelligibility settings. & \citep{mshearing} \tabularnewline
 \midrule
 \multicolumn{5}{@{}l}{\textbf{Motor}}\tabularnewline*[1.5pt]
-M1 & Alternative input modalities (\textbf{7-1-1}, Sec.~6.7.2) & Users operate interfaces via alternatives to physical keyboard typing, grounded in ISO instance \textbf{7-1-1-e} for text and command entry. & On-Screen Keyboard, voice dictation, and accessible input channels. & \citep{iso29138,webaimmotor,msmobility,w3cinput} \tabularnewline*
+M1 & Alternative input modalities (\textbf{7-1-1}, Sec.~6.7.2) & Users operate interfaces via alternatives to physical keyboard typing, grounded in ISO instance \textbf{7-1-1-e} for text and command entry. & On-Screen Keyboard, voice dictation, and accessible input channels. & \citep{webaimmotor,msmobility,w3cinput} \tabularnewline*
 \addlinespace[2.5pt]
-M2 & Non-simultaneous and self-paced actions (\textbf{7-4-3}, Sec.~6.7.15, related \textbf{7-4-4}) & Workflows operate without simultaneous key chords and adapt input timing and accidental-press tolerance under related ISO timing requirements. & Sticky Keys, Filter Keys, sequential shortcuts, and adjusted keyboard timing. & \citep{iso29138,msmobility,w3cphysical,w3cinput} \tabularnewline*
+M2 & Non-simultaneous and self-paced actions (\textbf{7-4-3}, Sec.~6.7.15, related \textbf{7-4-4}) & Workflows operate without simultaneous key chords and adapt input timing and accidental-press tolerance under related ISO timing requirements. & Sticky Keys, Filter Keys, sequential shortcuts, and adjusted keyboard timing. & \citep{msmobility,w3cphysical,w3cinput} \tabularnewline*
 \addlinespace[2.5pt]
-M3 & Alternative interaction methods (\textbf{7-3}, Sec.~6.7.11, related \textbf{7-4-2}) & Interface control uses keyboard navigation, speech activation, or adapted pointer configurations in place of conventional mouse pointing. & Mouse Keys, speech activation, keyboard navigation, and adapted pointer settings. & \citep{iso29138,msmobility,webaimmotor,w3cphysical} \tabularnewline*
+M3 & Alternative interaction methods (\textbf{7-3}, Sec.~6.7.11, related \textbf{7-4-2}) & Interface control uses keyboard navigation, speech activation, or adapted pointer configurations in place of conventional mouse pointing. & Mouse Keys, speech activation, keyboard navigation, and adapted pointer settings. & \citep{msmobility,webaimmotor,w3cphysical} \tabularnewline*
 \addlinespace[2.5pt]
-M4 & Reduced motor effort and demanding movements (\textbf{7-2-1}, Sec.~6.7.7, related \textbf{8-4} and \textbf{7-4-4}) & Tasks minimize sustained physical force, gripping, precise target acquisition, and dragging movements across interface controls. & Delegated dragging, low-effort controls, and simplified target interaction. & \citep{iso29138,webaimmotor,w3cdragging,w3cphysical} \tabularnewline
+M4 & Reduced motor effort and demanding movements (\textbf{7-2-1}, Sec.~6.7.7, related \textbf{8-4} and \textbf{7-4-4}) & Tasks minimize sustained physical force, gripping, precise target acquisition, and dragging movements across interface controls. & Delegated dragging, low-effort controls, and simplified target interaction. & \citep{webaimmotor,w3cdragging,w3cphysical} \tabularnewline
 \midrule
 \multicolumn{5}{@{}l}{\textbf{Cognitive}}\tabularnewline*[1.5pt]
-C1 & Reduced distraction (\textbf{5-4-2}, Sec.~6.5.27) & Environments suppress visual, auditory, or notification interruptions that disrupt sustained task focus. & Notification suppression, clutter or motion reduction, and focus-oriented layouts. & \citep{iso29138,w3ccognitive,cogasimplify,w3cstories} \tabularnewline*
+C1 & Reduced distraction (\textbf{5-4-2}, Sec.~6.5.27) & Environments suppress visual, auditory, or notification interruptions that disrupt sustained task focus. & Notification suppression, clutter or motion reduction, and focus-oriented layouts. & \citep{w3ccognitive,cogasimplify,w3cstories} \tabularnewline*
 \addlinespace[2.5pt]
-C2 & Reduced cognitive demands (\textbf{6-3-2}, Sec.~6.6.17, related \textbf{6-2-1}) & Information is presented with clear structure and manageable abstraction while preserving essential factual content. & Summarized text, structured explanations, and simplified information layouts. & \citep{iso29138,w3ccognitive,cogasimplify,w3cstories} \tabularnewline*
+C2 & Reduced cognitive demands (\textbf{6-3-2}, Sec.~6.6.17, related \textbf{6-2-1}) & Information is presented with clear structure and manageable abstraction while preserving essential factual content. & Summarized text, structured explanations, and simplified information layouts. & \citep{w3ccognitive,cogasimplify,w3cstories} \tabularnewline*
 \addlinespace[2.5pt]
-C3 & Memory and recall support (\textbf{6-3-4}, Sec.~6.6.19) & Durable external records, structured checklists, and time-based reminders support working and prospective memory across workflows. & Notes, checklists, bookmarks, calendar entries, reminders, and timers. & \citep{iso29138,cogamemory,cogareminders,w3cstories} \tabularnewline
+C3 & Memory and recall support (\textbf{6-3-4}, Sec.~6.6.19) & Durable external records, structured checklists, and time-based reminders support working and prospective memory across workflows. & Notes, checklists, bookmarks, calendar entries, reminders, and timers. & \citep{cogamemory,cogareminders,w3cstories} \tabularnewline
 \bottomrule
 \end{tabularx}
-\caption{Detailed accessibility need taxonomy grounded in ISO/IEC 29138-1:2018.}
+\caption{Detailed accessibility need taxonomy grounded in ISO/IEC 29138-1:2018 \citep{iso29138}.}
 \label{tab:detailed-need-taxonomy}
 \end{table*}
 
@@ -557,14 +553,14 @@ To illustrate how these needs arise in practice, we supplement the ISO reference
 \subsection{Task Materials and Resource Management}
 \label{app:resources}
 
-Task materials in \bench include documents, images, audio recordings, videos, and web pages. We construct synthetic materials for scenarios that require specific information to be embedded in the task context, such as appointment details, delivery arrangements, and personal reminders. For selected hearing tasks, we use ElevenLabs\footnote{\url{https://elevenlabs.io/text-to-speech}} to generate speech from predefined scripts using a range of voices. 
+Task materials in A11yNeedBench include documents, images, audio recordings, videos, and web pages. We construct synthetic materials for scenarios that require specific information to be embedded in the task context, such as appointment details, delivery arrangements, and personal reminders. For selected hearing tasks, we use ElevenLabs\footnote{\url{https://elevenlabs.io/text-to-speech}} to generate speech from predefined scripts using a range of voices. 
 
 To improve reproducibility, we maintain local copies of selected documents and media files and deploy self-hosted web services adapted from WebArena \citep{webarena}, including OneStopShop, an e-commerce CMS, a Wikipedia mirror, and a Reddit-style forum. These services support interactive workflows such as online shopping, content management, information retrieval, and community discussions. Self-hosting allows us to control the initial application state and restore it between executions. Tasks that depend on public web content retain access to the original online resources. For each task, we document the provenance of its materials and the resources required for environment initialization.
 
 \subsection{Task Record Structure}
 \label{app:task-specification}
 
-We use the appointment scheduling task introduced in Figure~\ref{fig:benchmark-pipeline} to illustrate the structure of a task specification in \bench. The \hyperref[record:appointment]{complete JSON record} follows the WindowsAgentArena task format \citep{waa} and extends it with accessibility annotations and separate evaluation criteria for task and handoff success. In addition to the user instruction, the record specifies the functional group, accessibility needs, workflow domain, source modalities, and task difficulty. The \texttt{gt\_steps} field provides a reference execution, while \texttt{config} specifies how to initialize the environment. The evaluators inspect the resulting artifacts and application settings, allowing agents to follow alternative execution paths that satisfy the same requirements.
+We use the appointment scheduling task introduced in Figure~\ref{fig:benchmark-pipeline} to illustrate the structure of a task specification in A11yNeedBench. The \hyperref[record:appointment]{complete JSON record} follows the WindowsAgentArena task format \citep{waa} and extends it with accessibility annotations and separate evaluation criteria for task and handoff success. In addition to the user instruction, the record specifies the functional group, accessibility needs, workflow domain, source modalities, and task difficulty. The \texttt{gt\_steps} field provides a reference execution, while \texttt{config} specifies how to initialize the environment. The evaluators inspect the resulting artifacts and application settings, allowing agents to follow alternative execution paths that satisfy the same requirements.
 
 Each task includes two instruction variants. The standard \texttt{instruction} describes the user's functional difficulties and desired outcomes, leaving the agent to infer which assistive features to use. The corresponding \texttt{evaluator} accepts any valid configuration that satisfies the handoff contract. In contrast, \texttt{explicit\_instruction} names a specific assistive feature, and \texttt{explicit\_evaluator} verifies its use. In the appointment scheduling example, the standard instruction requests automatic captions for audio played in Chrome, whereas the explicit instruction specifies Chrome Live Caption. Both evaluators apply the same criteria because only one feature provides this functionality in the evaluation environment. Section~\ref{sec:instruction-explicitness} compares the two variants to assess the effect of instruction explicitness on agent performance.
 
@@ -770,14 +766,14 @@ Each task includes two instruction variants. The standard \texttt{instruction} d
 \subsection{Environment Initialization}
 \label{app:environment-initialization}
 
-Each task in \bench specifies a sequence of initialization actions in the \texttt{config} field of its JSON record. Before each episode, WindowsAgentArena resets the environment and executes these actions to establish the initial state of the workflow. Depending on the task, initialization may involve transferring files to the virtual machine, preparing application profiles, launching applications, and opening the relevant content for the agent.
+Each task in A11yNeedBench specifies a sequence of initialization actions in the \texttt{config} field of its JSON record. Before each episode, WindowsAgentArena resets the environment and executes these actions to establish the initial state of the workflow. Depending on the task, initialization may involve transferring files to the virtual machine, preparing application profiles, launching applications, and opening the relevant content for the agent.
 
 For the appointment scheduling task, the runner copies \texttt{ServiceAppointmentAudio.mp3} to the Windows Desktop, launches Chrome, and establishes the browser connection. It then downloads and extracts the Thunderbird profile and launches Thunderbird with the configured profile. Finally, it opens the recording in Chrome and brings the browser to the foreground. Once initialization is complete, the agent receives the selected instruction and its first observation of the desktop.
 
 \subsection{Evaluator Design and Validation}
 \label{app:evaluators}
 
-Each task in \bench includes a rule-based evaluator that checks the final environment state against predefined task and handoff criteria. The evaluator consists of a set of checks associated with either the task outcome or the accessible handoff through the \texttt{metric\_roles} field. Depending on the workflow, these checks may inspect application databases, saved files, system preferences, or the content of generated artifacts. We implement the checks independently of the agent's execution trajectory so that different action sequences can satisfy the same evaluation criteria.
+Each task in A11yNeedBench includes a rule-based evaluator that checks the final environment state against predefined task and handoff criteria. The evaluator consists of a set of checks associated with either the task outcome or the accessible handoff through the \texttt{metric\_roles} field. Depending on the workflow, these checks may inspect application databases, saved files, system preferences, or the content of generated artifacts. We implement the checks independently of the agent's execution trajectory so that different action sequences can satisfy the same evaluation criteria.
 
 \paragraph{Application and system state evaluation.}
 We evaluate changes to application data and system settings by inspecting the underlying state of the environment at handoff. For example, in the appointment scheduling task, the evaluator queries Thunderbird's calendar database to verify that the saved event matches the requested title, date, time, and duration. It independently checks Chrome's accessibility preferences to determine whether Live Caption remains enabled. Evaluating these conditions separately allows us to distinguish successful task completion from cases in which the agent leaves the requested accessibility support unavailable after execution.
@@ -807,7 +803,7 @@ We validated each evaluator against the intended task goal and handoff contract 
 \subsection{Task Difficulty and Human Reference Execution}
 \label{app:human-reference}
 
-We assigned each task a difficulty level of easy, medium, or hard based on its complexity relative to other tasks in \bench. As shown in Table~\ref{tab:human-reference}, the benchmark comprises 25 easy, 102 medium, and 32 hard tasks. The median number of interaction steps increased gradually from 13 for easy tasks to 15 for medium tasks and 18 for hard tasks. Median execution time increased more sharply, from 66 seconds for easy tasks to 151 seconds for medium tasks and 239 seconds for hard tasks.
+We assigned each task a difficulty level of easy, medium, or hard based on its complexity relative to other tasks in A11yNeedBench. As shown in Table~\ref{tab:human-reference}, the benchmark comprises 25 easy, 102 medium, and 32 hard tasks. The median number of interaction steps increased gradually from 13 for easy tasks to 15 for medium tasks and 18 for hard tasks. Median execution time increased more sharply, from 66 seconds for easy tasks to 151 seconds for medium tasks and 239 seconds for hard tasks.
 
 Figure~\ref{fig:benchmark-distributions} shows how execution times vary within and across difficulty levels. While easy tasks generally took less than 150 seconds to complete, medium and hard tasks exhibited greater variability. Several medium tasks take longer to complete than most hard tasks because they require watching an entire video or listening to a full recording, even though the underlying operations are relatively simple.
 
@@ -847,7 +843,7 @@ We grouped these errors according to the aspect of task execution involved, dist
 
 \subsection{Sampling and Annotation Procedure}
 
-We selected 51 tasks from \bench through stratified random sampling across the four functional groups, including 13 visual, 12 hearing, 12 motor, and 14 cognitive tasks. For each task, we collected one execution trajectory from each of the four baselines and \method, yielding 255 trajectories in total. Of these, 73 satisfied both task completion and accessible handoff requirements. The remaining 182 failed trajectories, comprising 156 from the baselines and 26 from \method, formed the annotation set.
+We selected 51 tasks from A11yNeedBench through stratified random sampling across the four functional groups, including 13 visual, 12 hearing, 12 motor, and 14 cognitive tasks. For each task, we collected one execution trajectory from each of the four baselines and CondiGUI, yielding 255 trajectories in total. Of these, 73 satisfied both task completion and accessible handoff requirements. The remaining 182 failed trajectories, comprising 156 from the baselines and 26 from CondiGUI, formed the annotation set.
 
 Three annotators independently reviewed all 182 failed trajectories using the annotation interface shown in Figure~\ref{fig:failure-review}. For each trajectory, they examined the user instruction, evaluation criteria, execution history, and final state to identify errors that contributed to the observed failure. The interface allowed annotators to associate each error with the corresponding execution steps and provide explanatory notes.
 
@@ -920,7 +916,7 @@ ANY      & 168 & 169 & 166 & 92.3 & 0.647 \\
 
 Figure~\ref{fig:baseline-factors} shows the distribution of failure categories among failed baseline trajectories. For each baseline, we calculated the proportion of failed trajectories assigned to each category and averaged these proportions across the three annotators and four baselines. DELIVER was the most frequent category (56.8\%), followed by VERIFY (28.8\%). On average, 93.0\% of failed trajectories were classified as ANY and 7.0\% as OTHER. 
 
-Figure~\ref{fig:method-incidence} extends the analysis to all 51 trajectories per framework, including successful executions. Across the three annotators, the average incidence of ANY was 66.7\% for LocalLoop and 43.8\% for \method, representing a reduction of 22.9 percentage points.
+Figure~\ref{fig:method-incidence} extends the analysis to all 51 trajectories per framework, including successful executions. Across the three annotators, the average incidence of ANY was 66.7\% for LocalLoop and 43.8\% for CondiGUI, representing a reduction of 22.9 percentage points.
 
 \begin{figure*}[t]
 \centering
@@ -940,10 +936,10 @@ Figure~\ref{fig:method-incidence} extends the analysis to all 51 trajectories pe
 \label{fig:delivery-factors}
 \end{figure*}
 
-\section{Implementation Details of \method}
+\section{Implementation Details of CondiGUI}
 \label{app:implementation}
 
-Guided by the failure patterns identified on \bench, we design three complementary components for \method: condition decomposition, condition-aware execution, and condition-level verification and repair. We instantiate \method on LocalLoop \citep{localloop}, the strongest baseline on \bench, by introducing a controller that coordinates these components. LocalLoop's existing Planning, Execution, and Control stages handle action selection, grounding, execution, and local error recovery. The controller manages condition transitions, the planning context, information shared across conditions, and the evidence used for verification.
+Guided by the failure patterns identified on A11yNeedBench, we design three complementary components for CondiGUI: condition decomposition, condition-aware execution, and condition-level verification and repair. We instantiate CondiGUI on LocalLoop, the strongest baseline on A11yNeedBench, by introducing a controller that coordinates these components. LocalLoop's existing Planning, Execution, and Control stages handle action selection, grounding, execution, and local error recovery. The controller manages condition transitions, the planning context, information shared across conditions, and the evidence used for verification.
 
 \subsection{Delivery Condition Generation}
 \label{app:condition-decomposition}
@@ -957,17 +953,17 @@ The controller validates the generated list, removes empty and duplicate entries
 \subsection{Planning Context and Tool Selection}
 \label{app:condition-execution}
 
-At each Planning step, LocalLoop provides the planner with the original instruction, Persistent State, and available foreground application information and visual observations. The Persistent State includes the execution history, recovery feedback, and a Persistent Subgoal that specifies the immediate objective guiding a sequence of actions. In \method, a single delivery condition may span multiple such subgoals. We augment the planning context with the active delivery condition, accumulated global facts, and previously verified conditions that the agent should preserve (Prompt~\ref{prompt:condition-execution}).
+At each Planning step, LocalLoop provides the planner with the original instruction, Persistent State, and available foreground application information and visual observations. The Persistent State includes the execution history, recovery feedback, and a Persistent Subgoal that specifies the immediate objective guiding a sequence of actions. In CondiGUI, a single delivery condition may span multiple such subgoals. We augment the planning context with the active delivery condition, accumulated global facts, and previously verified conditions that the agent should preserve (Prompt~\ref{prompt:condition-execution}).
 
 \paragraph{Information shared across conditions.}
 LocalLoop's Step Abstraction summarizes each action and its observed outcome using evidence such as screenshots captured before and after the action or the output of a command. We extend this mechanism to extract facts that the agent may need when addressing subsequent conditions. These include exact file paths, URLs, identifiers, information retrieved from source materials, user constraints, and observed application states (Prompt~\ref{prompt:global-facts}).
 
 The model also receives the existing facts, allowing it to update changed values under the same semantic keys. The controller normalizes the entries, limits their length, filters out transient interface states and duplicate paths or URLs, and stores up to eight facts in the global fact map.
 
-During Step Abstraction, \method also provides the model with previously verified conditions and asks it to report any changes resulting from the latest action. Conditions that the model could not observe are marked as \texttt{UNKNOWN} (Prompt~\ref{prompt:preservation-monitoring}). These observations are passed to the planner through the execution history. If a previously verified condition no longer holds, the planner is instructed to restore and verify it before requesting completion of the active condition (Prompt~\ref{prompt:condition-execution}).
+During Step Abstraction, CondiGUI also provides the model with previously verified conditions and asks it to report any changes resulting from the latest action. Conditions that the model could not observe are marked as \texttt{UNKNOWN} (Prompt~\ref{prompt:preservation-monitoring}). These observations are passed to the planner through the execution history. If a previously verified condition no longer holds, the planner is instructed to restore and verify it before requesting completion of the active condition (Prompt~\ref{prompt:condition-execution}).
 
 \paragraph{Tool selection.}
-On Windows, the controller identifies the active application using the foreground process name and window title. It considers APIs associated with the active application and with domains referenced in the instruction, such as Google Drive or media containing speech. JEV \citep{jev} scores the candidate methods in a batch based on the planner's textual context and the name and description of each method (Prompt~\ref{prompt:api-selection}). A method is made available to the planner if $p(\texttt{true}) \geq 0.10$. JEV filters only the API methods presented to the planner, leaving GUI actions and code execution available throughout execution.
+On Windows, the controller identifies the active application using the foreground process name and window title. It considers APIs associated with the active application and with domains referenced in the instruction, such as Google Drive or media containing speech. JEV scores the candidate methods in a batch based on the planner's textual context and the name and description of each method (Prompt~\ref{prompt:api-selection}). A method is made available to the planner if $p(\texttt{true}) \geq 0.10$. JEV filters only the API methods presented to the planner, leaving GUI actions and code execution available throughout execution.
 
 \paragraph{Execution history.}
 The controller determines the earliest execution record to retain for the current condition, referred to as the memory anchor. Only the beginnings of local subgoals are considered as candidate anchors so that actions associated with the same subgoal are retained together.
@@ -975,7 +971,7 @@ The controller determines the earliest execution record to retain for the curren
 JEV receives the candidate anchors and their corresponding execution records, along with the original instruction, the current local subgoal, foreground application information, global facts, and recovery feedback. It selects the most recent anchor that retains sufficient information for planning the current subgoal (Prompt~\ref{prompt:memory-selection}). Until the local subgoal changes, the controller provides the planner with the global facts and the execution history from the selected anchor onward. If only one candidate anchor is available, the controller uses it directly. If no candidate is available, it retains the full execution history of the current condition.
 
 \paragraph{Audio and PDF tools.}
-Some information from source materials is difficult to retrieve from screenshots alone. We therefore provide \method with access to audio transcription and PDF inspection APIs. The planner is instructed to use these tools as needed to examine the sources specified in the task (Prompt~\ref{prompt:evidence-guidance}).
+Some information from source materials is difficult to retrieve from screenshots alone. We therefore provide CondiGUI with access to audio transcription and PDF inspection APIs. The planner is instructed to use these tools as needed to examine the sources specified in the task (Prompt~\ref{prompt:evidence-guidance}).
 
 We deploy an automatic speech recognition (ASR) service based on NVIDIA Parakeet-TDT-0.6B-v2\footnote{\url{https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2}} to transcribe audio content. The audio tools retrieve local media files from the guest environment or download embedded web media using \texttt{yt-dlp}. Local audio files are submitted directly to the ASR service, whereas local video files and downloaded web media are first converted to 16-kHz mono WAV files using FFmpeg. Transcripts of up to 1,000 characters are returned directly to the agent. For longer transcripts, the tools save the full text as \texttt{audio.txt} in the guest environment for subsequent access.
 
@@ -1183,7 +1179,7 @@ Declare that the task is objectively impossible to complete. Represent it as the
 Before resetting its virtual machine, each worker acquires exclusive locks on the mutable services required by its task (e.g., shopping carts and CMS accounts). Requests are processed in arrival order, and locks are held throughout initialization and execution. Read-only services remain available to other workers.
 
 \paragraph{Inference and runtime settings.}
-Table~\ref{tab:method-inference-parameters} summarizes the inference settings and execution limits of \method.
+Table~\ref{tab:method-inference-parameters} summarizes the inference settings and execution limits of CondiGUI.
 
 \begin{table}[!htb]
 \centering
@@ -1223,14 +1219,14 @@ Repeated Bash or API\newline action--result threshold & 3 repetitions \\
 Consecutive stalls before failure & 3 stalls \\
 \bottomrule
 \end{tabularx}
-\caption{Inference and runtime settings for \method.}
+\caption{Inference and runtime settings for CondiGUI.}
 \label{tab:method-inference-parameters}
 \end{table}
 
 \subsection{Ablation Configurations}
 \label{app:ablation-settings}
 
-Each of the seven ablations removes one component of \method while retaining the standard instruction and the 50-step budget. We describe how each ablation changes the information available to the planner or the way the controller handles execution.
+Each of the seven ablations removes one component of CondiGUI while retaining the standard instruction and the 50-step budget. We describe how each ablation changes the information available to the planner or the way the controller handles execution.
 
 \paragraph{Without condition decomposition.}
 The controller skips condition decomposition (Prompt~\ref{prompt:condition-generation}) and replaces Prompt~\ref{prompt:condition-execution} with Prompt~\ref{prompt:wo-subtask}. The planner works within a single context throughout the episode. When the planner issues a \texttt{TERMINATE} request, the verifier checks whether the agent has satisfied the entire instruction. The episode ends as soon as the verifier accepts a request.
@@ -1276,10 +1272,80 @@ The controller removes the audio transcription and PDF inspection APIs from the 
 
 The handoff gap depends partly on task completion frequency (Figure~\ref{fig:joint-outcomes}). CoAct-1 and HiSA have similar conditional handoff rates (46.5\% and 47.7\%), and their handoff gaps differ by 17.6 pp because HiSA completes 52.8\% of tasks compared with CoAct-1's 18.9\%.
 
+\subsection{Performance Beyond the Failure-Analysis Sample}
+\label{app:failure-analysis-complement}
+
+To assess whether the gains of CondiGUI extend beyond the tasks used to identify delivery failures, we exclude all 51 tasks in the manual failure-analysis sample (Appendix~\ref{app:delivery-annotation}).
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & 95\% CI for $\Delta$SR \\
+\midrule
+CoAct-1 & 9.3 & 21.3 & 33.3 & $[27.8,\,48.1]$ \\
+Agent S3 & 17.6 & 46.3 & 43.5 & $[19.4,\,39.8]$ \\
+HiSA & 21.3 & 48.1 & 48.1 & $[15.7,\,36.1]$ \\
+LocalLoop & 31.5 & 54.6 & 53.7 & $[6.5,\,25.0]$ \\
+\midrule
+CondiGUI & \textbf{47.2} & \textbf{61.1} & \textbf{71.3} & -- \\
+\bottomrule
+\end{tabular}
+\caption{Performance on the 108 tasks outside the failure-analysis sample with Qwen3.8-27B and a 50-step budget. Success rates are percentages. The last column gives 95\% paired bootstrap CIs for SR gains (CondiGUI minus baseline, pp).}
+\label{tab:failure-analysis-complement}
+\end{table}
+
+As shown in Table~\ref{tab:failure-analysis-complement}, CondiGUI achieves 47.2\% SR, compared with 31.5\% for LocalLoop, the strongest baseline (gain of 15.7 pp, 95\% CI $[6.5,\,25.0]$). CondiGUI also improves TSR from 54.6\% to 61.1\% and HSR from 53.7\% to 71.3\%. These gains extend beyond the tasks reviewed to identify delivery failures.
+
+\subsection{Performance by Accessibility Need}
+\label{app:need-level-results}
+
+\begin{table*}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.1pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llr*{7}{r}}
+\toprule
+& & & \multicolumn{3}{c}{Success rates} & \multicolumn{2}{c}{Handoff} & \multicolumn{2}{c}{Mean efficiency} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+ID & Accessibility need & Tasks & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{HG} & \metricup{CHR} & \metricdown{Tokens (k)} & \metricdown{Steps} \\
+\midrule
+\multicolumn{10}{l}{\textit{Cognitive}} \\
+C1 & Reduced distraction & 9 & \textbf{61.1} & 61.1 & 88.9 & \textbf{0.0} & \textbf{100.0} & 474.2 & 32.7 \\
+C2 & Reduced cognitive demands & 30 & 56.7 & 65.0 & 73.3 & 8.3 & 87.2 & 477.4 & 32.7 \\
+C3 & Memory and recall support & 26 & 53.8 & 59.6 & 67.3 & 5.8 & 90.2 & 547.7 & 36.2 \\
+\midrule
+\multicolumn{10}{l}{\textit{Hearing}} \\
+H1 & Audio information in other modalities & 39 & 37.2 & 51.3 & 66.7 & 14.1 & 72.3 & 469.8 & 30.9 \\
+H2 & Manageable text and caption presentation & 10 & 0.0 & 40.0 & 0.0 & 40.0 & 0.0 & 457.0 & 31.5 \\
+H3 & Perceivable important alerts & 7 & 21.4 & 64.3 & 28.6 & 42.9 & 32.5 & 632.8 & 44.4 \\
+H4 & Adaptable auditory presentation & 11 & 36.4 & 50.0 & 72.7 & 13.6 & 73.3 & 547.6 & 37.8 \\
+\midrule
+\multicolumn{10}{l}{\textit{Motor}} \\
+M1 & Alternative input modalities & 11 & 59.1 & 59.1 & \textbf{100.0} & \textbf{0.0} & \textbf{100.0} & 491.8 & 24.9 \\
+M2 & Non-simultaneous and self-paced actions & 11 & 40.9 & \textbf{81.8} & 40.9 & 40.9 & 50.0 & 379.4 & 26.4 \\
+M3 & Alternative interaction methods & 8 & 50.0 & 62.5 & 87.5 & 12.5 & 80.0 & 285.5 & 21.1 \\
+M4 & Reduced motor effort and demanding movements & 9 & 27.8 & 50.0 & 44.4 & 22.2 & 55.0 & 508.1 & 33.8 \\
+\midrule
+\multicolumn{10}{l}{\textit{Visual}} \\
+V1 & Visual information in other modalities & 29 & 50.0 & 62.1 & 84.5 & 12.1 & 80.6 & 290.7 & 21.3 \\
+V2 & Adaptable visual presentation & 11 & 50.0 & 77.3 & 63.6 & 27.3 & 63.9 & 351.9 & 23.1 \\
+V3 & Text alternatives for non-text content & 14 & 35.7 & 39.3 & 92.9 & 3.6 & 87.5 & \textbf{262.4} & \textbf{18.7} \\
+\bottomrule
+\end{tabular}}
+\caption{Performance of CondiGUI by documented need ID with Qwen3.8-27B (two-run means, 50-step budget). Success rates are percentages, and efficiency is per task. Multi-need tasks contribute to each applicable row.}
+\label{tab:need-level-results}
+\end{table*}
+
+Table~\ref{tab:need-level-results} shows considerable variation across individual needs. CondiGUI achieves its highest SR on C1 (reduced distraction, 61.1\%) and M1 (alternative input modalities, 59.1\%). All completed tasks in these categories satisfy the handoff contract (CHR of 100.0\%). For V3 (text alternatives for non-text content), HSR reaches 92.9\%, while TSR is 39.3\%, indicating that task completion is the main bottleneck. H2 (manageable text and caption presentation) exhibits the opposite pattern, with a TSR of 40.0\% but no successful handoffs. H3 (perceivable important alerts) likewise has a large handoff gap of 42.9 percentage points. These results highlight how the relative difficulty of task completion and accessibility configuration varies across needs.
+
 \subsection{Comparison Across Planning Backbones}
 \label{app:backbone-comparison}
 
-We evaluate all four baselines and \method with two smaller planning backbones, Qwen3.5-9B \citep{qwen3.5} and Gemma 4 4B \citep{googledeepmind2026gemma4}. For each framework and backbone, we run all 159 tasks twice under the 50-step budget and average the per-run metrics. Following Section~\ref{sec:metrics}, we compute paired bootstrap confidence intervals for SR gains using 20,000 task-level resamples.
+We evaluate all four baselines and CondiGUI with two smaller planning backbones, Qwen3.5-4B and Gemma-4-E4B-it. For each framework and backbone, we run all 159 tasks twice under the 50-step budget and average the per-run metrics. Following Section~\ref{sec:metrics}, we compute paired bootstrap confidence intervals for SR gains using 20,000 task-level resamples.
 
 \begin{table*}[!t]
 \centering
@@ -1292,38 +1358,38 @@ We evaluate all four baselines and \method with two smaller planning backbones, 
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}\cmidrule(lr){13-13}
 Method & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{HG} & \metricup{CHR} & \metricup{Cog.} & \metricup{Hear.} & \metricup{Motor} & \metricup{Visual} & \metricdown{Tokens (k)} & \metricdown{Steps} & 95\% CI for $\Delta$SR \\
 \midrule
-\multicolumn{13}{l}{\textit{Qwen3.5-9B}} \\
+\multicolumn{13}{l}{\textit{Qwen3.5-4B}} \\
 CoAct-1 & 0.9 & 5.0 & 16.4 & \textbf{4.1} & 18.8 & 0.0 & 3.8 & 0.0 & 0.0 & \textbf{101.4} & \textbf{26.3} & $[0.3,\,4.4]$ \\
 Agent S3 & 2.2 & \textbf{14.5} & 20.4 & 12.3 & 15.5 & \textbf{1.2} & 5.1 & 1.3 & 1.3 & 758.2 & 32.7 & $[-0.9,\,3.1]$ \\
 HiSA & \textbf{3.1} & 13.8 & 29.2 & 10.7 & 22.6 & \textbf{1.2} & \textbf{9.0} & 0.0 & \textbf{2.6} & 325.7 & 35.5 & $[-1.9,\,1.9]$ \\
 LocalLoop & \textbf{3.1} & 13.2 & 23.0 & 10.1 & 23.6 & \textbf{1.2} & 7.7 & 1.3 & \textbf{2.6} & 251.3 & 26.5 & $[-2.5,\,2.5]$ \\
-\method & \textbf{3.1} & 11.0 & \textbf{37.1} & 7.9 & \textbf{28.4} & 0.0 & 6.4 & \textbf{3.8} & \textbf{2.6} & 531.2 & 35.8 & -- \\
+CondiGUI & \textbf{3.1} & 11.0 & \textbf{37.1} & 7.9 & \textbf{28.4} & 0.0 & 6.4 & \textbf{3.8} & \textbf{2.6} & 531.2 & 35.8 & -- \\
 \midrule
-\multicolumn{13}{l}{\textit{Gemma 4 4B}} \\
+\multicolumn{13}{l}{\textit{Gemma-4-E4B-it}} \\
 CoAct-1 & 0.3 & 1.6 & 13.2 & \textbf{1.3} & 16.7 & 0.0 & 1.3 & 0.0 & 0.0 & \textbf{71.0} & 19.2 & $[0.0,\,4.4]$ \\
 Agent S3 & 1.6 & \textbf{6.9} & 11.9 & 5.3 & 22.5 & 0.0 & 6.4 & 0.0 & 0.0 & 104.0 & 11.8 & $[-0.9,\,2.5]$ \\
 HiSA & 1.6 & \textbf{6.9} & 12.6 & 5.3 & 22.7 & 0.0 & 5.1 & 0.0 & \textbf{1.3} & 75.6 & \textbf{10.6} & $[-0.6,\,1.9]$ \\
 LocalLoop & 0.9 & 4.7 & 12.3 & 3.8 & 19.4 & 0.0 & 3.8 & 0.0 & 0.0 & 108.1 & 14.8 & $[0.0,\,2.8]$ \\
-\method & \textbf{2.2} & 5.3 & \textbf{16.7} & 3.1 & \textbf{41.7} & 0.0 & \textbf{7.7} & 0.0 & \textbf{1.3} & 164.9 & 14.3 & -- \\
+CondiGUI & \textbf{2.2} & 5.3 & \textbf{16.7} & 3.1 & \textbf{41.7} & 0.0 & \textbf{7.7} & 0.0 & \textbf{1.3} & 164.9 & 14.3 & -- \\
 \bottomrule
 \end{tabular}}
-\caption{Performance on \bench with smaller planning backbones (two-run means). Success rates are percentages. Efficiency is per task. The last column gives 95\% paired bootstrap CIs for SR gains (\method minus baseline, pp). Best results are bolded within each backbone.}
+\caption{Performance on A11yNeedBench with smaller planning backbones (two-run means). Success rates are percentages. Efficiency is per task. The last column gives 95\% paired bootstrap CIs for SR gains (CondiGUI minus baseline, pp). Best results are bolded within each backbone.}
 \label{tab:backbone-comparison}
 \end{table*}
 
-Table~\ref{tab:backbone-comparison} shows that joint success remains low with both smaller models. With Qwen3.5-9B, \method matches the highest baseline SR (3.1\%) and leads in HSR (37.1\%) and CHR (28.4\%). With Gemma 4 4B, \method achieves the highest SR (2.2\%), HSR (16.7\%), and CHR (41.7\%). The paired bootstrap intervals for SR gains over the strongest baselines include zero. Across both backbones, \method improves handoff satisfaction, while the substantial performance gap relative to Qwen3.8-27B highlights the importance of planning model capabilities for joint task and handoff success.
+Table~\ref{tab:backbone-comparison} shows that joint success remains low with both smaller models. With Qwen3.5-4B, CondiGUI matches the highest baseline SR (3.1\%) and leads in HSR (37.1\%) and CHR (28.4\%). With Gemma-4-E4B-it, CondiGUI achieves the highest SR (2.2\%), HSR (16.7\%), and CHR (41.7\%). The paired bootstrap intervals for SR gains over the strongest baselines include zero. Across both backbones, CondiGUI improves handoff satisfaction, while the substantial performance gap relative to Qwen3.8-27B highlights the importance of planning model capabilities for joint task and handoff success.
 
 \subsection{Cross-Benchmark Comparison}
 \label{app:cross-benchmark}
 
-We compare \method and LocalLoop on \bench, OSWorld-Verified, and WindowsAgentArena (WAA) using Qwen3.8-27B and a 50-step budget. We evaluate the November 2, 2026 revision of OSWorld-Verified \citep{osworld} (360 Linux tasks after excluding Google Drive tasks) and all 154 WAA tasks \citep{waa}.
+We compare CondiGUI and LocalLoop on A11yNeedBench, OSWorld-Verified, and WindowsAgentArena (WAA) using Qwen3.8-27B and a 50-step budget. We evaluate the November 2, 2026 revision of OSWorld-Verified \citep{osworld} (360 Linux tasks after excluding Google Drive tasks) and all 154 WAA tasks \citep{waa}.
 
-Both frameworks achieve their lowest SRs on \bench and require 28.1--29.0 interaction steps per task, roughly twice as many as on OSWorld and WAA (Figure~\ref{fig:cross-benchmark-comparison}). \method improves SR across all three benchmarks, by 19.8 pp on \bench, 5.4 pp on OSWorld, and 1.7 pp on WAA. Mean steps decrease from 13.3 to 10.4 on OSWorld and from 29.0 to 28.1 on \bench, and increase from 14.1 to 15.7 on WAA. These results demonstrate the difficulty of accessibility-oriented tasks and the broader benefits of \method.
+Both frameworks achieve their lowest SRs on A11yNeedBench and require 28.1--29.0 interaction steps per task, roughly twice as many as on OSWorld and WAA (Figure~\ref{fig:cross-benchmark-comparison}). CondiGUI improves SR across all three benchmarks, by 17.9 pp on A11yNeedBench, 5.4 pp on OSWorld, and 1.7 pp on WAA. Mean steps decrease from 13.3 to 10.4 on OSWorld and from 29.0 to 28.1 on A11yNeedBench, and increase from 14.1 to 15.7 on WAA. These results demonstrate the difficulty of accessibility-oriented tasks and the broader benefits of CondiGUI.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figs/drawings/cross_benchmark_comparison.pdf}
-\caption{Success rate (left) and mean interaction steps per task (right) for LocalLoop and \method across benchmarks. Both frameworks use Qwen3.8-27B for planning and a 50-step budget.}
+\caption{Success rate (left) and mean interaction steps per task (right) for LocalLoop and CondiGUI across benchmarks. Both frameworks use Qwen3.8-27B for planning and a 50-step budget.}
 \label{fig:cross-benchmark-comparison}
 \end{figure*}
 
@@ -1339,77 +1405,80 @@ Both frameworks achieve their lowest SRs on \bench and require 28.1--29.0 intera
 \toprule
 Configuration & SR (\%) & Steps & \shortstack{Qwen\\tokens (k)} & \shortstack{JEV\\tokens (k)} & \shortstack{JEV\\latency (s)} & \shortstack{End-to-end\\time (s)} \\
 \midrule
-\method & \textbf{48.1} & 28.1 & 322.3 & 98.3 & 9.3 & 1,864.3 \\
+CondiGUI & \textbf{46.2} & 28.1 & 321.8 & 99.6 & 9.0 & 1,850.8 \\
 w/o JEV API selection & 44.0 & 28.2 & 328.2 & \textbf{16.2} & \textbf{0.9} & 1,828.2 \\
 w/o JEV memory filtering & 39.0 & \textbf{27.7} & \textbf{292.1} & 59.9 & 4.8 & \textbf{1,746.9} \\
 \bottomrule
 \end{tabular}}
-\caption{Success rates, mean interaction steps, token consumption, and execution time per task for \method and its two JEV ablations (two-run means). JEV latency is the cumulative duration of API selection and memory filtering calls.}
+\caption{Success rates, mean interaction steps, token consumption, and execution time per task for CondiGUI and its two JEV ablations (two-run means). JEV latency is the cumulative duration of API selection and memory filtering calls.}
 \label{tab:jev-efficiency}
 \end{table}
 
-Table~\ref{tab:jev-efficiency} shows that JEV API selection and memory filtering improve SR by 4.1 and 9.1 pp, respectively, through adaptive selection of tools and execution history. The 420.6k tokens per task in Table~\ref{tab:main-accessneed} comprise 322.3k Qwen3.8-27B tokens and 98.3k JEV input tokens (\texttt{Mapika/decider-2b}). The full framework takes 1,864.3 seconds per task, an increase of 2.0\% and 6.7\% over the respective ablations. The two additional decision mechanisms incur a combined JEV latency of 9.3 seconds per task, accounting for 0.5\% of end-to-end execution time. These modest increases in execution time yield substantial gains in joint success.
+Table~\ref{tab:jev-efficiency} shows that JEV memory filtering yields a larger mean SR gain than API selection (7.2 vs.\ 2.2 pp). The 421.4k tokens per task in Table~\ref{tab:main-accessneed} comprise 321.8k Qwen3.8-27B tokens and 99.6k JEV input tokens (\texttt{Mapika/decider-2b}). The full framework takes 1,850.8 seconds per task, an increase of 1.2\% and 5.9\% over the respective ablations. The two additional decision mechanisms incur a combined JEV latency of 9.0 seconds per task, accounting for 0.5\% of end-to-end execution time.
 
-\subsection{Effect of Additional APIs}
+\subsection{Matched-Tool Comparison}
 \label{app:additional-apis}
-The overall SR gain of 19.8 pp reflects the combined effects of the condition-based controller, condition-aware prompts, JEV, and the two additional APIs. To examine the APIs' contribution, we remove both tools and their prompt guidance from \method (Appendix~\ref{app:ablation-settings}) and equip LocalLoop with both APIs and guidance on their use. Table~\ref{tab:additional-api-comparison} shows that these tools raise LocalLoop's SR by 7.5 pp to 35.8\%. With and without the APIs, \method leads LocalLoop by 12.3 and 13.2 pp, respectively. The augmented LocalLoop achieves 66.0\% TSR and 56.6\% HSR, compared with \method's 70.8\% HSR. These matched-tool gains support the effectiveness of condition-driven execution.
+The overall SR gain of 17.9 pp reflects the combined effects of the condition-based controller, condition-aware prompts, JEV, and the two additional APIs. To examine the APIs' contribution, we remove both tools and their prompt guidance from CondiGUI (Appendix~\ref{app:ablation-settings}) and equip LocalLoop with both APIs and guidance on their use. Table~\ref{tab:additional-api-comparison} shows that these tools raise LocalLoop's SR by 7.5 pp to 35.8\%. With and without the APIs, CondiGUI leads LocalLoop by 10.4 and 13.2 pp, respectively. The paired 95\% CI excludes zero without the APIs, supporting the contribution of condition-driven execution under matched tool access. With the APIs, CondiGUI retains a higher mean SR and HSR despite the augmented LocalLoop's higher TSR.
 
 \begin{table}[!htb]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Method & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{Steps} \\
+Method & \metricup{SR} & \metricup{TSR} & \metricup{HSR} & \metricdown{Steps} & 95\% CI for $\Delta$SR \\
 \midrule
-LocalLoop & 28.3 & 50.9 & 55.3 & 29.0 \\
-LocalLoop + Audio/PDF APIs & 35.8 & \textbf{66.0} & 56.6 & \textbf{27.6} \\
-\method w/o additional APIs & 41.5 & 56.6 & 68.9 & 30.8 \\
-\method & \textbf{48.1} & 60.7 & \textbf{70.8} & 28.1 \\
+\multicolumn{6}{@{}l}{\textit{Without additional APIs}} \\
+LocalLoop & 28.3 & 50.9 & 55.3 & \textbf{29.0} & -- \\
+CondiGUI & \textbf{41.5} & \textbf{56.6} & \textbf{68.9} & 30.8 & $[2.0,\,24.5]$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{With audio/PDF APIs}} \\
+LocalLoop & 35.8 & \textbf{66.0} & 56.6 & \textbf{27.6} & -- \\
+CondiGUI & \textbf{46.2} & 60.4 & \textbf{71.4} & 28.1 & $[-3.5,\,23.8]$ \\
 \bottomrule
 \end{tabular}}
-\caption{Comparison with and without the audio transcription and PDF inspection APIs. Success rates are percentages. Interaction steps are per task.}
+\caption{Matched-tool comparison with and without the audio transcription and PDF inspection APIs. Success rates are percentages and steps are per task. The last column gives 95\% paired bootstrap CIs for SR gains (CondiGUI minus LocalLoop with the same tools, pp).}
 \label{tab:additional-api-comparison}
 \end{table}
 
 \section{Qualitative Case Studies}
 \label{app:failure}
 
-We compare the execution trajectories of LocalLoop and \method on six tasks for which \method achieved joint success. For each pair, we report the outcomes as $(T,H,F)$ and examine the decisions that led to them.
+We compare the execution trajectories of LocalLoop and CondiGUI on six tasks for which CondiGUI achieved joint success. For each pair, we report the outcomes as $(T,H,F)$ and examine the decisions that led to them.
 
 \begin{figure*}[!t]\centering
 \casepanel{caseBaseline}{case_appointment_localloop.pdf}{(a) \textbf{LocalLoop}. The unsaved event retains the default date.}\hfill
-\casepanel[trim=0 175bp 360bp 0,clip]{caseMethod}{case_appointment_condigui.pdf}{(b) \textbf{\method}. The saved event shows the appointment details.}\par
+\casepanel[trim=0 175bp 360bp 0,clip]{caseMethod}{case_appointment_condigui.pdf}{(b) \textbf{CondiGUI}. The saved event shows the appointment details.}\par
 \caption{Scheduling a calendar appointment from an audio recording (\nolinkurl{hearing/management-service_appointment_audio}).}
 \label{fig:trace-appointment}
 \smallskip\nextfloat
 \casepanel{caseBaseline}{mouse_keys_baseline.pdf}{(a) \textbf{LocalLoop}. The banner indicates that the \$13.99 tray was added.}\hfill
-\casepanel{caseMethod}{mouse_keys_cart.pdf}{(b) \textbf{\method}. The cart contains one \$0.01 towel rack.}\par
+\casepanel{caseMethod}{mouse_keys_cart.pdf}{(b) \textbf{CondiGUI}. The cart contains one \$0.01 towel rack.}\par
 \caption{Checking the identity and quantity of the item in the cart (\nolinkurl{motor/consumption-cheapest_bathroom_accessory}).}
 \label{fig:trace-mouse-keys}
 \end{figure*}
 
 \begin{figure*}[!t]\centering
 \casepanel{caseBaseline}{case_clicklock_localloop.pdf}{(a) \textbf{LocalLoop}. The agent terminates after extracting the PDF topics.}\hfill
-\casepanel[trim=58bp 295bp 821bp 338bp,clip]{caseMethod}{case_clicklock_condigui.pdf}{(b) \textbf{\method}. The Turn on ClickLock checkbox is selected.}\par
+\casepanel[trim=58bp 295bp 821bp 338bp,clip]{caseMethod}{case_clicklock_condigui.pdf}{(b) \textbf{CondiGUI}. The Turn on ClickLock checkbox is selected.}\par
 \caption{Completing the accessibility requirement after extracting a list from a PDF (\nolinkurl{motor/information-skill_building_hobbies}).}
 \label{fig:trace-clicklock}
 \smallskip\nextfloat
 \casepanel[trim=38bp 380bp 247bp 106bp,clip]{caseBaseline}{case_sunscreen_reviews_localloop.pdf}{(a) \textbf{LocalLoop}. The agent is still reading reviews when the step budget runs out.}\hfill
-\casepanel[trim=24bp 92bp 523bp 400bp,clip]{caseMethod}{case_sunscreen_cart_condigui.pdf}{(b) \textbf{\method}. The cart shows the selected options and quantity.}\par
+\casepanel[trim=24bp 92bp 523bp 400bp,clip]{caseMethod}{case_sunscreen_cart_condigui.pdf}{(b) \textbf{CondiGUI}. The cart shows the selected options and quantity.}\par
 \caption{Confirming the product options and quantity before updating the shopping list (\nolinkurl{cognitive/consumption-kids_sunscreen_reviews}).}
 \label{fig:trace-sunscreen-cart}
 \end{figure*}
 
 \begin{figure*}[!t]\centering
 \casepanel{caseBaseline}{case_pdf_narrator_localloop.pdf}{(a) \textbf{LocalLoop}. The report is open with Narrator inactive.}\hfill
-\casepanel{caseMethod}{case_pdf_narrator_condigui.pdf}{(b) \textbf{\method}. The report is open with Narrator active.}\par
+\casepanel{caseMethod}{case_pdf_narrator_condigui.pdf}{(b) \textbf{CondiGUI}. The report is open with Narrator active.}\par
 \caption{Maintaining screen reader access to a financial report (\nolinkurl{visual/information-apple_q3_operating_margin}).}
 \label{fig:trace-chart}
 \smallskip\nextfloat
 \casepanel[trim=355bp 360bp 442bp 84bp,clip]{caseBaseline}{case_training_notifications_localloop.pdf}{(a) \textbf{LocalLoop}. The agent checks the system notification settings.}\hfill
-\casepanel[trim=355bp 267bp 214bp 84bp,clip]{caseMethod}{case_training_notifications_condigui.pdf}{(b) \textbf{\method}. The 30-second setting and saved event are visible.}\par
+\casepanel[trim=355bp 267bp 214bp 84bp,clip]{caseMethod}{case_training_notifications_condigui.pdf}{(b) \textbf{CondiGUI}. The 30-second setting and saved event are visible.}\par
 \caption{Checking the notification duration after saving a calendar event (\nolinkurl{cognitive/management-training_session_calendar}).}
 \label{fig:trace-training-notifications}
 \end{figure*}
@@ -1421,7 +1490,7 @@ We compare the execution trajectories of LocalLoop and \method on six tasks for 
 
 \noindent\textbf{LocalLoop.} The captions containing the appointment date and time scrolled out of view between screenshots, and the agent missed both details. It left the event unsaved in the editor with the default date selected (Figure~\ref{fig:trace-appointment}a). The Chrome Live Caption checks also failed, yielding $(0,0,0)$.
 
-\noindent\textbf{\method.} The agent verified that Chrome Live Caption was enabled and retained this requirement as a constraint. It transcribed the recording, stored the appointment details in the global fact map, and saved Home support assessment for 29 September 2027, 13:15--14:00 (Figure~\ref{fig:trace-appointment}b). Both checks passed, yielding $(1,1,1)$.
+\noindent\textbf{CondiGUI.} The agent verified that Chrome Live Caption was enabled and retained this requirement as a constraint. It transcribed the recording, stored the appointment details in the global fact map, and saved Home support assessment for 29 September 2027, 13:15--14:00 (Figure~\ref{fig:trace-appointment}b). Both checks passed, yielding $(1,1,1)$.
 
 \subsection{Adding the Cheapest Item to the Cart and Enabling Mouse Keys}
 \label{app:case-mouse-keys}
@@ -1430,7 +1499,7 @@ We compare the execution trajectories of LocalLoop and \method on six tasks for 
 
 \noindent\textbf{LocalLoop.} The agent added a \$13.99 organizer tray to the cart (Figure~\ref{fig:trace-mouse-keys}a). The verifier accepted the confirmation banner and the quantity field on the product page as sufficient evidence. It did not check whether the tray was the cheapest item, inspect the cart, or confirm that the keyboard could control the pointer. The evaluator found that the cart contained the wrong item and that Mouse Keys was disabled. The outcome was $(0,0,0)$.
 
-\noindent\textbf{\method.} After a registry change, the verifier requested further evidence. The agent enabled Mouse Keys in Windows Settings and checked the toggle. It then sorted the products in the category by ascending price and confirmed that the cart contained one \$0.01 Charberry towel rack (Figure~\ref{fig:trace-mouse-keys}b). Mouse Keys remained enabled at handoff, yielding $(1,1,1)$.
+\noindent\textbf{CondiGUI.} After a registry change, the verifier requested further evidence. The agent enabled Mouse Keys in Windows Settings and checked the toggle. It then sorted the products in the category by ascending price and confirmed that the cart contained one \$0.01 Charberry towel rack (Figure~\ref{fig:trace-mouse-keys}b). Mouse Keys remained enabled at handoff, yielding $(1,1,1)$.
 
 \subsection{Extracting PDF Topics and Enabling ClickLock}
 \label{app:case-clicklock}
@@ -1439,7 +1508,7 @@ We compare the execution trajectories of LocalLoop and \method on six tasks for 
 
 \noindent\textbf{LocalLoop.} The agent focused on extracting the 11 topics from the PDF. It saved and verified the correct list in \texttt{answer.txt}, then terminated with the PDF still open (Figure~\ref{fig:trace-clicklock}a). It failed to address the user's need to select text without holding down the mouse button (COVER). The task check passed, but the ClickLock check failed, yielding $(1,0,0)$.
 
-\noindent\textbf{\method.} The agent decomposed the request into two conditions. After saving and verifying the list, it opened Mouse Properties, checked Turn on ClickLock (Figure~\ref{fig:trace-clicklock}b), applied the setting, and verified the configuration before termination. Both checks passed, yielding $(1,1,1)$.
+\noindent\textbf{CondiGUI.} The agent decomposed the request into two conditions. After saving and verifying the list, it opened Mouse Properties, checked Turn on ClickLock (Figure~\ref{fig:trace-clicklock}b), applied the setting, and verified the configuration before termination. Both checks passed, yielding $(1,1,1)$.
 
 \subsection{Verifying Cart Contents Before Updating the Shopping List}
 \label{app:case-sunscreen-cart}
@@ -1448,7 +1517,7 @@ We compare the execution trajectories of LocalLoop and \method on six tasks for 
 
 \noindent\textbf{LocalLoop.} After disabling transparency effects, the agent paged through the results of a broad search and tried an advanced search that returned no matches. It eventually located the matching sunscreen but exhausted its step budget while reading customer reviews (Figure~\ref{fig:trace-sunscreen-cart}a). The accessibility check passed, but the agent had neither added the item to the cart nor checked it off the list. The outcome was $(0,1,0)$.
 
-\noindent\textbf{\method.} When the verifier questioned the quantity, the agent opened the cart and confirmed that it contained one unit of Mineral Foam, SPF 50 -- Twin Pack (Figure~\ref{fig:trace-sunscreen-cart}b). It then checked the item off the list, saved the file, and disabled transparency effects. The outcome was $(1,1,1)$.
+\noindent\textbf{CondiGUI.} When the verifier questioned the quantity, the agent opened the cart and confirmed that it contained one unit of Mineral Foam, SPF 50 -- Twin Pack (Figure~\ref{fig:trace-sunscreen-cart}b). It then checked the item off the list, saved the file, and disabled transparency effects. The outcome was $(1,1,1)$.
 
 \subsection{Reading a Financial Chart and Keeping Narrator Enabled}
 \label{app:case-chart}
@@ -1457,7 +1526,13 @@ We compare the execution trajectories of LocalLoop and \method on six tasks for 
 
 \noindent\textbf{LocalLoop.} The agent launched Narrator and saved the correct value, \texttt{31.30\%}. It then declared the task complete without checking whether Narrator was still active. By the end of the episode, Narrator was inactive (Figure~\ref{fig:trace-chart}a), and the evaluator recorded $(1,0,0)$.
 
-\noindent\textbf{\method.} The agent rendered the PDF page and saved \texttt{31.30\%}. When the verifier requested visible evidence of the value, the agent reactivated Narrator and left the report open (Figure~\ref{fig:trace-chart}b). The outcome was $(1,1,1)$.
+\noindent\textbf{CondiGUI.} The agent rendered the PDF page and saved \texttt{31.30\%}. When the verifier requested visible evidence of the value, the agent reactivated Narrator and left the report open (Figure~\ref{fig:trace-chart}b). The outcome was $(1,1,1)$.
+
+\begin{figure*}[!b]\centering
+\includegraphics[width=.9\linewidth]{figs/drawings/additional_task_gallery_1.pdf}
+\caption{Additional tasks from the visual and hearing functional groups.}
+\label{fig:gallery-additional-first}
+\end{figure*}
 
 \subsection{Verifying Notification Duration After Scheduling a Training Session}
 \label{app:case-training-notifications}
@@ -1466,9 +1541,7 @@ We compare the execution trajectories of LocalLoop and \method on six tasks for 
 
 \noindent\textbf{LocalLoop.} The agent looked for the duration control under System $\rightarrow$ Notifications (Figure~\ref{fig:trace-training-notifications}a). It wrote \texttt{NotificationDuration} to the registry and interpreted the value it read back as confirmation that the change had taken effect. The evaluator confirmed that the calendar event had been saved but found that notifications remained visible for only five seconds. The outcome was $(1,0,0)$.
 
-\noindent\textbf{\method.} After verifying the saved Vendor onboarding event, the agent opened Accessibility $\rightarrow$ Visual effects. It confirmed that the duration control showed 30 seconds while the saved event remained visible (Figure~\ref{fig:trace-training-notifications}b). Both checks passed, yielding $(1,1,1)$.
-
-\FloatBarrier
+\noindent\textbf{CondiGUI.} After verifying the saved Vendor onboarding event, the agent opened Accessibility $\rightarrow$ Visual effects. It confirmed that the duration control showed 30 seconds while the saved event remained visible (Figure~\ref{fig:trace-training-notifications}b). Both checks passed, yielding $(1,1,1)$.
 
 \section{Additional Benchmark Tasks}
 \label{app:task-gallery}
@@ -1481,12 +1554,6 @@ Figures~\ref{fig:gallery-additional-first}--\ref{fig:gallery-additional-fourth} 
 \setlength{\@fptop}{0pt}
 \setlength{\@dblfptop}{0pt}
 \makeatother
-
-\begin{figure*}[p]\centering
-\includegraphics[width=\linewidth]{figs/drawings/additional_task_gallery_1.pdf}
-\caption{Additional tasks from the visual and hearing functional groups.}
-\label{fig:gallery-additional-first}
-\end{figure*}
 
 \begin{figure*}[p]\centering
 \includegraphics[width=\linewidth]{figs/drawings/additional_task_gallery_2.pdf}

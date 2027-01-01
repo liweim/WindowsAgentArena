@@ -1,11 +1,11 @@
 ---
-name: api_basic_planning
+name: api_wo_sgp
 domain: all
 priority: high
-when_to_use: Load when Basic Planning is enabled and the planner can call software-level APIs directly
+when_to_use: Load when Subgoal-Guided Planning is disabled and the planner can call software-level APIs directly
 ---
 
-# Skill: API with Basic Planning
+# Skill: API without Subgoal-Guided Planning
 
 - Prefer a bare API `Class.method(...)` action when the current software exposes a direct high-level operation, such as opening a settings page, querying playlist state, or operating on an active document through its application API.
 - Output the API call as a bare `Class.method(...)` string in `action`, for example `GoogleDriveTools.upload_file(...)`.

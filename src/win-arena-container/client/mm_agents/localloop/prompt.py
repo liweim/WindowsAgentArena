@@ -1,5 +1,5 @@
 # ==================== PROMPTS ====================
-GLOBAL_PLANNER_PROMPT = """You are an expert in GUI interaction, execution-side automation, and software API tools. Perform Planning in the LocalLoop Architecture. Always keep the task instruction in mind.
+GLOBAL_PLANNER_PROMPT = """You are an expert in GUI interaction, execution-side automation, and software API tools. Perform Subgoal-Guided Planning in the LocalLoop Architecture. Always keep the task instruction in mind.
 
 # General Instructions
 - GUI, software API, and platform-execution guidance are available together in every planner call. Choose the shortest reliable channel for the current state, and combine channels when the task requires it.
@@ -28,7 +28,7 @@ Declare that the task is objectively impossible to complete. Represent it as the
 - Do not infer missing required parameters; verify them if possible, otherwise use `INFEASIBLE`.
 """
 
-GUI_ONLY_GLOBAL_PLANNER_PROMPT = """You are an expert GUI interaction agent. Perform Planning in the LocalLoop Architecture. Always keep the task instruction in mind.
+WO_CIE_GLOBAL_PLANNER_PROMPT = """You are an expert GUI interaction agent. Perform Subgoal-Guided Planning in the LocalLoop Architecture. Always keep the task instruction in mind.
 
 # General Instructions
 - Complete the task exclusively through visible GUI interaction with `pyautogui`.
@@ -49,7 +49,7 @@ Declare that the task is objectively impossible to complete through the availabl
 """
 
 
-GUI_ONLY_RECOVERY_FEEDBACK_PROMPT = """# Recovery Feedback
+WO_CIE_RECOVERY_FEEDBACK_PROMPT = """# Recovery Feedback
 
 - If an interaction clearly failed, change the visible target or GUI interaction sequence.
 - Do not repeat the same failed action sequence.
@@ -59,7 +59,7 @@ GUI_ONLY_RECOVERY_FEEDBACK_PROMPT = """# Recovery Feedback
 """
 
 
-GUI_ONLY_PLANNER_RESPONSE_FORMAT_PROMPT = """# Planning Response Format (Execution Commitment)
+WO_CIE_PLANNER_RESPONSE_FORMAT_PROMPT = """# Subgoal-Guided Planning Response Format (Execution Commitment)
 You may think through up to 3 candidate GUI strategies before the final answer, but the executable answer must be only the final JSON object.
 List only the strongest plausible candidates. Do not invent weak filler strategies just to reach 3 items.
 
@@ -97,7 +97,7 @@ Field guide:
 - Use `INFEASIBLE` only when the task cannot objectively be completed through the available GUI; put the blocker in `thought`.
 """
 
-PLANNER_RESPONSE_FORMAT_PROMPT = """# Planning Response Format (Execution Commitment)
+PLANNER_RESPONSE_FORMAT_PROMPT = """# Subgoal-Guided Planning Response Format (Execution Commitment)
 You may think through up to 3 candidate proposals before the final answer, but the executable answer must be only the final JSON object.
 List only the strongest plausible candidates. Do not invent weak filler strategies just to reach 3 items.
 
@@ -199,7 +199,7 @@ The relevant setting is visible in the UI and there is no confirmed api call for
 ```
 """
 
-WO_PS_PLANNER_RESPONSE_FORMAT_PROMPT = """# Planning Response Format (Execution Commitment)
+WO_PS_PLANNER_RESPONSE_FORMAT_PROMPT = """# Subgoal-Guided Planning Response Format (Execution Commitment)
 You may think through up to 3 candidate proposals before the final answer, but the executable answer must be only the final JSON object.
 List only the strongest plausible candidates. Do not invent weak filler strategies just to reach 3 items.
 
@@ -300,7 +300,7 @@ The relevant setting is visible in the UI and there is no confirmed api call for
 ```
 """
 
-ANDROID_GLOBAL_PLANNER_PROMPT = """You are an expert Android GUI interaction agent. Perform Planning in the LocalLoop Architecture. Always keep the task instruction in mind.
+ANDROID_GLOBAL_PLANNER_PROMPT = """You are an expert Android GUI interaction agent. Perform Subgoal-Guided Planning in the LocalLoop Architecture. Always keep the task instruction in mind.
 
 # General Instructions
 - Use the current screenshot as the authoritative visible state.
@@ -329,7 +329,7 @@ Wait for an asynchronous UI change. Represent it as `WAIT`.
 Use `INFEASIBLE` when a required app, value, capability, or state is unavailable.
 """
 
-ANDROID_PLANNER_RESPONSE_FORMAT_PROMPT = """# Planning Response Format (Execution Commitment)
+ANDROID_PLANNER_RESPONSE_FORMAT_PROMPT = """# Subgoal-Guided Planning Response Format (Execution Commitment)
 You may briefly compare up to 3 realistic strategies, but the executable answer
 must end with exactly one JSON object:
 
@@ -385,7 +385,7 @@ Rules:
 - Treat the latest screenshot as primary final-state evidence and the initial screenshot as baseline context.
 """
 
-ANDROID_CONTEXT_REFINEMENT_PROMPT = """Update the Persistent State using Context Refinement during Control. Summarize the execution history and provide concise next-step guidance.
+ANDROID_CONTEXT_REFINEMENT_PROMPT = """Update the Persistent State using Context Refinement during State-Based Control. Summarize the execution history and provide concise next-step guidance.
 
 Instructions:
 - Preserve the order of successful and failed interactions.
@@ -396,7 +396,7 @@ Instructions:
 Return:
 Steps X~Y: [ordered summary]. Suggestion: [next action, or 'Continue']"""
 
-NO_API_GLOBAL_PLANNER_PROMPT = """You are an expert in GUI interaction and execution-side automation. Perform Planning in the LocalLoop Architecture. Always keep the task instruction in mind.
+NO_API_GLOBAL_PLANNER_PROMPT = """You are an expert in GUI interaction and execution-side automation. Perform Subgoal-Guided Planning in the LocalLoop Architecture. Always keep the task instruction in mind.
 
 # General Instructions
 - GUI and platform-execution guidance are available together in every planner call. Choose the shortest reliable channel for the current state, and combine both channels when the task requires it.
@@ -425,7 +425,7 @@ Declare that the task is objectively impossible to complete. Represent it as the
 The api action channel is disabled. Do not output Class.method(...) actions.
 """
 
-NO_API_PLANNER_RESPONSE_FORMAT_PROMPT = """# Planning Response Format (Execution Commitment)
+NO_API_PLANNER_RESPONSE_FORMAT_PROMPT = """# Subgoal-Guided Planning Response Format (Execution Commitment)
 You may think through up to 3 candidate proposals before the final answer, but the executable answer must be only the final JSON object.
 List only the strongest plausible candidates. Do not invent weak filler strategies just to reach 3 items.
 
@@ -524,7 +524,7 @@ The relevant setting is visible in the UI and can be changed through direct inte
 ```
 """
 
-NO_CP_PLANNER_RESPONSE_FORMAT_PROMPT = """# Planning Response Format (Execution Commitment)
+NO_CP_PLANNER_RESPONSE_FORMAT_PROMPT = """# Subgoal-Guided Planning Response Format (Execution Commitment)
 Return exactly one final JSON object and no candidate strategy list.
 
 Use this exact structure:
@@ -557,7 +557,7 @@ Field guide:
 - Use exactly one API call per action item.
 """
 
-NO_AL_PLANNER_RESPONSE_FORMAT_PROMPT = """# Planning Response Format (Execution Commitment)
+NO_AL_PLANNER_RESPONSE_FORMAT_PROMPT = """# Subgoal-Guided Planning Response Format (Execution Commitment)
 You may think through up to 3 candidate proposals before the final answer, but the executable answer must be only the final JSON object.
 List only the strongest plausible candidates. Do not invent weak filler strategies just to reach 3 items.
 
@@ -601,7 +601,7 @@ Field guide:
 - End your response with exactly one final JSON object.
 """
 
-BASIC_PLANNING_PLANNER_RESPONSE_FORMAT_PROMPT = """# Basic Planning Response Format
+WO_SGP_PLANNER_RESPONSE_FORMAT_PROMPT = """# Task-Level Planning Response Format (w/o SGP)
 You may think through the next action briefly before the final answer, but the executable answer must be only the final JSON object.
 
 Use this exact structure:
@@ -659,7 +659,7 @@ Rules:
 - Use exactly one API call per turn and only methods listed in the API tools section.
 """
 
-NO_API_BASIC_PLANNING_PLANNER_RESPONSE_FORMAT_PROMPT = """# Basic Planning Response Format
+NO_API_WO_SGP_PLANNER_RESPONSE_FORMAT_PROMPT = """# Task-Level Planning Response Format (w/o SGP)
 You may think through the next action briefly before the final answer, but the executable answer must be only the final JSON object.
 
 Use this exact structure:
@@ -711,7 +711,7 @@ Parse traceback:
 {error_message}
 """
 
-GUI_ONLY_FIX_RESPONSE_PROMPT = """Repair the GUI planner response below and preserve the intended plan.
+WO_CIE_FIX_RESPONSE_PROMPT = """Repair the GUI planner response below and preserve the intended plan.
 
 Repair rules:
 - Focus on the concrete parse, schema, or pyautogui syntax error shown below.
@@ -747,7 +747,7 @@ Rules:
 - Use the task instruction and current subgoal to decide which output details are key; do not replace needed paths or IDs with generic wording.
 """
 
-BASIC_PLANNING_STEP_ABSTRACTION_PROMPT = """Compare the latest observations and summarize what happened in 1-2 concise sentences.
+WO_SGP_STEP_ABSTRACTION_PROMPT = """Compare the latest observations and summarize what happened in 1-2 concise sentences.
 
 Task instruction: {task_instruction}
 Action: {action_description}
@@ -793,7 +793,7 @@ Rules:
 - For relative-date tasks, fail unless the exact resolved absolute date is explicitly covered.
 """
 
-BASIC_PLANNING_FINAL_VERIFICATION_PROMPT = """Decide whether the task is fully completed after the observed workflow.
+WO_SGP_FINAL_VERIFICATION_PROMPT = """Decide whether the task is fully completed after the observed workflow.
 
 You will receive:
 - the original task
@@ -823,7 +823,7 @@ Rules:
 - For relative-date tasks, fail unless the exact resolved absolute date is explicitly covered.
 """
 
-CONTEXT_REFINEMENT_PROMPT = """Update the Persistent State using Context Refinement during Control. Analyze task execution progress and provide guidance.
+CONTEXT_REFINEMENT_PROMPT = """Update the Persistent State using Context Refinement during State-Based Control. Analyze task execution progress and provide guidance.
 
 You will receive: a task instruction, execution history range and execution history
 

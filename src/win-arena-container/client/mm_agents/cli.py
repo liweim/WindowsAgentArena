@@ -323,15 +323,15 @@ def _add_localloop_options(
             help="Enable additional audio transcription and PDF APIs.",
         )
         ablation_options = [
-            "wo_p",
-            "wo_c",
+            "wo_sgp",
+            "wo_sbc",
             "wo_cp",
             "wo_al",
             "wo_sls",
             "wo_ps",
             "wo_sa",
             "wo_sr",
-            "gui_only",
+            "wo_cie",
             "wo_think",
         ]
         if include_wo_fv:
@@ -342,8 +342,9 @@ def _add_localloop_options(
                 "--{}".format(option.replace("_", "-")),
                 action="store_true",
                 help={
-                    "wo_p": "Basic Planning: use single-action planning instead of full Planning.",
-                    "wo_c": "Basic Control: use recent raw execution history instead of full Control.",
+                    "wo_sgp": "Without Subgoal-Guided Planning: use task-level single-action planning.",
+                    "wo_sbc": "Without State-Based Control: use recent raw execution history.",
+                    "wo_cie": "Without Cross-Interface Execution: use GUI-only actions.",
                 }.get(option),
             )
         parser.add_argument(
@@ -644,8 +645,8 @@ def _validate_method_options(args: argparse.Namespace, parser: argparse.Argument
         enabled = [
             name
             for name in (
-                "wo_p",
-                "wo_c",
+                "wo_sgp",
+                "wo_sbc",
                 "wo_cp",
                 "wo_al",
                 "wo_sls",
@@ -654,14 +655,14 @@ def _validate_method_options(args: argparse.Namespace, parser: argparse.Argument
                 "wo_sa",
                 "wo_sr",
                 "react",
-                "gui_only",
+                "wo_cie",
             )
             if getattr(args, name, False)
         ]
-        if len(enabled) > 1 and set(enabled) != {"wo_p", "wo_c"}:
+        if len(enabled) > 1 and set(enabled) != {"wo_sgp", "wo_sbc"}:
             parser.error(
                 "LocalLoop ablation flags are mutually exclusive except "
-                "Basic Planning (--wo_p) and Basic Control (--wo_c)."
+                "w/o SGP (--wo_sgp) and w/o SBC (--wo_sbc)."
             )
         if args.react_max_trajectory_length < 0:
             parser.error("--react-max-trajectory-length must be nonnegative")

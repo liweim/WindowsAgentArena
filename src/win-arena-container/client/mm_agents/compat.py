@@ -264,8 +264,8 @@ def _run_localloop(env, example, args, example_result_dir) -> Optional[float]:
     else:
         agent_options = {
             "wo_roi": args.wo_roi,
-            "wo_p": args.wo_p,
-            "wo_c": args.wo_c,
+            "wo_sgp": args.wo_sgp,
+            "wo_sbc": args.wo_sbc,
             "wo_cp": args.wo_cp,
             "wo_al": args.wo_al,
             "wo_sls": args.wo_sls,
@@ -273,7 +273,7 @@ def _run_localloop(env, example, args, example_result_dir) -> Optional[float]:
             "wo_ps": args.wo_ps,
             "wo_sa": args.wo_sa,
             "wo_sr": args.wo_sr,
-            "gui_only": args.gui_only,
+            "wo_cie": args.wo_cie,
             "react": getattr(args, "react", False),
             "react_max_trajectory_length": getattr(
                 args, "react_max_trajectory_length", 3

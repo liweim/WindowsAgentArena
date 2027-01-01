@@ -1,11 +1,11 @@
 ---
-name: gui_basic_planning
+name: gui_wo_sgp
 domain: all
 priority: high
-when_to_use: Load when Basic Planning is enabled and the planner should interact through the visible GUI
+when_to_use: Load when Subgoal-Guided Planning is disabled and the planner should interact through the visible GUI
 ---
 
-# Skill: GUI Interaction with Basic Planning
+# Skill: GUI Interaction without Subgoal-Guided Planning
 
 - Use this skill when the visible interface is the main source of truth or when shell-side edits are brittle.
 - Prefer one short, purposeful `gui_action` string for the next GUI interaction.
